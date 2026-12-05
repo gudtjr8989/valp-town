@@ -1,6 +1,6 @@
-﻿param([string]$OutDir)
-# KAELIN: a huge purple-skinned brute (our own design inspired by the picture): slicked black hair, heavy angry brow,
-# bare muscular chest, thick gold chain with a medallion, dark pants, big fists.  id: kaelin
+param([string]$OutDir)
+# ADXAD: a huge purple-skinned brute (our own design inspired by the picture): slicked black hair, heavy angry brow,
+# bare muscular chest, thick gold chain with a medallion, dark pants, big fists.  id: adxad
 Add-Type -AssemblyName System.Drawing
 $N = 32
 $G = New-Object 'char[,]' $N, $N
@@ -62,11 +62,11 @@ $bmp = New-Object System.Drawing.Bitmap $N, $N
 for ($y = 0; $y -lt $N; $y++) { for ($x = 0; $x -lt $N; $x++) {
   $c = [string]$G[$x, $y]
   if ($c -ne '.') { $bmp.SetPixel($x, $y, [System.Drawing.ColorTranslator]::FromHtml($pal[$c])) } } }
-$bmp.Save((Join-Path $OutDir 'kaelin_pixel.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+$bmp.Save((Join-Path $OutDir 'adxad_pixel.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 $big = New-Object System.Drawing.Bitmap 320, 320
 $gr = [System.Drawing.Graphics]::FromImage($big)
 $gr.Clear([System.Drawing.ColorTranslator]::FromHtml('#3d4a6b'))
 $gr.InterpolationMode = 'NearestNeighbor'; $gr.PixelOffsetMode = 'Half'
 $gr.DrawImage($bmp, (New-Object System.Drawing.Rectangle 0, 0, 320, 320))
-$big.Save((Join-Path $OutDir 'kaelin_pixel_preview.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+$big.Save((Join-Path $OutDir 'adxad_pixel_preview.png'), [System.Drawing.Imaging.ImageFormat]::Png)
 "saved"
