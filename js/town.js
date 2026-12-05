@@ -113,7 +113,7 @@
   runBtn.addEventListener('pointercancel', () => setRun(false));
   runBtn.addEventListener('contextmenu', e => e.preventDefault());
 
-  // ---------- chat: messages pop up above the character (not saved) ----------
+  // ---------- chat: a bubble over the character + a saved chat log (kept 3 days on the server) ----------
   const chatBar = $('chatBar'), chatInput = $('chatInput');
   const bubbles = {};                                       // lower-case name -> { text, until }
   let lastChatAt = 0;
@@ -125,15 +125,72 @@
     chatBar.hidden = false; chatInput.focus();
   }
   function closeChat() { chatOpen = false; chatInput.value = ''; chatInput.blur(); chatBar.hidden = true; }
-  chatBar.addEventListener('submit', e => {
+
+  // chat log box
+  const chatLogBox = $('chatLog'), chatList = $('chatList'), chatUnread = $('chatUnread');
+  const isLeader = me.role === 'leader';
+  let chatRows = [], unread = 0;
+  let logSmall = localStorage.getItem('valpChatSmall');
+  logSmall = logSmall == null ? isTouch : logSmall === '1';   // phones start with the log folded
+  function fmtTime(iso) {
+    const d = new Date(iso), now = new Date();
+    const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString([], { weekday: 'short' }) + ' ' + hm;
+  }
+  function renderLog() {
+    const atBottom = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 30;
+    chatList.innerHTML = chatRows.length ? chatRows.map(r => r.sys
+      ? `<div class="cl sys">${esc(r.message)}</div>`
+      : `<div class="cl"><span class="tm">${esc(fmtTime(r.created_at))}</span><b class="${isMe(r.game_name) ? 'mine' : ''}">${esc(r.game_name)}</b>: ${esc(r.message)}${isLeader ? ` <button class="del" type="button" data-id="${r.id}" title="Delete">🗑</button>` : ''}</div>`
+    ).join('') : '<div class="cl empty">No messages in the last 3 days. Say hi!</div>';
+    if (atBottom || !renderLog.done) chatList.scrollTop = chatList.scrollHeight;
+    renderLog.done = true;
+    chatLogBox.classList.toggle('small', logSmall);
+    chatUnread.textContent = logSmall && unread ? unread : ''; chatUnread.hidden = !(logSmall && unread);
+  }
+  function addRow(r) {
+    if (!r || chatRows.some(x => x.id === r.id)) return;
+    chatRows.push(r); chatRows.sort((a, b) => a.id - b.id);
+    if (chatRows.length > 100) chatRows = chatRows.slice(-100);
+    if (logSmall && !isMe(r.game_name)) unread++;
+    renderLog();
+  }
+  function sysLine(text) { chatRows.push({ id: Infinity, sys: true, message: text }); renderLog(); chatRows = chatRows.filter(r => !r.sys); }
+  async function loadChat() {
+    try { chatRows = (await rpc('get_chat')) || []; renderLog(); } catch (e) { console.warn(e); }
+  }
+  $('chatLogHead').addEventListener('click', e => {
+    e.currentTarget.blur();                                 // so Space/Enter keep working for the game
+    logSmall = !logSmall; localStorage.setItem('valpChatSmall', logSmall ? '1' : '0');
+    if (!logSmall) unread = 0;
+    renderLog(); chatList.scrollTop = chatList.scrollHeight;
+  });
+  chatList.addEventListener('click', async e => {
+    const b = e.target.closest('.del'); if (!b || !isLeader) return;
+    const id = +b.dataset.id, row = chatRows.find(r => r.id === id);
+    if (!row || !confirm(`Delete this message from ${row.game_name}?\n\n"${row.message}"`)) return;
+    try {
+      await rpc('admin_delete_chat', { p_id: id });
+      chatRows = chatRows.filter(r => r.id !== id); renderLog();
+      if (live) live.send({ type: 'broadcast', event: 'chat_del', payload: { id } });
+    } catch (err) { alert(err.message || err); }
+  });
+  setInterval(loadChat, 60000);                             // catch anything missed while the connection dropped
+
+  chatBar.addEventListener('submit', async e => {
     e.preventDefault();
     const text = chatInput.value.replace(/\s+/g, ' ').trim().slice(0, 80);
-    if (text && t - lastChatAt > 0.8) {
-      lastChatAt = t;
-      say(me.game_name, text);
-      if (live) live.send({ type: 'broadcast', event: 'chat', payload: { n: me.game_name, t: text } });
-    }
     closeChat();
+    if (!text || t - lastChatAt <= 0.8) return;
+    lastChatAt = t;
+    say(me.game_name, text);
+    try {
+      const row = (await rpc('post_chat', { p_message: text }))[0];
+      addRow(row);
+      if (live) live.send({ type: 'broadcast', event: 'chat', payload: { n: me.game_name, t: text, row } });
+    } catch (err) {
+      sysLine('Not sent: ' + (err.message || err));
+    }
   });
   chatInput.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
   chatInput.addEventListener('blur', () => { if (chatOpen) setTimeout(() => { if (document.activeElement !== chatInput) closeChat(); }, 150); });
@@ -167,7 +224,14 @@
         if (!o.known) { o.x = o.tx; o.y = o.ty; o.known = true; }
       })
       .on('broadcast', { event: 'chat' }, ({ payload: m }) => {
-        if (m && m.n && typeof m.t === 'string' && others.has(String(m.n).toLowerCase())) say(String(m.n), m.t.slice(0, 80));
+        if (!m || !m.n || typeof m.t !== 'string') return;
+        if (others.has(String(m.n).toLowerCase())) say(String(m.n), m.t.slice(0, 80));
+        const r = m.row;
+        if (r && Number.isFinite(+r.id) && typeof r.message === 'string' && String(r.game_name).toLowerCase() === String(m.n).toLowerCase())
+          addRow({ id: +r.id, game_name: String(r.game_name), message: r.message.slice(0, 80), created_at: r.created_at });
+      })
+      .on('broadcast', { event: 'chat_del' }, ({ payload: m }) => {
+        if (m && Number.isFinite(+m.id)) { chatRows = chatRows.filter(r => r.id !== +m.id); renderLog(); }
       })
       .subscribe(async st => {
         if (st !== 'SUBSCRIBED') return;
@@ -429,6 +493,7 @@
   setTimeout(() => { hint.style.opacity = '0'; }, 6000);
   setTimeout(() => { hint.hidden = true; }, 7000);
   setupLive();
+  loadChat();
   addEventListener('beforeunload', () => { if (live) sb.removeChannel(live); });
   requestAnimationFrame(loop);
 })();
