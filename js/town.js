@@ -279,6 +279,10 @@
       return openPanel('Stadium', `<p>${esc((TXT.spots.stadium || {}).body || '')}</p>
         <a class="btn gold wide" href="volley.html">🏐 Play Zombie Volley</a>`);
     }
+    if (s.id === 'fishing_spot') {
+      return openPanel('Fishing Spot', `<p>${esc((TXT.spots.fishing_spot || {}).body || '')}</p>
+        <a class="btn gold wide" href="fishing.html">🎣 Go fishing</a>`);
+    }
     const t = TXT.spots[s.id] || { title: s.name, body: 'Coming soon.' };
     openPanel(t.title, `<p>${esc(t.body)}</p>`);
   }

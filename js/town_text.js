@@ -26,7 +26,7 @@ window.TOWN_TEXT = {
     training_ground:  { title: 'Training Ground', body: 'Practice track for the relay race. Coming soon.' },
     special_mission:  { title: 'Special Mission Outpost', body: 'Daily and weekly challenges. Coming soon.' },
     helipad:          { title: 'Helipad', body: 'Fast travel around town. Coming soon.' },
-    fishing_spot:     { title: 'Fishing Spot', body: 'Cast a line into the lake. Fishing mini-game coming soon.' },
+    fishing_spot:     { title: 'Fishing Spot', body: 'Cast a line into the lake. Catch the biggest fish and get on the leaderboard - some say a zombie fish lives in the deep water...' },
     city_gate:        { title: 'City Gate', body: 'The gate is sealed. Zombies are wandering just outside the walls. Stay inside!' },
     fountain:         { title: 'Fountain', body: 'A peaceful fountain. Nice spot for a photo.' },
     coliseum:         { title: 'Coliseum', body: 'An old arena. Who knows what will happen here...' }
