@@ -37,8 +37,19 @@
   try { (await rpc('get_member_bios')).forEach(b => { bios[b.game_name.toLowerCase()] = b.bio; }); } catch (e) { console.warn(e); }
 
   const isMe = name => name && name.toLowerCase() === me.game_name.toLowerCase();
+  // Special homes, by character id. The image is drawn over the normal house on that member's lot.
+  //   img: drawn at (lot x + dx, lot y + dy) in world pixels;  label: shown instead of "<name>'s home"
+  const HOME_STYLES = {
+    blue_rabbit: { label: "Blue Rabbit's Rabbit Hole", img: 'images/town/home_rabbit_hole.png', dx: 0, dy: -18, lives: 'lives in a rabbit hole' }
+  };
   const homes = D.homes.map((h, i) => ({ ...h, idx: i, owner: residents[i] || null }));
-  for (const h of homes) if (h.owner) h.sprite = await getSprite(h.owner.character_id, h.owner.sprite_url);
+  for (const h of homes) {
+    if (!h.owner) continue;
+    h.sprite = await getSprite(h.owner.character_id, h.owner.sprite_url);
+    const st = HOME_STYLES[h.owner.character_id];
+    if (st) { h.style = st; h.styleImg = await loadImg(st.img); }
+  }
+  const homeLabel = h => (h.style && h.style.label) || (isMe(h.owner.game_name) ? 'My home' : `${h.owner.game_name}'s home`);
   const mySprite = await getSprite(me.character_id, me.sprite_url);
   const myHome = homes.find(h => h.owner && isMe(h.owner.game_name));
 
@@ -47,7 +58,7 @@
   for (const h of homes) {
     spots.push({
       id: 'home', home: h, px: (h.x + 1.5) * T, py: (h.y + 3.5) * T, rad: 1.5 * T,
-      name: h.owner ? (isMe(h.owner.game_name) ? 'My home' : `${h.owner.game_name}'s home`) : 'Empty lot'
+      name: h.owner ? homeLabel(h) : 'Empty lot'
     });
   }
 
@@ -210,11 +221,11 @@
     if (!h.owner) return openPanel('Empty lot', '<p>This lot is waiting for a new VALP member.</p>');
     const mine = isMe(h.owner.game_name);
     const bio = bios[h.owner.game_name.toLowerCase()];
-    openPanel(mine ? 'My home' : `${h.owner.game_name}'s home`, `
+    openPanel(homeLabel(h), `
       <div class="home">
         <div class="stage">${VALP.sprite(h.owner.sprite_url, 96, h.owner.game_name)}</div>
         <div>
-          <p><b>${esc(h.owner.game_name)}</b>${h.pond ? ' · lives in the pond' : ''}</p>
+          <p><b>${esc(h.owner.game_name)}</b>${h.pond ? ' · lives in the pond' : (h.style && h.style.lives ? ' · ' + esc(h.style.lives) : '')}</p>
           <p class="hint">${bio ? esc(bio) : 'No bio yet.'}</p>
           <p class="hint">${mine ? 'Decorating your home is coming soon.' : (h.owner.verified ? 'Resting at home while offline.' : 'Has not signed up yet.')}</p>
         </div>
@@ -324,6 +335,7 @@
     ctx.imageSmoothingEnabled = false;
     ctx.setTransform(k, 0, 0, k, -camX * k, -camY * k);
     if (mapImg) ctx.drawImage(mapImg, 0, 0);
+    for (const h of homes) if (h.styleImg) ctx.drawImage(h.styleImg, h.x * T + h.style.dx, h.y * T + h.style.dy);
 
     const frame = CYCLE[Math.floor(p.anim) % 4];
     const list = [];
@@ -348,9 +360,9 @@
     const toS = (wx, wy) => [(wx - camX) * zoom, (wy - camY) * zoom];
     for (const h of homes) {                       // home name signs
       if (!h.owner) continue;
-      const [sx, sy] = toS((h.x + 1.5) * T, h.y * T - 2);
+      const [sx, sy] = toS((h.x + 1.5) * T, h.y * T - 2 + (h.style ? Math.min(0, h.style.dy) : 0));
       if (sx < -80 || sy < -40 || sx > innerWidth + 80 || sy > innerHeight + 40) continue;
-      tag(sx, sy, h.owner.game_name, isMe(h.owner.game_name) ? '#ffd166' : '#b4ef8e');
+      tag(sx, sy, h.style && h.style.label ? h.style.label : h.owner.game_name, isMe(h.owner.game_name) ? '#ffd166' : '#b4ef8e');
     }
     // interact hint over the spot (drawn before name tags so speech bubbles stay on top)
     if (nearest && !isTouch) {
