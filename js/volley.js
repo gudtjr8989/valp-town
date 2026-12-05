@@ -1,0 +1,567 @@
+// VALP Town - Zombie Volley (vs computer zombie, or live vs another member)
+(async () => {
+  const $ = id => document.getElementById(id);
+  const { sb, esc } = VALP;
+
+  let me = null;
+  try { me = await VALP.getProfile(); } catch { me = null; }
+  if (!me) { location.replace('login.html'); return; }
+
+  // ---------- court & physics (logical pixels, 60 steps per second) ----------
+  const W = 480, H = 320, GROUND = 282;
+  const NET_X = 240, NET_HW = 4, NET_TOP = 196;
+  const PR = 24, PCY = 26;            // player hit circle: radius, height of its centre above the feet
+  const BR = 13;                      // ball radius
+  const BALL_SPEED = 0.8;             // 1 = original speed; lower = slower ball (same arc shape)
+  const G_BALL = 0.26 * BALL_SPEED * BALL_SPEED, MAX_BALL = 15 * BALL_SPEED;
+  const G_PLAYER = 0.5, JUMP = -10, PSPEED = 3.4;
+  const CEILING = 34;                 // the ball's top limit, so it never leaves the screen
+  const WIN = 15;
+  const STEP = 1000 / 60;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const START_X = [90, W - 90];
+
+  function newPlayer(side) {
+    return { side, x: START_X[side], y: GROUND, vx: 0, vy: 0, smashT: 0, hitCD: 0, prevS: false, spd: 1, anim: 0, ox: 0, oy: 0 };
+  }
+  function newGame() {
+    const g = { ball: { x: 0, y: 0, vx: 0, vy: 0, spin: 0, ox: 0, oy: 0 }, p: [newPlayer(0), newPlayer(1)],
+                score: [0, 0], serve: 0, phase: 'serve', timer: 0, winner: -1, last: -1, flash: 0 };
+    resetRally(g);
+    return g;
+  }
+  function resetRally(g) {
+    for (const p of g.p) { p.x = START_X[p.side]; p.y = GROUND; p.vx = p.vy = 0; p.smashT = p.hitCD = 0; }
+    Object.assign(g.ball, { x: START_X[g.serve], y: 70, vx: 0, vy: 0 });
+    g.phase = 'serve'; g.timer = 50;
+  }
+
+  function stepPlayer(p, inp) {
+    const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
+    p.vx = dir * PSPEED * p.spd;
+    p.x += p.vx;
+    p.x = p.side === 0 ? clamp(p.x, 20, NET_X - NET_HW - 20) : clamp(p.x, NET_X + NET_HW + 20, W - 20);
+    const onGround = p.y >= GROUND;
+    if (inp.j && onGround) p.vy = JUMP;
+    p.vy += G_PLAYER; p.y += p.vy;
+    if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; }
+    if (inp.s && !p.prevS && p.y < GROUND - 2) p.smashT = 14;
+    p.prevS = !!inp.s;
+    if (p.smashT > 0) p.smashT--;
+    if (p.hitCD > 0) p.hitCD--;
+    if (p.vx) p.anim += 0.18;
+  }
+
+  function moveBallFree(b) {         // gravity + walls only (also used for prediction)
+    b.vy += G_BALL; b.x += b.vx; b.y += b.vy; b.spin += b.vx * 0.06;
+    if (b.x < BR) { b.x = BR; b.vx = Math.abs(b.vx) * 0.9; }
+    if (b.x > W - BR) { b.x = W - BR; b.vx = -Math.abs(b.vx) * 0.9; }
+    if (b.y < CEILING) { b.y = CEILING; b.vy = Math.abs(b.vy) * 0.5; }
+  }
+
+  function stepBall(g) {
+    const b = g.ball;
+    moveBallFree(b);
+    // net
+    const cx = clamp(b.x, NET_X - NET_HW, NET_X + NET_HW), cy = clamp(b.y, NET_TOP, GROUND);
+    let dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy);
+    if (d < BR) {
+      if (d === 0) { dx = b.x < NET_X ? -1 : 1; dy = 0; d = 1; }
+      const nx = dx / d, ny = dy / d;
+      b.x = cx + nx * BR; b.y = cy + ny * BR;
+      const vn = b.vx * nx + b.vy * ny;
+      if (vn < 0) { b.vx -= 1.8 * vn * nx; b.vy -= 1.8 * vn * ny; }
+    }
+    // players
+    for (const p of g.p) {
+      const pcx = p.x, pcy = p.y - PCY;
+      const ddx = b.x - pcx, ddy = b.y - pcy, dd = Math.hypot(ddx, ddy);
+      if (dd < BR + PR && p.hitCD === 0) {
+        const nx = dd ? ddx / dd : 0, ny = dd ? ddy / dd : -1;
+        b.x = pcx + nx * (BR + PR); b.y = pcy + ny * (BR + PR);
+        const toward = p.side === 0 ? 1 : -1;
+        if (p.smashT > 0 && p.y < GROUND - 2) {         // SMASH!
+          b.vx = toward * 13 * BALL_SPEED; b.vy = 5 * BALL_SPEED; g.flash = 10; p.smashT = 0;
+        } else {
+          b.vx = (nx * 5 + p.vx * 0.5) * BALL_SPEED;
+          b.vy = Math.min(ny * 9 + p.vy * 0.3, -7.5) * BALL_SPEED;
+          // never hit it higher than the top of the screen
+          const maxUp = -Math.sqrt(2 * G_BALL * Math.max(0, b.y - CEILING - 6));
+          if (b.vy < maxUp) b.vy = maxUp;
+        }
+        p.hitCD = 10;
+      }
+    }
+    const sp = Math.hypot(b.vx, b.vy);
+    if (sp > MAX_BALL) { b.vx *= MAX_BALL / sp; b.vy *= MAX_BALL / sp; }
+    // ground: point!
+    if (b.y + BR >= GROUND) {
+      b.y = GROUND - BR;
+      const scorer = b.x < NET_X ? 1 : 0;
+      g.score[scorer]++; g.serve = scorer; g.last = scorer;
+      g.phase = 'point'; g.timer = 75;
+    }
+  }
+
+  function stepGame(g, inputs) {
+    if (g.flash > 0) g.flash--;
+    if (g.phase === 'over') return;
+    g.p.forEach((p, i) => stepPlayer(p, inputs[i] || {}));
+    if (g.phase === 'serve') { if (--g.timer <= 0) g.phase = 'play'; return; }
+    if (g.phase === 'point') {
+      if (--g.timer <= 0) {
+        if (g.score[g.last] >= WIN) { g.phase = 'over'; g.winner = g.last; }
+        else resetRally(g);
+      }
+      return;
+    }
+    stepBall(g);
+  }
+
+  // ---------- zombie AI ----------
+  const LEVELS = {
+    easy:   { react: 14, err: 34, off: 6,  jump: 0.03, smash: 0.03, spd: 0.72 },
+    normal: { react: 7,  err: 16, off: 10, jump: 0.08, smash: 0.12, spd: 0.9 },
+    hard:   { react: 2,  err: 5,  off: 12, jump: 0.16, smash: 0.35, spd: 1 }
+  };
+  function predictX(b, hitY) {
+    const s = { ...b };
+    for (let i = 0; i < 240; i++) { moveBallFree(s); if (s.vy > 0 && s.y >= hitY) break; }
+    return s.x;
+  }
+  const ai = { t: 0, target: W - 110, noise: 0, rally: -1 };
+  function aiInput(g, side, L) {
+    const p = g.p[side], b = g.ball, inp = { l: 0, r: 0, j: 0, s: 0 };
+    const mine = x => (side ? x > NET_X : x < NET_X);
+    const back = side ? 1 : -1;
+    const rallyKey = g.score[0] + g.score[1];
+    if (ai.rally !== rallyKey) { ai.rally = rallyKey; ai.noise = (Math.random() * 2 - 1) * L.err; }
+    if (--ai.t <= 0) {
+      ai.t = L.react;
+      let target = side ? W - 110 : 110;
+      if (g.phase === 'serve' && g.serve === side) target = b.x + back * (L.off + 2);
+      else if (g.phase === 'play') {
+        const land = predictX(b, GROUND - PCY - PR - 6);
+        if (mine(land)) target = land + back * L.off + ai.noise;
+      }
+      ai.target = target;
+    }
+    if (ai.target > p.x + 3) inp.r = 1; else if (ai.target < p.x - 3) inp.l = 1;
+    const dx = b.x - p.x;
+    if (g.phase === 'play' && p.y >= GROUND && mine(b.x) && Math.abs(dx) < 34 &&
+        b.y < GROUND - 95 && b.y > GROUND - 200 && b.vy > -2 && Math.random() < L.jump) inp.j = 1;
+    if (p.y < GROUND - 20 && b.y < p.y - PCY && Math.hypot(dx, b.y - (p.y - PCY)) < 62 && Math.random() < L.smash) inp.s = 1;
+    return inp;
+  }
+
+  // ---------- sprites ----------
+  const loadImg = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  async function loadChar(charId, url) {
+    if (charId) { const im = await loadImg(`images/character/${charId}_walk.png`); if (im) return { img: im, sheet: true, rows: 4 }; }
+    const im = await loadImg(url);
+    return im ? { img: im, sheet: false } : null;
+  }
+  function makeZombie() {           // our own pixel zombie, 3 walk frames
+    const c = document.createElement('canvas'); c.width = 96; c.height = 32;
+    const cx = c.getContext('2d');
+    const SK = '#8fbf5a', SKD = '#6c9a42', SH = '#55708f', SHD = '#3e536d', PA = '#5b4630', HA = '#3b3a2b',
+          EY = '#f2f2cf', PU = '#d23a2c', MO = '#3b1d1d', BO = '#2b2b2b', OUT = '#10131b';
+    for (let f = 0; f < 3; f++) {
+      const g = new Array(32 * 32).fill(null);
+      const rect = (x0, y0, w, h, col) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (x >= 0 && x < 32 && y >= 0 && y < 32) g[y * 32 + x] = col; };
+      const lift = [0, 0, 0]; if (f === 1) lift[0] = 1; if (f === 2) lift[1] = 1;
+      // legs & shoes
+      rect(11, 24, 4, 5 - lift[0], PA); rect(10, 29 - lift[0], 5, 2, BO);
+      rect(17, 24, 4, 5 - lift[1], PA); rect(17, 29 - lift[1], 5, 2, BO);
+      rect(12, 26, 1, 1, SKD);                                  // torn pants
+      // body
+      rect(11, 15, 10, 9, SH); rect(11, 23, 10, 1, SHD);
+      rect(13, 20, 2, 2, SK); rect(18, 17, 1, 2, SK);           // torn shirt
+      // arms reaching forward (a bit raised)
+      const a = f === 0 ? 0 : 1;
+      rect(7, 15, 4, 3, SH); rect(6, 17 - a, 3, 5, SK); rect(6, 22 - a, 3, 1, SKD);
+      rect(21, 15, 4, 3, SH); rect(23, 17 + a - 1, 3, 5, SK); rect(23, 22 + a - 1, 3, 1, SKD);
+      // head
+      rect(10, 3, 12, 11, SK); rect(10, 12, 12, 2, SKD); rect(14, 14, 4, 1, SKD);
+      rect(10, 2, 12, 2, HA); rect(10, 4, 2, 2, HA); rect(16, 4, 1, 1, HA); rect(20, 4, 2, 1, HA);
+      rect(19, 5, 2, 2, SKD);                                   // bruise
+      rect(12, 7, 3, 2, EY); rect(13, 8, 1, 1, PU);             // eyes (one droopy)
+      rect(17, 8, 3, 2, EY); rect(18, 9, 1, 1, PU);
+      rect(13, 11, 6, 2, MO); rect(14, 11, 1, 1, EY); rect(17, 11, 1, 1, EY);
+      // outline
+      const out = g.slice();
+      for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+        if (g[y * 32 + x]) continue;
+        const n = (xx, yy) => xx >= 0 && xx < 32 && yy >= 0 && yy < 32 && g[yy * 32 + xx];
+        if (n(x - 1, y) || n(x + 1, y) || n(x, y - 1) || n(x, y + 1)) out[y * 32 + x] = OUT;
+      }
+      out.forEach((col, i) => { if (col) { cx.fillStyle = col; cx.fillRect(f * 32 + (i % 32), Math.floor(i / 32), 1, 1); } });
+    }
+    return { img: c, sheet: true, rows: 1 };
+  }
+  const ZOMBIE = makeZombie();
+  const mySprite = await loadChar(me.character_id, me.sprite_url);
+
+  // ---------- canvas ----------
+  const cv = $('game'), ctx = cv.getContext('2d');
+  let k = 2;
+  function resize() {
+    const fit = Math.min(innerWidth / W, innerHeight / H);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    k = Math.max(1, Math.ceil(fit * dpr));
+    cv.width = W * k; cv.height = H * k;
+    cv.style.width = Math.floor(W * fit) + 'px'; cv.style.height = Math.floor(H * fit) + 'px';
+  }
+  addEventListener('resize', resize); resize();
+
+  // background, drawn once
+  const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+  (() => {
+    const b = bg.getContext('2d');
+    const sky = b.createLinearGradient(0, 0, 0, 200);
+    sky.addColorStop(0, '#2a2142'); sky.addColorStop(0.6, '#7a3d4a'); sky.addColorStop(1, '#d9774a');
+    b.fillStyle = sky; b.fillRect(0, 0, W, 200);
+    b.fillStyle = '#f6d36b'; b.beginPath(); b.arc(380, 120, 26, 0, Math.PI * 2); b.fill();   // setting sun
+    // ruined skyline
+    b.fillStyle = '#3a2a3e';
+    [[0, 110, 40], [36, 90, 30], [70, 125, 50], [130, 80, 26], [160, 115, 44], [220, 100, 34], [262, 130, 40], [310, 85, 28], [345, 120, 52], [405, 95, 30], [440, 115, 40]]
+      .forEach(([x, y, w]) => { b.fillRect(x, y, w, 200 - y); b.clearRect(x + w - 6, y, 6, 6); });
+    b.fillStyle = '#e3b04b';
+    for (let i = 0; i < 40; i++) b.fillRect((i * 53) % W, 120 + ((i * 37) % 70), 2, 2);           // lit windows
+    // stands with fans
+    b.fillStyle = '#2b3042'; b.fillRect(0, 168, W, 72);
+    for (let r = 0; r < 4; r++) {
+      b.fillStyle = r % 2 ? '#353b52' : '#2f3449'; b.fillRect(0, 172 + r * 16, W, 14);
+      for (let x = 4 + (r % 2) * 6; x < W; x += 12) {
+        const c = ['#ffd166', '#7ad3ff', '#ff8fa3', '#b4ef8e', '#ffffff', '#c39bff'][(x * 7 + r * 3) % 6];
+        b.fillStyle = c; b.fillRect(x, 174 + r * 16, 6, 5);
+        b.fillStyle = '#e8c39e'; b.fillRect(x + 1, 170 + r * 16, 4, 4);
+      }
+    }
+    b.fillStyle = '#10131b'; b.fillRect(0, 238, W, 4);
+    // banner
+    b.fillStyle = '#1d2340'; b.fillRect(150, 150, 180, 16); b.fillStyle = '#ffd166';
+    b.font = 'bold 11px Galmuri11, monospace'; b.textAlign = 'center'; b.fillText('VALP ZOMBIE VOLLEY', 240, 162);
+    // sand court
+    b.fillStyle = '#d6b273'; b.fillRect(0, 242, W, H - 242);
+    b.fillStyle = '#c9a463';
+    for (let i = 0; i < 260; i++) b.fillRect((i * 97) % W, 244 + ((i * 31) % (H - 246)), 2, 1);
+    b.fillStyle = '#f4ecd8'; b.fillRect(10, GROUND, W - 20, 2);
+    b.fillStyle = '#b8935a'; b.fillRect(0, GROUND + 2, W, H - GROUND - 2);
+    // net post
+    b.fillStyle = '#10131b'; b.fillRect(NET_X - NET_HW - 1, NET_TOP - 1, NET_HW * 2 + 2, GROUND - NET_TOP + 2);
+    b.fillStyle = '#9aa3b5'; b.fillRect(NET_X - NET_HW, NET_TOP, NET_HW * 2, GROUND - NET_TOP);
+    b.fillStyle = '#c7cedb'; b.fillRect(NET_X - NET_HW, NET_TOP, 2, GROUND - NET_TOP);
+    b.fillStyle = '#ffd166'; b.fillRect(NET_X - NET_HW - 2, NET_TOP - 4, NET_HW * 2 + 4, 6);
+    b.fillStyle = '#10131b'; b.fillRect(NET_X - NET_HW - 2, NET_TOP + 2, NET_HW * 2 + 4, 1);
+  })();
+
+  function drawChar(spr, p, faceRight, label, labelColor) {
+    const x = p.x + p.ox, y = p.y + p.oy;
+    const h = (GROUND - y);
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath(); ctx.ellipse(x, GROUND + 1, Math.max(8, 20 - h * 0.08), 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (p.smashT > 0) ctx.rotate((faceRight ? 1 : -1) * 0.35);
+    if (spr && spr.img) {
+      let fx = 0, fy = 0;
+      if (spr.sheet) {
+        const frame = p.y < GROUND ? 1 : (p.vx ? [1, 0, 2, 0][Math.floor(p.anim * 3) % 4] : 0);
+        fx = frame * 32;
+        fy = spr.rows === 4 ? (faceRight ? 2 : 1) * 32 : 0;
+        ctx.drawImage(spr.img, fx, fy, 32, 32, -32, -62, 64, 64);
+      } else ctx.drawImage(spr.img, 0, 0, spr.img.width, spr.img.height, -32, -62, 64, 64);
+    } else {
+      ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#10131b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, -PCY, PR - 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+    if (p.smashT > 0) {                       // smash streaks
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) { const sx = x + (faceRight ? -30 : 30); ctx.beginPath(); ctx.moveTo(sx, y - 50 + i * 12); ctx.lineTo(sx + (faceRight ? -14 : 14), y - 44 + i * 12); ctx.stroke(); }
+    }
+    if (label) tag(x, y - 72, label, labelColor);
+  }
+  function tag(x, y, text, color) {
+    ctx.font = 'bold 10px Galmuri11, monospace';
+    const w = ctx.measureText(text).width + 8;
+    ctx.fillStyle = 'rgba(16,19,27,.8)'; ctx.fillRect(Math.round(x - w / 2), Math.round(y - 7), Math.round(w), 13);
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, Math.round(x), Math.round(y));
+  }
+  function drawBall(b) {
+    const x = b.x + b.ox, y = b.y + b.oy;
+    const hgt = GROUND - y;
+    ctx.fillStyle = 'rgba(0,0,0,.25)';
+    ctx.beginPath(); ctx.ellipse(x, GROUND + 1, Math.max(4, 12 - hgt * 0.04), 3, 0, 0, Math.PI * 2); ctx.fill();
+    if (y < -BR) {                            // above the screen: arrow marker
+      ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.moveTo(x, 4); ctx.lineTo(x - 7, 14); ctx.lineTo(x + 7, 14); ctx.fill();
+      return;
+    }
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(b.spin);
+    ctx.fillStyle = '#f6f1e2'; ctx.beginPath(); ctx.arc(0, 0, BR, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4d7cc9'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(-BR * 0.9, 0, BR * 0.9, -0.9, 0.9); ctx.stroke();
+    ctx.strokeStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(BR * 0.9, 0, BR * 0.9, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+    ctx.strokeStyle = '#10131b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, BR, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ---------- match state ----------
+  let mode = 'menu';                 // menu | ai | host | guest
+  let game = null, level = 'normal';
+  let sides = [];                    // [{name, spr, color}] for left and right
+  let mySide = 0;
+
+  function render() {
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(bg, 0, 0);
+    if (!game) return;
+    if (game.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${game.flash * 0.03})`; ctx.fillRect(0, 0, W, H); }
+    game.p.forEach((p, i) => drawChar(sides[i].spr, p, i === 0, i === mySide ? sides[i].name + ' (YOU)' : sides[i].name, i === mySide ? '#ffd166' : '#ffffff'));
+    // scoreboard
+    ctx.fillStyle = 'rgba(16,19,27,.85)'; ctx.fillRect(W / 2 - 70, 6, 140, 34);
+    ctx.font = 'bold 22px Galmuri11, monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffd166'; ctx.fillText(game.score[0], W / 2 - 38, 24);
+    ctx.fillStyle = '#7f8aa3'; ctx.fillText(':', W / 2, 23);
+    ctx.fillStyle = '#ff8fa3'; ctx.fillText(game.score[1], W / 2 + 38, 24);
+    ctx.font = 'bold 9px Galmuri11, monospace';
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right'; ctx.fillText(sides[0].name, W / 2 - 76, 16);
+    ctx.textAlign = 'left'; ctx.fillText(sides[1].name, W / 2 + 76, 16);
+    if (game.phase !== 'point' || (game.timer % 20) < 14) drawBall(game.ball);   // ball on top of the scoreboard
+    if (game.phase === 'point') {
+      ctx.font = 'bold 26px Galmuri11, monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#10131b'; ctx.fillText('POINT!', W / 2 + 2, 92);
+      ctx.fillStyle = '#ffd166'; ctx.fillText('POINT!', W / 2, 90);
+    }
+    if (mode === 'guest' && !gotState) { ctx.font = 'bold 14px Galmuri11, monospace'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('Connecting...', W / 2, 120); }
+  }
+
+  // ---------- input ----------
+  const keys = {};
+  const touch = { l: 0, r: 0, j: 0, s: 0 };
+  addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); });
+  addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+  addEventListener('blur', () => { for (const x in keys) keys[x] = false; });
+  function localInput() {
+    return {
+      l: !!(keys['arrowleft'] || keys['a'] || touch.l), r: !!(keys['arrowright'] || keys['d'] || touch.r),
+      j: !!(keys['arrowup'] || keys['w'] || keys[' '] || touch.j), s: !!(keys['z'] || keys['enter'] || keys['k'] || touch.s)
+    };
+  }
+  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  document.querySelectorAll('#pad button').forEach(btn => {
+    const set = on => { touch[btn.dataset.k] = on ? 1 : 0; btn.classList.toggle('on', on); };
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); set(true); });
+    btn.addEventListener('pointerup', () => set(false));
+    btn.addEventListener('pointercancel', () => set(false));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+  });
+
+  // ---------- screens ----------
+  const show = id => ['menu', 'wait', 'invite', 'result'].forEach(x => { $(x).hidden = x !== id; });
+  function enterMatch() {
+    show(null); $('topbar').hidden = false; $('pad').hidden = !isTouch;
+    trackLobby();
+  }
+  function toMenu() {
+    if (mode === 'host' || mode === 'guest') leaveRoom(true);
+    mode = 'menu'; game = null;
+    show('menu'); $('topbar').hidden = true; $('pad').hidden = true;
+    trackLobby();
+  }
+  $('leaveBtn').onclick = toMenu;
+  $('menuBtn').onclick = toMenu;
+  $('againBtn').onclick = () => { if (mode === 'ai') startAI(level); else toMenu(); };
+
+  // ---------- vs zombie ----------
+  function startAI(lvl) {
+    level = lvl; mode = 'ai'; mySide = 0;
+    game = newGame(); game.p[1].spd = LEVELS[lvl].spd;
+    sides = [{ name: me.game_name, spr: mySprite }, { name: 'Zombie (' + lvl + ')', spr: ZOMBIE }];
+    ai.t = 0; ai.rally = -1;
+    enterMatch();
+  }
+  document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => startAI(b.dataset.ai));
+
+  function finishCheck() {
+    if (game && game.phase === 'over' && $('result').hidden) {
+      const won = game.winner === mySide;
+      $('resultText').textContent = (won ? '🏆 You win! ' : '🧟 You lose... ') + game.score[mySide] + ' : ' + game.score[1 - mySide];
+      $('againBtn').hidden = mode !== 'ai';
+      show('result');
+      if (mode === 'host' || mode === 'guest') setTimeout(() => leaveRoom(false), 1500);
+    }
+  }
+
+  // ---------- online: lobby ----------
+  let lobby = null, pendingInvite = null, incoming = null;
+  function trackLobby() {
+    if (lobby && lobbyReady) lobby.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, busy: mode !== 'menu' }).catch(() => {});
+  }
+  let lobbyReady = false;
+  function renderLobby() {
+    const st = lobby.presenceState();
+    const list = Object.values(st).map(a => a[0]).filter(x => x && x.name !== me.game_name);
+    const seen = new Set();
+    const ul = $('lobbyList'); ul.innerHTML = '';
+    list.forEach(x => {
+      if (seen.has(x.name)) return; seen.add(x.name);
+      const li = document.createElement('li');
+      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.name)}${x.busy ? ' <i class="hint">(playing)</i>' : ''}</span>`;
+      const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = 'Challenge';
+      b.disabled = !!x.busy; b.onclick = () => challenge(x);
+      li.appendChild(b); ul.appendChild(li);
+    });
+    $('lobbyHint').textContent = seen.size ? 'Members on this page now:' : 'No other members here right now. Tell your friends to open Zombie Volley!';
+  }
+  function setupLobby() {
+    lobby = sb.channel('volley-lobby', { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
+    lobby
+      .on('presence', { event: 'sync' }, renderLobby)
+      .on('broadcast', { event: 'invite' }, ({ payload }) => {
+        if (payload.to !== me.game_name) return;
+        if (mode !== 'menu' || pendingInvite || incoming) { lobby.send({ type: 'broadcast', event: 'reply', payload: { to: payload.from, from: me.game_name, room: payload.room, ok: false } }); return; }
+        incoming = payload;
+        $('inviteText').textContent = `${payload.from} challenges you to Zombie Volley!`;
+        show('invite');
+      })
+      .on('broadcast', { event: 'cancel' }, ({ payload }) => {
+        if (incoming && payload.room === incoming.room) { incoming = null; show('menu'); }
+      })
+      .on('broadcast', { event: 'reply' }, ({ payload }) => {
+        if (!pendingInvite || payload.to !== me.game_name || payload.room !== pendingInvite.room) return;
+        const inv = pendingInvite; pendingInvite = null; clearTimeout(inv.timer);
+        if (payload.ok) startOnline('host', inv.room, inv.opp);
+        else { show('menu'); $('lobbyHint').textContent = `${inv.opp.name} declined (or is busy).`; }
+      })
+      .subscribe(st => {
+        if (st === 'SUBSCRIBED') { lobbyReady = true; trackLobby(); renderLobby(); }
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') $('lobbyHint').textContent = 'Online play is unavailable right now (could not connect).';
+      });
+  }
+  function challenge(opp) {
+    const room = Math.random().toString(36).slice(2, 10);
+    pendingInvite = { room, opp, timer: setTimeout(() => {
+      if (!pendingInvite) return;
+      lobby.send({ type: 'broadcast', event: 'cancel', payload: { room } });
+      pendingInvite = null; show('menu'); $('lobbyHint').textContent = `${opp.name} did not answer.`;
+    }, 20000) };
+    lobby.send({ type: 'broadcast', event: 'invite', payload: { from: me.game_name, to: opp.name, room, char: me.character_id, sprite: me.sprite_url } });
+    $('waitText').textContent = `Waiting for ${opp.name} to accept...`;
+    show('wait');
+  }
+  $('waitCancel').onclick = () => {
+    if (pendingInvite) { clearTimeout(pendingInvite.timer); lobby.send({ type: 'broadcast', event: 'cancel', payload: { room: pendingInvite.room } }); pendingInvite = null; }
+    toMenu();
+  };
+  $('inviteYes').onclick = () => {
+    const inv = incoming; incoming = null; if (!inv) return toMenu();
+    lobby.send({ type: 'broadcast', event: 'reply', payload: { to: inv.from, from: me.game_name, room: inv.room, ok: true } });
+    startOnline('guest', inv.room, { name: inv.from, char: inv.char, sprite: inv.sprite });
+  };
+  $('inviteNo').onclick = () => {
+    const inv = incoming; incoming = null;
+    if (inv) lobby.send({ type: 'broadcast', event: 'reply', payload: { to: inv.from, from: me.game_name, room: inv.room, ok: false } });
+    show('menu');
+  };
+
+  // ---------- online: a match ----------
+  // The challenger (host) runs the game; the other player (guest) sends button presses and draws what the host sends.
+  let room = null, started = false, gotState = false, remoteInput = {}, lastSent = '', lastSentAt = 0, lastStateAt = 0, tick = 0, connectTimer = null;
+  async function startOnline(role, roomId, opp) {
+    mode = role; mySide = role === 'host' ? 0 : 1;
+    started = false; gotState = false; remoteInput = {}; tick = 0;
+    const oppSpr = await loadChar(opp.char, opp.sprite);
+    const mine = { name: me.game_name, spr: mySprite }, theirs = { name: opp.name, spr: oppSpr };
+    sides = role === 'host' ? [mine, theirs] : [theirs, mine];
+    game = newGame();
+    $('waitText').textContent = 'Connecting to the match...'; show('wait');
+    room = sb.channel('volley-room-' + roomId, { config: { presence: { key: role }, broadcast: { self: false } } });
+    room
+      .on('presence', { event: 'sync' }, () => {
+        const n = Object.keys(room.presenceState()).length;
+        if (n >= 2 && !started) { started = true; clearTimeout(connectTimer); lastStateAt = performance.now(); enterMatch(); }
+      })
+      .on('presence', { event: 'leave' }, () => { if (started && game && game.phase !== 'over') opponentLeft(); })
+      .on('broadcast', { event: 'input' }, ({ payload }) => { if (mode === 'host') remoteInput = payload; })
+      .on('broadcast', { event: 'state' }, ({ payload }) => { if (mode === 'guest') applyState(payload); })
+      .on('broadcast', { event: 'bye' }, () => { if (game && game.phase !== 'over') opponentLeft(); })
+      .subscribe(st => { if (st === 'SUBSCRIBED') room.track({ name: me.game_name }); });
+    connectTimer = setTimeout(() => { if (!started) { leaveRoom(true); mode = 'menu'; show('menu'); $('lobbyHint').textContent = 'Could not connect to the match. Try again.'; } }, 15000);
+  }
+  function leaveRoom(sayBye) {
+    clearTimeout(connectTimer);
+    if (!room) return;
+    const r = room; room = null;
+    if (sayBye) r.send({ type: 'broadcast', event: 'bye', payload: {} }).catch(() => {});
+    setTimeout(() => sb.removeChannel(r), 300);
+  }
+  function opponentLeft() {
+    leaveRoom(false);
+    if (mode !== 'host' && mode !== 'guest') return;
+    $('resultText').textContent = 'Your opponent left the match.';
+    $('againBtn').hidden = true;
+    game.phase = 'over'; show('result');
+  }
+  const r1 = v => Math.round(v * 10) / 10;
+  function packState(g) {
+    return { b: [r1(g.ball.x), r1(g.ball.y), r1(g.ball.vx), r1(g.ball.vy)], p: g.p.map(p => [r1(p.x), r1(p.y), r1(p.vx), r1(p.vy), p.smashT]),
+             s: g.score, ph: g.phase, t: g.timer, w: g.winner, f: g.flash };
+  }
+  function applyState(s) {
+    gotState = true; lastStateAt = performance.now();
+    const b = game.ball;
+    b.ox += b.x - s.b[0]; b.oy += b.y - s.b[1];          // keep drawing smooth while correcting
+    [b.x, b.y, b.vx, b.vy] = s.b;
+    s.p.forEach((a, i) => { const p = game.p[i]; p.ox += p.x - a[0]; p.oy += p.y - a[1]; [p.x, p.y, p.vx, p.vy, p.smashT] = a; });
+    game.score = s.s; game.phase = s.ph; game.timer = s.t; game.winner = s.w; game.flash = Math.max(game.flash, s.f);
+  }
+  function guestPredict(g) {                              // keep things moving between host updates
+    if (g.flash > 0) g.flash--;
+    if (g.phase === 'play') moveBallFree(g.ball);
+    if (g.phase === 'point' || g.phase === 'serve') g.timer--;
+    for (const p of g.p) {
+      p.x += p.vx; p.vy += G_PLAYER; p.y += p.vy;
+      if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; }
+      if (p.vx) p.anim += 0.18;
+      if (p.smashT > 0) p.smashT--;
+    }
+  }
+  function decayOffsets(g) {
+    for (const o of [g.ball, ...g.p]) { o.ox *= 0.7; o.oy *= 0.7; if (Math.abs(o.ox) < 0.1) o.ox = 0; if (Math.abs(o.oy) < 0.1) o.oy = 0; }
+  }
+
+  addEventListener('beforeunload', () => { if (room) room.send({ type: 'broadcast', event: 'bye', payload: {} }); });
+
+  // ---------- main loop ----------
+  let acc = 0, last = performance.now();
+  function frame(now) {
+    acc += Math.min(250, now - last); last = now;
+    while (acc >= STEP) {
+      acc -= STEP;
+      if (mode === 'ai' && game) {
+        stepGame(game, [localInput(), aiInput(game, 1, LEVELS[level])]);
+      } else if (mode === 'host' && game && started) {
+        stepGame(game, [localInput(), remoteInput]);
+        if (++tick % 3 === 0 && room) room.send({ type: 'broadcast', event: 'state', payload: packState(game) });
+      } else if (mode === 'guest' && game && started) {
+        guestPredict(game); decayOffsets(game);
+        const inp = localInput(), key = JSON.stringify(inp), t = performance.now();
+        if (room && (key !== lastSent || t - lastSentAt > 150)) {
+          room.send({ type: 'broadcast', event: 'input', payload: inp }); lastSent = key; lastSentAt = t;
+        }
+        if (gotState && t - lastStateAt > 6000 && game.phase !== 'over') opponentLeft();
+      }
+    }
+    render();
+    finishCheck();
+    requestAnimationFrame(frame);
+  }
+  setupLobby();
+  requestAnimationFrame(frame);
+})();

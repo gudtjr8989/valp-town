@@ -1,0 +1,34 @@
+// VALP Town texts - edit freely (keep the quotes and commas).
+window.TOWN_TEXT = {
+  announcements: [
+    'Welcome to VALP Town! Walk around, find your home, and say hi.',
+    'Live mode (seeing each other in real time) is coming next.',
+    'NEW: Zombie Volley at the Stadium! Beat the zombie or challenge a member live.'
+  ],
+  rules: [
+    'Be respectful to every member.',
+    'Show up for alliance events when you can.',
+    'Help new members get started.'
+  ],
+  // What each place says when you interact with it. Missing ones say "Coming soon".
+  spots: {
+    alliance_hall:    { title: 'Alliance Hall', body: 'Leader announcements and alliance rules.' },
+    valp_tower:       { title: 'VALP Tower', body: 'The heart of the town. The VALP flag flies on top.' },
+    city_hall_plaza:  { title: 'City Hall Plaza', body: 'Everyone arrives here when they enter the town.' },
+    stadium:          { title: 'Stadium', body: 'Zombie Volley is open! Play against the zombie, or challenge a member online. Relay races are coming later.' },
+    rally_plaza:      { title: 'Rally Plaza', body: 'Teams line up here before alliance events.' },
+    squads:           { title: 'Squads 1 - 4', body: 'Squad teams for relay races. Joining a squad is coming soon.' },
+    armory:           { title: 'Armory', body: 'The wardrobe: changing outfits is coming soon.' },
+    black_market:     { title: 'Black Market', body: 'A trading board for members. Coming soon.' },
+    tavern:           { title: 'Tavern', body: 'Grab a seat and chat with other members. Chat is coming with live mode.' },
+    library:          { title: 'Library', body: 'Alliance guides for new members. Coming soon.' },
+    military_center:  { title: 'Military Center', body: 'The war room: event schedule and rally times. Coming soon.' },
+    training_ground:  { title: 'Training Ground', body: 'Practice track for the relay race. Coming soon.' },
+    special_mission:  { title: 'Special Mission Outpost', body: 'Daily and weekly challenges. Coming soon.' },
+    helipad:          { title: 'Helipad', body: 'Fast travel around town. Coming soon.' },
+    fishing_spot:     { title: 'Fishing Spot', body: 'Cast a line into the lake. Fishing mini-game coming soon.' },
+    city_gate:        { title: 'City Gate', body: 'The gate is sealed. Zombies are wandering just outside the walls. Stay inside!' },
+    fountain:         { title: 'Fountain', body: 'A peaceful fountain. Nice spot for a photo.' },
+    coliseum:         { title: 'Coliseum', body: 'An old arena. Who knows what will happen here...' }
+  }
+};

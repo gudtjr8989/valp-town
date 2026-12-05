@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VALP Town - Leader Page</title>
+<link rel="stylesheet" href="css/valp.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="brand">
+    <img class="sprite" src="images/character/blue_rabbit_pixel.png" width="56" height="56" alt="">
+    <div>
+      <h1>LEADER PAGE</h1>
+      <p>Logged in as <b id="meName">...</b> · <a href="login.html">My profile</a></p>
+    </div>
+  </header>
+
+  <!-- Shown when not logged in as leader -->
+  <section id="gate" class="box" hidden>
+    <h2>Leaders only</h2>
+    <p>Please <a href="login.html">log in</a> with the leader account first.</p>
+  </section>
+
+  <div id="app" hidden>
+    <!-- Add member -->
+    <section class="box">
+      <h2>Add a member</h2>
+      <form id="addForm">
+        <div class="row2">
+          <div>
+            <label for="addName">In-game name</label>
+            <input id="addName" maxlength="24" required>
+          </div>
+          <div>
+            <label for="addChar">Character</label>
+            <select id="addChar"></select>
+          </div>
+        </div>
+        <label for="addBio">Short bio (optional, the member can change it later)</label>
+        <textarea id="addBio" maxlength="200"></textarea>
+        <div class="btns"><button class="btn green" type="submit">Add member + create passcode</button></div>
+        <p id="addMsg" class="msg"></p>
+      </form>
+    </section>
+
+    <!-- Member list -->
+    <section class="box">
+      <h2>Members <span id="count" class="hint"></span></h2>
+      <table class="table">
+        <thead><tr><th></th><th>Name</th><th>Status</th><th class="hide-sm">Bio</th><th></th></tr></thead>
+        <tbody id="memberRows"></tbody>
+      </table>
+      <p id="listMsg" class="msg"></p>
+    </section>
+
+    <!-- Characters -->
+    <section class="box">
+      <h2>Characters</h2>
+      <div class="grid" id="charGrid"></div>
+      <h2 style="margin-top:22px">Add a character</h2>
+      <p class="hint">First put the 32×32 sprite file in <b>images/character/</b>, then add it here.</p>
+      <form id="charForm">
+        <div class="row2">
+          <div>
+            <label for="chName">Character name</label>
+            <input id="chName" maxlength="30" required>
+          </div>
+          <div>
+            <label for="chId">Character id (letters, numbers, _ )</label>
+            <input id="chId" maxlength="30" pattern="[a-z0-9_]+" required>
+          </div>
+        </div>
+        <label for="chSprite">Sprite file</label>
+        <input id="chSprite" required>
+        <div class="btns"><button class="btn green" type="submit">Save character</button></div>
+        <p id="charMsg" class="msg"></p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/valp.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const { esc, sprite, rpc, sb } = VALP;
+let me = null, chars = [], members = [];
+
+function setMsg(el, text, kind = 'err') { el.textContent = text || ''; el.className = 'msg ' + kind; }
+const charById = id => chars.find(c => c.id === id);
+
+// ---------- start ----------
+async function init() {
+  try { me = await VALP.getProfile(); } catch { me = null; }
+  if (!me || me.role !== 'leader') { $('gate').hidden = false; return; }
+  $('app').hidden = false;
+  $('meName').textContent = me.game_name;
+  await reload();
+}
+
+async function reload() {
+  try {
+    const { data, error } = await sb.from('characters').select('id, display_name, sprite_url, is_guest').order('created_at');
+    if (error) throw new Error(error.message);
+    chars = data || [];
+    members = await rpc('admin_list_members');
+    renderMembers(); renderChars(); fillCharSelect($('addChar'), null, '');
+    setMsg($('listMsg'), '');
+  } catch (err) { setMsg($('listMsg'), err.message); }
+}
+
+// Character dropdown: characters already used by someone else are greyed out
+function fillCharSelect(select, memberId, current) {
+  const usedBy = new Map(members.filter(m => m.character_id).map(m => [m.character_id, m]));
+  select.innerHTML = '<option value="">- no character yet -</option>' + chars.filter(c => !c.is_guest).map(c => {
+    const owner = usedBy.get(c.id);
+    const taken = owner && owner.id !== memberId;
+    return `<option value="${esc(c.id)}" ${taken ? 'disabled' : ''} ${c.id === current ? 'selected' : ''}>
+      ${esc(c.display_name)}${taken ? ' (used by ' + esc(owner.game_name) + ')' : ''}</option>`;
+  }).join('');
+}
+
+// ---------- members ----------
+function statusTag(m) {
+  if (m.verified) return '<span class="tag green">Signed up</span>';
+  if (m.has_passcode) return '<span class="tag gold">Waiting for sign-up</span>';
+  return '<span class="tag red">No passcode</span>';
+}
+function renderMembers() {
+  $('count').textContent = `(${members.length})`;
+  $('memberRows').innerHTML = members.map(m => {
+    const c = charById(m.character_id);
+    const isMe = m.id === me.id;
+    return `<tr>
+      <td>${sprite(c && c.sprite_url, 48, m.game_name)}</td>
+      <td><b>${esc(m.game_name)}</b>${m.role === 'leader' ? ' <span class="tag gold">Leader</span>' : ''}
+          <br><small class="hint">${c ? esc(c.display_name) : 'no character'}</small></td>
+      <td>${statusTag(m)}</td>
+      <td class="bio hide-sm">${esc(m.bio)}</td>
+      <td><div class="actions">
+        <button class="btn small ghost" data-act="edit" data-id="${m.id}">Edit</button>
+        ${isMe ? '' : `<button class="btn small" data-act="reset" data-id="${m.id}">New passcode</button>
+                      <button class="btn small red" data-act="remove" data-id="${m.id}">Remove</button>`}
+      </div></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="hint">No members yet.</td></tr>';
+}
+
+$('memberRows').onclick = e => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const m = members.find(x => x.id === b.dataset.id);
+  if (b.dataset.act === 'edit') openEdit(m);
+  if (b.dataset.act === 'reset') resetPasscode(m);
+  if (b.dataset.act === 'remove') removeMember(m);
+};
+
+$('addForm').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('addName').value.trim();
+  try {
+    const code = await rpc('admin_add_member', { p_name: name, p_character_id: $('addChar').value, p_bio: $('addBio').value });
+    $('addForm').reset(); setMsg($('addMsg'), '');
+    await reload();
+    showPasscode(name, code, false);
+  } catch (err) { setMsg($('addMsg'), err.message); }
+};
+
+async function resetPasscode(m) {
+  const warn = m.verified
+    ? `Give ${m.game_name} a new passcode?\n\nTheir current login will stop working and they must sign up again with the new passcode.`
+    : `Make a new passcode for ${m.game_name}? The old passcode stops working.`;
+  if (!confirm(warn)) return;
+  try { const code = await rpc('admin_reset_passcode', { p_id: m.id }); await reload(); showPasscode(m.game_name, code, true); }
+  catch (err) { setMsg($('listMsg'), err.message); }
+}
+
+async function removeMember(m) {
+  if (!confirm(`Remove ${m.game_name} from VALP Town?\n\nTheir account and house will be deleted. This cannot be undone.`)) return;
+  try { await rpc('admin_remove_member', { p_id: m.id }); await reload(); setMsg($('listMsg'), `${m.game_name} was removed.`, 'ok'); }
+  catch (err) { setMsg($('listMsg'), err.message); }
+}
+
+// ---------- dialogs ----------
+const dlg = $('dlg');
+function showPasscode(name, code, isReset) {
+  const lines = [
+    'VALP Town sign-up',
+    `Name: ${name}`,
+    `Passcode: ${code}`,
+    VALP.cfg.siteUrl ? `Link: ${VALP.cfg.siteUrl}` : null,
+    'Open VALP Town > Sign up > enter your name, this passcode, and make your own password.',
+    'The passcode works only once.'
+  ].filter(Boolean).join('\n');
+  dlg.innerHTML = `
+    <h2>${isReset ? 'New passcode' : 'Member added'}: ${esc(name)}</h2>
+    <p class="hint">This passcode is shown <b>only now</b>. Copy it and send it to ${esc(name)} privately (e.g. in-game mail).</p>
+    <div class="passcode">${esc(code)}</div>
+    <label for="dlgMsgText">Message to send</label>
+    <textarea id="dlgMsgText" readonly rows="6">${esc(lines)}</textarea>
+    <div class="btns">
+      <button class="btn gold" id="dlgCopy" type="button">Copy message</button>
+      <button class="btn ghost" id="dlgClose" type="button">Done</button>
+    </div>`;
+  $('dlgCopy').onclick = async () => {
+    const t = $('dlgMsgText');
+    try { await navigator.clipboard.writeText(t.value); }
+    catch { t.select(); document.execCommand('copy'); }
+    $('dlgCopy').textContent = 'Copied!';
+  };
+  $('dlgClose').onclick = () => dlg.close();
+  dlg.showModal();
+}
+
+function openEdit(m) {
+  dlg.innerHTML = `
+    <h2>Edit ${esc(m.game_name)}</h2>
+    <form id="editForm">
+      <label for="edName">In-game name</label>
+      <input id="edName" maxlength="24" required value="${esc(m.game_name)}">
+      <label for="edChar">Character</label>
+      <select id="edChar"></select>
+      <label for="edBio">Short bio</label>
+      <textarea id="edBio" maxlength="200">${esc(m.bio)}</textarea>
+      <p id="edMsg" class="msg"></p>
+      <div class="btns">
+        <button class="btn ghost" type="button" id="edCancel">Cancel</button>
+        <button class="btn green" type="submit">Save</button>
+      </div>
+    </form>`;
+  fillCharSelect($('edChar'), m.id, m.character_id || '');
+  $('edCancel').onclick = () => dlg.close();
+  $('editForm').onsubmit = async e => {
+    e.preventDefault();
+    try {
+      await rpc('admin_update_member', { p_id: m.id, p_name: $('edName').value.trim(), p_character_id: $('edChar').value, p_bio: $('edBio').value });
+      dlg.close(); await reload();
+      if (m.id === me.id) { me = await VALP.getProfile(); $('meName').textContent = me.game_name; }
+    } catch (err) { setMsg($('edMsg'), err.message); }
+  };
+  dlg.showModal();
+}
+
+// ---------- characters ----------
+function renderChars() {
+  const usedBy = new Map(members.filter(m => m.character_id).map(m => [m.character_id, m.game_name]));
+  $('charGrid').innerHTML = chars.map(c => `
+    <div class="card">
+      <div class="stage">${sprite(c.sprite_url, 96, c.display_name)}</div>
+      <b>${esc(c.display_name)}</b>
+      <small>${c.is_guest ? 'Guest character' : usedBy.has(c.id) ? 'Used by ' + esc(usedBy.get(c.id)) : 'Not assigned yet'}</small>
+    </div>`).join('');
+}
+
+$('chName').oninput = () => {
+  const id = $('chName').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  $('chId').value = id;
+  $('chSprite').value = id ? `images/character/${id}_pixel.png` : '';
+};
+$('charForm').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await rpc('admin_save_character', { p_id: $('chId').value.trim(), p_display_name: $('chName').value.trim(), p_sprite_url: $('chSprite').value.trim(), p_is_guest: false });
+    $('charForm').reset(); await reload(); setMsg($('charMsg'), 'Character saved.', 'ok');
+  } catch (err) { setMsg($('charMsg'), err.message); }
+};
+
+init();
+</script>
+</body>
+</html>

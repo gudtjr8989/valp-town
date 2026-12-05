@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town</title>
+<link rel="stylesheet" href="css/valp.css">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  body::before { display: none; }
+  #game { display: block; width: 100vw; height: 100vh; background: #1b1f2a; }
+  #hud { position: fixed; top: 10px; left: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; z-index: 5; max-width: calc(100vw - 200px); }
+  #hud .who { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 5px 10px; }
+  #hud .who b { color: var(--gold); }
+  #hud .btn { padding: 4px 10px; font-size: 13px; text-decoration: none; }
+  #act { position: fixed; right: 18px; bottom: 22px; z-index: 6; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; }
+  #act img { width: 96px; height: 96px; image-rendering: pixelated; display: block; margin: 0 auto; }
+  #act span { display: block; margin-top: 2px; background: rgba(20, 24, 36, .88); border: 2px solid var(--line); color: var(--gold); padding: 2px 8px; font-size: 13px; white-space: nowrap; }
+  #runBtn { position: fixed; right: 128px; bottom: 44px; z-index: 6; width: 72px; height: 72px; border-radius: 50%;
+            font: inherit; font-size: 16px; font-weight: bold; color: #1d2340; background: var(--gold);
+            border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: none; }
+  #runBtn small { display: block; font-size: 10px; font-weight: normal; }
+  #runBtn.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); background: #ff9f43; }
+  #hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 6px 12px; font-size: 13px; z-index: 5; transition: opacity 1s; white-space: nowrap; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: var(--bg); z-index: 20; color: var(--gold); }
+  #loading img { width: 96px; image-rendering: pixelated; animation: bob .6s infinite alternate; }
+  @keyframes bob { to { transform: translateY(-6px); } }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .7); z-index: 10; }
+  .overlay .box { width: min(520px, 92vw); max-height: 86vh; overflow: auto; margin: 0; }
+  .overlay ul { padding-left: 20px; line-height: 1.6; }
+  .home { display: flex; gap: 14px; align-items: center; }
+  .home .stage { background: radial-gradient(circle at 50% 70%, #6aa956, #4f8540); border: 4px solid var(--line); padding: 6px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="loading"><img src="images/character/fruckee_pixel.png" alt=""><div>Entering VALP Town...</div></div>
+
+<div id="hud" hidden>
+  <div class="who"><b>VALP</b> Town · <span id="meName"></span></div>
+  <a class="btn ghost" href="login.html">Profile</a>
+  <a class="btn ghost" id="leaderBtn" href="leader.html" hidden>Leader</a>
+  <button class="btn red" id="logoutBtn" type="button">Log out</button>
+</div>
+
+<div id="hint" hidden></div>
+
+<button id="runBtn" type="button">RUN<small>Shift</small></button>
+
+<button id="act" type="button" hidden>
+  <img id="actImg" src="images/ui/interact_button.png" alt="Interact">
+  <span id="actLabel"></span>
+</button>
+
+<div id="panel" class="overlay" hidden>
+  <div class="box">
+    <div class="btns" style="margin:0;float:right"><button class="btn small ghost" id="panelClose" type="button">Close</button></div>
+    <h2 id="panelTitle"></h2>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/valp.js"></script>
+<script src="js/town_data.js"></script>
+<script src="js/town_text.js"></script>
+<script src="js/town.js"></script>
+</body>
+</html>

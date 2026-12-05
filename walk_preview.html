@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VALP Town - walking preview</title>
+<link rel="stylesheet" href="css/valp.css">
+<style>
+  canvas { image-rendering: pixelated; display: block; }
+  .chars { display: flex; gap: 14px; flex-wrap: wrap; }
+  .chars .box { flex: 1; min-width: 300px; text-align: center; }
+  .dirs { display: flex; justify-content: center; gap: 6px; }
+  .dirs div { color: var(--muted); font-size: 12px; }
+  #field { background: #5f9a4c; border: 4px solid var(--line); margin: 0 auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand"><div><h1>WALKING PREVIEW</h1><p>Blue Rabbit · hohoia · Fruckee</p></div></header>
+
+  <div class="chars" id="chars"></div>
+
+  <section class="box">
+    <h2>Try walking</h2>
+    <p class="hint">Pick a character, then use the <b>arrow keys</b> or <b>WASD</b> (on a phone, tap where to walk).</p>
+    <div class="btns" style="justify-content:flex-start" id="pick"></div>
+    <canvas id="field" width="480" height="240"></canvas>
+  </section>
+</main>
+<script>
+// Sprite sheets: 3 columns (stand, step 1, step 2) x 4 rows (down, left, right, up), 32x32 each
+const CHARS = [
+  { id: 'blue_rabbit', name: 'Blue Rabbit' },
+  { id: 'hohoia', name: 'hohoia' },
+  { id: 'fruckee', name: 'Fruckee' }
+];
+const DIRS = ['down', 'left', 'right', 'up'];
+const CYCLE = [1, 0, 2, 0];          // walking frame order
+const F = 32;
+
+CHARS.forEach(c => { c.img = new Image(); c.img.src = `images/character/${c.id}_walk.png`; });
+
+// --- top: every direction walking in place ---
+const wrap = document.getElementById('chars');
+CHARS.forEach(c => {
+  const box = document.createElement('div');
+  box.className = 'box';
+  box.innerHTML = `<h2>${c.name}</h2>`;
+  const cv = document.createElement('canvas');
+  cv.width = 4 * F; cv.height = F; cv.style.width = (4 * F * 2) + 'px'; cv.style.height = (F * 2) + 'px'; cv.style.margin = '0 auto';
+  const labels = document.createElement('div');
+  labels.className = 'dirs';
+  labels.innerHTML = DIRS.map(d => `<div style="width:64px">${d}</div>`).join('');
+  box.append(cv, labels);
+  wrap.append(box);
+  c.cv = cv;
+});
+
+// --- bottom: walk around a little field ---
+const field = document.getElementById('field');
+const fx = field.getContext('2d');
+const SCALE = 3;
+let active = CHARS[2];
+const me = { x: 240, y: 140, dir: 0, moving: false };
+const pick = document.getElementById('pick');
+CHARS.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'btn small ghost'; b.textContent = c.name;
+  b.onclick = () => { active = c; [...pick.children].forEach(x => x.classList.remove('gold')); b.classList.add('gold'); };
+  if (c === active) b.classList.add('gold');
+  pick.append(b);
+});
+
+const keys = {};
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+let target = null;
+field.addEventListener('pointerdown', e => {
+  const r = field.getBoundingClientRect();
+  target = { x: (e.clientX - r.left) * field.width / r.width, y: (e.clientY - r.top) * field.height / r.height };
+});
+
+let last = performance.now(), t = 0;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+  const frame = CYCLE[Math.floor(t * 6.5) % 4];
+
+  // walking in place, all directions
+  CHARS.forEach(c => {
+    const g = c.cv.getContext('2d');
+    g.clearRect(0, 0, c.cv.width, c.cv.height);
+    if (c.img.complete) DIRS.forEach((d, i) => g.drawImage(c.img, frame * F, i * F, F, F, i * F, 0, F, F));
+  });
+
+  // field movement
+  let dx = 0, dy = 0;
+  if (keys['arrowleft'] || keys['a']) dx--; if (keys['arrowright'] || keys['d']) dx++;
+  if (keys['arrowup'] || keys['w']) dy--; if (keys['arrowdown'] || keys['s']) dy++;
+  if (dx || dy) target = null;
+  if (target) { dx = target.x - me.x; dy = target.y - me.y; if (Math.hypot(dx, dy) < 3) { target = null; dx = dy = 0; } }
+  const len = Math.hypot(dx, dy);
+  me.moving = len > 0;
+  if (me.moving) {
+    me.x += dx / len * 90 * dt; me.y += dy / len * 90 * dt;
+    me.x = Math.max(16 * SCALE / 2, Math.min(field.width - 16 * SCALE / 2, me.x));
+    me.y = Math.max(32 * SCALE, Math.min(field.height - 4, me.y));
+    me.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+  }
+  fx.imageSmoothingEnabled = false;
+  fx.fillStyle = '#5f9a4c'; fx.fillRect(0, 0, field.width, field.height);
+  fx.fillStyle = '#6aa956';
+  for (let i = 0; i < 60; i++) fx.fillRect((i * 97) % field.width, (i * 53) % field.height, 3, 3);
+  fx.fillStyle = 'rgba(0,0,0,.25)';
+  fx.beginPath(); fx.ellipse(me.x, me.y - 2, 30, 7, 0, 0, Math.PI * 2); fx.fill();
+  if (active.img.complete) {
+    const fr = me.moving ? frame : 0;
+    fx.drawImage(active.img, fr * F, me.dir * F, F, F, me.x - F * SCALE / 2, me.y - F * SCALE, F * SCALE, F * SCALE);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
