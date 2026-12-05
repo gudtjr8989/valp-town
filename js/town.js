@@ -40,7 +40,8 @@
   // Special homes, by character id. The image is drawn over the normal house on that member's lot.
   //   img: drawn at (lot x + dx, lot y + dy) in world pixels;  label: shown instead of "<name>'s home"
   const HOME_STYLES = {
-    blue_rabbit: { label: "Blue Rabbit's Rabbit Hole", img: 'images/town/home_rabbit_hole.png', dx: 0, dy: -18, lives: 'lives in a rabbit hole' }
+    blue_rabbit: { label: "Blue Rabbit's Rabbit Hole", img: 'images/town/home_rabbit_hole.png', dx: 0, dy: -18, lives: 'lives in a rabbit hole' },
+    hohoia: { label: "Hohoia's Lotte Tower", img: 'images/town/home_lotte_tower.png', dx: 0, dy: -88, labelDy: 40, lives: 'lives in Lotte Tower' }
   };
   const homes = D.homes.map((h, i) => ({ ...h, idx: i, owner: residents[i] || null }));
   for (const h of homes) {
@@ -335,10 +336,11 @@
     ctx.imageSmoothingEnabled = false;
     ctx.setTransform(k, 0, 0, k, -camX * k, -camY * k);
     if (mapImg) ctx.drawImage(mapImg, 0, 0);
-    for (const h of homes) if (h.styleImg) ctx.drawImage(h.styleImg, h.x * T + h.style.dx, h.y * T + h.style.dy);
 
     const frame = CYCLE[Math.floor(p.anim) % 4];
     const list = [];
+    // special homes are sorted with the characters, so a tall one (Lotte Tower) hides people walking behind it
+    for (const h of homes) if (h.styleImg) list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx, h.y * T + h.style.dy), building: true });
     for (const h of homes) {
       if (!h.owner || isMe(h.owner.game_name)) continue;
       const o = others.get(h.owner.game_name.toLowerCase());
@@ -360,7 +362,8 @@
     const toS = (wx, wy) => [(wx - camX) * zoom, (wy - camY) * zoom];
     for (const h of homes) {                       // home name signs
       if (!h.owner) continue;
-      const [sx, sy] = toS((h.x + 1.5) * T, h.y * T - 2 + (h.style ? Math.min(0, h.style.dy) : 0));
+      const ly = h.style ? (h.style.labelDy != null ? h.style.labelDy : Math.min(0, h.style.dy)) : 0;   // where the name sign goes
+      const [sx, sy] = toS((h.x + 1.5) * T, h.y * T - 2 + ly);
       if (sx < -80 || sy < -40 || sx > innerWidth + 80 || sy > innerHeight + 40) continue;
       tag(sx, sy, h.style && h.style.label ? h.style.label : h.owner.game_name, isMe(h.owner.game_name) ? '#ffd166' : '#b4ef8e');
     }
