@@ -63,12 +63,14 @@
 
   // ---------- input ----------
   const keys = {};
-  let paused = false;
+  let paused = false, chatOpen = false;
   addEventListener('keydown', e => {
+    if (chatOpen) return;                                   // typing a message: the chat box handles keys
     if (paused) { if (e.key === 'Escape' || e.key === 'Enter') closePanel(); return; }
+    if (e.key === 'Enter') { e.preventDefault(); openChat(); return; }
     keys[e.key.toLowerCase()] = true;
     if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
-    if ((e.key === 'e' || e.key === 'E' || e.key === ' ' || e.key === 'Enter') && nearest) interact(nearest);
+    if ((e.key === 'e' || e.key === 'E' || e.key === ' ') && nearest) interact(nearest);
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -99,8 +101,90 @@
   runBtn.addEventListener('pointercancel', () => setRun(false));
   runBtn.addEventListener('contextmenu', e => e.preventDefault());
 
+  // ---------- chat: messages pop up above the character (not saved) ----------
+  const chatBar = $('chatBar'), chatInput = $('chatInput');
+  const bubbles = {};                                       // lower-case name -> { text, until }
+  let lastChatAt = 0;
+  function say(name, text) {
+    bubbles[name.toLowerCase()] = { text, until: t + Math.min(10, 4 + text.length * 0.08) };
+  }
+  function openChat() {
+    chatOpen = true; for (const k in keys) keys[k] = false;
+    chatBar.hidden = false; chatInput.focus();
+  }
+  function closeChat() { chatOpen = false; chatInput.value = ''; chatInput.blur(); chatBar.hidden = true; }
+  chatBar.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = chatInput.value.replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (text && t - lastChatAt > 0.8) {
+      lastChatAt = t;
+      say(me.game_name, text);
+      if (live) live.send({ type: 'broadcast', event: 'chat', payload: { n: me.game_name, t: text } });
+    }
+    closeChat();
+  });
+  chatInput.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
+  chatInput.addEventListener('blur', () => { if (chatOpen) setTimeout(() => { if (document.activeElement !== chatInput) closeChat(); }, 150); });
+  $('chatBtn').addEventListener('click', () => { if (!paused) (chatOpen ? closeChat() : openChat()); });
+
+  // ---------- live: see members who are in town right now ----------
+  const others = new Map();                                 // lower-case name -> player we can see
+  let live = null, liveReady = false, lastPosAt = 0, lastPosKey = '';
+  function setupLive() {
+    live = sb.channel('town-live', { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
+    live
+      .on('presence', { event: 'sync' }, () => {
+        const present = new Set();
+        for (const arr of Object.values(live.presenceState())) {
+          const m = arr && arr[0];
+          if (!m || !m.name || isMe(m.name)) continue;
+          const k = m.name.toLowerCase(); present.add(k);
+          if (!others.has(k)) {
+            const o = { name: m.name, x: 0, y: 0, tx: 0, ty: 0, dir: DIR.down, moving: false, running: false, anim: 0, spr: null, known: false };
+            others.set(k, o);
+            getSprite(m.char, m.sprite).then(s => { o.spr = s; });
+          }
+        }
+        for (const k of [...others.keys()]) if (!present.has(k)) others.delete(k);
+      })
+      .on('presence', { event: 'join' }, () => sendPos(true))   // let newcomers see me right away
+      .on('broadcast', { event: 'pos' }, ({ payload: m }) => {
+        const o = m && m.n && others.get(String(m.n).toLowerCase());
+        if (!o) return;
+        o.tx = +m.x || 0; o.ty = +m.y || 0; o.dir = (+m.d || 0) & 3; o.moving = !!m.m; o.running = !!m.r;
+        if (!o.known) { o.x = o.tx; o.y = o.ty; o.known = true; }
+      })
+      .on('broadcast', { event: 'chat' }, ({ payload: m }) => {
+        if (m && m.n && typeof m.t === 'string' && others.has(String(m.n).toLowerCase())) say(String(m.n), m.t.slice(0, 80));
+      })
+      .subscribe(async st => {
+        if (st !== 'SUBSCRIBED') return;
+        liveReady = true;
+        await live.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url });
+        sendPos(true);
+      });
+  }
+  function sendPos(force) {
+    if (!liveReady) return;
+    const now = performance.now();
+    const key = `${Math.round(p.x)},${Math.round(p.y)},${p.dir},${p.moving ? 1 : 0}`;
+    if (!force && (now - lastPosAt < 100 || (key === lastPosKey && now - lastPosAt < 3000))) return;
+    lastPosAt = now; lastPosKey = key;
+    live.send({ type: 'broadcast', event: 'pos', payload: { n: me.game_name, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, m: p.moving ? 1 : 0, r: p.running ? 1 : 0 } });
+  }
+  function updateOthers(dt) {
+    for (const o of others.values()) {
+      if (!o.known) continue;
+      const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
+      if (d > 300) { o.x = o.tx; o.y = o.ty; }
+      else { const f = Math.min(1, dt * 10); o.x += dx * f; o.y += dy * f; }
+      if (o.moving || d > 2) o.anim += dt * (o.running ? 14 : 9);
+    }
+  }
+
   // ---------- panels ----------
   function openPanel(title, html) {
+    if (chatOpen) closeChat();
     $('panelTitle').textContent = title; $('panelBody').innerHTML = html;
     $('panel').hidden = false; paused = true; for (const k in keys) keys[k] = false; joy.on = false;
   }
@@ -165,6 +249,36 @@
     ctx.fillText(text, Math.round(sx), Math.round(sy + 1));
   }
 
+  // speech bubble; (sx, bottom) = the point of its tail, in screen pixels
+  function wrapText(text, maxW) {
+    const lines = []; let line = '';
+    for (const word of text.split(' ')) {
+      const tryLine = line ? line + ' ' + word : word;
+      if (ctx.measureText(tryLine).width <= maxW) { line = tryLine; continue; }
+      if (line) lines.push(line);
+      line = '';
+      for (const ch of word) {                       // very long word: break it by characters
+        if (ctx.measureText(line + ch).width > maxW) { lines.push(line); line = ch; } else line += ch;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  function bubble(sx, bottom, text) {
+    ctx.font = '12px Galmuri11, Trebuchet MS, sans-serif';
+    const lines = wrapText(text, 170);
+    const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 14, lh = 15, h = lines.length * lh + 8;
+    const x = Math.round(sx - w / 2), y = Math.round(bottom - 6 - h);
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h);
+    ctx.lineTo(sx + 5, y + h); ctx.lineTo(sx, y + h + 6); ctx.lineTo(sx - 5, y + h);
+    ctx.lineTo(x, y + h); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1d2340'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    lines.forEach((l, i) => ctx.fillText(l, Math.round(sx), y + 4 + lh / 2 + i * lh + 1));
+  }
+
   // where offline members rest
   const restPos = h => h.pond ? { x: (h.x + 1.5) * T, y: (h.y + 2.3) * T } : { x: (h.x + 1.5) * T, y: (h.y + 3.4) * T };
 
@@ -215,8 +329,15 @@
     const list = [];
     for (const h of homes) {
       if (!h.owner || isMe(h.owner.game_name)) continue;
+      const o = others.get(h.owner.game_name.toLowerCase());
+      if (o && o.known) continue;                    // they're walking around town right now
       const r = restPos(h);
       list.push({ y: r.y, x: r.x, draw: () => drawChar(h.sprite, r.x, r.y, DIR.down, 0), name: h.owner.game_name, resting: true });
+    }
+    for (const o of others.values()) {
+      if (!o.known) continue;
+      const f = CYCLE[Math.floor(o.anim) % 4];
+      list.push({ y: o.y, x: o.x, draw: () => drawChar(o.spr, o.x, o.y, o.dir, o.moving ? f : 0), name: o.name, live: true });
     }
     list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y, p.dir, p.moving ? frame : 0), name: me.game_name, me: true });
     list.sort((a, b) => a.y - b.y);
@@ -231,19 +352,23 @@
       if (sx < -80 || sy < -40 || sx > innerWidth + 80 || sy > innerHeight + 40) continue;
       tag(sx, sy, h.owner.game_name, isMe(h.owner.game_name) ? '#ffd166' : '#b4ef8e');
     }
+    // interact hint over the spot (drawn before name tags so speech bubbles stay on top)
+    if (nearest && !isTouch) {
+      const [sx, sy] = toS(nearest.px, nearest.py - 30);
+      tag(sx, sy + Math.sin(t * 5) * 2, '[E] ' + nearest.name, '#ffd166');
+    }
     for (const o of list) {
       const [sx, sy] = toS(o.x, o.y - 34);
-      if (o.me) tag(sx, sy, o.name, '#ffd166');
+      if (o.me || o.live) {
+        tag(sx, sy, o.name, o.me ? '#ffd166' : '#7ad3ff');
+        const b = bubbles[o.name.toLowerCase()];
+        if (b && b.until > t) bubble(sx, sy - 13, b.text);
+      }
       else if (o.resting) {                           // sleepy "z z"
         ctx.font = 'bold 12px Galmuri11, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
         const b = Math.sin(t * 2) * 3;
         ctx.fillText('z', sx + 10, sy + 6 + b); ctx.fillText('z', sx + 17, sy - 2 + b);
       }
-    }
-    // interact hint over the spot
-    if (nearest && !isTouch) {
-      const [sx, sy] = toS(nearest.px, nearest.py - 30);
-      tag(sx, sy + Math.sin(t * 5) * 2, '[E] ' + nearest.name, '#ffd166');
     }
     drawMinimap();
     if (joy.on) {
@@ -262,13 +387,17 @@
     ctx.imageSmoothingEnabled = true; ctx.drawImage(mapImg, mx, my, mw, mh); ctx.imageSmoothingEnabled = false;
     const s = mw / WORLD_W;
     if (myHome) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.strokeRect(mx + myHome.x * T * s, my + myHome.y * T * s, 3 * T * s, 3 * T * s); }
+    ctx.fillStyle = '#7ad3ff';
+    for (const o of others.values()) if (o.known) { ctx.beginPath(); ctx.arc(mx + o.x * s, my + o.y * s, 2.5, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(mx + p.x * s, my + p.y * s, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
 
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    if (!paused) update(dt); else p.moving = false;
+    if (!paused && !chatOpen) update(dt); else p.moving = false;
+    updateOthers(dt);
+    sendPos(false);
     render();
     requestAnimationFrame(loop);
   }
@@ -280,9 +409,11 @@
   $('loading').remove();
   $('hud').hidden = false;
   const hint = $('hint');
-  hint.textContent = isTouch ? 'Drag anywhere to walk · hold RUN to run · tap the hand to interact' : 'Move: WASD / arrows · Run: hold Shift · Interact: E or Space';
+  hint.textContent = isTouch ? 'Drag to walk · hold RUN to run · tap the hand to interact · 💬 to chat' : 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Chat: Enter';
   hint.hidden = false;
   setTimeout(() => { hint.style.opacity = '0'; }, 6000);
   setTimeout(() => { hint.hidden = true; }, 7000);
+  setupLive();
+  addEventListener('beforeunload', () => { if (live) sb.removeChannel(live); });
   requestAnimationFrame(loop);
 })();

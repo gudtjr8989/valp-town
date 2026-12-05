@@ -21,6 +21,11 @@
             border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: none; }
   #runBtn small { display: block; font-size: 10px; font-weight: normal; }
   #runBtn.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); background: #ff9f43; }
+  #chatBtn { position: fixed; left: 16px; bottom: 44px; z-index: 6; width: 60px; height: 60px; border-radius: 50%;
+             font-size: 26px; background: #ffffff; border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: none; }
+  #chatBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+  #chatBar { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 8; width: min(480px, 88vw); margin: 0; }
+  #chatBar input { width: 100%; box-sizing: border-box; margin: 0; font-size: 16px; padding: 10px 12px; border: 3px solid var(--line); }
   #hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 6px 12px; font-size: 13px; z-index: 5; transition: opacity 1s; white-space: nowrap; }
   #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: var(--bg); z-index: 20; color: var(--gold); }
   #loading img { width: 96px; image-rendering: pixelated; animation: bob .6s infinite alternate; }
@@ -45,6 +50,9 @@
 </div>
 
 <div id="hint" hidden></div>
+
+<button id="chatBtn" type="button" title="Chat (Enter)">💬</button>
+<form id="chatBar" hidden><input id="chatInput" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Say something... (Enter to send, Esc to cancel)"></form>
 
 <button id="runBtn" type="button">RUN<small>Shift</small></button>
 
