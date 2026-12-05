@@ -16,7 +16,7 @@
   const G_BALL = 0.26 * BALL_SPEED * BALL_SPEED, MAX_BALL = 15 * BALL_SPEED;
   const G_PLAYER = 0.5, JUMP = -10, PSPEED = 3.4;
   const CEILING = 34;                 // the ball's top limit, so it never leaves the screen
-  const WIN = 15;
+  const WIN = 5;
   const STEP = 1000 / 60;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

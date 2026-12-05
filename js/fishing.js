@@ -165,8 +165,8 @@
   function press() {
     held = true;
     if (st === 'idle') { setState('charge'); power = 0; }
-    else if (st === 'wait') {                                // too early
-      say('Too early! The fish got scared.'); setState('idle');
+    else if (st === 'wait') {                                // too early: only scares it during a nibble
+      if (nibble) { say('Too early! The fish got scared.'); setState('idle'); }
     }
     else if (st === 'bite') startReel();
     else if (st === 'result' && stT > 0.6) setState('idle');
@@ -192,7 +192,8 @@
     const f = FISH[fishId];
     size = f.junk ? 0 : rollSize(f);
     const big = f.junk ? 0 : (size - f.min) / (f.max - f.min);         // a big one fights harder
-    reel = { zone: 0.3, vz: 0, zh: f.zone - big * 0.05, fish: 0.4, ft: 0.5, fv: 0, next: 0, prog: 0.3, speed: f.speed * (1 + big * 0.35) };
+    // easy mode: big green zone, slow fish, the fish starts inside the zone
+    reel = { zone: 0.25, vz: 0, zh: f.zone * 1.35 - big * 0.04, fish: 0.45, ft: 0.45, fv: 0, next: 0.8, prog: 0.4, speed: f.speed * 0.6 * (1 + big * 0.25) };
     setState('reel');
   }
   async function landFish() {
@@ -234,13 +235,13 @@
       if (stT >= waitFor) { setState('bite'); }
     }
     else if (st === 'bite') {
-      const win = FISH[fishId].rar === 'Very rare' ? 0.65 : 0.85;
+      const win = FISH[fishId].rar === 'Very rare' ? 1.0 : 1.3;          // time to tap after the "!"
       if (stT > win) { say('Too slow... it got away.'); setState('idle'); }
     }
     else if (st === 'reel') {
       const r = reel;
-      r.vz += (held ? 2.4 : -2.0) * dt;
-      r.vz = Math.max(-1.1, Math.min(1.1, r.vz));
+      r.vz += (held ? 1.9 : -1.5) * dt;
+      r.vz = Math.max(-0.8, Math.min(0.8, r.vz));
       r.zone += r.vz * dt;
       if (r.zone < 0) { r.zone = 0; r.vz = 0; }
       if (r.zone > 1 - r.zh) { r.zone = 1 - r.zh; r.vz = 0; }
@@ -248,12 +249,12 @@
       if (r.next <= 0) {                                                   // the fish picks a new place to swim to
         r.ft = Math.random();
         r.next = (0.5 + Math.random() * 1.1) / r.speed;
-        if (Math.random() < 0.2 * r.speed) r.fv = (r.ft > r.fish ? 1 : -1) * 1.4 * r.speed;   // sudden dash
+        if (Math.random() < 0.12 * r.speed) r.fv = (r.ft > r.fish ? 1 : -1) * 1.0 * r.speed;   // sudden dash
       }
-      r.fv += ((r.ft - r.fish) * 4 * r.speed - r.fv) * Math.min(1, dt * 3);
+      r.fv += ((r.ft - r.fish) * 3 * r.speed - r.fv) * Math.min(1, dt * 3);
       r.fish = Math.max(0, Math.min(1, r.fish + r.fv * dt));
-      const inside = r.fish >= r.zone && r.fish <= r.zone + r.zh;
-      r.prog += (inside ? 0.3 : -0.2) * dt;
+      const inside = r.fish >= r.zone - 0.02 && r.fish <= r.zone + r.zh + 0.02;
+      r.prog += (inside ? 0.38 : -0.12) * dt;
       if (r.prog >= 1) landFish();
       else if (r.prog <= 0) { say(FISH[fishId].junk ? 'It slipped off the hook.' : 'The fish got away!'); setState('idle'); }
     }
