@@ -363,16 +363,16 @@
   });
 
   // ---------- screens ----------
-  const show = id => ['menu', 'wait', 'invite', 'result'].forEach(x => { $(x).hidden = x !== id; });
+  const show = id => ['menu', 'wait', 'result'].forEach(x => { $(x).hidden = x !== id; });
   function enterMatch() {
     show(null); $('topbar').hidden = false; $('pad').hidden = !isTouch;
     trackLobby();
   }
   function toMenu() {
     if (mode === 'host' || mode === 'guest') leaveRoom(true);
-    mode = 'menu'; game = null;
+    mode = 'menu'; game = null; started = false; myRoomId = null;
     show('menu'); $('topbar').hidden = true; $('pad').hidden = true;
-    trackLobby();
+    trackLobby(); renderLobby();
   }
   $('leaveBtn').onclick = toMenu;
   $('menuBtn').onclick = toMenu;
@@ -398,104 +398,122 @@
     }
   }
 
-  // ---------- online: lobby ----------
-  let lobby = null, pendingInvite = null, incoming = null;
+  // ---------- online: rooms ----------
+  // Everyone on this page shares the lobby (presence). Creating a room shows it in the list;
+  // the first member who presses Join plays 1:1 with the room owner.
+  let lobby = null, lobbyReady = false, myRoomId = null;
   function trackLobby() {
-    if (lobby && lobbyReady) lobby.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, busy: mode !== 'menu' }).catch(() => {});
+    if (!lobby || !lobbyReady) return;
+    const open = mode === 'host' && myRoomId && !started;
+    lobby.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, room: open ? myRoomId : null, busy: started }).catch(() => {});
   }
-  let lobbyReady = false;
   function renderLobby() {
-    const st = lobby.presenceState();
-    const list = Object.values(st).map(a => a[0]).filter(x => x && x.name !== me.game_name);
-    const seen = new Set();
-    const ul = $('lobbyList'); ul.innerHTML = '';
-    list.forEach(x => {
+    if (!lobby) return;
+    const list = Object.values(lobby.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.name && x.name !== me.game_name);
+    const seen = new Set(), ul = $('lobbyList');
+    ul.innerHTML = '';
+    let rooms = 0;
+    list.sort((a, b) => (b.room ? 1 : 0) - (a.room ? 1 : 0)).forEach(x => {
       if (seen.has(x.name)) return; seen.add(x.name);
       const li = document.createElement('li');
-      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.name)}${x.busy ? ' <i class="hint">(playing)</i>' : ''}</span>`;
-      const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = 'Challenge';
-      b.disabled = !!x.busy; b.onclick = () => challenge(x);
-      li.appendChild(b); ul.appendChild(li);
+      const note = x.room ? 'waiting for an opponent' : (x.busy ? 'playing a match' : 'looking around');
+      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.room ? x.name + "'s room" : x.name)}<br><i class="hint">${note}</i></span>`;
+      if (x.room) {
+        rooms++;
+        const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = 'Join';
+        b.disabled = mode !== 'menu';
+        b.onclick = () => startOnline('guest', x.room, { name: x.name, char: x.char, sprite: x.sprite });
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
     });
-    $('lobbyHint').textContent = seen.size ? 'Members on this page now:' : 'No other members here right now. Tell your friends to open Zombie Volley!';
+    $('lobbyHint').textContent = rooms ? 'Open rooms - press Join to play:'
+      : (seen.size ? 'No open rooms yet. Create one, or wait for someone to create one.' : 'Nobody else is here right now. Create a room and tell a member to join!');
   }
   function setupLobby() {
-    lobby = sb.channel('volley-lobby', { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
+    lobby = sb.channel('volley-lobby', { config: { presence: { key: me.game_name } } });
     lobby
       .on('presence', { event: 'sync' }, renderLobby)
-      .on('broadcast', { event: 'invite' }, ({ payload }) => {
-        if (payload.to !== me.game_name) return;
-        if (mode !== 'menu' || pendingInvite || incoming) { lobby.send({ type: 'broadcast', event: 'reply', payload: { to: payload.from, from: me.game_name, room: payload.room, ok: false } }); return; }
-        incoming = payload;
-        $('inviteText').textContent = `${payload.from} challenges you to Zombie Volley!`;
-        show('invite');
-      })
-      .on('broadcast', { event: 'cancel' }, ({ payload }) => {
-        if (incoming && payload.room === incoming.room) { incoming = null; show('menu'); }
-      })
-      .on('broadcast', { event: 'reply' }, ({ payload }) => {
-        if (!pendingInvite || payload.to !== me.game_name || payload.room !== pendingInvite.room) return;
-        const inv = pendingInvite; pendingInvite = null; clearTimeout(inv.timer);
-        if (payload.ok) startOnline('host', inv.room, inv.opp);
-        else { show('menu'); $('lobbyHint').textContent = `${inv.opp.name} declined (or is busy).`; }
-      })
       .subscribe(st => {
         if (st === 'SUBSCRIBED') { lobbyReady = true; trackLobby(); renderLobby(); }
-        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') $('lobbyHint').textContent = 'Online play is unavailable right now (could not connect).';
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') $('lobbyHint').textContent = 'Online play is unavailable right now (could not connect). Refresh the page to try again.';
       });
   }
-  function challenge(opp) {
-    const room = Math.random().toString(36).slice(2, 10);
-    pendingInvite = { room, opp, timer: setTimeout(() => {
-      if (!pendingInvite) return;
-      lobby.send({ type: 'broadcast', event: 'cancel', payload: { room } });
-      pendingInvite = null; show('menu'); $('lobbyHint').textContent = `${opp.name} did not answer.`;
-    }, 20000) };
-    lobby.send({ type: 'broadcast', event: 'invite', payload: { from: me.game_name, to: opp.name, room, char: me.character_id, sprite: me.sprite_url } });
-    $('waitText').textContent = `Waiting for ${opp.name} to accept...`;
-    show('wait');
-  }
-  $('waitCancel').onclick = () => {
-    if (pendingInvite) { clearTimeout(pendingInvite.timer); lobby.send({ type: 'broadcast', event: 'cancel', payload: { room: pendingInvite.room } }); pendingInvite = null; }
-    toMenu();
-  };
-  $('inviteYes').onclick = () => {
-    const inv = incoming; incoming = null; if (!inv) return toMenu();
-    lobby.send({ type: 'broadcast', event: 'reply', payload: { to: inv.from, from: me.game_name, room: inv.room, ok: true } });
-    startOnline('guest', inv.room, { name: inv.from, char: inv.char, sprite: inv.sprite });
-  };
-  $('inviteNo').onclick = () => {
-    const inv = incoming; incoming = null;
-    if (inv) lobby.send({ type: 'broadcast', event: 'reply', payload: { to: inv.from, from: me.game_name, room: inv.room, ok: false } });
-    show('menu');
-  };
+  $('createRoom').onclick = () => { if (mode === 'menu') startOnline('host', Math.random().toString(36).slice(2, 10), null); };
+  $('waitCancel').onclick = toMenu;
 
   // ---------- online: a match ----------
-  // The challenger (host) runs the game; the other player (guest) sends button presses and draws what the host sends.
-  let room = null, started = false, gotState = false, remoteInput = {}, lastSent = '', lastSentAt = 0, lastStateAt = 0, tick = 0, connectTimer = null;
+  // The room owner (host) runs the game; the other player (guest) sends button presses and draws what the host sends.
+  let room = null, started = false, gotState = false, remoteInput = {}, lastSent = '', lastSentAt = 0, lastStateAt = 0, tick = 0;
+  let connectTimer = null, startTimer = null, guestAck = false, opponentName = null;
+  function backToMenu(msg) {
+    leaveRoom(false);
+    mode = 'menu'; game = null; started = false; myRoomId = null;
+    show('menu'); $('topbar').hidden = true; $('pad').hidden = true;
+    trackLobby(); renderLobby();
+    if (msg) $('lobbyHint').textContent = msg;
+  }
   async function startOnline(role, roomId, opp) {
     mode = role; mySide = role === 'host' ? 0 : 1;
-    started = false; gotState = false; remoteInput = {}; tick = 0;
-    const oppSpr = await loadChar(opp.char, opp.sprite);
-    const mine = { name: me.game_name, spr: mySprite }, theirs = { name: opp.name, spr: oppSpr };
-    sides = role === 'host' ? [mine, theirs] : [theirs, mine];
+    started = false; gotState = false; remoteInput = {}; tick = 0; guestAck = false;
+    opponentName = opp ? opp.name : null;
+    myRoomId = role === 'host' ? roomId : null;
     game = newGame();
-    $('waitText').textContent = 'Connecting to the match...'; show('wait');
-    room = sb.channel('volley-room-' + roomId, { config: { presence: { key: role }, broadcast: { self: false } } });
-    room
-      .on('presence', { event: 'sync' }, () => {
-        const n = Object.keys(room.presenceState()).length;
-        if (n >= 2 && !started) { started = true; clearTimeout(connectTimer); lastStateAt = performance.now(); enterMatch(); }
+    const mine = { name: me.game_name, spr: mySprite };
+    if (role === 'host') {
+      sides = [mine, { name: '...', spr: null }];
+      $('waitText').textContent = 'Your room is open! Waiting for someone to join...';
+    } else {
+      sides = [{ name: opp.name, spr: await loadChar(opp.char, opp.sprite) }, mine];
+      $('waitText').textContent = `Joining ${opp.name}'s room...`;
+    }
+    show('wait');
+    room = sb.channel('volley-room-' + roomId, { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
+    const r = room;
+    r.on('presence', { event: 'sync' }, () => {
+        if (r !== room || mode !== 'host' || started) return;
+        const guest = Object.values(r.presenceState()).map(a => a[a.length - 1]).find(x => x && x.name && x.name !== me.game_name);
+        if (guest) hostBegin(guest);
       })
-      .on('presence', { event: 'leave' }, () => { if (started && game && game.phase !== 'over') opponentLeft(); })
-      .on('broadcast', { event: 'input' }, ({ payload }) => { if (mode === 'host') remoteInput = payload; })
-      .on('broadcast', { event: 'state' }, ({ payload }) => { if (mode === 'guest') applyState(payload); })
-      .on('broadcast', { event: 'bye' }, () => { if (game && game.phase !== 'over') opponentLeft(); })
-      .subscribe(st => { if (st === 'SUBSCRIBED') room.track({ name: me.game_name }); });
-    connectTimer = setTimeout(() => { if (!started) { leaveRoom(true); mode = 'menu'; show('menu'); $('lobbyHint').textContent = 'Could not connect to the match. Try again.'; } }, 15000);
+      .on('presence', { event: 'leave' }, ({ key }) => {
+        if (r !== room || !started || !game || game.phase === 'over') return;
+        if (key === opponentName && !Object.keys(r.presenceState()).includes(key)) opponentLeft();
+      })
+      .on('broadcast', { event: 'start' }, ({ payload }) => {
+        if (r !== room || mode !== 'guest' || started) return;
+        if (payload.guest === me.game_name) beginMatch();
+        else backToMenu('That room is already full.');
+      })
+      .on('broadcast', { event: 'input' }, ({ payload }) => { if (r === room && mode === 'host') { remoteInput = payload; guestAck = true; } })
+      .on('broadcast', { event: 'state' }, ({ payload }) => { if (r === room && mode === 'guest' && started) applyState(payload); })
+      .on('broadcast', { event: 'bye' }, () => { if (r === room && game && game.phase !== 'over') opponentLeft(); })
+      .subscribe(st => {
+        if (r !== room) return;
+        if (st === 'SUBSCRIBED') r.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url });
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') backToMenu('Could not connect. Please try again.');
+      });
+    trackLobby();
+    if (role === 'guest') connectTimer = setTimeout(() => { if (!started && mode === 'guest') backToMenu('Could not join that room. It may be closed - try again.'); }, 12000);
+  }
+  async function hostBegin(guest) {
+    opponentName = guest.name;
+    sides[1] = { name: guest.name, spr: await loadChar(guest.char, guest.sprite) };
+    beginMatch();
+    // tell the guest to start (repeat until their first button message arrives)
+    const tell = () => { if (room && mode === 'host') room.send({ type: 'broadcast', event: 'start', payload: { guest: guest.name } }); };
+    tell();
+    let n = 0;
+    clearInterval(startTimer);
+    startTimer = setInterval(() => { if (guestAck || ++n > 25 || !room) clearInterval(startTimer); else tell(); }, 400);
+  }
+  function beginMatch() {
+    started = true; clearTimeout(connectTimer);
+    lastStateAt = performance.now();
+    game = newGame();
+    enterMatch();
   }
   function leaveRoom(sayBye) {
-    clearTimeout(connectTimer);
+    clearTimeout(connectTimer); clearInterval(startTimer);
     if (!room) return;
     const r = room; room = null;
     if (sayBye) r.send({ type: 'broadcast', event: 'bye', payload: {} }).catch(() => {});
@@ -506,7 +524,8 @@
     if (mode !== 'host' && mode !== 'guest') return;
     $('resultText').textContent = 'Your opponent left the match.';
     $('againBtn').hidden = true;
-    game.phase = 'over'; show('result');
+    if (game) game.phase = 'over';
+    show('result');
   }
   const r1 = v => Math.round(v * 10) / 10;
   function packState(g) {
