@@ -3,7 +3,8 @@ window.TOWN_TEXT = {
   announcements: [
     'Welcome to VALP Town! Walk around, find your home, and say hi.',
     'Live mode (seeing each other in real time) is coming next.',
-    'NEW: Zombie Volley at the Stadium! Beat the zombie or challenge a member live.'
+    'NEW: Zombie Volley at the Stadium! Beat the zombie or challenge a member live.',
+    'NEW: An arcade machine next to the Tavern - play Scout Survivor and top the leaderboard!'
   ],
   rules: [
     'Be respectful to every member.',
@@ -26,6 +27,7 @@ window.TOWN_TEXT = {
     training_ground:  { title: 'Training Ground', body: 'Practice track for the relay race. Coming soon.' },
     special_mission:  { title: 'Special Mission Outpost', body: 'Daily and weekly challenges. Coming soon.' },
     helipad:          { title: 'Helipad', body: 'Fast travel around town. Coming soon.' },
+    arcade:           { title: 'Arcade', body: 'A brand new arcade machine! Play Scout Survivor: dodge the bug swarm and the human coalition, collect weapons, and get the longest survival time on the leaderboard. (English / 한국어)' },
     fishing_spot:     { title: 'Fishing Spot', body: 'Cast a line into the lake. Catch the biggest fish and get on the leaderboard - some say a zombie fish lives in the deep water...' },
     city_gate:        { title: 'City Gate', body: 'The gate is sealed. Zombies are wandering just outside the walls. Stay inside!' },
     fountain:         { title: 'Fountain', body: 'A peaceful fountain. Nice spot for a photo.' },

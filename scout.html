@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Scout Survivor</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #05060f; touch-action: none; user-select: none; -webkit-user-select: none; }
+  body::before { display: none; }
+  #game { display: block; touch-action: none; }
+
+  #topbar { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 20; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; text-decoration: none; margin: 0; }
+  #stats { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 4px 10px; font-size: 13px; }
+  #stats b { color: var(--gold); }
+  #pauseBtn { position: fixed; top: 46px; right: 12px; z-index: 15; padding: 4px 10px; font-size: 14px; margin: 0; }
+
+  /* game screens (title, level up, pause, game over) */
+  #sv-overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center;
+    background: rgba(3, 5, 15, 0.72); padding: 56px 10px 10px; overflow: auto; }
+  #sv-overlay.show { display: flex; }
+  .sv-panel { text-align: center; max-width: 92vw; margin: auto; }
+  .sv-panel h1 { font-size: 34px; color: var(--gold); margin: 0 0 10px; letter-spacing: 2px; text-shadow: 3px 3px 0 var(--line); }
+  .sv-panel h2 { font-size: 26px; margin: 0 0 16px; }
+  .sv-panel p { color: #aab3e0; margin: 6px 0; line-height: 1.6; }
+  .sv-panel .sv-stats { font-size: 18px; color: #e8ecff; }
+  .sv-panel .sv-stats b { color: var(--gold); }
+  .sv-panel .btn { margin-top: 20px; font-size: 18px; padding: 10px 30px; }
+  .sv-cards { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .sv-card { width: 200px; padding: 16px 14px; cursor: pointer; background: #161b3d; border: 3px solid #34407a; box-shadow: 0 4px 0 var(--line);
+    text-align: left; color: #e8ecff; font: inherit; transition: transform .1s, border-color .1s; }
+  .sv-card:hover, .sv-card:focus { transform: translateY(-4px); border-color: var(--gold); outline: none; }
+  .sv-card .icon { font-size: 32px; }
+  .sv-card .name { font-size: 17px; font-weight: bold; margin: 6px 0 2px; }
+  .sv-card .lv { font-size: 13px; color: var(--gold); margin-bottom: 8px; }
+  .sv-card .lv.new { color: #5ce1e6; }
+  .sv-card .desc { font-size: 13px; color: #aab3e0; line-height: 1.45; }
+  .sv-card .key { font-size: 12px; color: #6c76a8; margin-top: 10px; }
+  #saveMsg { font-size: 13px; min-height: 1.4em; }
+
+  /* leaderboard (same look as fishing) */
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 30; }
+  .overlay .box { width: min(480px, 92vw); max-height: 86vh; overflow: auto; margin: 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs .btn { flex: 1; margin: 0; }
+  .tabs .btn.on { background: var(--gold); color: #1d2340; }
+  table.lb { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.lb td { padding: 5px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  table.lb td:first-child { width: 28px; color: var(--gold); font-weight: bold; }
+  table.lb td.r { text-align: right; white-space: nowrap; }
+  table.lb tr.me td { color: var(--gold); }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="topbar">
+  <a class="btn ghost" id="backBtn" href="town.html">⬅ Back to town</a>
+  <button class="btn gold" id="lbBtn" type="button">🏆 Leaderboard</button>
+  <button class="btn" id="langBtn" type="button">한국어</button>
+  <span id="stats">Loading...</span>
+</div>
+<button class="btn small ghost" id="pauseBtn" type="button" hidden>⏸</button>
+
+<div id="sv-overlay"><div class="sv-panel" id="sv-panel"></div></div>
+
+<div id="lb" class="overlay" hidden>
+  <div class="box">
+    <div class="btns" style="margin:0;float:right"><button class="btn small ghost" id="lbClose" type="button">Close</button></div>
+    <h2 id="lbTitle">🏆 Scout Survivor Leaderboard</h2>
+    <div class="tabs">
+      <button class="btn on" data-tab="time" type="button" id="tabTime">Longest survival</button>
+      <button class="btn" data-tab="kills" type="button" id="tabKills">Most kills</button>
+    </div>
+    <div id="lbBody"><p class="hint">Loading...</p></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261206a"></script>
+<script src="js/scout.js?v=20261206a"></script>
+</body>
+</html>

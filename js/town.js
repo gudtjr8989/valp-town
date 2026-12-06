@@ -41,7 +41,8 @@
   //   img: drawn at (lot x + dx, lot y + dy) in world pixels;  label: shown instead of "<name>'s home"
   const HOME_STYLES = {
     blue_rabbit: { label: "Blue Rabbit's Rabbit Hole", img: 'images/town/home_rabbit_hole.png', dx: 0, dy: -18, lives: 'lives in a rabbit hole' },
-    hohoia: { label: "Hohoia's Lotte Tower", img: 'images/town/home_lotte_tower.png', dx: 0, dy: -88, labelDy: 40, lives: 'lives in Lotte Tower' }
+    hohoia: { label: "Hohoia's Lotte Tower", img: 'images/town/home_lotte_tower.png', dx: 0, dy: -88, labelDy: 40, lives: 'lives in Lotte Tower' },
+    nezuko523: { label: "Nezuko_523's Mountain Cottage", img: 'images/town/home_mountain_cottage.png', dx: -12, dy: -24, lives: 'lives in a mountain cottage' }
   };
   const homes = D.homes.map((h, i) => ({ ...h, idx: i, owner: residents[i] || null }));
   for (const h of homes) {
@@ -54,8 +55,16 @@
   const mySprite = await getSprite(me.character_id, me.sprite_url);
   const myHome = homes.find(h => h.owner && isMe(h.owner.game_name));
 
+  // Arcade machine on the grass right of the Tavern (tile 32, rows 13-14). It is added here, not by the map builder.
+  const ARCADE = { tx: 32, ty: 13, img: await loadImg('images/town/arcade_machine.png') };
+  for (const ty of [ARCADE.ty, ARCADE.ty + 1]) {
+    const row = D.solid[ty];
+    D.solid[ty] = row.slice(0, ARCADE.tx) + '1' + row.slice(ARCADE.tx + 1);
+  }
+
   // places you can interact with
   const spots = D.spots.map(s => ({ ...s, px: s.x * T, py: s.y * T, rad: s.r * T }));
+  spots.push({ id: 'arcade', name: 'ARCADE', px: (ARCADE.tx + 0.5) * T, py: (ARCADE.ty + 2.6) * T, rad: 1.6 * T });
   for (const h of homes) {
     spots.push({
       id: 'home', home: h, px: (h.x + 1.5) * T, py: (h.y + 3.5) * T, rad: 1.5 * T,
@@ -279,6 +288,10 @@
       return openPanel('Stadium', `<p>${esc((TXT.spots.stadium || {}).body || '')}</p>
         <a class="btn gold wide" href="volley.html">🏐 Play Zombie Volley</a>`);
     }
+    if (s.id === 'arcade') {
+      return openPanel('Arcade', `<p>${esc((TXT.spots.arcade || {}).body || '')}</p>
+        <a class="btn gold wide" href="scout.html">🕹️ Play Scout Survivor</a>`);
+    }
     if (s.id === 'fishing_spot') {
       return openPanel('Fishing Spot', `<p>${esc((TXT.spots.fishing_spot || {}).body || '')}</p>
         <a class="btn gold wide" href="fishing.html">🎣 Go fishing</a>`);
@@ -408,6 +421,7 @@
     const frame = CYCLE[Math.floor(p.anim) % 4];
     const list = [];
     // special homes are sorted with the characters, so a tall one (Lotte Tower) hides people walking behind it
+    if (ARCADE.img) list.push({ y: (ARCADE.ty + 2) * T, x: 0, draw: () => ctx.drawImage(ARCADE.img, (ARCADE.tx + 0.5) * T - 12, (ARCADE.ty + 2) * T - 44), building: true });
     for (const h of homes) if (h.styleImg) list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx, h.y * T + h.style.dy), building: true });
     for (const h of homes) {
       if (!h.owner || isMe(h.owner.game_name)) continue;
@@ -469,6 +483,7 @@
     ctx.fillStyle = '#10131b'; ctx.fillRect(mx - 3, my - 3, mw + 6, mh + 6);
     ctx.imageSmoothingEnabled = true; ctx.drawImage(mapImg, mx, my, mw, mh); ctx.imageSmoothingEnabled = false;
     const s = mw / WORLD_W;
+    ctx.fillStyle = '#ff4fa3'; ctx.fillRect(mx + ARCADE.tx * T * s - 1, my + ARCADE.ty * T * s - 1, 4, 5);   // arcade machine
     if (myHome) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.strokeRect(mx + myHome.x * T * s, my + myHome.y * T * s, 3 * T * s, 3 * T * s); }
     ctx.fillStyle = '#7ad3ff';
     for (const o of others.values()) if (o.known) { ctx.beginPath(); ctx.arc(mx + o.x * s, my + o.y * s, 2.5, 0, Math.PI * 2); ctx.fill(); }
