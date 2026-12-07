@@ -3,6 +3,7 @@ window.TOWN_TEXT = {
   announcements: [
     'Welcome to VALP Town! Walk around, find your home, and say hi.',
     'Live mode (seeing each other in real time) is coming next.',
+    'NEW: The ARENA is open (north of the Tavern)! Fight with your own character against the CPU or a member.',
     'NEW: Zombie Volley at the Stadium! Beat the zombie or challenge a member live.',
     'NEW: An arcade machine next to the Tavern - play Scout Survivor and top the leaderboard!'
   ],
@@ -31,6 +32,6 @@ window.TOWN_TEXT = {
     fishing_spot:     { title: 'Fishing Spot', body: 'Cast a line into the lake. Catch the biggest fish and get on the leaderboard - some say a zombie fish lives in the deep water...' },
     city_gate:        { title: 'City Gate', body: 'The gate is sealed. Zombies are wandering just outside the walls. Stay inside!' },
     fountain:         { title: 'Fountain', body: 'A peaceful fountain. Nice spot for a photo.' },
-    coliseum:         { title: 'Coliseum', body: 'An old arena. Who knows what will happen here...' }
+    arena:            { title: 'Arena (투기장)', body: 'Fight with your own character! Beat the CPU, or challenge a member online in a 1:1 fight. (English / 한국어)' }
   }
 };

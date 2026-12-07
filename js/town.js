@@ -32,7 +32,7 @@
   }
 
   const [mapImg, btnUp, btnDown] = await Promise.all([
-    loadImg('images/town/town_map.png?v=20261207d'),   // bump with town_data.js: the map and its data must match loadImg('images/ui/interact_button.png'), loadImg('images/ui/interact_button_pressed.png')
+    loadImg('images/town/town_map.png?v=20261207f'),   // bump with town_data.js: the map and its data must match loadImg('images/ui/interact_button.png'), loadImg('images/ui/interact_button_pressed.png')
   ]);
   let residents = [], bios = {};
   try { residents = await rpc('get_residents'); } catch (e) { console.warn(e); }
@@ -307,6 +307,10 @@
     if (s.id === 'stadium') {
       return openPanel('Stadium', `<p>${esc((TXT.spots.stadium || {}).body || '')}</p>
         <a class="btn gold wide" href="volley.html">🏐 Play Zombie Volley</a>`);
+    }
+    if (s.id === 'arena') {
+      return openPanel('Arena', `<p>${esc((TXT.spots.arena || {}).body || '')}</p>
+        <a class="btn gold wide" href="fight.html">⚔️ Enter the Arena</a>`);
     }
     if (s.id === 'arcade') {
       return openPanel('Arcade', `<p>${esc((TXT.spots.arcade || {}).body || '')}</p>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Arena</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #1b1f2a; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; }
+  .overlay .box { width: min(540px, 92vw); max-height: 88vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; }
+  .fighter { display: flex; align-items: center; gap: 12px; padding: 8px; border: 3px solid var(--line); background: var(--card2); margin: 6px 0 10px; }
+  .fighter canvas { width: 96px; height: 96px; image-rendering: pixelated; background: #4d5b80; border: 3px solid var(--line); }
+  .fighter b { color: var(--gold); font-size: 18px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .picks .btn.on { outline: 3px solid var(--gold); }
+  #topbar { position: fixed; top: 8px; left: 8px; z-index: 5; display: flex; gap: 8px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; }
+  #lang { position: absolute; top: 14px; right: 14px; }
+  .box { position: relative; }
+  #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 10px 14px; pointer-events: none; }
+  #pad .grp { display: grid; gap: 8px; pointer-events: auto; }
+  #pad .dirs { grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 58px); }
+  #pad .acts { grid-template-columns: repeat(2, 64px); grid-template-rows: repeat(2, 64px); }
+  #pad button { width: 100%; height: 100%; border-radius: 50%; font: inherit; font-weight: bold; font-size: 14px;
+                border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); background: rgba(255,255,255,.85); color: #1d2340; touch-action: none; padding: 0; }
+  #pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); filter: brightness(.85); }
+  #pad .up { grid-column: 2; grid-row: 1; } #pad .lt { grid-column: 1; grid-row: 2; } #pad .dn { grid-column: 2; grid-row: 2; } #pad .rt { grid-column: 3; grid-row: 2; }
+  #pad .p { background: #ffd166; } #pad .k { background: #ff7b54; color: #fff; } #pad .g { background: #7ad3ff; } #pad .s { background: #b07bff; color: #fff; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 14px; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; color: var(--muted); }
+  .keys b { color: var(--ink); font-weight: normal; }
+  .players { list-style: none; padding: 0; margin: 8px 0 0; }
+  .players li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
+  .players li canvas { width: 40px; height: 40px; image-rendering: pixelated; background: #4d5b80; }
+  .players li span { flex: 1; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="topbar" hidden><button class="btn red" id="leaveBtn" type="button">Leave</button></div>
+
+<div id="pad" hidden>
+  <div class="grp dirs">
+    <button class="up" data-k="u" type="button">▲</button>
+    <button class="lt" data-k="l" type="button">◀</button>
+    <button class="dn" data-k="d" type="button">▼</button>
+    <button class="rt" data-k="r" type="button">▶</button>
+  </div>
+  <div class="grp acts">
+    <button class="g" data-k="g" type="button">G</button>
+    <button class="s" data-k="s" type="button">SP</button>
+    <button class="p" data-k="p" type="button">P</button>
+    <button class="k" data-k="k" type="button">K</button>
+  </div>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <button class="btn small ghost" id="lang" type="button">한국어</button>
+    <h2 data-t="title">⚔️ ARENA</h2>
+    <p class="hint" data-t="intro"></p>
+    <div class="fighter"><canvas id="myCard" width="64" height="64"></canvas><div><div class="hint" data-t="yourFighter"></div><b id="myName"></b><div class="hint" id="mySpecial"></div></div></div>
+    <div id="pickBox" hidden>
+      <p class="hint" id="pickHint"></p>
+      <div class="picks" id="picks"></div>
+    </div>
+    <h3 data-t="vsCpu"></h3>
+    <div class="row">
+      <button class="btn green" data-ai="easy" type="button" data-t="easy"></button>
+      <button class="btn" data-ai="normal" type="button" data-t="normal"></button>
+      <button class="btn red" data-ai="hard" type="button" data-t="hard"></button>
+    </div>
+    <h3 data-t="online"></h3>
+    <div class="row"><button class="btn gold" id="createRoom" type="button" data-t="createRoom"></button></div>
+    <p class="hint" id="lobbyHint"></p>
+    <ul class="players" id="lobbyList"></ul>
+    <h3 data-t="controls"></h3>
+    <div class="keys">
+      <span data-t="kMove"></span><b>← → / A D</b>
+      <span data-t="kJump"></span><b>↑ / W</b>
+      <span data-t="kCrouch"></span><b>↓ / S</b>
+      <span data-t="kPunch"></span><b>J / Z</b>
+      <span data-t="kKick"></span><b>K / X</b>
+      <span data-t="kGuard"></span><b>L / C</b>
+      <span data-t="kSpecial"></span><b>I / V</b>
+    </div>
+    <p class="hint" data-t="rules"></p>
+    <div class="btns"><a class="btn ghost" href="town.html" data-t="back"></a></div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">v 12-07f</p>
+  </div>
+</div>
+
+<!-- waiting for an online opponent -->
+<div id="wait" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="waitText"></p>
+    <div class="row"><button class="btn ghost" id="waitCancel" type="button" data-t="cancel"></button></div>
+  </div>
+</div>
+
+<!-- result -->
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultText"></p>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="again"></button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="menu"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261207c"></script>
+<script src="js/fight.js?v=20261207f"></script>
+</body>
+</html>
