@@ -6,8 +6,9 @@
   const $ = id => document.getElementById(id);
 
   let me = null;
-  try { me = await VALP.getProfile(); } catch { me = null; }
+  try { me = await VALP.getPlayer(); } catch { me = null; }
   if (!me) { location.replace('login.html'); return; }
+  const isGuest = me.is_guest === true;          // guests play, but runs are not saved
 
   // ================== texts (English / Korean) ==================
   const TEXT = {
@@ -22,6 +23,7 @@
       paused: 'Paused', resume: 'Resume (P)',
       bossWarn: name => `⚠ ${name} incoming!`, shieldPlus: 'Shield +40', shield: 'Shield', hp: 'HP',
       saving: 'Saving to the leaderboard...', saved: 'Saved to the leaderboard!', saveFail: 'Could not save: ',
+      guestRun: 'Guest runs are not saved to the leaderboard.',
       back: '⬅ Back to town', lb: '🏆 Leaderboard', lang: '한국어',
       stats: (b, n) => `Best: <b>${b}</b> · Runs: <b>${n}</b>`, statsNA: 'Stats unavailable', loading: 'Loading...',
       lbTitle: '🏆 Scout Survivor Leaderboard', tabTime: 'Longest survival', tabKills: 'Most kills', close: 'Close',
@@ -58,6 +60,7 @@
       paused: '일시정지', resume: '계속하기 (P)',
       bossWarn: name => `⚠ ${name} 출현!`, shieldPlus: '쉴드 +40', shield: '쉴드', hp: '체력',
       saving: '순위표에 저장하는 중...', saved: '순위표에 저장했어요!', saveFail: '저장하지 못했어요: ',
+      guestRun: '게스트 기록은 순위표에 저장되지 않아요.',
       back: '⬅ 마을로 돌아가기', lb: '🏆 순위표', lang: 'English',
       stats: (b, n) => `최고: <b>${b}</b> · 플레이: <b>${n}</b>회`, statsNA: '기록을 불러오지 못했어요', loading: '불러오는 중...',
       lbTitle: '🏆 스카웃 서바이버 순위표', tabTime: '최장 생존', tabKills: '최다 격추', close: '닫기',
@@ -631,7 +634,7 @@
   }
   function renderGameOver() {
     const T = L(), r = lastRun;
-    const msg = r.save === 'saving' ? T.saving : r.save === 'saved' ? T.saved : T.saveFail + esc(r.err);
+    const msg = r.save === 'saving' ? T.saving : r.save === 'saved' ? T.saved : r.save === 'guest' ? T.guestRun : T.saveFail + esc(r.err);
     panel.innerHTML = `<h2 style="color:#ff6b6b">${T.over}</h2>
       <p class="sv-stats">${T.survived}: <b>${fmtTime(r.time)}</b> ${r.record ? T.record : ''}</p>
       <p class="sv-stats">${T.level}: <b>${r.level}</b> · ${T.kills}: <b>${r.kills}</b></p>
@@ -642,6 +645,11 @@
     $('againBtn').onclick = newGame;
   }
   async function saveRun(r) {
+    if (isGuest) {                                 // count it for this visit only
+      runs++; r.save = 'guest'; statsOk = true; showStats();
+      if (state === 'over' && lastRun === r) renderGameOver();
+      return;
+    }
     try {
       applyStats(await rpc('record_scout_run', { p_time: Math.round(r.time * 10) / 10, p_kills: r.kills, p_level: r.level }));
       r.save = 'saved';
@@ -1088,6 +1096,9 @@
   showTitle();
   applyLang();
   requestAnimationFrame(loop);
-  try { applyStats(await rpc('my_scout_stats')); if (state === 'title') showTitle(); }
-  catch (e) { console.warn(e); statsOk = false; showStats(); }
+  if (isGuest) { statsOk = true; showStats(); }
+  else {
+    try { applyStats(await rpc('my_scout_stats')); if (state === 'title') showTitle(); }
+    catch (e) { console.warn(e); statsOk = false; showStats(); }
+  }
 })();

@@ -7,8 +7,9 @@
   const W = 320, H = 180;                       // game size in "pixels" (scaled up to fit the screen)
 
   let me = null;
-  try { me = await VALP.getProfile(); } catch { me = null; }
+  try { me = await VALP.getPlayer(); } catch { me = null; }
   if (!me) { location.replace('login.html'); return; }
+  const isGuest = me.is_guest === true;          // guests play, but nothing is saved
 
   // ---------- fish ----------
   //  min/max: size range in cm (the server checks it too) · speed: how wild it swims · zone: green zone size
@@ -120,7 +121,8 @@
     myBest = r.best_fish ? { fish: r.best_fish, size: +r.best_size } : null;
     showStats();
   }
-  try { applyStats(await rpc('my_fish_stats')); } catch (e) { $('stats').textContent = 'Stats unavailable'; console.warn(e); }
+  if (isGuest) showStats();
+  else try { applyStats(await rpc('my_fish_stats')); } catch (e) { $('stats').textContent = 'Stats unavailable'; console.warn(e); }
 
   let lbTab = 'big';
   async function loadLeaderboard() {
@@ -201,6 +203,13 @@
     result = { id: fishId, size, best: false, note: '' };
     setState('result');
     if (f.junk) return;
+    if (isGuest) {                                           // count it for this visit only
+      myTotal++;
+      if (!myBest || size > myBest.size) { result.best = true; myBest = { fish: fishId, size }; }
+      result.note = 'Guest catch - not saved';         // the result card shows at most 40 characters
+      showStats();
+      return;
+    }
     try {
       const prevBest = myBest ? myBest.size : 0;
       applyStats(await rpc('record_catch', { p_fish: fishId, p_size: size }));

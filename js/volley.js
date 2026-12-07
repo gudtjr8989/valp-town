@@ -4,7 +4,7 @@
   const { sb, esc } = VALP;
 
   let me = null;
-  try { me = await VALP.getProfile(); } catch { me = null; }
+  try { me = await VALP.getPlayer(); } catch { me = null; }
   if (!me) { location.replace('login.html'); return; }
 
   // ---------- court & physics (logical pixels, 60 steps per second) ----------

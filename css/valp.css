@@ -43,6 +43,8 @@ input, select, textarea {
   border: 3px solid var(--line); padding: 9px 10px; border-radius: 0;
 }
 textarea { resize: vertical; min-height: 70px; }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--text, #e9ecf5); cursor: pointer; }
+label.check input { width: 18px; height: 18px; padding: 0; flex: none; }
 input:focus, select:focus, textarea:focus { outline: 3px solid var(--gold); outline-offset: 0; }
 
 .btn {

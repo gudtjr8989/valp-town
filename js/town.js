@@ -15,7 +15,7 @@
   // ---------- who am I ----------
   const guestVisit = new URLSearchParams(location.search).get('guest') === '1';
   let me = null;
-  try { me = guestVisit ? VALP.getGuestProfile() : await VALP.getProfile(); } catch { me = null; }
+  try { me = guestVisit ? VALP.getGuestProfile() : await VALP.getPlayer(); } catch { me = null; }
   if (!me) { location.replace('login.html'); return; }
   const isGuest = me.is_guest === true;
 
@@ -32,7 +32,7 @@
   }
 
   const [mapImg, btnUp, btnDown] = await Promise.all([
-    loadImg('images/town/town_map.png'), loadImg('images/ui/interact_button.png'), loadImg('images/ui/interact_button_pressed.png')
+    loadImg('images/town/town_map.png?v=20261207d'),   // bump with town_data.js: the map and its data must match loadImg('images/ui/interact_button.png'), loadImg('images/ui/interact_button_pressed.png')
   ]);
   let residents = [], bios = {};
   try { residents = await rpc('get_residents'); } catch (e) { console.warn(e); }
@@ -48,7 +48,15 @@
     hohoia: { label: "Hohoia's Lotte Tower", img: 'images/town/home_lotte_tower.png', dx: 0, dy: -88, labelDy: 40, lives: 'lives in Lotte Tower' },
     nezuko523: { label: "Nezuko_523's Mountain Cottage", img: 'images/town/home_mountain_cottage.png', dx: -12, dy: -24, lives: 'lives in a mountain cottage' }
   };
-  const homes = D.homes.map((h, i) => ({ ...h, idx: i, owner: residents[i] || null }));
+  // VALP members get the residence lots, honorary residents the lots on Honorary Hill (both in sign-up order).
+  // If one area is full, the rest spill over into the other one.
+  const homes = D.homes.map((h, i) => ({ ...h, idx: i, owner: null }));
+  {
+    const lotsFor = hon => homes.filter(h => !!h.honorary === hon);
+    const queue = [...lotsFor(false), ...lotsFor(true)], hillQueue = [...lotsFor(true), ...lotsFor(false)];
+    const free = lots => lots.find(h => !h.owner);
+    for (const r of residents) { const h = free(r.honorary ? hillQueue : queue); if (h) h.owner = r; }
+  }
   for (const h of homes) {
     if (!h.owner) continue;
     h.sprite = await getSprite(h.owner.character_id, h.owner.sprite_url);
@@ -59,8 +67,9 @@
   const mySprite = await getSprite(me.character_id, me.sprite_url);
   const myHome = homes.find(h => h.owner && isMe(h.owner.game_name));
 
-  // Arcade machine on the grass right of the Tavern (tile 32, rows 13-14). It is added here, not by the map builder.
-  const ARCADE = { tx: 32, ty: 13, img: await loadImg('images/town/arcade_machine.png') };
+  // Arcade machine on the grass right of the Tavern (tile 32, rows 29-30). It is added here, not by the map builder.
+  // (Rows 13-14 before Honorary Hill pushed the old town 16 tiles down.)
+  const ARCADE = { tx: 32, ty: 29, img: await loadImg('images/town/arcade_machine.png') };
   for (const ty of [ARCADE.ty, ARCADE.ty + 1]) {
     const row = D.solid[ty];
     D.solid[ty] = row.slice(0, ARCADE.tx) + '1' + row.slice(ARCADE.tx + 1);
@@ -91,6 +100,7 @@
   let paused = false, chatOpen = false;
   addEventListener('keydown', e => {
     if (chatOpen) return;                                   // typing a message: the chat box handles keys
+    if (HomeRoom.isOpen()) return;                          // inside a home: the room handles keys
     if (paused) { if (e.key === 'Escape' || e.key === 'Enter') closePanel(); return; }
     if (e.key === 'Enter' && !isGuest) { e.preventDefault(); openChat(); return; }
     keys[e.key.toLowerCase()] = true;
@@ -289,8 +299,6 @@
 
   function interact(s) {
     if (s.id === 'home') return openHome(s.home);
-    if (isGuest && ['stadium', 'arcade', 'fishing_spot'].includes(s.id))
-      return openPanel('Members only', '<p>Mini-games are for VALP members.</p>');
     if (s.id === 'alliance_hall') {
       return openPanel('Alliance Hall',
         `<h3>Announcements</h3><ul>${TXT.announcements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
@@ -312,7 +320,9 @@
     openPanel(t.title, `<p>${esc(t.body)}</p>`);
   }
   function openHome(h) {
-    if (!h.owner) return openPanel('Empty lot', '<p>This lot is waiting for a new VALP member.</p>');
+    if (!h.owner) return openPanel('Empty lot', h.honorary
+      ? '<p>This lot on Honorary Hill is waiting for an honorary resident.</p>'
+      : '<p>This lot is waiting for a new VALP member.</p>');
     const mine = isMe(h.owner.game_name);
     const bio = bios[h.owner.game_name.toLowerCase()];
     const bioLine = isGuest ? '' : `<p class="hint">${bio ? esc(bio) : 'No bio yet.'}</p>`;
@@ -322,9 +332,23 @@
         <div>
           <p><b>${esc(h.owner.game_name)}</b>${h.pond ? ' · lives in the pond' : (h.style && h.style.lives ? ' · ' + esc(h.style.lives) : '')}</p>
           ${bioLine}
-          <p class="hint">${mine ? 'Decorating your home is coming soon.' : (h.owner.verified ? 'Resting at home while offline.' : 'Has not signed up yet.')}</p>
+          <p class="hint">${mine ? 'Go inside to decorate your room.' : (h.owner.verified ? 'Resting at home while offline.' : 'Has not signed up yet.')}</p>
         </div>
-      </div>`);
+      </div>
+      <div class="btns"><button class="btn gold wide" id="goInside" type="button">🚪 Go inside</button></div>`);
+    $('goInside').onclick = () => enterHome(h);
+  }
+  // Inside a home (js/home_room.js). The town stays paused until you leave.
+  function enterHome(h) {
+    closePanel();
+    paused = true; for (const k in keys) keys[k] = false; joy.on = false;
+    const owner = h.owner.game_name, mine = isMe(owner);
+    HomeRoom.open({
+      owner, title: homeLabel(h), isOwner: mine,
+      ownerSprite: h.sprite, mySprite, ownerOnline: mine || others.has(owner.toLowerCase()),
+      myName: me.game_name, myChar: me.character_id, mySpriteUrl: me.sprite_url, getSprite,
+      onClose: () => { paused = false; }
+    });
   }
 
   // ---------- view ----------

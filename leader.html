@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VALP Town - Leader Page</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261207d">
 </head>
 <body>
 <main class="wrap">
@@ -84,7 +84,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/valp.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261207d"></script>
 <script>
 const $ = id => document.getElementById(id);
 const { esc, sprite, rpc, sb } = VALP;
@@ -137,7 +137,7 @@ function renderMembers() {
     const isMe = m.id === me.id;
     return `<tr>
       <td>${sprite(c && c.sprite_url, 48, m.game_name)}</td>
-      <td><b>${esc(m.game_name)}</b>${m.role === 'leader' ? ' <span class="tag gold">Leader</span>' : ''}
+      <td><b>${esc(m.game_name)}</b>${m.role === 'leader' ? ' <span class="tag gold">Leader</span>' : ''}${m.honorary ? ' <span class="tag green">Honorary</span>' : ''}
           <br><small class="hint">${c ? esc(c.display_name) : 'no character'}</small></td>
       <td>${statusTag(m)}</td>
       <td class="bio hide-sm">${esc(m.bio)}</td>
@@ -226,6 +226,8 @@ function openEdit(m) {
       <select id="edChar"></select>
       <label for="edBio">Short bio</label>
       <textarea id="edBio" maxlength="200">${esc(m.bio)}</textarea>
+      <label class="check"><input type="checkbox" id="edHon" ${m.honorary ? 'checked' : ''}>
+        Honorary resident (not in VALP; lives on Honorary Hill)</label>
       <p id="edMsg" class="msg"></p>
       <div class="btns">
         <button class="btn ghost" type="button" id="edCancel">Cancel</button>
@@ -238,6 +240,8 @@ function openEdit(m) {
     e.preventDefault();
     try {
       await rpc('admin_update_member', { p_id: m.id, p_name: $('edName').value.trim(), p_character_id: $('edChar').value, p_bio: $('edBio').value });
+      const hon = $('edHon').checked;
+      if (hon !== !!m.honorary) await rpc('admin_set_honorary', { p_id: m.id, p_honorary: hon });
       dlg.close(); await reload();
       if (m.id === me.id) { me = await VALP.getProfile(); $('meName').textContent = me.game_name; }
     } catch (err) { setMsg($('edMsg'), err.message); }

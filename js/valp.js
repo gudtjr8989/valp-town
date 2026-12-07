@@ -66,6 +66,13 @@ window.VALP = (() => {
     sessionStorage.removeItem(GUEST_PROFILE_KEY);
   }
 
+  // The signed-in member, or else this tab's guest visitor, or null
+  async function getPlayer() {
+    let member = null;
+    try { member = await getProfile(); } catch { member = null; }
+    return member || getGuestProfile();
+  }
+
   // A hidden, random internal login id (members only ever type their in-game name)
   function randomLoginEmail() {
     const b = new Uint8Array(12);
@@ -73,5 +80,5 @@ window.VALP = (() => {
     return 'm' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('') + '@' + cfg.loginDomain;
   }
 
-  return { cfg, sb, esc, sprite, rpc, getProfile, getGuestProfile, createGuestProfile, clearGuestProfile, cleanError, randomLoginEmail };
+  return { cfg, sb, esc, sprite, rpc, getProfile, getPlayer, getGuestProfile, createGuestProfile, clearGuestProfile, cleanError, randomLoginEmail };
 })();

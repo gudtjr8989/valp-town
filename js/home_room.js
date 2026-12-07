@@ -1,0 +1,430 @@
+// VALP Town - inside a home: one room with a bed and a desk, and slots where the owner puts things.
+//   HomeRoom.open({ owner, ownerSprite, me, mySprite, ownerOnline, onClose })
+//   The owner can decorate (saved with save_my_home_items) and choose who may visit (set_my_home_access).
+//   Who may come in is checked by the server (get_home).
+window.HomeRoom = (() => {
+  const W = 200, H = 140, F = 32;                 // room size in pixels (scaled up), sprite frame size
+  const { esc, rpc } = VALP;
+
+  // ---------- things you can put in a home (all drawn in code) ----------
+  //   kinds: which slots they fit.  small = desk or shelf, wall, floor, rug = the rug spot
+  //   draw(R, x, y): small/floor/teddy -> x,y = bottom centre; wall/rug -> x,y = centre
+  const ITEMS = {
+    lamp: { name: 'Desk lamp', kinds: ['small'], draw(R, x, y) {
+      R(x - 4, y - 2, 8, 2, '#5a3a22'); R(x - 1, y - 10, 2, 8, '#3a2a20');
+      R(x - 6, y - 16, 12, 6, '#1d2340'); R(x - 5, y - 15, 10, 4, '#ffd166'); R(x - 3, y - 15, 6, 1, '#fff2c0'); } },
+    cactus: { name: 'Cactus', kinds: ['small'], draw(R, x, y) {
+      R(x - 4, y - 5, 8, 5, '#1d2340'); R(x - 3, y - 4, 6, 4, '#c46d3a');
+      R(x - 2, y - 13, 4, 8, '#2f7d3a'); R(x - 1, y - 13, 1, 7, '#5cbf5a');
+      R(x - 5, y - 10, 3, 2, '#2f7d3a'); R(x - 5, y - 13, 2, 3, '#2f7d3a'); R(x + 2, y - 9, 3, 2, '#2f7d3a'); R(x + 3, y - 12, 2, 3, '#2f7d3a');
+      R(x, y - 14, 1, 1, '#ff9eb8'); } },
+    books: { name: 'Stack of books', kinds: ['small', 'floor'], draw(R, x, y) {
+      R(x - 7, y - 3, 14, 3, '#c0392b'); R(x - 6, y - 6, 12, 3, '#2e86de'); R(x - 7, y - 9, 13, 3, '#3f9f5a');
+      R(x - 6, y - 2, 12, 1, '#f7f2ea'); R(x - 5, y - 5, 10, 1, '#f7f2ea'); R(x - 6, y - 8, 11, 1, '#f7f2ea'); } },
+    clock: { name: 'Alarm clock', kinds: ['small'], draw(R, x, y) {
+      R(x - 5, y - 11, 10, 11, '#1d2340'); R(x - 4, y - 10, 8, 9, '#f7f2ea');
+      R(x, y - 8, 1, 4, '#1d2340'); R(x, y - 5, 3, 1, '#1d2340');
+      R(x - 6, y - 12, 3, 2, '#e84a6a'); R(x + 3, y - 12, 3, 2, '#e84a6a'); } },
+    fishbowl: { name: 'Fish bowl', kinds: ['small'], draw(R, x, y) {
+      R(x - 6, y - 9, 12, 9, '#1d2340'); R(x - 5, y - 8, 10, 7, '#8fd3ff'); R(x - 5, y - 8, 10, 1, '#d8f2ff');
+      R(x - 2, y - 5, 3, 2, '#ff8c3a'); R(x + 1, y - 6, 1, 4, '#ff8c3a'); R(x - 4, y - 2, 8, 1, '#d9c28f'); } },
+    trophy: { name: 'Trophy', kinds: ['small'], draw(R, x, y) {
+      R(x - 4, y - 2, 8, 2, '#6b4a2f'); R(x - 1, y - 5, 2, 3, '#e0a92a');
+      R(x - 5, y - 12, 10, 7, '#ffd166'); R(x - 7, y - 11, 2, 4, '#e0a92a'); R(x + 5, y - 11, 2, 4, '#e0a92a'); R(x - 3, y - 11, 2, 4, '#fff2c0'); } },
+    teddy: { name: 'Teddy bear', kinds: ['small', 'floor'], draw(R, x, y) {
+      R(x - 5, y - 7, 10, 7, '#a0703f'); R(x - 4, y - 13, 8, 6, '#a0703f');
+      R(x - 5, y - 14, 3, 3, '#a0703f'); R(x + 2, y - 14, 3, 3, '#a0703f');
+      R(x - 1, y - 10, 3, 2, '#e8c89a'); R(x - 2, y - 11, 1, 1, '#1d2340'); R(x + 2, y - 11, 1, 1, '#1d2340');
+      R(x - 2, y - 5, 4, 4, '#d9b38c'); R(x - 3, y - 7, 6, 1, '#e84a6a'); } },
+    painting: { name: 'Painting', kinds: ['wall'], draw(R, x, y) {
+      R(x - 11, y - 8, 22, 16, '#6b4a2f'); R(x - 9, y - 6, 18, 12, '#8fd3ff');
+      R(x - 9, y + 1, 18, 5, '#5f9a4c'); R(x - 5, y - 1, 8, 2, '#4f8540'); R(x + 3, y - 4, 3, 3, '#ffd166'); } },
+    poster: { name: 'Poster', kinds: ['wall'], draw(R, x, y) {
+      R(x - 8, y - 10, 16, 20, '#1d2340'); R(x - 7, y - 9, 14, 18, '#ff9ec0');
+      R(x - 5, y - 7, 10, 2, '#ffffff'); R(x - 4, y - 2, 8, 7, '#7a5cc0'); R(x - 2, y, 4, 3, '#ffd166'); } },
+    flag: { name: 'VALP flag', kinds: ['wall'], draw(R, x, y) {
+      R(x - 11, y - 9, 1, 18, '#5a3a22'); R(x - 10, y - 9, 20, 12, '#2e86de'); R(x - 10, y - 9, 20, 1, '#7cc4ff');
+      R(x - 3, y - 6, 6, 6, '#ffd166'); R(x - 1, y - 4, 2, 2, '#2e86de'); } },
+    plant: { name: 'Big plant', kinds: ['floor'], draw(R, x, y) {
+      R(x - 6, y - 8, 12, 8, '#1d2340'); R(x - 5, y - 7, 10, 7, '#c46d3a'); R(x - 5, y - 7, 10, 1, '#e08a55');
+      R(x - 9, y - 19, 6, 11, '#2f7d3a'); R(x - 2, y - 25, 5, 17, '#3f9f5a'); R(x + 3, y - 19, 6, 11, '#2f7d3a');
+      R(x - 1, y - 23, 1, 10, '#6ccb6a'); R(x - 8, y - 17, 1, 6, '#4fae4a'); R(x + 7, y - 17, 1, 6, '#4fae4a'); } },
+    guitar: { name: 'Guitar', kinds: ['floor'], draw(R, x, y) {
+      R(x - 5, y - 11, 10, 11, '#c46d3a'); R(x - 4, y - 15, 8, 4, '#c46d3a'); R(x - 4, y - 11, 8, 1, '#a0522d');
+      R(x - 1, y - 8, 2, 2, '#3a2a20'); R(x - 1, y - 26, 2, 12, '#5a3a22'); R(x - 2, y - 28, 4, 3, '#3a2a20'); } },
+    chest: { name: 'Treasure chest', kinds: ['floor'], draw(R, x, y) {
+      R(x - 10, y - 13, 20, 13, '#1d2340'); R(x - 9, y - 12, 18, 11, '#8e5a2e'); R(x - 9, y - 12, 18, 4, '#a0703f');
+      R(x - 9, y - 8, 18, 1, '#5a3a22'); R(x - 1, y - 9, 3, 3, '#ffd166'); } },
+    rug_red: { name: 'Red rug', kinds: ['rug'], draw(R, x, y) {
+      R(x - 24, y - 7, 48, 14, '#b03a2e'); R(x - 22, y - 5, 44, 10, '#e8a33d'); R(x - 20, y - 3, 40, 6, '#b03a2e');
+      for (let i = -18; i < 18; i += 6) R(x + i, y - 1, 3, 2, '#ffd166'); } },
+    rug_blue: { name: 'Blue rug', kinds: ['rug'], draw(R, x, y) {
+      R(x - 24, y - 7, 48, 14, '#2f4878'); R(x - 22, y - 5, 44, 10, '#5a8fd6');
+      for (let i = -20; i < 20; i += 8) R(x + i, y - 5, 4, 10, '#7cc4ff'); } },
+    rug_round: { name: 'Round rug', kinds: ['rug'], draw(R, x, y) {
+      const rows = [16, 22, 24, 24, 24, 22, 16];
+      rows.forEach((hw, i) => { R(x - hw, y - 7 + i * 2, hw * 2, 2, '#c9a0ff'); R(x - hw + 4, y - 7 + i * 2, hw * 2 - 8, 2, i % 2 ? '#e2ccff' : '#c9a0ff'); }); } }
+  };
+  // places in the room (index = slot number saved in the database)
+  const SLOTS = [
+    { x: 150, y: 70, kind: 'small', name: 'Desk (left)' }, { x: 176, y: 70, kind: 'small', name: 'Desk (right)' },
+    { x: 150, y: 31, kind: 'small', name: 'Shelf (left)' }, { x: 178, y: 31, kind: 'small', name: 'Shelf (right)' },
+    { x: 34, y: 24, kind: 'wall', name: 'Wall above the bed' }, { x: 122, y: 24, kind: 'wall', name: 'Wall by the window' },
+    { x: 74, y: 104, kind: 'floor', name: 'Floor (left)' }, { x: 128, y: 104, kind: 'floor', name: 'Floor (right)' },
+    { x: 100, y: 120, kind: 'rug', name: 'Rug' }
+  ];
+  function slotBox(s) {                            // clickable area of a slot
+    if (s.kind === 'wall') return [s.x - 12, s.y - 11, 24, 22];
+    if (s.kind === 'rug') return [s.x - 25, s.y - 8, 50, 16];
+    if (s.kind === 'floor') return [s.x - 11, s.y - 28, 22, 28];
+    return [s.x - 9, s.y - 18, 18, 18];
+  }
+
+  // ---------- page parts (made once) ----------
+  const css = document.createElement('style');
+  css.textContent = `
+    #room .box { width: auto; max-width: 96vw; }
+    #roomCv { display: block; margin: 8px auto; image-rendering: pixelated; border: 4px solid var(--line); background: #1b1f2a; cursor: default; }
+    #roomCv.edit { cursor: pointer; }
+    #roomTools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    #roomSide { margin-top: 10px; }
+    #roomSide .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+    #roomSide .pick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; font-size: 12px; }
+    #roomSide .pick canvas { width: 48px; height: 48px; image-rendering: pixelated; }
+    #roomSide .pick.on { outline: 3px solid var(--gold); }
+    #roomMsg { min-height: 1.2em; text-align: center; }`;
+  document.head.appendChild(css);
+  const wrap = document.createElement('div');
+  wrap.id = 'room'; wrap.className = 'overlay'; wrap.hidden = true;
+  wrap.innerHTML = `<div class="box">
+      <div class="btns" style="margin:0;float:right"><button class="btn small ghost" id="roomClose" type="button">Leave</button></div>
+      <h2 id="roomTitle"></h2>
+      <canvas id="roomCv" width="${W}" height="${H}"></canvas>
+      <p id="roomMsg" class="hint"></p>
+      <div id="roomTools"></div>
+      <div id="roomSide"></div>
+    </div>`;
+  document.body.appendChild(wrap);
+  const $ = id => document.getElementById(id);
+  const cv = $('roomCv'), ctx = cv.getContext('2d');
+  const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+
+  let st = null;                                   // the open room: { opt, data, items: {slot: id}, edit, pick }
+
+  // ---------- drawing ----------
+  function drawRoom() {
+    // wall
+    R(0, 0, W, 64, '#e9d8b8');
+    for (let x = 4; x < W; x += 10) R(x, 3, 1, 55, '#dcc8a4');
+    R(0, 0, W, 3, '#c9a87a'); R(0, 58, W, 6, '#8a6a4a'); R(0, 58, W, 1, '#a8845a');
+    // floor
+    R(0, 64, W, H - 64, '#b98a5a');
+    for (let y = 72, n = 0; y < H; y += 9, n++) { R(0, y, W, 1, '#a0744a'); for (let x = (n % 2) * 24 + 10; x < W; x += 48) R(x, y - 8, 1, 8, '#a0744a'); }
+    // window + curtains
+    R(74, 10, 32, 32, '#6b4a2f'); R(76, 12, 28, 28, '#8fd3ff'); R(76, 32, 28, 8, '#bfe6ff');
+    R(80, 16, 8, 3, '#ffffff'); R(95, 20, 6, 2, '#ffffff');
+    R(89, 12, 2, 28, '#6b4a2f'); R(76, 25, 28, 2, '#6b4a2f'); R(72, 41, 36, 3, '#8a6a4a');
+    R(69, 8, 7, 37, '#e84a6a'); R(104, 8, 7, 37, '#e84a6a'); R(69, 8, 42, 2, '#b8364f');
+    // shelf
+    R(136, 31, 56, 3, '#8a6a4a'); R(136, 31, 56, 1, '#a8845a'); R(140, 34, 2, 4, '#6b4a2f'); R(186, 34, 2, 4, '#6b4a2f');
+    // door mat
+    R(86, 131, 28, 7, '#8a6a3a'); R(88, 133, 24, 3, '#a8845a');
+  }
+  function drawBed(sleeper) {
+    R(5, 39, 60, 27, '#1d2340'); R(7, 41, 56, 23, '#8e5a2e'); R(7, 41, 56, 3, '#a0703f');
+    R(6, 62, 58, 44, '#1d2340'); R(8, 63, 54, 41, '#f7f2ea');
+    R(13, 64, 44, 11, '#1d2340'); R(14, 65, 42, 9, '#ffffff');
+    if (sleeper && sleeper.img) {                  // the owner's head on the pillow
+      if (sleeper.sheet) ctx.drawImage(sleeper.img, 0, 0, F, 18, 19, 58, F, 18);
+      else ctx.drawImage(sleeper.img, 0, 0, sleeper.img.width, sleeper.img.height * 18 / 32, 19, 58, F, 18);
+    }
+    R(8, 76, 54, 28, '#5a8fd6'); R(8, 76, 54, 3, '#7aa8e8'); R(8, 90, 54, 1, '#4a7ac0');
+    R(5, 104, 60, 7, '#6b4a2f'); R(7, 111, 3, 3, '#4e3422'); R(60, 111, 3, 3, '#4e3422');
+    if (sleeper) {                                  // "z z" above the sleeper
+      for (const [zx, zy] of [[50, 52], [56, 45]]) { R(zx, zy, 3, 1, '#1d2340'); R(zx + 1, zy + 1, 1, 1, '#1d2340'); R(zx, zy + 2, 3, 1, '#1d2340'); }
+    }
+  }
+  function drawDesk() {
+    R(133, 69, 62, 7, '#1d2340'); R(134, 70, 60, 5, '#8e5a2e'); R(134, 70, 60, 1, '#a0703f');
+    R(176, 75, 17, 27, '#1d2340'); R(177, 75, 15, 26, '#7a4e2a'); R(177, 87, 15, 1, '#5a3a22'); R(183, 80, 3, 2, '#ffd166'); R(183, 93, 3, 2, '#ffd166');
+    R(136, 75, 3, 27, '#6b4a2f');
+  }
+  function drawChair() {
+    R(147, 79, 16, 14, '#1d2340'); R(148, 80, 14, 12, '#8e5a2e'); R(150, 82, 10, 1, '#a0703f');
+    R(145, 92, 20, 4, '#1d2340'); R(146, 92, 18, 3, '#6b4a2f'); R(147, 96, 2, 10, '#4e3422'); R(161, 96, 2, 10, '#4e3422');
+  }
+  // a walking person; x,y = feet. dir: 0 down, 1 left, 2 right, 3 up
+  function drawPerson(spr, x, y, dir = 0, frame = 0) {
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y - 1, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+    if (!spr || !spr.img) { R(x - 6, y - 20, 12, 18, '#ffd166'); return; }
+    if (spr.sheet) ctx.drawImage(spr.img, frame * F, dir * F, F, F, Math.round(x - F / 2), Math.round(y - F + 1), F, F);
+    else ctx.drawImage(spr.img, 0, 0, spr.img.width, spr.img.height, Math.round(x - F / 2), Math.round(y - F + 1), F, F);
+  }
+  function drawItemAt(id, s) { const it = ITEMS[id]; if (it) it.draw(R, s.x, s.y); }
+  function nameTag(x, y, text, color) {           // drawn at screen size so it stays sharp
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.font = 'bold 12px Galmuri11, Trebuchet MS, sans-serif';
+    const w = ctx.measureText(text).width + 10, sx = x * scale, sy = y * scale;
+    ctx.fillStyle = 'rgba(20,24,36,.85)'; ctx.fillRect(Math.round(sx - w / 2), Math.round(sy - 9), Math.round(w), 17);
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, Math.round(sx), Math.round(sy));
+    ctx.restore();
+  }
+  const frameOf = p => p.moving ? CYCLE[Math.floor(p.anim * 8) % 4] : 0;
+  function draw() {
+    if (!st) return;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, W, H);
+    drawRoom();
+    if (st.items[8]) drawItemAt(st.items[8], SLOTS[8]);
+    for (let i = 2; i < 6; i++) if (st.items[i]) drawItemAt(st.items[i], SLOTS[i]);      // shelf + wall
+    // everything standing on the floor, back to front
+    const list = [
+      { y: 111, draw: () => drawBed(st.sleeper) },
+      { y: 102, draw: () => { drawDesk(); for (const i of [0, 1]) if (st.items[i]) drawItemAt(st.items[i], SLOTS[i]); } },
+      { y: 106, draw: drawChair }
+    ];
+    for (const i of [6, 7]) if (st.items[i]) list.push({ y: SLOTS[i].y, draw: () => drawItemAt(st.items[i], SLOTS[i]) });
+    const people = [];
+    if (st.ready) people.push({ p: st.me, spr: st.opt.mySprite, name: st.opt.myName, color: '#ffd166' });
+    for (const o of st.others.values()) people.push({ p: o, spr: o.spr, name: o.name, color: '#7ad3ff' });
+    for (const q of people) list.push({ y: q.p.y, draw: () => drawPerson(q.spr, q.p.x, q.p.y, q.p.dir, frameOf(q.p)) });
+    list.sort((a, b) => a.y - b.y).forEach(d => d.draw());
+    if (st.target && st.ready) { R(st.target.x - 2, st.target.y, 5, 1, '#ffd166'); R(st.target.x, st.target.y - 2, 1, 5, '#ffd166'); }
+    if (st.edit) SLOTS.forEach((s, i) => {
+      const [x, y, w, h] = slotBox(s), c = i === st.pick ? '#ff4fa3' : '#ffd166';
+      R(x, y, w, 1, c); R(x, y + h - 1, w, 1, c); R(x, y, 1, h, c); R(x + w - 1, y, 1, h, c);
+      if (!st.items[i]) { R(x + w / 2 - 2, y + h / 2, 5, 1, c); R(x + w / 2, y + h / 2 - 2, 1, 5, c); }
+    });
+    for (const q of people) nameTag(q.p.x, q.p.y - 35, q.name, q.color);
+  }
+  let scale = 2;
+  function fitCanvas() {
+    scale = Math.max(2, Math.floor(Math.min((innerWidth - 60) / W, (innerHeight - 260) / H)));
+    cv.width = W * scale; cv.height = H * scale;
+    cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px';
+    draw();
+  }
+
+  // ---------- walking ----------
+  const CYCLE = [1, 0, 2, 0], SPEED = 62, DOOR = [84, 116];   // room px per second; the door mat x range
+  // furniture you cannot walk through (feet position): [x1, y1, x2, y2]
+  function blockers() {
+    const b = [[0, 0, W, 70], [3, 58, 68, 114], [131, 66, 197, 104], [143, 76, 167, 108]];
+    for (const i of [6, 7]) if (st.items[i]) { const s = SLOTS[i]; b.push([s.x - 10, s.y - 9, s.x + 10, s.y + 2]); }
+    return b;
+  }
+  function free(x, y) {
+    const door = x >= DOOR[0] && x <= DOOR[1];
+    if (x < 7 || x > W - 7 || y > (door ? H + 4 : H - 6)) return false;
+    return !blockers().some(([x1, y1, x2, y2]) => x > x1 - 5 && x < x2 + 5 && y > y1 - 2 && y < y2 + 2);
+  }
+  const keys = {};
+  function update(dt) {
+    const p = st.me;
+    let dx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0);
+    let dy = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
+    if (dx || dy) st.target = null;
+    else if (st.target) {
+      const tx = st.target.x - p.x, ty = st.target.y - p.y, d = Math.hypot(tx, ty);
+      if (d < 2) st.target = null; else { dx = tx / d; dy = ty / d; }
+    }
+    const len = Math.hypot(dx, dy);
+    p.moving = len > 0;
+    if (p.moving) {
+      dx /= len; dy /= len;
+      p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+      const nx = p.x + dx * SPEED * dt, ny = p.y + dy * SPEED * dt;
+      let moved = false;
+      if (free(nx, p.y)) { p.x = nx; moved = true; }
+      if (free(p.x, ny)) { p.y = ny; moved = true; }
+      if (!moved) st.target = null;
+      p.anim += dt;
+      if (p.y > H + 1) { close(); return; }        // walked out of the door
+    }
+    for (const o of st.others.values()) {           // smooth the others towards their last position
+      const k = Math.min(1, dt * 10);
+      o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k;
+      if (o.moving) o.anim += dt;
+    }
+    sendPos(false);
+  }
+  let last = 0;
+  function loop(t, room) {                         // one loop per open room; it stops when that room closes
+    if (st !== room) return;
+    const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    if (st.ready) update(dt);
+    if (st === room) { draw(); requestAnimationFrame(t2 => loop(t2, room)); }
+  }
+  addEventListener('keydown', e => {
+    if (!st || !st.ready || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = true; e.preventDefault(); }
+  });
+  addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+  // ---------- live: see who else is in this room ----------
+  let lastSent = 0, sentMoving = false;
+  function sendPos(force) {
+    if (!st || !st.live || !st.joined) return;
+    const p = st.me, now = performance.now();
+    const every = p.moving ? 100 : 2000;                                // ~10 per second while walking, else a heartbeat
+    if (!force && now - lastSent < every && p.moving === sentMoving) return;
+    lastSent = now; sentMoving = p.moving;
+    st.live.send({ type: 'broadcast', event: 'pos', payload: { n: st.opt.myName, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, d: p.dir, m: p.moving } });
+  }
+  function joinLive() {
+    const o = st.opt, room = st;
+    const ch = VALP.sb.channel('home-' + o.owner.toLowerCase(), { config: { presence: { key: o.myName }, broadcast: { self: false } } });
+    room.live = ch;
+    ch.on('presence', { event: 'sync' }, () => {
+        if (st !== room) return;
+        const here = new Map();
+        for (const arr of Object.values(ch.presenceState())) { const m = arr[arr.length - 1]; if (m && m.name && m.name !== o.myName) here.set(m.name.toLowerCase(), m); }
+        for (const k of [...room.others.keys()]) if (!here.has(k)) room.others.delete(k);
+        for (const [k, m] of here) if (!room.others.has(k)) {
+          const other = { name: m.name, x: 100, y: 128, tx: 100, ty: 128, dir: 3, moving: false, anim: 0, spr: null };
+          room.others.set(k, other);
+          o.getSprite(m.char, m.sprite).then(s => { other.spr = s; });
+        }
+        const ownerHere = room.others.has(o.owner.toLowerCase());
+        room.sleeper = !o.isOwner && !o.ownerOnline && !ownerHere ? o.ownerSprite : null;
+        sendPos(true);                                                   // so newcomers see where I am
+      })
+      .on('broadcast', { event: 'pos' }, ({ payload: m }) => {
+        if (st !== room || !m || !m.n) return;
+        const other = room.others.get(String(m.n).toLowerCase());
+        if (!other || !Number.isFinite(+m.x) || !Number.isFinite(+m.y)) return;
+        other.tx = +m.x; other.ty = +m.y; other.dir = [0, 1, 2, 3].includes(m.d) ? m.d : 0; other.moving = !!m.m;
+        if (!other.known) { other.x = other.tx; other.y = other.ty; other.known = true; }
+      })
+      .subscribe(async status => {
+        if (st !== room || status !== 'SUBSCRIBED') return;
+        await ch.track({ name: o.myName, char: o.myChar || null, sprite: o.mySpriteUrl || null });
+        room.joined = true; sendPos(true);
+      });
+  }
+  function itemIcon(id) {                          // a small picture of an item for the picker
+    const c = document.createElement('canvas'); c.width = 32; c.height = 32;
+    const g = c.getContext('2d'), it = ITEMS[id];
+    const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); };
+    if (it.kinds.includes('rug')) { g.scale(0.62, 0.62); it.draw(r, 26, 26); }
+    else if (it.kinds.includes('wall')) it.draw(r, 16, 16);
+    else it.draw(r, 16, 30);
+    return c;
+  }
+
+  // ---------- owner tools ----------
+  const msg = (t, kind = 'hint') => { $('roomMsg').textContent = t || ''; $('roomMsg').className = kind === 'hint' ? 'hint' : 'msg ' + kind; };
+  function renderTools() {
+    const tools = $('roomTools');
+    if (!st.data || !st.data.owner) { tools.innerHTML = ''; return; }
+    tools.innerHTML = `
+      <button class="btn ${st.edit ? 'gold' : 'green'}" id="roomEdit" type="button">${st.edit ? '✔ Done decorating' : '🛋️ Decorate'}</button>
+      <button class="btn ghost" id="roomAccess" type="button">🔑 Who can visit</button>`;
+    $('roomEdit').onclick = () => { st.edit = !st.edit; st.pick = null; $('roomSide').innerHTML = ''; cv.classList.toggle('edit', st.edit);
+      msg(st.edit ? 'Tap a yellow box to put something there.' : ''); renderTools(); draw(); };
+    $('roomAccess').onclick = renderAccess;
+  }
+  function renderPicker(i) {
+    const s = SLOTS[i], ids = Object.keys(ITEMS).filter(id => ITEMS[id].kinds.includes(s.kind));
+    const side = $('roomSide');
+    side.innerHTML = `<h3 style="margin:0 0 6px">${esc(s.name)}</h3><div class="picks"></div>`;
+    const grid = side.querySelector('.picks');
+    const add = (label, id) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ghost pick' + ((st.items[i] || null) === id ? ' on' : '');
+      if (id) b.appendChild(itemIcon(id)); else b.insertAdjacentHTML('beforeend', '<span style="font-size:28px;line-height:48px">✖</span>');
+      b.insertAdjacentHTML('beforeend', `<span>${esc(label)}</span>`);
+      b.onclick = () => setSlot(i, id);
+      grid.appendChild(b);
+    };
+    ids.forEach(id => add(ITEMS[id].name, id));
+    add('Empty', null);
+  }
+  async function setSlot(i, id) {
+    const before = { ...st.items };
+    if (id) st.items[i] = id; else delete st.items[i];
+    draw(); renderPicker(i); msg('Saving...');
+    const list = Object.keys(st.items).map(k => ({ slot: +k, item: st.items[k] }));
+    try { await rpc('save_my_home_items', { p_items: list }); msg('Saved ✓', 'ok'); }
+    catch (e) { st.items = before; draw(); renderPicker(i); msg('Could not save: ' + (e.message || e), 'err'); }
+  }
+  function renderAccess() {
+    st.edit = false; st.pick = null; cv.classList.remove('edit'); renderTools(); draw(); msg('');
+    const d = st.data, list = (d.allowed_names || []).join('\n');
+    $('roomSide').innerHTML = `
+      <h3 style="margin:0 0 6px">Who can visit your home?</h3>
+      <label class="check"><input type="radio" name="roomMode" value="all" ${d.mode !== 'list' ? 'checked' : ''}> Anyone (members and guests)</label>
+      <label class="check"><input type="radio" name="roomMode" value="list" ${d.mode === 'list' ? 'checked' : ''}> Only the people on my list</label>
+      <label for="roomNames">My list: one in-game name per line (up to 30)</label>
+      <textarea id="roomNames" rows="4" maxlength="800">${esc(list)}</textarea>
+      <div class="btns"><button class="btn green" id="roomSaveAccess" type="button">Save</button></div>`;
+    $('roomSaveAccess').onclick = async () => {
+      const mode = (document.querySelector('input[name=roomMode]:checked') || {}).value || 'all';
+      const names = $('roomNames').value.split(/[\n,]/).map(n => n.trim()).filter(Boolean);
+      try {
+        await rpc('set_my_home_access', { p_mode: mode, p_names: names });
+        d.mode = mode; d.allowed_names = names; msg('Saved ✓', 'ok');
+      } catch (e) { msg('Could not save: ' + (e.message || e), 'err'); }
+    };
+  }
+  cv.addEventListener('click', e => {
+    if (!st || !st.ready) return;
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
+    if (!st.edit) { st.target = { x: Math.max(8, Math.min(W - 8, x)), y: Math.max(72, Math.min(H - 4, y)) }; return; }   // walk there
+    // smaller boxes win when they overlap (e.g. desk items over the rug)
+    const hit = SLOTS.map((s, i) => [i, slotBox(s)]).filter(([, b]) => x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3])
+      .sort((a, b) => a[1][2] * a[1][3] - b[1][2] * b[1][3])[0];
+    if (!hit) return;
+    st.pick = hit[0]; renderPicker(hit[0]); draw();
+  });
+
+  // ---------- open / close ----------
+  function close() {
+    if (!st) return;
+    const done = st.opt.onClose, live = st.live;
+    st = null; wrap.hidden = true;
+    for (const k in keys) keys[k] = false;
+    if (live) VALP.sb.removeChannel(live);
+    if (done) done();
+  }
+  addEventListener('beforeunload', () => { if (st && st.live) VALP.sb.removeChannel(st.live); });
+  $('roomClose').onclick = close;
+  wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
+  addEventListener('keydown', e => {
+    if (!st || e.key !== 'Escape' || e.target.tagName === 'TEXTAREA') return;
+    e.preventDefault(); close();
+  });
+  addEventListener('resize', () => { if (st) fitCanvas(); });
+
+  async function open(opt) {
+    const isOwner = !!opt.isOwner;
+    st = { opt, data: null, items: {}, edit: false, pick: null, ready: false, target: null,
+           sleeper: !isOwner && !opt.ownerOnline ? opt.ownerSprite : null,
+           me: { x: 100, y: 128, dir: 3, moving: false, anim: 0 }, others: new Map(), live: null, joined: false };
+    const room = st; last = 0; requestAnimationFrame(t => loop(t, room));
+    $('roomTitle').textContent = opt.title;
+    $('roomTools').innerHTML = ''; $('roomSide').innerHTML = ''; cv.classList.remove('edit');
+    cv.hidden = false; msg('Opening the door...');
+    wrap.hidden = false; fitCanvas(); draw();
+    let data;
+    try { data = await rpc('get_home', { p_owner: opt.owner }); }
+    catch (e) { if (st && st.opt === opt) msg('Could not open this home: ' + (e.message || e), 'err'); return; }
+    if (!st || st.opt !== opt) return;                // closed while loading
+    if (!data || !data.allowed) {
+      cv.hidden = true;
+      msg(`🔒 ${opt.owner} only lets in people on their list.`, 'err');
+      return;
+    }
+    st.data = data;
+    for (const it of data.items || []) if (ITEMS[it.item] && SLOTS[it.slot]) st.items[it.slot] = it.item;
+    msg((data.owner ? 'Welcome home! Use Decorate to put things in your room. ' : (st.sleeper ? `${opt.owner} is sleeping. Shh... ` : `You are visiting ${opt.owner}. `))
+      + 'Walk: WASD / arrows or tap the floor. Leave through the door.');
+    st.ready = true;
+    renderTools(); draw();
+    try { joinLive(); } catch (e) { console.warn('Room live view unavailable', e); }
+  }
+
+  return { open, close, isOpen: () => !!st };
+})();
