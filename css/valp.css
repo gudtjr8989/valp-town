@@ -96,6 +96,8 @@ a.btn.wide { display: block; }
 .card small { color: var(--muted); display: block; margin-top: 3px; }
 
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.guest-choices { margin-top: 12px; }
+.guest-choice { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; }
 @media (max-width: 640px) { .row2 { grid-template-columns: 1fr; } .hide-sm { display: none; } }
 
 dialog {

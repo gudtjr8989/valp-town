@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VALP Town - Log in</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261207b">
 </head>
 <body>
 <main class="wrap narrow">
@@ -46,9 +46,17 @@
     </form>
 
     <div id="guestBox" hidden>
-      <p class="hint">No passcode? You can visit the town as a guest with an ordinary boy or girl character.
-        Guests can walk around and see member houses. Nothing is saved.</p>
-      <p class="hint"><b>Guest characters are coming soon.</b></p>
+      <p class="hint">Visit as a temporary guest. Guests can walk around and see member names and homes, but not member bios. Progress is not saved.</p>
+      <div class="row2 guest-choices">
+        <button class="btn ghost guest-choice" type="button" data-guest-character="guest_boy">
+          <img class="sprite" src="images/character/guest_boy_pixel.png" width="64" height="64" alt="">
+          <span>Boy</span>
+        </button>
+        <button class="btn ghost guest-choice" type="button" data-guest-character="guest_girl">
+          <img class="sprite" src="images/character/guest_girl_pixel.png" width="64" height="64" alt="">
+          <span>Girl</span>
+        </button>
+      </div>
     </div>
 
     <p id="msg" class="msg"></p>
@@ -80,7 +88,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/valp.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261207b"></script>
 <script>
 const $ = id => document.getElementById(id);
 const sb = VALP.sb;
@@ -97,6 +105,18 @@ function showTab(tab) {
   setMsg('');
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.querySelectorAll('[data-guest-character]').forEach(button => {
+  button.addEventListener('click', () => {
+    try {
+      VALP.createGuestProfile(button.dataset.guestCharacter);
+      location.href = 'town.html?guest=1';
+    } catch (err) {
+      setMsg(err.message || 'Could not start a guest visit.');
+    }
+  });
+});
+const guestPicker = new URLSearchParams(location.search).get('guest') === '1';
+if (guestPicker) showTab('guest');
 
 // ---- log in ----
 $('loginForm').onsubmit = async e => {
@@ -165,7 +185,7 @@ $('saveBio').onclick = async () => {
 $('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
 
 // Already logged in from before?
-showProfile().catch(err => setMsg(err.message));
+if (!guestPicker) showProfile().catch(err => setMsg(err.message));
 </script>
 </body>
 </html>

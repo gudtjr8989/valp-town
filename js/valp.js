@@ -1,6 +1,8 @@
 // Shared helpers for VALP Town pages.
 window.VALP = (() => {
   const cfg = window.VALP_CONFIG;
+  const GUEST_PROFILE_KEY = 'valpGuestProfile';
+  const guestCharacterIds = new Set(['guest_boy', 'guest_girl']);
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
     realtime: { params: { eventsPerSecond: 40 } }   // live games send many small updates
   });
@@ -37,6 +39,33 @@ window.VALP = (() => {
     return (rows && rows[0]) || null;
   }
 
+  function createGuestProfile(characterId) {
+    if (!guestCharacterIds.has(characterId)) throw new Error('Choose a guest character.');
+    const bytes = crypto.getRandomValues(new Uint8Array(4));
+    const suffix = Array.from(bytes, x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const profile = { game_name: `Guest ${suffix}`, character_id: characterId };
+    sessionStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(profile));
+    return profile;
+  }
+
+  function getGuestProfile() {
+    const raw = sessionStorage.getItem(GUEST_PROFILE_KEY);
+    if (!raw) return null;
+    let profile;
+    try { profile = JSON.parse(raw); }
+    catch {
+      sessionStorage.removeItem(GUEST_PROFILE_KEY);
+      return null;
+    }
+    if (!profile || !guestCharacterIds.has(profile.character_id) ||
+        typeof profile.game_name !== 'string' || !/^Guest [A-F0-9]{8}$/.test(profile.game_name)) return null;
+    return { game_name: profile.game_name, character_id: profile.character_id, sprite_url: null, role: 'guest', is_guest: true };
+  }
+
+  function clearGuestProfile() {
+    sessionStorage.removeItem(GUEST_PROFILE_KEY);
+  }
+
   // A hidden, random internal login id (members only ever type their in-game name)
   function randomLoginEmail() {
     const b = new Uint8Array(12);
@@ -44,5 +73,5 @@ window.VALP = (() => {
     return 'm' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('') + '@' + cfg.loginDomain;
   }
 
-  return { cfg, sb, esc, sprite, rpc, getProfile, cleanError, randomLoginEmail };
+  return { cfg, sb, esc, sprite, rpc, getProfile, getGuestProfile, createGuestProfile, clearGuestProfile, cleanError, randomLoginEmail };
 })();

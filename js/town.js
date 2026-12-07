@@ -13,9 +13,11 @@
   const cv = $('game'), ctx = cv.getContext('2d');
 
   // ---------- who am I ----------
+  const guestVisit = new URLSearchParams(location.search).get('guest') === '1';
   let me = null;
-  try { me = await VALP.getProfile(); } catch { me = null; }
+  try { me = guestVisit ? VALP.getGuestProfile() : await VALP.getProfile(); } catch { me = null; }
   if (!me) { location.replace('login.html'); return; }
+  const isGuest = me.is_guest === true;
 
   // ---------- loading ----------
   const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -34,7 +36,9 @@
   ]);
   let residents = [], bios = {};
   try { residents = await rpc('get_residents'); } catch (e) { console.warn(e); }
-  try { (await rpc('get_member_bios')).forEach(b => { bios[b.game_name.toLowerCase()] = b.bio; }); } catch (e) { console.warn(e); }
+  if (!isGuest) {
+    try { (await rpc('get_member_bios')).forEach(b => { bios[b.game_name.toLowerCase()] = b.bio; }); } catch (e) { console.warn(e); }
+  }
 
   const isMe = name => name && name.toLowerCase() === me.game_name.toLowerCase();
   // Special homes, by character id. The image is drawn over the normal house on that member's lot.
@@ -88,7 +92,7 @@
   addEventListener('keydown', e => {
     if (chatOpen) return;                                   // typing a message: the chat box handles keys
     if (paused) { if (e.key === 'Escape' || e.key === 'Enter') closePanel(); return; }
-    if (e.key === 'Enter') { e.preventDefault(); openChat(); return; }
+    if (e.key === 'Enter' && !isGuest) { e.preventDefault(); openChat(); return; }
     keys[e.key.toLowerCase()] = true;
     if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
     if ((e.key === 'e' || e.key === 'E' || e.key === ' ') && nearest) interact(nearest);
@@ -130,6 +134,7 @@
     bubbles[name.toLowerCase()] = { text, until: t + Math.min(10, 4 + text.length * 0.08) };
   }
   function openChat() {
+    if (isGuest) return;
     chatOpen = true; for (const k in keys) keys[k] = false;
     chatBar.hidden = false; chatInput.focus();
   }
@@ -137,10 +142,11 @@
 
   // chat log box
   const chatLogBox = $('chatLog'), chatList = $('chatList'), chatUnread = $('chatUnread');
+  if (isGuest) { chatLogBox.hidden = true; $('chatBtn').hidden = true; }
   const isLeader = me.role === 'leader';
   let chatRows = [], unread = 0;
-  let logSmall = localStorage.getItem('valpChatSmall');
-  logSmall = logSmall == null ? isTouch : logSmall === '1';   // phones start with the log folded
+  let logSmall = isGuest ? true : localStorage.getItem('valpChatSmall');
+  if (!isGuest) logSmall = logSmall == null ? isTouch : logSmall === '1';   // phones start with the log folded
   function fmtTime(iso) {
     const d = new Date(iso), now = new Date();
     const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -166,11 +172,13 @@
   }
   function sysLine(text) { chatRows.push({ id: Infinity, sys: true, message: text }); renderLog(); chatRows = chatRows.filter(r => !r.sys); }
   async function loadChat() {
+    if (isGuest) return;
     try { chatRows = (await rpc('get_chat')) || []; renderLog(); } catch (e) { console.warn(e); }
   }
   $('chatLogHead').addEventListener('click', e => {
     e.currentTarget.blur();                                 // so Space/Enter keep working for the game
-    logSmall = !logSmall; localStorage.setItem('valpChatSmall', logSmall ? '1' : '0');
+    logSmall = !logSmall;
+    if (!isGuest) localStorage.setItem('valpChatSmall', logSmall ? '1' : '0');
     if (!logSmall) unread = 0;
     renderLog(); chatList.scrollTop = chatList.scrollHeight;
   });
@@ -184,10 +192,11 @@
       if (live) live.send({ type: 'broadcast', event: 'chat_del', payload: { id } });
     } catch (err) { alert(err.message || err); }
   });
-  setInterval(loadChat, 60000);                             // catch anything missed while the connection dropped
+  if (!isGuest) setInterval(loadChat, 60000);               // catch anything missed while the connection dropped
 
   chatBar.addEventListener('submit', async e => {
     e.preventDefault();
+    if (isGuest) { closeChat(); return; }
     const text = chatInput.value.replace(/\s+/g, ' ').trim().slice(0, 80);
     closeChat();
     if (!text || t - lastChatAt <= 0.8) return;
@@ -203,7 +212,7 @@
   });
   chatInput.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
   chatInput.addEventListener('blur', () => { if (chatOpen) setTimeout(() => { if (document.activeElement !== chatInput) closeChat(); }, 150); });
-  $('chatBtn').addEventListener('click', () => { if (!paused) (chatOpen ? closeChat() : openChat()); });
+  $('chatBtn').addEventListener('click', () => { if (!isGuest && !paused) (chatOpen ? closeChat() : openChat()); });
 
   // ---------- live: see members who are in town right now ----------
   const others = new Map();                                 // lower-case name -> player we can see
@@ -233,13 +242,14 @@
         if (!o.known) { o.x = o.tx; o.y = o.ty; o.known = true; }
       })
       .on('broadcast', { event: 'chat' }, ({ payload: m }) => {
-        if (!m || !m.n || typeof m.t !== 'string') return;
+        if (isGuest || !m || !m.n || typeof m.t !== 'string') return;
         if (others.has(String(m.n).toLowerCase())) say(String(m.n), m.t.slice(0, 80));
         const r = m.row;
         if (r && Number.isFinite(+r.id) && typeof r.message === 'string' && String(r.game_name).toLowerCase() === String(m.n).toLowerCase())
           addRow({ id: +r.id, game_name: String(r.game_name), message: r.message.slice(0, 80), created_at: r.created_at });
       })
       .on('broadcast', { event: 'chat_del' }, ({ payload: m }) => {
+        if (isGuest) return;
         if (m && Number.isFinite(+m.id)) { chatRows = chatRows.filter(r => r.id !== +m.id); renderLog(); }
       })
       .subscribe(async st => {
@@ -279,6 +289,8 @@
 
   function interact(s) {
     if (s.id === 'home') return openHome(s.home);
+    if (isGuest && ['stadium', 'arcade', 'fishing_spot'].includes(s.id))
+      return openPanel('Members only', '<p>Mini-games are for VALP members.</p>');
     if (s.id === 'alliance_hall') {
       return openPanel('Alliance Hall',
         `<h3>Announcements</h3><ul>${TXT.announcements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
@@ -303,12 +315,13 @@
     if (!h.owner) return openPanel('Empty lot', '<p>This lot is waiting for a new VALP member.</p>');
     const mine = isMe(h.owner.game_name);
     const bio = bios[h.owner.game_name.toLowerCase()];
+    const bioLine = isGuest ? '' : `<p class="hint">${bio ? esc(bio) : 'No bio yet.'}</p>`;
     openPanel(homeLabel(h), `
       <div class="home">
         <div class="stage">${VALP.sprite(h.owner.sprite_url, 96, h.owner.game_name)}</div>
         <div>
           <p><b>${esc(h.owner.game_name)}</b>${h.pond ? ' · lives in the pond' : (h.style && h.style.lives ? ' · ' + esc(h.style.lives) : '')}</p>
-          <p class="hint">${bio ? esc(bio) : 'No bio yet.'}</p>
+          ${bioLine}
           <p class="hint">${mine ? 'Decorating your home is coming soon.' : (h.owner.verified ? 'Resting at home while offline.' : 'Has not signed up yet.')}</p>
         </div>
       </div>`);
@@ -503,16 +516,26 @@
   // ---------- start ----------
   $('meName').textContent = me.game_name;
   $('leaderBtn').hidden = me.role !== 'leader';
-  $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.replace('login.html'); };
+  if (isGuest) {
+    const guestLink = document.querySelector('#hud a[href="login.html"]');
+    guestLink.textContent = 'Change guest';
+    guestLink.href = 'login.html?guest=1';
+    $('logoutBtn').textContent = 'Leave guest visit';
+    $('logoutBtn').onclick = () => { VALP.clearGuestProfile(); location.replace('login.html'); };
+  } else {
+    $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.replace('login.html'); };
+  }
   $('loading').remove();
   $('hud').hidden = false;
   const hint = $('hint');
-  hint.textContent = isTouch ? 'Drag to walk · hold RUN to run · tap the hand to interact · 💬 to chat' : 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Chat: Enter';
+  hint.textContent = isGuest
+    ? (isTouch ? 'Drag to walk · hold RUN to run · tap the hand to interact' : 'Move: WASD / arrows · Run: Shift · Interact: E or Space')
+    : (isTouch ? 'Drag to walk · hold RUN to run · tap the hand to interact · 💬 to chat' : 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Chat: Enter');
   hint.hidden = false;
   setTimeout(() => { hint.style.opacity = '0'; }, 6000);
   setTimeout(() => { hint.hidden = true; }, 7000);
   setupLive();
-  loadChat();
+  if (!isGuest) loadChat();
   addEventListener('beforeunload', () => { if (live) sb.removeChannel(live); });
   requestAnimationFrame(loop);
 })();

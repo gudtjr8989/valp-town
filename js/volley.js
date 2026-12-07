@@ -156,7 +156,22 @@
   }
 
   // ---------- sprites ----------
-  const loadImg = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  const loadImg = src => new Promise(res => {
+    if (!src) return res(null);
+    const i = new Image();
+    let done = false;
+    const finish = result => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      i.onload = i.onerror = null;
+      res(result);
+    };
+    const timer = setTimeout(() => finish(null), 4000);
+    i.onload = () => finish(i);
+    i.onerror = () => finish(null);
+    i.src = src;
+  });
   async function loadChar(charId, url) {
     if (charId) { const im = await loadImg(`images/character/${charId}_walk.png`); if (im) return { img: im, sheet: true, rows: 4 }; }
     const im = await loadImg(url);
@@ -201,8 +216,6 @@
     return { img: c, sheet: true, rows: 1 };
   }
   const ZOMBIE = makeZombie();
-  const mySprite = await loadChar(me.character_id, me.sprite_url);
-
   // ---------- canvas ----------
   const cv = $('game'), ctx = cv.getContext('2d');
   let k = 2;
@@ -315,6 +328,12 @@
   let game = null, level = 'normal';
   let sides = [];                    // [{name, spr, color}] for left and right
   let mySide = 0;
+  let mySprite = null;
+  loadChar(me.character_id, me.sprite_url).then(spr => {
+    mySprite = spr;
+    const player = sides[mySide];
+    if (player && player.name === me.game_name) player.spr = spr;
+  }).catch(err => console.error('Could not load your volley character.', err));
 
   function render() {
     ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -464,12 +483,17 @@
       sides = [mine, { name: '...', spr: null }];
       $('waitText').textContent = 'Your room is open! Waiting for someone to join...';
     } else {
-      sides = [{ name: opp.name, spr: await loadChar(opp.char, opp.sprite) }, mine];
+      sides = [{ name: opp.name, spr: null }, mine];
       $('waitText').textContent = `Joining ${opp.name}'s room...`;
     }
     show('wait');
     room = sb.channel('volley-room-' + roomId, { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
     const r = room;
+    if (role === 'guest') {
+      loadChar(opp.char, opp.sprite).then(spr => {
+        if (r === room && mode === 'guest' && sides[0] && sides[0].name === opp.name) sides[0].spr = spr;
+      }).catch(err => console.error('Could not load the opponent volley character.', err));
+    }
     r.on('presence', { event: 'sync' }, () => {
         if (r !== room || mode !== 'host' || started) return;
         const guest = Object.values(r.presenceState()).map(a => a[a.length - 1]).find(x => x && x.name && x.name !== me.game_name);
@@ -495,10 +519,15 @@
     trackLobby();
     if (role === 'guest') connectTimer = setTimeout(() => { if (!started && mode === 'guest') backToMenu('Could not join that room. It may be closed - try again.'); }, 12000);
   }
-  async function hostBegin(guest) {
+  function hostBegin(guest) {
+    if (started || mode !== 'host' || !room) return;
+    const r = room;
     opponentName = guest.name;
-    sides[1] = { name: guest.name, spr: await loadChar(guest.char, guest.sprite) };
+    sides[1] = { name: guest.name, spr: null };
     beginMatch();
+    loadChar(guest.char, guest.sprite).then(spr => {
+      if (r === room && mode === 'host' && opponentName === guest.name) sides[1].spr = spr;
+    }).catch(err => console.error('Could not load the opponent volley character.', err));
     // tell the guest to start (repeat until their first button message arrives)
     const tell = () => { if (room && mode === 'host') room.send({ type: 'broadcast', event: 'start', payload: { guest: guest.name } }); };
     tell();
