@@ -24,6 +24,7 @@
       special_ball: 'Special: Power Shot (a fast soccer ball)', special_hearts: 'Special: Heart Wave (2 hearts)',
       special_petals: 'Special: Rose Petals (4 petals)',
       special_flames: 'Special: Pink Flame Missiles (3 flames that chase the opponent)',
+      special_zzz: 'Special: Sleepy Zzz (3 slow Z letters at different heights)',
       pickGuest: 'Your character is not ready for the Arena yet. Fight as a guest:',
       createRoom: '➕ Create a 1:1 room', join: 'Join', cancel: 'Cancel', connecting: 'Connecting...',
       needLogin: 'Sign in to fight members online.',
@@ -49,6 +50,7 @@
       special_ball: '필살기: 파워 슛 (빠른 축구공)', special_hearts: '필살기: 하트 웨이브 (하트 2개)',
       special_petals: '필살기: 장미 꽃잎 (꽃잎 4장)',
       special_flames: '필살기: 분홍 불꽃 미사일 (상대를 쫓아가는 불꽃 3발)',
+      special_zzz: '필살기: 졸린 Zzz (높이가 다른 느린 Z 3개)',
       pickGuest: '내 캐릭터는 아직 투기장 준비 중이에요. 게스트 캐릭터로 싸워요:',
       createRoom: '➕ 1:1 방 만들기', join: '참가', cancel: '취소', connecting: '연결 중...',
       needLogin: '온라인 대전은 로그인해야 할 수 있어요.',
@@ -87,6 +89,7 @@
     blue_rabbit: { name: 'Blue Rabbit', special: 'carrots', sheet: 'images/fight/blue_rabbit_fight.png?v=20261207b', power: 0.92 },
     hohoia:      { name: 'Hohoia',      special: 'petals',  sheet: 'images/fight/hohoia_fight.png?v=20261207a' },
     nezuko523:   { name: 'Nezuko_523',  special: 'flames',  sheet: 'images/fight/nezuko523_fight.png?v=20261207a', power: 1.06 },
+    jummy1:      { name: 'jummy1',      special: 'zzz',     sheet: 'images/fight/jummy1_fight.png?v=20261207h' },
     // members whose character has no Arena sheet yet fight as one of the guests
     guest_boy:   { name: 'Guest Boy',  nameKo: '게스트 남', special: 'ball',   sheet: 'images/fight/guest_boy_fight.png?v=20261207a', guest: true, power: 1.08 },
     guest_girl:  { name: 'Guest Girl', nameKo: '게스트 여', special: 'hearts', sheet: 'images/fight/guest_girl_fight.png?v=20261207a', guest: true }
@@ -153,7 +156,9 @@
     petals:  { n: 4, gap: 5, speed: 5.4, r: 5,  dmg: 3,  stun: 9,  bstun: 6,  push: 1.4, chip: 0, at: [52, -56], spread: [-10, 4, -2, 10] },
     // pink flame missiles: fly up and out, then turn toward the other fighter (a limited turn each step)
     flames:  { n: 3, gap: 6, speed: 3.6, top: 5.6, r: 7, dmg: 4, stun: 13, bstun: 8, push: 2.2, chip: 1, at: [26, -82],
-               homing: true, turn: 0.06, free: 14, life: 160, angles: [-1.15, -0.75, -1.45] }
+               homing: true, turn: 0.06, free: 14, life: 160, angles: [-1.15, -0.75, -1.45] },
+    // jummy1: three sleepy Z's drift out slowly at three heights (the top one passes over a crouch)
+    zzz:     { n: 3, gap: 8, speed: 3.2, r: 7, dmg: 4, stun: 13, bstun: 8, push: 1.8, chip: 1, at: [40, -64], spread: [8, -8, -22] }
   };
 
   function newFighter(side, id) {
@@ -314,7 +319,7 @@
     // shots: move, cancel each other, hit the other fighter
     for (const s of g.shots) {
       if (SHOTS[s.kind].homing) { steerShot(g, s); continue; }
-      s.x += s.vx; s.spin += s.vx * 0.08; s.life--;
+      s.x += s.vx; s.spin += s.vx * 0.08; s.life--; s.t++;   // age (lets ?demo=snap&until= catch any shot)
     }
     for (let i = 0; i < g.shots.length; i++) for (let j = i + 1; j < g.shots.length; j++) {
       const a = g.shots[i], b = g.shots[j];
@@ -556,6 +561,13 @@
       ctx.fillStyle = '#ff9ccb'; ctx.beginPath(); ctx.moveTo(-len * 0.6, 0); ctx.quadraticCurveTo(-3, -5.5, 4, 0); ctx.quadraticCurveTo(-3, 5.5, -len * 0.6, 0); ctx.fill();
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, 3, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = fl ? '#ffd1e6' : '#ff9ccb'; ctx.fillRect(-len - 8, fl ? -4 : 2, 3, 3); ctx.fillRect(-len - 2, fl ? 4 : -5, 2, 2);
+    } else if (s.kind === 'zzz') {
+      // a sleepy letter Z that bobs gently as it drifts (the bob is only drawn; the hit point does not move)
+      ctx.translate(0, Math.round(Math.sin(s.x / 14) * 3));
+      const z = w => { ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(6, -6); ctx.lineTo(-6, 6); ctx.lineTo(6, 6); ctx.lineWidth = w; ctx.lineJoin = 'miter'; ctx.stroke(); };
+      ctx.strokeStyle = '#10131b'; z(6);
+      ctx.strokeStyle = '#d9d2ff'; z(3);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-5, -7, 3, 2);
     } else if (s.kind === 'petals') {
       ctx.rotate(s.spin);
       ctx.fillStyle = '#10131b'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
