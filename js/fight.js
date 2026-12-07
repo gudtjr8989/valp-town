@@ -664,11 +664,12 @@
   addEventListener('blur', () => { for (const x in keys) keys[x] = false; });
   const any = (...ks) => ks.some(x => keys[x]);
   function localInput() {
+    // arrows move / jump / crouch; A punch, S kick, D special; hold Shift to guard
     return {
-      l: any('arrowleft', 'a') || !!touch.l, r: any('arrowright', 'd') || !!touch.r,
-      u: any('arrowup', 'w') || !!touch.u, d: any('arrowdown', 's') || !!touch.d,
-      p: any('j', 'z') || !!touch.p, k: any('k', 'x') || !!touch.k,
-      g: any('l', 'c') || !!touch.g, s: any('i', 'v') || !!touch.s
+      l: any('arrowleft') || !!touch.l, r: any('arrowright') || !!touch.r,
+      u: any('arrowup') || !!touch.u, d: any('arrowdown') || !!touch.d,
+      p: any('a') || !!touch.p, k: any('s') || !!touch.k,
+      g: any('shift') || !!touch.g, s: any('d') || !!touch.s
     };
   }
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;

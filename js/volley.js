@@ -390,7 +390,7 @@
   function localInput() {
     return {
       l: !!(keys['arrowleft'] || keys['a'] || touch.l), r: !!(keys['arrowright'] || keys['d'] || touch.r),
-      j: !!(keys['arrowup'] || keys['w'] || keys[' '] || touch.j), s: !!(keys['z'] || keys['enter'] || keys['k'] || touch.s)
+      j: !!(keys['arrowup'] || keys['w'] || touch.j), s: !!(keys[' '] || keys['z'] || keys['enter'] || touch.s)   // Space = smash
     };
   }
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
