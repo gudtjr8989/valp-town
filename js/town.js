@@ -308,6 +308,10 @@
       return openPanel('Stadium', `<p>${esc((TXT.spots.stadium || {}).body || '')}</p>
         <a class="btn gold wide" href="volley.html">🏐 Play Zombie Volley</a>`);
     }
+    if (s.id === 'library') {
+      return openPanel('Library', `<p>${esc((TXT.spots.library || {}).body || '')}</p>
+        <a class="btn gold wide" href="library.html">📚 도서관 들어가기</a>`);
+    }
     if (s.id === 'arena') {
       return openPanel('Arena', `<p>${esc((TXT.spots.arena || {}).body || '')}</p>
         <a class="btn gold wide" href="fight.html">⚔️ Enter the Arena</a>`);

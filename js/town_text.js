@@ -3,6 +3,7 @@ window.TOWN_TEXT = {
   announcements: [
     'Welcome to VALP Town! Walk around, find your home, and say hi.',
     'Live mode (seeing each other in real time) is coming next.',
+    'NEW: The LIBRARY is open (도서관)! Study biology and try the O/X quizzes.',
     'NEW: The ARENA is open (north of the Tavern)! Fight with your own character against the CPU or a member.',
     'NEW: Zombie Volley at the Stadium! Beat the zombie or challenge a member live.',
     'NEW: An arcade machine next to the Tavern - play Scout Survivor and top the leaderboard!'
@@ -23,7 +24,7 @@ window.TOWN_TEXT = {
     armory:           { title: 'Armory', body: 'The wardrobe: changing outfits is coming soon.' },
     black_market:     { title: 'Black Market', body: 'A trading board for members. Coming soon.' },
     tavern:           { title: 'Tavern', body: 'Grab a seat and chat with other members. Chat is coming with live mode.' },
-    library:          { title: 'Library', body: 'Alliance guides for new members. Coming soon.' },
+    library:          { title: 'Library (도서관)', body: '공부하는 곳! 생물 과목이 열렸어요: 단원별 정리를 읽고 OX 퀴즈를 풀어 보세요. (Biology study notes and O/X quizzes, in Korean)' },
     military_center:  { title: 'Military Center', body: 'The war room: event schedule and rally times. Coming soon.' },
     training_ground:  { title: 'Training Ground', body: 'Practice track for the relay race. Coming soon.' },
     special_mission:  { title: 'Special Mission Outpost', body: 'Daily and weekly challenges. Coming soon.' },

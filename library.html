@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VALP Town - Library</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  .lib { word-break: keep-all; overflow-wrap: anywhere; max-width: 720px; margin: 0 auto; padding: 18px 14px 60px; }
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  .top h1 { margin: 0; font-size: 24px; color: var(--gold); text-shadow: 3px 3px 0 var(--line); flex: 1; }
+  .crumb { color: var(--muted); font-size: 13px; margin: -6px 0 12px; }
+  .list { display: grid; gap: 10px; }
+  .item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 3px solid var(--line); background: var(--card2); cursor: pointer; text-align: left; font: inherit; color: var(--ink); box-shadow: 0 4px 0 var(--line); }
+  .item:hover { filter: brightness(1.1); }
+  .item .no { font-size: 26px; color: var(--gold); min-width: 42px; text-align: center; }
+  .item .t { flex: 1; font-size: 17px; }
+  .item .s { color: var(--muted); font-size: 12px; display: block; margin-top: 2px; }
+  .item .ic { font-size: 30px; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .note { margin-bottom: 14px; }
+  .note h3 { margin: 0 0 8px; color: var(--gold); font-size: 17px; }
+  .note ul { margin: 0; padding-left: 20px; line-height: 1.75; }
+  .note li { margin-bottom: 4px; }
+  .note b { color: #ffe39a; }
+  .bar { height: 10px; background: #1d2234; border: 2px solid var(--line); margin: 6px 0 14px; }
+  .bar i { display: block; height: 100%; background: var(--gold); }
+  .q { font-size: 19px; line-height: 1.6; min-height: 90px; margin: 8px 0 16px; }
+  .ox { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ox .btn { font-size: 40px; padding: 14px 0; }
+  .ox .o { background: var(--blue); } .ox .x { background: var(--red); }
+  .ox .btn.pick { outline: 4px solid var(--gold); }
+  .fb { margin-top: 14px; padding: 10px 12px; border: 3px solid var(--line); line-height: 1.6; }
+  .fb.good { background: #24513a; } .fb.bad { background: #5a2630; }
+  .fb b { font-size: 17px; }
+  .score { font-size: 34px; text-align: center; color: var(--gold); margin: 10px 0 4px; }
+  .wrong { margin-top: 10px; }
+  .wrong li { margin-bottom: 10px; line-height: 1.6; }
+  .wrong .ans { color: #ffe39a; }
+  /* ---- notes as a book: one paper page, turned like a real page ---- */
+  body { overflow-x: hidden; }
+  .book { position: relative; height: clamp(420px, calc(100vh - 200px), 720px); perspective: 2000px; margin: 4px 6px 0 0;
+          box-shadow: 4px 4px 0 #d9cdb0, 8px 8px 0 #c3b592, 8px 8px 0 3px var(--line); touch-action: pan-y; user-select: none; }
+  .page { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 22px 24px 12px 30px;
+          background: #f6edd6; color: #2b2418; border: 4px solid var(--line);
+          box-shadow: inset 16px 0 18px -14px rgba(60, 40, 10, .45); overflow: hidden; }
+  .page::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #8a2a3a; }   /* the spine */
+  .pg-body { flex: 1; overflow: hidden; }
+  .pg-body h3 { margin: 0 0 8px; color: #8a3a12; font-size: 18px; border-bottom: 2px dashed #d3c29a; padding-bottom: 6px; }
+  .pg-body h3 .more { color: #a89874; font-size: 13px; font-weight: normal; }
+  .pg-body ul { margin: 0 0 14px; padding-left: 20px; line-height: 1.8; }
+  .pg-body li { margin-bottom: 4px; }
+  .pg-body b { color: #b2441c; }
+  .pg-foot { display: flex; justify-content: space-between; color: #9a8a66; font-size: 12px; border-top: 2px solid #e4d6b4; padding-top: 6px; }
+  .cover { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .cover .cv-sub { color: #9a8a66; letter-spacing: 3px; }
+  .cover .cv-no { font-size: 64px; color: #8a2a3a; line-height: 1; margin: 6px 0; }
+  .cover h2 { margin: 0 0 18px; font-size: 26px; color: #2b2418; }
+  .cover ol { margin: 0; padding-left: 22px; line-height: 1.8; color: #5a4a30; }
+  .cover .tip { margin-top: 18px; color: #9a8a66; font-size: 13px; }
+  .end { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 12px; }
+  .end h2 { margin: 0; color: #8a3a12; }
+  .leaf { position: absolute; inset: 0; transform-origin: left center; transform-style: preserve-3d; z-index: 2; }
+  .leaf.anim { transition: transform .65s ease-in-out; }
+  .leaf .page { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .leaf .back { transform: rotateY(180deg); background: #eadfc2; }
+  .leaf .front::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,.25)); opacity: 0; pointer-events: none; }
+  .leaf.anim .front::after { animation: shade .65s ease-in-out; }
+  @keyframes shade { 50% { opacity: 1; } }
+  .bookbar { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .bookbar .btn { flex: 1; }
+  .bookbar span { min-width: 70px; text-align: center; color: var(--muted); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .row .btn { flex: 1; }
+</style>
+</head>
+<body>
+<div class="lib">
+  <div class="top">
+    <h1>📚 VALP 도서관</h1>
+    <a class="btn small ghost" href="town.html">마을로</a>
+  </div>
+  <div id="view"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261207c"></script>
+<script src="js/library_bio.js?v=20261207c"></script>
+<script src="js/library.js?v=20261207c"></script>
+</body>
+</html>
