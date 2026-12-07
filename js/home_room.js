@@ -130,19 +130,30 @@ window.HomeRoom = (() => {
     // door mat
     R(86, 131, 28, 7, '#8a6a3a'); R(88, 133, 24, 3, '#a8845a');
   }
-  function drawBed(sleeper) {
+  // sleepers: [sprite or null, ...] by bed side (a single bed has one side; a couple's double bed: 0 = left, 1 = right)
+  function drawBed(sleepers, double) {
     R(5, 39, 60, 27, '#1d2340'); R(7, 41, 56, 23, '#8e5a2e'); R(7, 41, 56, 3, '#a0703f');
+    if (double) { R(31, 46, 8, 8, '#a0703f'); R(32, 47, 2, 2, '#ff6fa8'); R(36, 47, 2, 2, '#ff6fa8'); R(33, 49, 4, 2, '#ff6fa8'); R(34, 51, 2, 1, '#ff6fa8'); }   // heart on the headboard
     R(6, 62, 58, 44, '#1d2340'); R(8, 63, 54, 41, '#f7f2ea');
-    R(13, 64, 44, 11, '#1d2340'); R(14, 65, 42, 9, '#ffffff');
-    if (sleeper && sleeper.img) {                  // the owner's head on the pillow
-      if (sleeper.sheet) ctx.drawImage(sleeper.img, 0, 0, F, 18, 19, 58, F, 18);
-      else ctx.drawImage(sleeper.img, 0, 0, sleeper.img.width, sleeper.img.height * 18 / 32, 19, 58, F, 18);
-    }
-    R(8, 76, 54, 28, '#5a8fd6'); R(8, 76, 54, 3, '#7aa8e8'); R(8, 90, 54, 1, '#4a7ac0');
+    const pillows = double ? [[10, 25], [35, 25]] : [[13, 44]];
+    for (const [px, pw] of pillows) { R(px, 64, pw, 11, '#1d2340'); R(px + 1, 65, pw - 2, 9, '#ffffff'); }
+    const head = (s, dx) => {                       // a sleeper's head on the pillow (the middle 24 px of the sprite when two share)
+      if (!s || !s.img) return;
+      const sw = double ? 24 : F, sx = double ? 4 : 0;
+      if (s.sheet) ctx.drawImage(s.img, sx, 0, sw, 18, dx, 58, sw, 18);
+      else ctx.drawImage(s.img, s.img.width * sx / 32, 0, s.img.width * sw / 32, s.img.height * 18 / 32, dx, 58, sw, 18);
+    };
+    if (double) { head(sleepers[0], 10); head(sleepers[1], 36); } else head(sleepers[0], 19);
+    R(8, 76, 54, 28, double ? '#d65a8a' : '#5a8fd6'); R(8, 76, 54, 3, double ? '#ee86ac' : '#7aa8e8'); R(8, 90, 54, 1, double ? '#b8466f' : '#4a7ac0');
     R(5, 104, 60, 7, '#6b4a2f'); R(7, 111, 3, 3, '#4e3422'); R(60, 111, 3, 3, '#4e3422');
-    if (sleeper) {                                  // "z z" above the sleeper
+    if (sleepers.some(Boolean)) {                   // "z z" above the bed
       for (const [zx, zy] of [[50, 52], [56, 45]]) { R(zx, zy, 3, 1, '#1d2340'); R(zx + 1, zy + 1, 1, 1, '#1d2340'); R(zx, zy + 2, 3, 1, '#1d2340'); }
     }
+  }
+  // who is asleep in the bed: residents who are not online in town, not me, and not walking in this room
+  function sleepersNow(room) {
+    const o = room.opt, list = o.residents || [{ name: o.owner, sprite: o.ownerSprite, online: o.ownerOnline }];
+    return list.map(r => (!r.online && r.name.toLowerCase() !== o.myName.toLowerCase() && !room.others.has(r.name.toLowerCase())) ? (r.sprite || {}) : null);
   }
   function drawDesk() {
     R(133, 69, 62, 7, '#1d2340'); R(134, 70, 60, 5, '#8e5a2e'); R(134, 70, 60, 1, '#a0703f');
@@ -179,7 +190,7 @@ window.HomeRoom = (() => {
     for (let i = 2; i < 6; i++) if (st.items[i]) drawItemAt(st.items[i], SLOTS[i]);      // shelf + wall
     // everything standing on the floor, back to front
     const list = [
-      { y: 111, draw: () => drawBed(st.sleeper) },
+      { y: 111, draw: () => drawBed(st.sleepers, (st.opt.residents || []).length > 1) },
       { y: 102, draw: () => { drawDesk(); for (const i of [0, 1]) if (st.items[i]) drawItemAt(st.items[i], SLOTS[i]); } },
       { y: 106, draw: drawChair }
     ];
@@ -287,8 +298,7 @@ window.HomeRoom = (() => {
           room.others.set(k, other);
           o.getSprite(m.char, m.sprite).then(s => { other.spr = s; });
         }
-        const ownerHere = room.others.has(o.owner.toLowerCase());
-        room.sleeper = !o.isOwner && !o.ownerOnline && !ownerHere ? o.ownerSprite : null;
+        room.sleepers = sleepersNow(room);
         sendPos(true);                                                   // so newcomers see where I am
       })
       .on('broadcast', { event: 'pos' }, ({ payload: m }) => {
@@ -400,9 +410,9 @@ window.HomeRoom = (() => {
 
   async function open(opt) {
     const isOwner = !!opt.isOwner;
-    st = { opt, data: null, items: {}, edit: false, pick: null, ready: false, target: null,
-           sleeper: !isOwner && !opt.ownerOnline ? opt.ownerSprite : null,
+    st = { opt, data: null, items: {}, edit: false, pick: null, ready: false, target: null, sleepers: [],
            me: { x: 100, y: 128, dir: 3, moving: false, anim: 0 }, others: new Map(), live: null, joined: false };
+    st.sleepers = sleepersNow(st);
     const room = st; last = 0; requestAnimationFrame(t => loop(t, room));
     $('roomTitle').textContent = opt.title;
     $('roomTools').innerHTML = ''; $('roomSide').innerHTML = ''; cv.classList.remove('edit');
@@ -419,7 +429,11 @@ window.HomeRoom = (() => {
     }
     st.data = data;
     for (const it of data.items || []) if (ITEMS[it.item] && SLOTS[it.slot]) st.items[it.slot] = it.item;
-    msg((data.owner ? 'Welcome home! Use Decorate to put things in your room. ' : (st.sleeper ? `${opt.owner} is sleeping. Shh... ` : `You are visiting ${opt.owner}. `))
+    // names partner first, like the house name ("Jummy & Fruckee")
+    const asleep = (opt.residents || [{ name: opt.owner }]).filter((r, i) => st.sleepers[i]).map(r => r.name).reverse();
+    const hosts = (opt.residents || [{ name: opt.owner }]).map(r => r.name).reverse().join(' & ');
+    msg((data.owner ? 'Welcome home! Use Decorate to put things in your room. '
+        : (asleep.length ? `${asleep.join(' & ')} ${asleep.length > 1 ? 'are' : 'is'} sleeping. Shh... ` : `You are visiting ${hosts}. `))
       + 'Walk: WASD / arrows or tap the floor. Leave through the door.');
     st.ready = true;
     renderTools(); draw();

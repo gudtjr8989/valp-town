@@ -55,17 +55,31 @@
     const lotsFor = hon => homes.filter(h => !!h.honorary === hon);
     const queue = [...lotsFor(false), ...lotsFor(true)], hillQueue = [...lotsFor(true), ...lotsFor(false)];
     const free = lots => lots.find(h => !h.owner);
-    for (const r of residents) { const h = free(r.honorary ? hillQueue : queue); if (h) h.owner = r; }
+    // Couples share a home: someone whose home_with names another resident lives there (no lot of their own)
+    const lower = s => String(s || '').toLowerCase();
+    const names = new Set(residents.map(r => lower(r.game_name)));
+    const movesIn = r => r.home_with && lower(r.home_with) !== lower(r.game_name) && names.has(lower(r.home_with));
+    for (const r of residents) { if (movesIn(r)) continue; const h = free(r.honorary ? hillQueue : queue); if (h) h.owner = r; }
+    for (const r of residents) {
+      if (!movesIn(r)) continue;
+      const h = homes.find(x => x.owner && lower(x.owner.game_name) === lower(r.home_with));
+      if (h && !h.partner) h.partner = r;
+      else { const own = free(r.honorary ? hillQueue : queue); if (own) own.owner = r; }   // partner has no lot: give them one
+    }
   }
   for (const h of homes) {
     if (!h.owner) continue;
     h.sprite = await getSprite(h.owner.character_id, h.owner.sprite_url);
+    if (h.partner) h.partnerSprite = await getSprite(h.partner.character_id, h.partner.sprite_url);
     const st = HOME_STYLES[h.owner.character_id];
     if (st) { h.style = st; h.styleImg = await loadImg(st.img); }
   }
-  const homeLabel = h => (h.style && h.style.label) || (isMe(h.owner.game_name) ? 'My home' : `${h.owner.game_name}'s home`);
+  // a couple's home is named after both of them, the one who moved in first: "Jummy & Fruckee's Home"
+  const coupleLabel = h => h.partner ? `${h.partner.game_name} & ${h.owner.game_name}'s Home` : null;
+  const livesHere = h => !!h.owner && (isMe(h.owner.game_name) || !!(h.partner && isMe(h.partner.game_name)));
+  const homeLabel = h => coupleLabel(h) || (h.style && h.style.label) || (isMe(h.owner.game_name) ? 'My home' : `${h.owner.game_name}'s home`);
   const mySprite = await getSprite(me.character_id, me.sprite_url);
-  const myHome = homes.find(h => h.owner && isMe(h.owner.game_name));
+  const myHome = homes.find(livesHere);
 
   // Arcade machine on the grass right of the Tavern (tile 32, rows 29-30). It is added here, not by the map builder.
   // (Rows 13-14 before Honorary Hill pushed the old town 16 tiles down.)
@@ -331,9 +345,19 @@
     if (!h.owner) return openPanel('Empty lot', h.honorary
       ? '<p>This lot on Honorary Hill is waiting for an honorary resident.</p>'
       : '<p>This lot is waiting for a new VALP member.</p>');
-    const mine = isMe(h.owner.game_name);
+    const mine = livesHere(h);
     const bio = bios[h.owner.game_name.toLowerCase()];
     const bioLine = isGuest ? '' : `<p class="hint">${bio ? esc(bio) : 'No bio yet.'}</p>`;
+    if (h.partner) {                                  // a married couple: both of them, side by side
+      const pr = h.partner, pBio = bios[pr.game_name.toLowerCase()];
+      const who = (r, b) => `<div style="text-align:center">${VALP.sprite(r.sprite_url, 72, r.game_name)}<p><b>${esc(r.game_name)}</b></p>${isGuest ? '' : `<p class="hint">${b ? esc(b) : 'No bio yet.'}</p>`}</div>`;
+      openPanel(homeLabel(h), `
+        <div style="display:flex;gap:14px;justify-content:center;align-items:flex-start">${who(pr, pBio)}<div style="font-size:26px;padding-top:24px">💍</div>${who(h.owner, bio)}</div>
+        <p class="hint" style="text-align:center">${mine ? 'Our home. Go inside to decorate our room.' : `${esc(pr.game_name)} and ${esc(h.owner.game_name)} are married and live here together.`}</p>
+        <div class="btns"><button class="btn gold wide" id="goInside" type="button">🚪 Go inside</button></div>`);
+      $('goInside').onclick = () => enterHome(h);
+      return;
+    }
     openPanel(homeLabel(h), `
       <div class="home">
         <div class="stage">${VALP.sprite(h.owner.sprite_url, 96, h.owner.game_name)}</div>
@@ -350,10 +374,14 @@
   function enterHome(h) {
     closePanel();
     paused = true; for (const k in keys) keys[k] = false; joy.on = false;
-    const owner = h.owner.game_name, mine = isMe(owner);
+    const owner = h.owner.game_name, mine = livesHere(h);
+    const online = r => isMe(r.game_name) || others.has(r.game_name.toLowerCase());
     HomeRoom.open({
       owner, title: homeLabel(h), isOwner: mine,
-      ownerSprite: h.sprite, mySprite, ownerOnline: mine || others.has(owner.toLowerCase()),
+      ownerSprite: h.sprite, mySprite, ownerOnline: online(h.owner),
+      // who sleeps in the bed while away (a couple shares a double bed: owner left, partner right)
+      residents: [{ name: owner, sprite: h.sprite, online: online(h.owner) }]
+        .concat(h.partner ? [{ name: h.partner.game_name, sprite: h.partnerSprite, online: online(h.partner) }] : []),
       myName: me.game_name, myChar: me.character_id, mySpriteUrl: me.sprite_url, getSprite,
       onClose: () => { paused = false; }
     });
@@ -469,11 +497,16 @@
     if (ARCADE.img) list.push({ y: (ARCADE.ty + 2) * T, x: 0, draw: () => ctx.drawImage(ARCADE.img, (ARCADE.tx + 0.5) * T - 12, (ARCADE.ty + 2) * T - 44), building: true });
     for (const h of homes) if (h.styleImg) list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx, h.y * T + h.style.dy), building: true });
     for (const h of homes) {
-      if (!h.owner || isMe(h.owner.game_name)) continue;
-      const o = others.get(h.owner.game_name.toLowerCase());
-      if (o && o.known) continue;                    // they're walking around town right now
-      const r = restPos(h);
-      list.push({ y: r.y, x: r.x, draw: () => drawChar(h.sprite, r.x, r.y, DIR.down, 0), name: h.owner.game_name, resting: true });
+      if (!h.owner) continue;
+      const r = restPos(h), sleepers = [];
+      for (const [res, spr, dx] of [[h.owner, h.sprite, h.partner ? -9 : 0], [h.partner, h.partnerSprite, 9]]) {
+        if (!res || isMe(res.game_name)) continue;
+        const o = others.get(res.game_name.toLowerCase());
+        if (o && o.known) continue;                  // they're walking around town right now
+        sleepers.push({ y: r.y, x: r.x + dx, draw: () => drawChar(spr, r.x + dx, r.y, DIR.down, 0), name: res.game_name, resting: true });
+      }
+      if (sleepers.length === 2) sleepers[1].heart = true;   // the couple asleep side by side
+      list.push(...sleepers);
     }
     for (const o of others.values()) {
       if (!o.known) continue;
@@ -492,7 +525,7 @@
       const ly = h.style ? (h.style.labelDy != null ? h.style.labelDy : Math.min(0, h.style.dy)) : 0;   // where the name sign goes
       const [sx, sy] = toS((h.x + 1.5) * T, h.y * T - 2 + ly);
       if (sx < -80 || sy < -40 || sx > innerWidth + 80 || sy > innerHeight + 40) continue;
-      tag(sx, sy, h.style && h.style.label ? h.style.label : h.owner.game_name, isMe(h.owner.game_name) ? '#ffd166' : '#b4ef8e');
+      tag(sx, sy, coupleLabel(h) || (h.style && h.style.label ? h.style.label : h.owner.game_name), livesHere(h) ? '#ffd166' : '#b4ef8e');
     }
     // interact hint over the spot (drawn before name tags so speech bubbles stay on top)
     if (nearest && !isTouch) {
@@ -510,6 +543,7 @@
         ctx.font = 'bold 12px Galmuri11, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
         const b = Math.sin(t * 2) * 3;
         ctx.fillText('z', sx + 10, sy + 6 + b); ctx.fillText('z', sx + 17, sy - 2 + b);
+        if (o.heart) { ctx.fillStyle = '#ff6fa8'; ctx.textAlign = 'center'; ctx.fillText('♥', sx - 9 * zoom, sy + 2 - Math.abs(b)); }   // between the two
       }
     }
     drawMinimap();
