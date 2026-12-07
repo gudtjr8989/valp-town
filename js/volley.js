@@ -20,20 +20,24 @@
   const STEP = 1000 / 60;
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const START_X = [90, W - 90];
+  // Players: index i plays on side i % 2 (0 = left, 1 = right). 1:1 has 2 players, 2:2 has 4
+  // (0 and 2 on the left, 1 and 3 on the right). Teammates share their half and never bump into each other.
+  const HOME = { 2: [90, W - 90], 4: [70, W - 70, 170, W - 170] };
 
-  function newPlayer(side) {
-    return { side, x: START_X[side], y: GROUND, vx: 0, vy: 0, smashT: 0, hitCD: 0, prevS: false, spd: 1, anim: 0, ox: 0, oy: 0 };
+  function newPlayer(i, n) {
+    return { idx: i, side: i % 2, home: HOME[n][i], x: HOME[n][i], y: GROUND, vx: 0, vy: 0, smashT: 0, hitCD: 0, prevS: false, spd: 1, anim: 0, ox: 0, oy: 0 };
   }
-  function newGame() {
-    const g = { ball: { x: 0, y: 0, vx: 0, vy: 0, spin: 0, ox: 0, oy: 0 }, p: [newPlayer(0), newPlayer(1)],
+  function newGame(n = 2) {
+    const g = { n, ball: { x: 0, y: 0, vx: 0, vy: 0, spin: 0, ox: 0, oy: 0 }, p: Array.from({ length: n }, (_, i) => newPlayer(i, n)),
                 score: [0, 0], serve: 0, phase: 'serve', timer: 0, winner: -1, last: -1, flash: 0 };
     resetRally(g);
     return g;
   }
+  // who serves: the serving side's players take turns (2:2)
+  const serverOf = g => g.serve + (g.n === 4 ? 2 * (g.score[g.serve] % 2) : 0);
   function resetRally(g) {
-    for (const p of g.p) { p.x = START_X[p.side]; p.y = GROUND; p.vx = p.vy = 0; p.smashT = p.hitCD = 0; }
-    Object.assign(g.ball, { x: START_X[g.serve], y: 70, vx: 0, vy: 0 });
+    for (const p of g.p) { p.x = p.home; p.y = GROUND; p.vx = p.vy = 0; p.smashT = p.hitCD = 0; }
+    Object.assign(g.ball, { x: g.p[serverOf(g)].home, y: 70, vx: 0, vy: 0 });
     g.phase = 'serve'; g.timer = 50;
   }
 
@@ -130,26 +134,37 @@
     for (let i = 0; i < 240; i++) { moveBallFree(s); if (s.vy > 0 && s.y >= hitY) break; }
     return s.x;
   }
-  const ai = { t: 0, target: W - 110, noise: 0, rally: -1 };
-  function aiInput(g, side, L) {
-    const p = g.p[side], b = g.ball, inp = { l: 0, r: 0, j: 0, s: 0 };
+  // one memory per zombie (by player index)
+  const aiMem = {};
+  function resetAI() { for (const k in aiMem) delete aiMem[k]; }
+  function aiInput(g, i, L) {
+    const p = g.p[i], side = p.side, b = g.ball, inp = { l: 0, r: 0, j: 0, s: 0 };
+    const ai = aiMem[i] || (aiMem[i] = { t: 0, target: p.home, noise: 0, rally: -1, chase: true });
     const mine = x => (side ? x > NET_X : x < NET_X);
     const back = side ? 1 : -1;
+    const hold = g.n === 2 ? (side ? W - 110 : 110) : p.home;
     const rallyKey = g.score[0] + g.score[1];
-    if (ai.rally !== rallyKey) { ai.rally = rallyKey; ai.noise = (Math.random() * 2 - 1) * L.err; }
+    // two zombies per side cover the court too well, so in 2:2 they aim worse and react slower
+    const crowd = g.n === 4 ? 1.8 : 1;
+    if (ai.rally !== rallyKey) { ai.rally = rallyKey; ai.noise = (Math.random() * 2 - 1) * L.err * crowd; }
     if (--ai.t <= 0) {
-      ai.t = L.react;
-      let target = side ? W - 110 : 110;
-      if (g.phase === 'serve' && g.serve === side) target = b.x + back * (L.off + 2);
+      ai.t = Math.round(L.react * crowd) + (g.n === 4 ? 2 : 0);
+      let target = hold;
+      ai.chase = true;
+      if (g.phase === 'serve') { if (serverOf(g) === i) target = b.x + back * (L.off + 2); }
       else if (g.phase === 'play') {
         const land = predictX(b, GROUND - PCY - PR - 6);
-        if (mine(land)) target = land + back * L.off + ai.noise;
+        // 2:2: only the teammate closest to where the ball comes down goes for it
+        const mates = g.p.filter(q => q.side === side);
+        const closest = mates.reduce((a, q) => (Math.abs(q.x - land) < Math.abs(a.x - land) ? q : a), mates[0]);
+        ai.chase = closest === p;
+        if (mine(land) && ai.chase) target = land + back * L.off + ai.noise;
       }
       ai.target = target;
     }
     if (ai.target > p.x + 3) inp.r = 1; else if (ai.target < p.x - 3) inp.l = 1;
     const dx = b.x - p.x;
-    if (g.phase === 'play' && p.y >= GROUND && mine(b.x) && Math.abs(dx) < 34 &&
+    if (g.phase === 'play' && ai.chase && p.y >= GROUND && mine(b.x) && Math.abs(dx) < 34 &&
         b.y < GROUND - 95 && b.y > GROUND - 200 && b.vy > -2 && Math.random() < L.jump) inp.j = 1;
     if (p.y < GROUND - 20 && b.y < p.y - PCY && Math.hypot(dx, b.y - (p.y - PCY)) < 62 && Math.random() < L.smash) inp.s = 1;
     return inp;
@@ -326,14 +341,16 @@
   // ---------- match state ----------
   let mode = 'menu';                 // menu | ai | host | guest
   let game = null, level = 'normal';
-  let sides = [];                    // [{name, spr, color}] for left and right
-  let mySide = 0;
+  let sides = [];                    // one { name, spr } per player index
+  let mySide = 0;                    // my player index (my team = mySide % 2)
+  let ctrl = [];                     // per player index: 'me' | 'ai' | 'remote' (used by the host)
   let mySprite = null;
   loadChar(me.character_id, me.sprite_url).then(spr => {
     mySprite = spr;
     const player = sides[mySide];
     if (player && player.name === me.game_name) player.spr = spr;
   }).catch(err => console.error('Could not load your volley character.', err));
+  const teamName = t => sides.filter((s, i) => i % 2 === t).map(s => s.name).join(' & ');
 
   function render() {
     ctx.setTransform(k, 0, 0, k, 0, 0);
@@ -341,7 +358,11 @@
     ctx.drawImage(bg, 0, 0);
     if (!game) return;
     if (game.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${game.flash * 0.03})`; ctx.fillRect(0, 0, W, H); }
-    game.p.forEach((p, i) => drawChar(sides[i].spr, p, i === 0, i === mySide ? sides[i].name + ' (YOU)' : sides[i].name, i === mySide ? '#ffd166' : '#ffffff'));
+    game.p.forEach((p, i) => {
+      const s = sides[i] || { name: '...', spr: null };
+      const isMe = i === mySide, mate = !isMe && i % 2 === mySide % 2;
+      drawChar(s.spr, p, p.side === 0, isMe ? s.name + ' (YOU)' : s.name, isMe ? '#ffd166' : (mate ? '#b4ef8e' : '#ffffff'));
+    });
     // scoreboard
     ctx.fillStyle = 'rgba(16,19,27,.85)'; ctx.fillRect(W / 2 - 70, 6, 140, 34);
     ctx.font = 'bold 22px Galmuri11, monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
@@ -349,8 +370,8 @@
     ctx.fillStyle = '#7f8aa3'; ctx.fillText(':', W / 2, 23);
     ctx.fillStyle = '#ff8fa3'; ctx.fillText(game.score[1], W / 2 + 38, 24);
     ctx.font = 'bold 9px Galmuri11, monospace';
-    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right'; ctx.fillText(sides[0].name, W / 2 - 76, 16);
-    ctx.textAlign = 'left'; ctx.fillText(sides[1].name, W / 2 + 76, 16);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right'; ctx.fillText(teamName(0), W / 2 - 76, 16);
+    ctx.textAlign = 'left'; ctx.fillText(teamName(1), W / 2 + 76, 16);
     if (game.phase !== 'point' || (game.timer % 20) < 14) drawBall(game.ball);   // ball on top of the scoreboard
     if (game.phase === 'point') {
       ctx.font = 'bold 26px Galmuri11, monospace'; ctx.textAlign = 'center';
@@ -395,22 +416,25 @@
   }
   $('leaveBtn').onclick = toMenu;
   $('menuBtn').onclick = toMenu;
-  $('againBtn').onclick = () => { if (mode === 'ai') startAI(level); else toMenu(); };
+  $('againBtn').onclick = () => { if (mode === 'ai') startAI(level, game ? game.n : 2); else toMenu(); };
 
-  // ---------- vs zombie ----------
-  function startAI(lvl) {
+  // ---------- vs zombies (1:1, or 2:2 = you + a zombie buddy vs two zombies) ----------
+  function startAI(lvl, n = 2) {
     level = lvl; mode = 'ai'; mySide = 0;
-    game = newGame(); game.p[1].spd = LEVELS[lvl].spd;
-    sides = [{ name: me.game_name, spr: mySprite }, { name: 'Zombie (' + lvl + ')', spr: ZOMBIE }];
-    ai.t = 0; ai.rally = -1;
+    game = newGame(n);
+    ctrl = game.p.map((p, i) => (i === 0 ? 'me' : 'ai'));
+    game.p.forEach((p, i) => { if (i) p.spd = LEVELS[lvl].spd; });
+    sides = game.p.map((p, i) => i === 0 ? { name: me.game_name, spr: mySprite }
+      : { name: n === 2 ? `Zombie (${lvl})` : (i % 2 ? `Zombie ${i === 1 ? 'A' : 'B'}` : 'Zombie buddy'), spr: ZOMBIE });
+    resetAI();
     enterMatch();
   }
-  document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => startAI(b.dataset.ai));
+  document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => startAI(b.dataset.ai, +(b.dataset.n || 2)));
 
   function finishCheck() {
     if (game && game.phase === 'over' && $('result').hidden) {
-      const won = game.winner === mySide;
-      $('resultText').textContent = (won ? '🏆 You win! ' : '🧟 You lose... ') + game.score[mySide] + ' : ' + game.score[1 - mySide];
+      const team = mySide % 2, won = game.winner === team;
+      $('resultText').textContent = (won ? '🏆 You win! ' : '🧟 You lose... ') + game.score[team] + ' : ' + game.score[1 - team];
       $('againBtn').hidden = mode !== 'ai';
       show('result');
       if (mode === 'host' || mode === 'guest') setTimeout(() => leaveRoom(false), 1500);
@@ -418,13 +442,15 @@
   }
 
   // ---------- online: rooms ----------
-  // Everyone on this page shares the lobby (presence). Creating a room shows it in the list;
-  // the first member who presses Join plays 1:1 with the room owner.
-  let lobby = null, lobbyReady = false, myRoomId = null;
+  // Everyone on this page shares the lobby (presence). Creating a room shows it in the list.
+  // 1:1 rooms start as soon as someone joins. 2:2 rooms seat people in the order they come in
+  // (left, right, left, right); the owner presses Start and zombies fill the empty seats (or it starts when full).
+  let lobby = null, lobbyReady = false, myRoomId = null, roomSize = 2, roomCount = 1;
   function trackLobby() {
     if (!lobby || !lobbyReady) return;
     const open = mode === 'host' && myRoomId && !started;
-    lobby.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, room: open ? myRoomId : null, busy: started }).catch(() => {});
+    lobby.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, room: open ? myRoomId : null,
+                  size: roomSize, count: roomCount, busy: started }).catch(() => {});
   }
   function renderLobby() {
     if (!lobby) return;
@@ -435,13 +461,14 @@
     list.sort((a, b) => (b.room ? 1 : 0) - (a.room ? 1 : 0)).forEach(x => {
       if (seen.has(x.name)) return; seen.add(x.name);
       const li = document.createElement('li');
-      const note = x.room ? 'waiting for an opponent' : (x.busy ? 'playing a match' : 'looking around');
-      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.room ? x.name + "'s room" : x.name)}<br><i class="hint">${note}</i></span>`;
+      const four = x.size === 4;
+      const note = x.room ? (four ? `2:2 room · ${Math.min(4, x.count || 1)}/4 players` : 'waiting for an opponent') : (x.busy ? 'playing a match' : 'looking around');
+      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.room ? x.name + (four ? "'s 2:2 room" : "'s room") : x.name)}<br><i class="hint">${note}</i></span>`;
       if (x.room) {
         rooms++;
         const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = 'Join';
         b.disabled = mode !== 'menu';
-        b.onclick = () => startOnline('guest', x.room, { name: x.name, char: x.char, sprite: x.sprite });
+        b.onclick = () => startOnline('guest', x.room, { name: x.name, char: x.char, sprite: x.sprite }, four ? 4 : 2);
         li.appendChild(b);
       }
       ul.appendChild(li);
@@ -458,13 +485,16 @@
         else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') $('lobbyHint').textContent = 'Online play is unavailable right now (could not connect). Refresh the page to try again.';
       });
   }
-  $('createRoom').onclick = () => { if (mode === 'menu') startOnline('host', Math.random().toString(36).slice(2, 10), null); };
+  const newRoomId = () => Math.random().toString(36).slice(2, 10);
+  $('createRoom').onclick = () => { if (mode === 'menu') startOnline('host', newRoomId(), null, 2); };
+  $('createRoom4').onclick = () => { if (mode === 'menu') startOnline('host', newRoomId(), null, 4); };
   $('waitCancel').onclick = toMenu;
 
   // ---------- online: a match ----------
-  // The room owner (host) runs the game; the other player (guest) sends button presses and draws what the host sends.
-  let room = null, started = false, gotState = false, remoteInput = {}, lastSent = '', lastSentAt = 0, lastStateAt = 0, tick = 0;
-  let connectTimer = null, startTimer = null, guestAck = false, opponentName = null;
+  // The room owner (host) runs the game for everyone; the others send button presses and draw what the host sends.
+  let room = null, started = false, gotState = false, remoteInputs = {}, acked = new Set();
+  let lastSent = '', lastSentAt = 0, lastStateAt = 0, tick = 0;
+  let connectTimer = null, startTimer = null, hostName = null, joinedAt = 0, sawHost = false;
   function backToMenu(msg) {
     leaveRoom(false);
     mode = 'menu'; game = null; started = false; myRoomId = null;
@@ -472,86 +502,136 @@
     trackLobby(); renderLobby();
     if (msg) $('lobbyHint').textContent = msg;
   }
-  async function startOnline(role, roomId, opp) {
-    mode = role; mySide = role === 'host' ? 0 : 1;
-    started = false; gotState = false; remoteInput = {}; tick = 0; guestAck = false;
-    opponentName = opp ? opp.name : null;
-    myRoomId = role === 'host' ? roomId : null;
-    game = newGame();
-    const mine = { name: me.game_name, spr: mySprite };
-    if (role === 'host') {
-      sides = [mine, { name: '...', spr: null }];
-      $('waitText').textContent = 'Your room is open! Waiting for someone to join...';
-    } else {
-      sides = [{ name: opp.name, spr: null }, mine];
-      $('waitText').textContent = `Joining ${opp.name}'s room...`;
+  // people in the room: the owner first, then in the order they came in
+  function roomPeople() {
+    if (!room) return [];
+    const seen = new Set();
+    return Object.values(room.presenceState()).map(a => a[a.length - 1])
+      .filter(x => x && x.name && !seen.has(x.name) && seen.add(x.name))
+      .sort((a, b) => (a.name === hostName ? -1 : b.name === hostName ? 1 : (a.t || 0) - (b.t || 0)));
+  }
+  function onRoomPresence() {
+    const people = roomPeople();
+    if (people.some(x => x.name === hostName)) sawHost = true;
+    if (started) return;
+    $('waitList').innerHTML = roomSize === 4 ? people.slice(0, 4).map((x, i) =>
+      `<li>${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.name)}${x.name === me.game_name ? ' (you)' : ''}<br><i class="hint">${i % 2 ? 'right team' : 'left team'}</i></span></li>`).join('') : '';
+    if (mode === 'host') {
+      roomCount = Math.min(people.length, roomSize); trackLobby();
+      if (people.length >= roomSize) hostBegin();             // full: start now (a 1:1 room starts as soon as someone joins)
+    } else if (mode === 'guest') {
+      if (sawHost && !people.some(x => x.name === hostName)) backToMenu('That room was closed.');
+      else if (sawHost) $('waitText').textContent = roomSize === 4 ? `In ${hostName}'s 2:2 room. Waiting for ${hostName} to start...` : `Joining ${hostName}'s room...`;
     }
+  }
+  async function startOnline(role, roomId, opp, size) {
+    mode = role; roomSize = size; roomCount = 1; mySide = 0;
+    started = false; gotState = false; remoteInputs = {}; acked = new Set(); tick = 0; sawHost = false;
+    hostName = role === 'host' ? me.game_name : opp.name;
+    myRoomId = role === 'host' ? roomId : null;
+    joinedAt = Date.now();
+    game = newGame(size); sides = []; ctrl = [];
+    $('waitStart').hidden = !(role === 'host' && size === 4);
+    $('waitList').innerHTML = '';
+    $('waitText').textContent = role === 'host'
+      ? (size === 4 ? 'Your 2:2 room is open! Players are seated as they come in. Press Start any time - zombies take the empty seats.' : 'Your room is open! Waiting for someone to join...')
+      : `Joining ${opp.name}'s room...`;
     show('wait');
     room = sb.channel('volley-room-' + roomId, { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
     const r = room;
-    if (role === 'guest') {
-      loadChar(opp.char, opp.sprite).then(spr => {
-        if (r === room && mode === 'guest' && sides[0] && sides[0].name === opp.name) sides[0].spr = spr;
-      }).catch(err => console.error('Could not load the opponent volley character.', err));
-    }
-    r.on('presence', { event: 'sync' }, () => {
-        if (r !== room || mode !== 'host' || started) return;
-        const guest = Object.values(r.presenceState()).map(a => a[a.length - 1]).find(x => x && x.name && x.name !== me.game_name);
-        if (guest) hostBegin(guest);
-      })
+    r.on('presence', { event: 'sync' }, () => { if (r === room) onRoomPresence(); })
       .on('presence', { event: 'leave' }, ({ key }) => {
         if (r !== room || !started || !game || game.phase === 'over') return;
-        if (key === opponentName && !Object.keys(r.presenceState()).includes(key)) opponentLeft();
+        if (!Object.keys(r.presenceState()).includes(key)) playerLeft(key);
       })
-      .on('broadcast', { event: 'start' }, ({ payload }) => {
-        if (r !== room || mode !== 'guest' || started) return;
-        if (payload.guest === me.game_name) beginMatch();
-        else backToMenu('That room is already full.');
+      .on('broadcast', { event: 'start' }, ({ payload }) => { if (r === room && mode === 'guest' && !started) guestBegin(payload); })
+      .on('broadcast', { event: 'input' }, ({ payload }) => {
+        if (r !== room || mode !== 'host' || !payload || !Number.isInteger(payload.i) || ctrl[payload.i] !== 'remote') return;
+        remoteInputs[payload.i] = payload; acked.add(payload.i);
       })
-      .on('broadcast', { event: 'input' }, ({ payload }) => { if (r === room && mode === 'host') { remoteInput = payload; guestAck = true; } })
       .on('broadcast', { event: 'state' }, ({ payload }) => { if (r === room && mode === 'guest' && started) applyState(payload); })
-      .on('broadcast', { event: 'bye' }, () => { if (r === room && game && game.phase !== 'over') opponentLeft(); })
+      .on('broadcast', { event: 'swap' }, ({ payload }) => {      // a player left; a zombie took the seat
+        if (r === room && mode === 'guest' && payload && sides[payload.i]) sides[payload.i] = { name: String(payload.name), spr: ZOMBIE };
+      })
+      .on('broadcast', { event: 'bye' }, ({ payload }) => { if (r === room && game && started && game.phase !== 'over') playerLeft(payload && payload.n); })
       .subscribe(st => {
         if (r !== room) return;
-        if (st === 'SUBSCRIBED') r.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url });
+        if (st === 'SUBSCRIBED') r.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, t: joinedAt });
         else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') backToMenu('Could not connect. Please try again.');
       });
     trackLobby();
-    if (role === 'guest') connectTimer = setTimeout(() => { if (!started && mode === 'guest') backToMenu('Could not join that room. It may be closed - try again.'); }, 12000);
+    if (role === 'guest') connectTimer = setTimeout(() => { if (!started && mode === 'guest' && !sawHost) backToMenu('Could not join that room. It may be closed - try again.'); }, 12000);
   }
-  function hostBegin(guest) {
+  // seats = one entry per player index: { n: name, c: character id, s: sprite url } or null (a zombie)
+  function setSeats(seats) {
+    sides = seats.map(s => s ? { name: s.n, spr: s.n === me.game_name ? mySprite : null } : { name: 'Zombie', spr: ZOMBIE });
+    seats.forEach((s, i) => {
+      if (!s || s.n === me.game_name) return;
+      loadChar(s.c, s.s).then(spr => { if (sides[i] && sides[i].name === s.n) sides[i].spr = spr; })
+        .catch(err => console.error('Could not load a volley character.', err));
+    });
+  }
+  function hostBegin() {
     if (started || mode !== 'host' || !room) return;
-    const r = room;
-    opponentName = guest.name;
-    sides[1] = { name: guest.name, spr: null };
+    const people = roomPeople().slice(0, roomSize);
+    const seats = Array.from({ length: roomSize }, (_, i) => people[i] ? { n: people[i].name, c: people[i].char || null, s: people[i].sprite || null } : null);
+    seats[0] = { n: me.game_name, c: me.character_id || null, s: me.sprite_url || null };
+    ctrl = seats.map((s, i) => (i === 0 ? 'me' : s ? 'remote' : 'ai'));
+    setSeats(seats);
     beginMatch();
-    loadChar(guest.char, guest.sprite).then(spr => {
-      if (r === room && mode === 'host' && opponentName === guest.name) sides[1].spr = spr;
-    }).catch(err => console.error('Could not load the opponent volley character.', err));
-    // tell the guest to start (repeat until their first button message arrives)
-    const tell = () => { if (room && mode === 'host') room.send({ type: 'broadcast', event: 'start', payload: { guest: guest.name } }); };
+    // tell the others to start (repeat until each of them has sent a button message)
+    const payload = { seats };
+    const tell = () => { if (room && mode === 'host') room.send({ type: 'broadcast', event: 'start', payload }); };
     tell();
     let n = 0;
     clearInterval(startTimer);
-    startTimer = setInterval(() => { if (guestAck || ++n > 25 || !room) clearInterval(startTimer); else tell(); }, 400);
+    startTimer = setInterval(() => {
+      const waiting = ctrl.some((c, i) => c === 'remote' && !acked.has(i));
+      if (!waiting || ++n > 25 || !room) clearInterval(startTimer); else tell();
+    }, 400);
+  }
+  $('waitStart').onclick = hostBegin;
+  function guestBegin(payload) {
+    const seats = payload && payload.seats;
+    if (!Array.isArray(seats) || (seats.length !== 2 && seats.length !== 4)) return;
+    const i = seats.findIndex(s => s && s.n === me.game_name);
+    if (i < 0) { backToMenu('That room is already full.'); return; }
+    mySide = i; roomSize = seats.length;
+    ctrl = seats.map(() => 'remote');
+    setSeats(seats);
+    beginMatch();
   }
   function beginMatch() {
     started = true; clearTimeout(connectTimer);
     lastStateAt = performance.now();
-    game = newGame();
+    game = newGame(roomSize);
+    game.p.forEach((p, i) => { if (ctrl[i] === 'ai') p.spd = LEVELS.normal.spd; });
+    resetAI();
     enterMatch();
   }
   function leaveRoom(sayBye) {
     clearTimeout(connectTimer); clearInterval(startTimer);
     if (!room) return;
     const r = room; room = null;
-    if (sayBye) r.send({ type: 'broadcast', event: 'bye', payload: {} }).catch(() => {});
+    if (sayBye) r.send({ type: 'broadcast', event: 'bye', payload: { n: me.game_name } }).catch(() => {});
     setTimeout(() => sb.removeChannel(r), 300);
   }
-  function opponentLeft() {
+  // Someone left during a match. 1:1 ends the match; in 2:2 a zombie takes the seat (if the owner leaves, it ends).
+  function playerLeft(name) {
+    if (!name) return;
+    if (mode === 'guest') { if (name === hostName) opponentLeft(roomSize === 4 ? 'The room owner left the match.' : 'Your opponent left the match.'); return; }
+    if (mode !== 'host') return;
+    const i = sides.findIndex(s => s && s.name === name);
+    if (i <= 0 || ctrl[i] !== 'remote') return;
+    if (roomSize === 2) { opponentLeft('Your opponent left the match.'); return; }
+    ctrl[i] = 'ai'; game.p[i].spd = LEVELS.normal.spd;
+    sides[i] = { name: `Zombie (for ${name})`, spr: ZOMBIE };
+    if (room) room.send({ type: 'broadcast', event: 'swap', payload: { i, name: sides[i].name } });
+  }
+  function opponentLeft(msg) {
     leaveRoom(false);
     if (mode !== 'host' && mode !== 'guest') return;
-    $('resultText').textContent = 'Your opponent left the match.';
+    $('resultText').textContent = msg || 'Your opponent left the match.';
     $('againBtn').hidden = true;
     if (game) game.phase = 'over';
     show('result');
@@ -562,6 +642,7 @@
              s: g.score, ph: g.phase, t: g.timer, w: g.winner, f: g.flash };
   }
   function applyState(s) {
+    if (!s || !Array.isArray(s.p) || s.p.length !== game.p.length) return;
     gotState = true; lastStateAt = performance.now();
     const b = game.ball;
     b.ox += b.x - s.b[0]; b.oy += b.y - s.b[1];          // keep drawing smooth while correcting
@@ -584,26 +665,27 @@
     for (const o of [g.ball, ...g.p]) { o.ox *= 0.7; o.oy *= 0.7; if (Math.abs(o.ox) < 0.1) o.ox = 0; if (Math.abs(o.oy) < 0.1) o.oy = 0; }
   }
 
-  addEventListener('beforeunload', () => { if (room) room.send({ type: 'broadcast', event: 'bye', payload: {} }); });
+  addEventListener('beforeunload', () => { if (room) room.send({ type: 'broadcast', event: 'bye', payload: { n: me.game_name } }); });
 
   // ---------- main loop ----------
+  const inputFor = (g, i) => ctrl[i] === 'me' ? localInput() : ctrl[i] === 'ai' ? aiInput(g, i, mode === 'ai' ? LEVELS[level] : LEVELS.normal) : (remoteInputs[i] || {});
   let acc = 0, last = performance.now();
   function frame(now) {
     acc += Math.min(250, now - last); last = now;
     while (acc >= STEP) {
       acc -= STEP;
       if (mode === 'ai' && game) {
-        stepGame(game, [localInput(), aiInput(game, 1, LEVELS[level])]);
+        stepGame(game, game.p.map((p, i) => inputFor(game, i)));
       } else if (mode === 'host' && game && started) {
-        stepGame(game, [localInput(), remoteInput]);
+        stepGame(game, game.p.map((p, i) => inputFor(game, i)));
         if (++tick % 3 === 0 && room) room.send({ type: 'broadcast', event: 'state', payload: packState(game) });
       } else if (mode === 'guest' && game && started) {
         guestPredict(game); decayOffsets(game);
         const inp = localInput(), key = JSON.stringify(inp), t = performance.now();
         if (room && (key !== lastSent || t - lastSentAt > 150)) {
-          room.send({ type: 'broadcast', event: 'input', payload: inp }); lastSent = key; lastSentAt = t;
+          room.send({ type: 'broadcast', event: 'input', payload: { i: mySide, ...inp } }); lastSent = key; lastSentAt = t;
         }
-        if (gotState && t - lastStateAt > 6000 && game.phase !== 'over') opponentLeft();
+        if (gotState && t - lastStateAt > 6000 && game.phase !== 'over') opponentLeft('Lost the connection to the room owner.');
       }
     }
     render();

@@ -45,21 +45,31 @@
   <div class="box">
     <h2>🏐 Zombie Volley</h2>
     <p class="hint">Hit the ball over the net. If it lands on your side, the other side scores. First to <b>5</b> wins!</p>
-    <h3>vs Zombie (computer)</h3>
+    <h3>vs Zombie (computer) 1:1</h3>
     <div class="row">
       <button class="btn green" data-ai="easy" type="button">Easy</button>
       <button class="btn" data-ai="normal" type="button">Normal</button>
       <button class="btn red" data-ai="hard" type="button">Hard</button>
     </div>
-    <h3>vs Members (online 1:1)</h3>
-    <button class="btn gold wide" id="createRoom" type="button" style="margin-top:4px">➕ Create a room</button>
+    <h3>vs Zombies 2:2 <small class="hint">(you + a zombie buddy vs two zombies)</small></h3>
+    <div class="row">
+      <button class="btn green" data-ai="easy" data-n="4" type="button">Easy</button>
+      <button class="btn" data-ai="normal" data-n="4" type="button">Normal</button>
+      <button class="btn red" data-ai="hard" data-n="4" type="button">Hard</button>
+    </div>
+    <h3>vs Members (online)</h3>
+    <div class="row" style="margin-top:4px">
+      <button class="btn gold" id="createRoom" type="button">➕ 1:1 room</button>
+      <button class="btn gold" id="createRoom4" type="button">➕ 2:2 room</button>
+    </div>
+    <p class="hint" style="margin:6px 0 0">2:2: players sit left, right, left, right as they join. Empty seats are played by zombies.</p>
     <p class="hint" id="lobbyHint">Connecting...</p>
     <ul class="players" id="lobbyList"></ul>
     <h3>Controls</h3>
     <p class="hint">Move: ← → or A D · Jump: ↑ or W · Smash: Z or Enter (while jumping, right as you hit the ball)<br>
       On a phone, use the buttons on screen.</p>
     <div class="btns"><a class="btn ghost" href="town.html">Back to town</a></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-07a (first to 5)</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-07b (first to 5, 2:2)</p>
   </div>
 </div>
 
@@ -67,7 +77,11 @@
 <div id="wait" class="overlay" hidden>
   <div class="box">
     <p class="big" id="waitText">Waiting...</p>
-    <div class="btns"><button class="btn ghost" id="waitCancel" type="button">Cancel</button></div>
+    <ul class="players" id="waitList"></ul>
+    <div class="btns">
+      <button class="btn gold" id="waitStart" type="button" hidden>▶ Start</button>
+      <button class="btn ghost" id="waitCancel" type="button">Cancel</button>
+    </div>
   </div>
 </div>
 
@@ -85,6 +99,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261207c"></script>
-<script src="js/volley.js?v=20261207c"></script>
+<script src="js/volley.js?v=20261207f"></script>
 </body>
 </html>
