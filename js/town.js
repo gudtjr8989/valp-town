@@ -97,10 +97,15 @@
     D.solid[ty] = row.slice(0, FRUCK_POND.tx) + '111' + row.slice(FRUCK_POND.tx + 3);
   }
 
+  // Feedback mailbox (의견함): next to Fruckee's pond (lot 0), tile 49, row 29. Image 18x30 (tools/mailbox.ps1 in the backup).
+  const MAILBOX = { tx: 49, ty: 29, img: await loadImg('images/town/feedback_mailbox.png?v=20261208a') };
+  D.solid[MAILBOX.ty] = D.solid[MAILBOX.ty].slice(0, MAILBOX.tx) + '1' + D.solid[MAILBOX.ty].slice(MAILBOX.tx + 1);
+
   // places you can interact with
   const spots = D.spots.map(s => ({ ...s, px: s.x * T, py: s.y * T, rad: s.r * T }));
   spots.push({ id: 'arcade', name: 'ARCADE', px: (ARCADE.tx + 0.5) * T, py: (ARCADE.ty + 2.6) * T, rad: 1.6 * T });
   spots.push({ id: 'fruckdoku', name: 'FRUCKDOKU', px: (FRUCK_POND.tx + 1.5) * T, py: (FRUCK_POND.ty + 2.6) * T, rad: 2 * T });
+  spots.push({ id: 'mailbox', name: 'FEEDBACK BOX', px: (MAILBOX.tx + 0.5) * T, py: (MAILBOX.ty + 1.6) * T, rad: 1.5 * T });
   for (const h of homes) {
     spots.push({
       id: 'home', home: h, px: (h.x + 1.5) * T, py: (h.y + 3.5) * T, rad: 1.5 * T,
@@ -118,12 +123,15 @@
   }
   const blocked = (x, y) => solidAt(x - 6, y - 1) || solidAt(x + 6, y - 1) || solidAt(x - 6, y - 7) || solidAt(x + 6, y - 7);
 
+  const fbOpen = () => !!(window.VALPFeedback && VALPFeedback.isOpen());
+
   // ---------- input ----------
   const keys = {};
   let paused = false, chatOpen = false;
   addEventListener('keydown', e => {
     if (chatOpen) return;                                   // typing a message: the chat box handles keys
     if (HomeRoom.isOpen()) return;                          // inside a home: the room handles keys
+    if (fbOpen()) return;                                   // the feedback window handles keys
     if (paused) { if (e.key === 'Escape' || e.key === 'Enter') closePanel(); return; }
     if (e.key === 'Enter' && !isGuest) { e.preventDefault(); openChat(); return; }
     keys[e.key.toLowerCase()] = true;
@@ -343,6 +351,12 @@
       return openPanel('Arcade', `<p>${esc((TXT.spots.arcade || {}).body || '')}</p>
         <a class="btn gold wide" href="scout.html">🕹️ Play Scout Survivor</a>`);
     }
+    if (s.id === 'mailbox') {
+      openPanel(GT().mailTitle, `<p>${esc(GT().mailBody)}</p>
+        <button class="btn gold wide" type="button" id="mailOpen">💬 ${esc(GT().mailBtn)}</button>`);
+      $('mailOpen').onclick = () => { closePanel(); VALPFeedback.open('town'); };
+      return;
+    }
     if (s.id === 'fruckdoku') {
       return openPanel('Fruckdoku', `<p>${esc((TXT.spots.fruckdoku || {}).body || '')}</p>
         <a class="btn gold wide" href="fruckdoku.html">🐸 Play Fruckdoku</a>`);
@@ -398,6 +412,71 @@
       myName: me.game_name, myChar: me.character_id, mySpriteUrl: me.sprite_url, getSprite,
       onClose: () => { paused = false; }
     });
+  }
+
+  // ---------- guide (🧭 안내): pick a place, an arrow points the way until you get there ----------
+  const GUIDE_TEXT = {
+    en: { btn: '🧭 Guide', title: 'Where do you want to go?', here: 'You are here!', mailTitle: 'Feedback box',
+      mailBody: 'Fruckee reads every note! Tell us your ideas, bugs, or what you would like next. Members and guests can both write.',
+      mailBtn: 'Write feedback', stop: 'Stop guiding' },
+    ko: { btn: '🧭 안내', title: '어디로 갈까요?', here: '도착했어요!', mailTitle: '의견함',
+      mailBody: '프러키가 모든 의견을 읽어요! 아이디어, 버그, 바라는 점을 남겨 주세요. 멤버와 손님 모두 쓸 수 있어요.',
+      mailBtn: '의견 쓰기', stop: '안내 그만하기' }
+  };
+  const GT = () => { let l = null; try { l = localStorage.getItem('valp_lang'); } catch (e) { /* ignore */ } return GUIDE_TEXT[l] || GUIDE_TEXT[/^ko/i.test(navigator.language || '') ? 'ko' : 'en']; };
+  const spotById = id => spots.find(s => s.id === id);
+  const GUIDE = [   // [spot or 'home', icon, English, Korean, what is there]
+    ['stadium', '🏐', 'Stadium', '경기장', 'Zombie Volley · 좀비 배구'],
+    ['arena', '🥊', 'Arena', '아레나', 'Fighting game · 격투 게임'],
+    ['arcade', '🕹️', 'Arcade', '오락기', 'Scout Survivor · 스카우트 서바이버'],
+    ['fishing_spot', '🎣', 'Fishing Spot', '낚시터', 'Fishing · 낚시'],
+    ['fruckdoku', '🐸', 'Fruckdoku Pond', '프럭도쿠 연못', '500-level puzzle · 퍼즐 500단계'],
+    ['library', '📚', 'Library', '도서관', 'Study & quizzes · 공부와 퀴즈'],
+    ['mailbox', '📮', 'Feedback box', '의견함', "Next to Fruckee's pond · 프러키 집 옆"],
+    ['alliance_hall', '📜', 'Alliance Hall', '연맹 회관', 'Announcements & rules · 공지와 규칙'],
+    ['city_hall_plaza', '⛲', 'City Hall Plaza', '시청 광장', 'Where everyone arrives · 처음 도착하는 곳'],
+    ['home', '🏠', 'My home', '우리 집', 'Decorate your room · 방 꾸미기']
+  ];
+  let guide = null, guideDone = 0;   // guide = { px, py, rad, name }; guideDone = time the "you are here" note ends
+  function openGuide() {
+    const ko = GT() === GUIDE_TEXT.ko;
+    const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : !!spotById(id)).map(([id, ic, en, kr, what]) =>
+      `<button class="btn ghost wide" type="button" data-go="${id}" style="text-align:left;margin:0 0 6px;display:block">${ic} <b>${esc(ko ? kr : en)}</b> <span class="hint">${esc(what)}</span></button>`).join('');
+    openPanel(GT().title, rows + (guide ? `<div class="btns"><button class="btn red" type="button" id="guideStop">${esc(GT().stop)}</button></div>` : ''));
+    $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+      const id = b.dataset.go, g = GUIDE.find(r => r[0] === id);
+      const sp = id === 'home' ? { px: (myHome.x + 1.5) * T, py: (myHome.y + 3.5) * T, rad: 1.5 * T } : spotById(id);
+      guide = { px: sp.px, py: sp.py, rad: Math.max(sp.rad, 1.5 * T), name: ko ? g[3] : g[2] };
+      closePanel();
+    });
+    if ($('guideStop')) $('guideStop').onclick = () => { guide = null; closePanel(); };
+  }
+  function updateGuide() {
+    if (guide && Math.hypot(guide.px - p.x, guide.py - p.y) < guide.rad) { guide = null; guideDone = t + 2.5; }
+  }
+  // arrow a little way from you, pointing at the place, with its name and distance
+  function drawGuide(toS) {
+    if (guideDone > t) {
+      const [sx, sy] = toS(p.x, p.y - 58);
+      tag(sx, sy, '🎉 ' + GT().here, '#8fe3a0');
+    }
+    if (!guide) return;
+    const dx = guide.px - p.x, dy = guide.py - p.y, a = Math.atan2(dy, dx);
+    const [cx, cy] = toS(p.x, p.y - 14);           // middle of your character
+    const r = (Math.sin(a) < -0.5 ? 30 : 22) * zoom + Math.sin(t * 5) * 4;   // further out when it points up, past your name tag
+    const ax = cx + Math.cos(a) * r, ay = cy + Math.sin(a) * r;
+    ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+    ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -11); ctx.lineTo(-3, 0); ctx.lineTo(-8, 11); ctx.closePath();
+    ctx.stroke(); ctx.fill(); ctx.restore();
+    const tiles = Math.round(Math.hypot(dx, dy) / T);
+    tag(ax, ay + (Math.sin(a) > -0.3 ? 28 : -16), `${guide.name} · ${tiles}m`, '#ffd166');
+    // a ring over the place itself when it is on screen
+    const [gx, gy] = toS(guide.px, guide.py - 10);
+    if (gx > 0 && gy > 0 && gx < innerWidth && gy < innerHeight) {
+      ctx.strokeStyle = 'rgba(255,209,102,.9)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(gx, gy, 18 + Math.sin(t * 6) * 4, 0, Math.PI * 2); ctx.stroke();
+    }
   }
 
   // ---------- view ----------
@@ -487,6 +566,7 @@
       const d = Math.hypot(s.px - p.x, s.py - p.y);
       if (d < s.rad && d < best) { best = d; nearest = s; }
     }
+    updateGuide();
     if (nearest) { act.hidden = false; $('actLabel').textContent = (isTouch ? '' : '[E] ') + nearest.name; }
     else act.hidden = true;
   }
@@ -508,6 +588,7 @@
     const frame = CYCLE[Math.floor(p.anim) % 4];
     const list = [];
     // special homes are sorted with the characters, so a tall one (Lotte Tower) hides people walking behind it
+    if (MAILBOX.img) list.push({ y: (MAILBOX.ty + 1) * T, x: 0, draw: () => ctx.drawImage(MAILBOX.img, MAILBOX.tx * T + 1, (MAILBOX.ty + 1) * T - 27), building: true });
     if (ARCADE.img) list.push({ y: (ARCADE.ty + 2) * T, x: 0, draw: () => ctx.drawImage(ARCADE.img, (ARCADE.tx + 0.5) * T - 12, (ARCADE.ty + 2) * T - 44), building: true });
     for (const h of homes) if (h.styleImg) list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx, h.y * T + h.style.dy), building: true });
     for (const h of homes) {
@@ -560,6 +641,7 @@
         if (o.heart) { ctx.fillStyle = '#ff6fa8'; ctx.textAlign = 'center'; ctx.fillText('♥', sx - 9 * zoom, sy + 2 - Math.abs(b)); }   // between the two
       }
     }
+    drawGuide(toS);
     drawMinimap();
     if (joy.on) {
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2;
@@ -578,6 +660,11 @@
     const s = mw / WORLD_W;
     ctx.fillStyle = '#ff4fa3'; ctx.fillRect(mx + ARCADE.tx * T * s - 1, my + ARCADE.ty * T * s - 1, 4, 5);   // arcade machine
     ctx.fillStyle = '#6fcf5a'; ctx.fillRect(mx + (FRUCK_POND.tx + 1) * T * s - 2, my + FRUCK_POND.ty * T * s - 1, 5, 4);   // Fruckdoku pond
+    ctx.fillStyle = '#e0483e'; ctx.fillRect(mx + MAILBOX.tx * T * s - 1, my + MAILBOX.ty * T * s - 1, 3, 3);   // feedback mailbox
+    if (guide) {                                    // where the guide is taking you
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mx + guide.px * s, my + guide.py * s, 5 + Math.sin(t * 6) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
     if (myHome) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.strokeRect(mx + myHome.x * T * s, my + myHome.y * T * s, 3 * T * s, 3 * T * s); }
     ctx.fillStyle = '#7ad3ff';
     for (const o of others.values()) if (o.known) { ctx.beginPath(); ctx.arc(mx + o.x * s, my + o.y * s, 2.5, 0, Math.PI * 2); ctx.fill(); }
@@ -587,7 +674,7 @@
 
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    if (!paused && !chatOpen) update(dt); else p.moving = false;
+    if (!paused && !chatOpen && !fbOpen()) update(dt); else p.moving = false;
     updateOthers(dt);
     sendPos(false);
     render();
@@ -597,6 +684,11 @@
   // ---------- start ----------
   $('meName').textContent = me.game_name;
   $('leaderBtn').hidden = me.role !== 'leader';
+  $('guideBtn').textContent = GT().btn;
+  $('guideBtn').onclick = () => { if (!paused) openGuide(); };
+  if (me.role === 'leader' && window.VALPFeedback) {   // Fruckee sees how many new notes are waiting
+    VALPFeedback.unread().then(n => { if (n) $('fbBtn').textContent += ` (${n})`; });
+  }
   if (isGuest) {
     const guestLink = document.querySelector('#hud a[href="login.html"]');
     guestLink.textContent = 'Change guest';

@@ -23,6 +23,13 @@
   </section>
 
   <div id="app" hidden>
+    <!-- Feedback from members and guests (js/feedback.js, supabase/feedback.sql) -->
+    <section class="box">
+      <h2>💬 받은 의견 (Feedback) <button class="btn small ghost" id="fbReload" type="button">↻</button></h2>
+      <p class="hint">Unread notes come first. "✅ Mark read &amp; reply" sends "프러키가 읽었어요" to the writer, with your message if you write one.</p>
+      <div id="fbInbox"></div>
+    </section>
+
     <!-- Add member -->
     <section class="box">
       <h2>Add a member</h2>
@@ -85,6 +92,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261207d"></script>
+<script src="js/feedback.js?v=20261208a"></script>
 <script>
 const $ = id => document.getElementById(id);
 const { esc, sprite, rpc, sb } = VALP;
@@ -98,6 +106,8 @@ async function init() {
   try { me = await VALP.getProfile(); } catch { me = null; }
   if (!me || me.role !== 'leader') { $('gate').hidden = false; return; }
   $('app').hidden = false;
+  VALPFeedback.mountInbox($('fbInbox'));
+  $('fbReload').onclick = () => VALPFeedback.mountInbox($('fbInbox'));
   $('meName').textContent = me.game_name;
   await reload();
 }

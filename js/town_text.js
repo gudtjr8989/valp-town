@@ -1,6 +1,7 @@
 // VALP Town texts - edit freely (keep the quotes and commas).
 window.TOWN_TEXT = {
   announcements: [
+    'NEW: 🧭 Guide button (top left) shows the way to every game. Got an idea or found a bug? Use 💬 Feedback, or the feedback box next to Fruckee\'s pond!',
     'Welcome to VALP Town! Walk around, find your home, and say hi.',
     'Live mode (seeing each other in real time) is coming next.',
     'NEW: FRUCKDOKU - a frog pond puzzle with 500 levels, at the little pond across the path from Fruckee\'s pond!',

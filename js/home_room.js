@@ -97,7 +97,7 @@ window.HomeRoom = (() => {
   const wrap = document.createElement('div');
   wrap.id = 'room'; wrap.className = 'overlay'; wrap.hidden = true;
   wrap.innerHTML = `<div class="box">
-      <div class="btns" style="margin:0;float:right"><button class="btn small ghost" id="roomClose" type="button">Leave</button></div>
+      <div class="btns" style="margin:0;float:right"><button class="btn small" type="button" data-feedback="home">💬 Feedback</button><button class="btn small ghost" id="roomClose" type="button">Leave</button></div>
       <h2 id="roomTitle"></h2>
       <canvas id="roomCv" width="${W}" height="${H}"></canvas>
       <p id="roomMsg" class="hint"></p>
