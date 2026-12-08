@@ -226,5 +226,108 @@ window.RaidArt = (() => {
     ctx.restore();
   }
 
-  return { EYES, DEFAULT_EYES, downed, drawRevive, warnCircle, warnLine, shockwave, gooBlob, puddle, spit, swing, shield, chargeTrail, hit };
+  // ---------- class gear ----------
+  // Fighter's sword: hilt at (x,y), blade pointing along ang (radians), len pixels
+  function sword(ctx, x, y, ang, len = 13) {
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.rotate(ang);
+    ctx.fillStyle = OUT; ctx.fillRect(-3, -2.5, len + 5, 5);                       // outline
+    ctx.beginPath(); ctx.moveTo(len + 2, -2.5); ctx.lineTo(len + 6, 0); ctx.lineTo(len + 2, 2.5); ctx.fill();
+    ctx.fillStyle = '#d6dce5'; ctx.fillRect(2, -1.5, len, 3);                        // blade
+    ctx.beginPath(); ctx.moveTo(len + 2, -1.5); ctx.lineTo(len + 4.5, 0); ctx.lineTo(len + 2, 1.5); ctx.fill();
+    ctx.fillStyle = '#f4f8ff'; ctx.fillRect(2, -1.5, len, 1);
+    ctx.fillStyle = OUT; ctx.fillRect(0, -5, 3, 10);                                 // cross-guard
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(0.5, -4, 2, 8);
+    ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-3, -1, 3, 2);                           // grip
+    ctx.restore();
+  }
+  // Fighter's small shield, centred at (x,y); flash 0..1 makes it light up (a blocked hit)
+  function buckler(ctx, x, y, flash = 0) {
+    ctx.save(); ctx.translate(Math.round(x), Math.round(y));
+    const kite = (w, h) => { ctx.beginPath(); ctx.moveTo(-w, -h); ctx.lineTo(w, -h); ctx.lineTo(w, h * 0.25); ctx.lineTo(0, h); ctx.lineTo(-w, h * 0.25); ctx.closePath(); };
+    ctx.fillStyle = OUT; kite(5.5, 7); ctx.fill();
+    ctx.fillStyle = '#ffd166'; kite(4.5, 6); ctx.fill();
+    ctx.fillStyle = flash > 0 ? `rgb(${120 + 135 * flash},${190 + 65 * flash},255)` : '#4f7fd6'; kite(3.2, 4.6); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(-0.5, -4, 1, 7);                         // a cross on the face
+    ctx.fillRect(-2.5, -2, 5, 1);
+    if (flash > 0) { ctx.strokeStyle = `rgba(255,255,255,${flash})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 8 + (1 - flash) * 6, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+  }
+  // Guard: the protected area on the ground (an ellipse r x r*0.6, the same shape the game checks)
+  function guardArea(ctx, x, y, r, k, t) {          // k: time left 1..0
+    ctx.save();
+    ctx.fillStyle = `rgba(122, 211, 255, ${0.14 + 0.1 * k})`;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = `rgba(160, 225, 255, ${0.6 + 0.4 * k})`; ctx.stroke();
+    ctx.setLineDash([4, 4]); ctx.lineDashOffset = -t * 24; ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.beginPath(); ctx.ellipse(x, y, r - 4, (r - 4) * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  // Shooter's big shot: the aim line (dotted) from x,y along ang, len long; strong = while charging
+  function aimLine(ctx, x, y, ang, len, t, strong) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.setLineDash([4, 4]); ctx.lineDashOffset = -t * 30;
+    ctx.lineWidth = strong ? 2 : 1.5; ctx.strokeStyle = strong ? 'rgba(255, 209, 102, .95)' : 'rgba(255, 209, 102, .45)';
+    ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(len, 0); ctx.stroke();
+    ctx.setLineDash([]);
+    if (strong) { ctx.beginPath(); ctx.ellipse(len, 0, 9, 9, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(255,209,102,.95)'; ctx.fillRect(len - 1, -1, 2, 2); }
+    ctx.restore();
+  }
+  // glow gathering around the Shooter while charging (k 0..1)
+  function chargeGlow(ctx, x, y, k, t) {
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 209, 102, ${0.15 + 0.25 * k})`;
+    ctx.beginPath(); ctx.arc(x, y, 6 + 12 * k, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(16,19,27,.7)';
+    ctx.beginPath(); ctx.arc(x, y, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#ffd166';
+    ctx.beginPath(); ctx.arc(x, y, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke();
+    ctx.fillStyle = '#fff8d6';                                                          // sparks pulled inwards
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 3, d = 22 - ((t * 40 + i * 7) % 16); ctx.fillRect(x + Math.cos(a) * d - 1, y + Math.sin(a) * d - 1, 2, 2); }
+    ctx.restore();
+  }
+  // the big shot in flight
+  function bigShot(ctx, x, y, t, r = 9) {
+    ctx.save();
+    const p = 1 + Math.sin(t * 30) * 0.1;
+    ctx.fillStyle = 'rgba(255, 140, 40, .35)'; ctx.beginPath(); ctx.arc(x, y, r * 1.7 * p, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(x, y, r + 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(x - 1, y - 1, r * 0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - r * 0.45, y - r * 0.5, 3, 3);
+    ctx.restore();
+  }
+  // the big shot exploding (on the ground ellipse r x r*0.6); age 0..1
+  function explosion(ctx, x, y, r, age) {
+    ctx.save();
+    const a = 1 - age, rr = r * (0.5 + 0.5 * Math.min(1, age * 3));
+    ctx.fillStyle = `rgba(255, 140, 40, ${0.45 * a})`; ctx.beginPath(); ctx.ellipse(x, y, rr, rr * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 4 * a + 1; ctx.strokeStyle = `rgba(255, 220, 120, ${a})`; ctx.stroke();
+    ctx.fillStyle = `rgba(255, 245, 200, ${a})`; ctx.beginPath(); ctx.arc(x, y - 10 - age * 10, 14 * (1 - age) + 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(90, 80, 70, ${0.7 * a})`;                                    // smoke puffs
+    for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4, d = rr * 0.8; ctx.beginPath(); ctx.arc(x + Math.cos(ang) * d, y + Math.sin(ang) * d * 0.6 - age * 12, 3 + age * 4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  // big metal spikes on the Rider's bike (bike drawn at -24,-28 facing right; call inside the same transform)
+  function bikeSpikes(ctx, frame) {
+    const spike = (x, y, ang, len, w) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      ctx.fillStyle = OUT; ctx.beginPath(); ctx.moveTo(-1, -w - 1); ctx.lineTo(len + 2, 0); ctx.lineTo(-1, w + 1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#b9c0cc'; ctx.beginPath(); ctx.moveTo(0, -w); ctx.lineTo(len, 0); ctx.lineTo(0, w); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#eef2f8'; ctx.beginPath(); ctx.moveTo(0, -w); ctx.lineTo(len, 0); ctx.lineTo(0, -w * 0.2); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    };
+    // ram bar in front of the headlight with three big spikes
+    ctx.fillStyle = OUT; ctx.fillRect(17, -21, 4, 16);
+    ctx.fillStyle = '#7a808c'; ctx.fillRect(18, -20, 2, 14);
+    spike(20, -19, -0.25, 11, 2.5); spike(20, -13, 0, 13, 3); spike(20, -7, 0.25, 11, 2.5);
+    // scythe blades sticking out of both wheel hubs (the sides)
+    const wob = frame ? 0.15 : 0;
+    spike(-14, -7, Math.PI + 0.35 + wob, 13, 2.5); spike(-14, -7, Math.PI * 0.5 + 0.5 + wob, 8, 2);
+    spike(14, -7, 0.55 - wob, 11, 2.5); spike(14, -7, Math.PI * 0.5 - 0.5 - wob, 8, 2);
+    // a row of small spikes along the back fender
+    spike(-21, -15, Math.PI + 0.5, 6, 1.8); spike(-17, -16, -Math.PI / 2 - 0.4, 5, 1.6);
+  }
+
+  return { EYES, DEFAULT_EYES, downed, drawRevive, warnCircle, warnLine, shockwave, gooBlob, puddle, spit, swing, shield, chargeTrail, hit,
+    sword, buckler, guardArea, aimLine, chargeGlow, bigShot, explosion, bikeSpikes };
 })();

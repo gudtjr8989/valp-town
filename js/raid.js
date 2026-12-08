@@ -1,5 +1,7 @@
 // VALP Town - Frank Boss Raid (solo version; online rooms come next)
 // Choose a class (Fighter / Shooter / Rider), fight Frank and his zombie waves for up to 3 minutes.
+// Frank never dies: when his bar empties a new one starts (x2, x3...). The team's grade (C-SS) is how much
+// of his health it took in total (100% = one full bar), and the reward goes by that grade.
 //   0:00-1:00 slow stomps + walkers · 1:00-2:00 goo, slams, runners, spitters · 2:00-3:00 RAGE (faster, charges)
 // Downed players lie with ✖ eyes; a teammate revives them by standing next to them for 3 s (2 revives each).
 // Test hooks: ?demo=1&cls=fighter&t=130 starts at once (t = start time); &bot=1 lets a simple bot play.
@@ -12,6 +14,19 @@
   const F = 32, CYCLE = [1, 0, 2, 0], DIR = { down: 0, left: 1, right: 2, up: 3 };
   const DUR = 180;                                         // 3 minutes
   const MAX_ZOMBIES = 28;
+  const GUARD_R = 60;                                      // Fighter's Guard: teammates inside this ground ellipse (r x r*0.6) are safe
+  const GUARD_SAFE = 1;                                    //   ...for this many seconds
+  const BLOCK = 0.3;                                       // Fighter's shield: chance to block a hit completely
+  const BIG = { charge: 1, speed: 210, range: 240, r: 60, frank: 250, zombie: 90, protect: 64, bonus: 1.15 };   // Shooter's big shot
+  // team grade by how much of Frank's health the team took (100% = one full bar; he never dies, a new bar starts)
+  const GRADES = [
+    { g: 'SS', pct: 150, rw: { gold: 100, wood: 20, metal: 15, power: 10, ruby: 1 } },
+    { g: 'S', pct: 100, rw: { gold: 100, wood: 20, metal: 15, power: 10 } },
+    { g: 'A', pct: 80, rw: { gold: 70, wood: 15, metal: 10, power: 5 } },
+    { g: 'B', pct: 50, rw: { gold: 40, wood: 10, metal: 5 } },
+    { g: 'C', pct: 25, rw: { gold: 20, wood: 5 } }
+  ];
+  const RES_ICON = { gold: '🪙', wood: '🪵', metal: '⚙️', power: '🔋', ruby: '💎' };
 
   // ---------- text ----------
   const TEXT = {
@@ -21,14 +36,17 @@
       solo: '▶ Start (solo)', onlineSoon: 'Raiding with friends (2-4 players) is coming next. Solo is hard on purpose!',
       controls: 'Controls', keys: 'Move: WASD / arrows · Skill: Space · You attack automatically. On a phone: drag on the left to move, tap the skill button.',
       again: 'Play again', change: 'Change class', classes: {
-        fighter: { name: 'Fighter', role: 'Melee · front line', desc: 'Big sword swings up close. Skill: Guard - a shield for 2 s that blocks everything and pulls zombies to you.', skill: 'GUARD' },
-        shooter: { name: 'Shooter', role: 'Ranged', desc: 'Fires your character\'s own shots from far away. Skill: Roll - dodge, then a quick burst of 5 shots.', skill: 'ROLL' },
-        rider: { name: 'Rider', role: 'Motorbike', desc: 'Very fast; runs over zombies. Skill: Charge - a long dash through everything.', skill: 'CHARGE' } },
+        fighter: { name: 'Fighter', role: 'Melee · sword & shield', desc: 'Sword swings up close; the shield blocks 30% of hits. Skill: Guard - 2 s shield for you and 1 s of safety for every teammate inside the blue circle.', skill: 'GUARD' },
+        shooter: { name: 'Shooter', role: 'Ranged', desc: 'Fires your character\'s own shots from far away. Skill: Big Shot - stand still 1 s to charge, then a huge exploding shot where you aim (+15% if a teammate is close).', skill: 'BIG SHOT' },
+        rider: { name: 'Rider', role: 'Spiked motorbike', desc: 'Very fast; the spikes hurt everything you ride into. Revives teammates twice as fast. Skill: Charge - a long dash through everything.', skill: 'CHARGE' } },
       hp: 'HP', speed: 'Speed', low: 'Low', mid: 'Medium', high: 'High', vhigh: 'Very fast', normal: 'Normal',
       frank: 'FRANK', rage: 'RAGE!', m1: 'Minute 1', m2: 'Minute 2: Frank gets angry!', m3: 'RAGE MODE!',
       win: '🎉 Frank defeated!', time: '⏱ Time\'s up!', down: '💀 You went down!', total: n => `${n} damage`,
+      teamPct: p => `Team damage: ${p}% of Frank's health`, grade: 'Grade', reward: 'Reward', noGrade: 'No grade yet - reach 25% for grade C',
+      rewardSoon: 'Rewards go into members\' Bags soon (guests get a grade only).', layer: n => `x${n}`, guardTxt: 'Guard!', protect: '🤝 Protected!',
+      rTeam: 'Frank\'s health taken', rMine: 'My damage to Frank',
       rFrank: 'Damage to Frank', rZomb: 'Damage to zombies', rKills: 'Zombies defeated', rTime: 'Time survived', rClass: 'Class', rBonus: 'Mixed squad bonus',
-      soon: 'Leaderboards and rewards are coming soon.', revives: n => `Revives left: ${n}`, ready: 'READY'
+      soon: 'Leaderboards are coming soon.', revives: n => `Revives left: ${n}`, ready: 'READY'
     },
     ko: {
       back: '⬅ 마을로', lang: 'English', title: '🧟‍♂️ 프랭크 보스 레이드',
@@ -36,14 +54,17 @@
       solo: '▶ 시작 (혼자)', onlineSoon: '친구와 함께하는 레이드(2-4명)는 곧 나와요. 혼자서는 일부러 어렵게 만들었어요!',
       controls: '조작법', keys: '이동: WASD / 방향키 · 스킬: 스페이스 · 공격은 자동이에요. 휴대폰: 왼쪽을 드래그해서 이동, 스킬 버튼을 눌러요.',
       again: '다시 하기', change: '직업 바꾸기', classes: {
-        fighter: { name: '파이터', role: '근접 · 최전방', desc: '가까이서 큰 칼 공격. 스킬: 가드 - 2초 동안 모든 공격을 막는 방패, 좀비를 끌어당겨요.', skill: '가드' },
-        shooter: { name: '슈터', role: '원거리', desc: '멀리서 내 캐릭터만의 공격을 쏴요. 스킬: 구르기 - 피한 뒤 빠르게 5발 연사.', skill: '구르기' },
-        rider: { name: '라이더', role: '오토바이', desc: '아주 빨라요. 좀비를 치고 지나가요. 스킬: 돌진 - 모든 것을 뚫고 길게 돌진.', skill: '돌진' } },
+        fighter: { name: '파이터', role: '근접 · 칼과 방패', desc: '가까이서 칼 공격, 방패가 30% 확률로 공격을 막아요. 스킬: 가드 - 나는 2초 방패, 파란 원 안의 팀원은 1초 무적.', skill: '가드' },
+        shooter: { name: '슈터', role: '원거리', desc: '멀리서 내 캐릭터만의 공격을 쏴요. 스킬: 대형탄 - 1초 동안 서서 모은 뒤 조준한 곳에 터지는 큰 탄 (팀원이 가까이 있으면 +15%).', skill: '대형탄' },
+        rider: { name: '라이더', role: '가시 오토바이', desc: '아주 빨라요. 가시로 부딪히는 모든 것에 피해. 팀원을 2배 빨리 살려요. 스킬: 돌진 - 모든 것을 뚫고 길게 돌진.', skill: '돌진' } },
       hp: '체력', speed: '속도', low: '낮음', mid: '보통', high: '높음', vhigh: '아주 빠름', normal: '보통',
       frank: '프랭크', rage: '분노!', m1: '1분', m2: '2분: 프랭크가 화났어요!', m3: '분노 모드!',
       win: '🎉 프랭크 처치!', time: '⏱ 시간 종료!', down: '💀 쓰러졌어요!', total: n => `피해량 ${n}`,
+      teamPct: p => `팀이 프랭크 체력의 ${p}%를 깎았어요`, grade: '등급', reward: '보상', noGrade: '아직 등급이 없어요 - 25%를 깎으면 C 등급',
+      rewardSoon: '보상은 곧 멤버의 가방에 들어가요 (손님은 등급만).', layer: n => `x${n}`, guardTxt: 'Guard!', protect: '🤝 보호!',
+      rTeam: '깎은 프랭크 체력', rMine: '내가 프랭크에게 준 피해',
       rFrank: '프랭크에게 준 피해', rZomb: '좀비에게 준 피해', rKills: '처치한 좀비', rTime: '버틴 시간', rClass: '직업', rBonus: '혼합 분대 보너스',
-      soon: '리더보드와 보상은 곧 나와요.', revives: n => `남은 부활: ${n}`, ready: '준비'
+      soon: '리더보드는 곧 나와요.', revives: n => `남은 부활: ${n}`, ready: '준비'
     }
   };
   let lang = (() => { try { const l = localStorage.getItem('valp_lang'); if (TEXT[l]) return l; } catch (e) { /* ignore */ } return /^ko/i.test(navigator.language || '') ? 'ko' : 'en'; })();
@@ -52,7 +73,7 @@
   // ---------- classes and signature shots ----------
   const CLASSES = {
     fighter: { hp: 150, speed: 72, icon: '🗡️', cd: 9, stats: ['high', 'normal'] },
-    shooter: { hp: 80, speed: 76, icon: '🏹', cd: 6, stats: ['low', 'normal'] },
+    shooter: { hp: 80, speed: 76, icon: '🏹', cd: 8, stats: ['low', 'normal'] },
     rider:   { hp: 110, speed: 125, icon: '🏍️', cd: 5, stats: ['mid', 'vhigh'] }
   };
   // each character's own shot (the Arena specials); others throw a ball
@@ -144,7 +165,8 @@
       x: 240, y: 250, dir: DIR.up, face: 1, hp: c.hp, maxHp: c.hp, moving: false, anim: 0,
       input: { mx: 0, my: 0, skill: false }, atkT: 0.6, skillCd: 0, guard: 0, roll: 0, rvx: 0, rvy: 0, burst: 0, burstT: 0,
       charge: 0, cvx: 0, cvy: 0, chargeHit: new Set(), inv: 0, down: false, out: false, downs: 0, revive: 0,
-      dmgFrank: 0, dmgZombie: 0, kills: 0, swing: null, contact: new Map(), kvx: 0, kvy: 0, lastMx: 0, lastMy: -1 };
+      dmgFrank: 0, dmgZombie: 0, kills: 0, swing: null, contact: new Map(), kvx: 0, kvy: 0, lastMx: 0, lastMy: -1,
+      aura: 0, blockFx: 0, charging: 0, aim: -Math.PI / 2, protected: false };
   }
   function newGame(players, startT = 0) {
     const n = players.length;
@@ -152,16 +174,27 @@
     const classes = new Set(players.map(p => p.cls));
     return {
       t: startT, over: false, endT: 0, reason: '', players,
-      frank: { x: 240, y: 150, hp, maxHp: hp, atk: null, next: 2.5, anim: 0, flash: 0, charge: null, step: 0 },
-      taken: {}, zombies: [], shots: [], spits: [], blobs: [], puddles: [], fx: [], kills: 0, shake: 0,
+      frank: { x: 240, y: 150, hp, maxHp: hp, layer: 1, atk: null, next: 2.5, anim: 0, flash: 0, charge: null, step: 0 },
+      dealt: 0, taken: {}, zombies: [], shots: [], bigs: [], spits: [], blobs: [], puddles: [], fx: [], kills: 0, shake: 0,
       spawn: { walker: 1.5, runner: 3, spitter: 4 }, banner: { text: '', t: 0 }, lastPhase: 0,
       bonus: classes.size === 3 ? 1.1 : 1
     };
   }
 
   // ---------- damage ----------
+  // inside a guarding Fighter's blue circle (the same ellipse that is drawn on the ground)
+  const inGuard = (p, o) => Math.hypot(p.x - o.x, (p.y - o.y) / 0.6) < GUARD_R;
+  const guarded = p => G.players.some(o => o !== p && o.cls === 'fighter' && o.aura > 0 && !o.down && !o.out && inGuard(p, o));
+  const teamPct = () => Math.floor(G.dealt / G.frank.maxHp * 100);
+  const gradeOf = pct => GRADES.find(g => pct >= g.pct) || null;
   function hurt(p, dmg, fromX, fromY, push = 0, src = '?') {
     if (p.down || p.out || p.inv > 0 || p.guard > 0 || p.charge > 0 || p.roll > 0) return false;
+    if (guarded(p)) return false;
+    if (p.cls === 'fighter' && Math.random() < BLOCK) {          // the shield blocks the whole hit
+      p.inv = 0.3; p.blockFx = 0.35;
+      G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().guardTxt, color: '#7ad3ff', age: 0, dur: 0.8 });
+      return false;
+    }
     p.hp -= dmg; p.inv = 0.45; G.taken[src] = (G.taken[src] || 0) + dmg;
     if (push) { const a = Math.atan2(p.y - fromY, p.x - fromX); p.kvx += Math.cos(a) * push; p.kvy += Math.sin(a) * push; }
     G.fx.push({ type: 'num', x: p.x, y: p.y - 30, text: '-' + Math.round(dmg), color: '#ff6b5e', age: 0, dur: 0.8 });
@@ -169,17 +202,22 @@
     return true;
   }
   function drain(p, amount) {                     // poison puddles: a little every frame
-    if (p.down || p.out || p.guard > 0 || p.charge > 0) return;
+    if (p.down || p.out || p.guard > 0 || p.charge > 0 || guarded(p)) return;
     p.hp -= amount; G.taken.puddle = (G.taken.puddle || 0) + amount;
     if (p.hp <= 0) knockDown(p);
   }
   function knockDown(p) {
-    p.hp = 0; p.down = true; p.downs++; p.revive = 0; p.guard = 0; p.charge = 0; p.roll = 0; p.burst = 0;
+    p.hp = 0; p.down = true; p.downs++; p.revive = 0; p.guard = 0; p.aura = 0; p.charge = 0; p.roll = 0; p.burst = 0; p.charging = 0;
     if (p.downs >= 3) p.out = true;                // 2 revives, then out for good
   }
   function hitFrank(p, d) {
-    const f = G.frank; if (f.hp <= 0) return;
-    d *= G.bonus; f.hp = Math.max(0, f.hp - d); p.dmgFrank += d; f.flash = 0.08;
+    const f = G.frank;
+    d *= G.bonus; f.hp -= d; G.dealt += d; p.dmgFrank += d; f.flash = 0.08;
+    while (f.hp <= 0) {                            // he never dies: a new bar starts
+      f.hp += f.maxHp; f.layer++;
+      G.fx.push({ type: 'shock', x: f.x, y: f.y, r: 110, age: 0, dur: 0.8 }); G.shake = 0.3;
+      G.banner = { text: `${L().frank} ${L().layer(f.layer)}!`, t: 1.6, rage: false };
+    }
     G.fx.push({ type: 'hit', x: f.x + rnd(-14, 14), y: f.y - 46 + rnd(-14, 10), dmg: Math.round(d), crit: d >= 20, age: 0, dur: 0.7 });
   }
   function hitZombie(p, z, d, kx = 0, ky = 0) {
@@ -204,26 +242,39 @@
   function updatePlayer(p, dt) {
     if (p.out) return;
     if (p.down) {                                  // wait for a teammate to stand next to you
-      const helper = G.players.some(o => o !== p && !o.down && !o.out && dist(o.x, o.y, p.x, p.y) < 26);
-      p.revive = helper ? p.revive + dt / 3 : Math.max(0, p.revive - dt * 0.5);
+      const helpers = G.players.filter(o => o !== p && !o.down && !o.out && dist(o.x, o.y, p.x, p.y) < 26);
+      const secs = helpers.some(o => o.cls === 'rider') ? 1.5 : 3;      // a Rider revives twice as fast
+      p.revive = helpers.length ? p.revive + dt / secs : Math.max(0, p.revive - dt * 0.5);
       if (p.revive >= 1) { p.down = false; p.hp = p.maxHp * 0.5; p.inv = 1.5; p.revive = 0; }
       return;
     }
     const c = CLASSES[p.cls], inp = p.input;
     p.inv = Math.max(0, p.inv - dt); p.guard = Math.max(0, p.guard - dt); p.skillCd = Math.max(0, p.skillCd - dt);
+    p.aura = Math.max(0, p.aura - dt); p.blockFx = Math.max(0, p.blockFx - dt);
     let mx = inp.mx, my = inp.my; const ml = Math.hypot(mx, my);
     if (ml > 1) { mx /= ml; my /= ml; }
     if (ml > 0.2) { p.lastMx = mx; p.lastMy = my; }
 
     // skill
-    if (inp.skill && p.skillCd <= 0) {
+    if (inp.skill && p.skillCd <= 0 && p.charging <= 0) {
       inp.skill = false; p.skillCd = c.cd;
       const ax = ml > 0.2 ? mx : p.lastMx, ay = ml > 0.2 ? my : p.lastMy, al = Math.hypot(ax, ay) || 1;
-      if (p.cls === 'fighter') p.guard = 2;
-      else if (p.cls === 'shooter') { p.roll = 0.25; p.rvx = ax / al * 260; p.rvy = ay / al * 260; p.burst = 5; p.burstT = 0.25; }
+      if (p.cls === 'fighter') { p.guard = 2; p.aura = GUARD_SAFE; }
+      else if (p.cls === 'shooter') { p.charging = BIG.charge; p.aim = Math.atan2(ay, ax); p.protected = false; }
       else { p.charge = 0.55; p.cvx = ax / al * 330; p.cvy = ay / al * 330; p.chargeHit.clear(); }
     }
     inp.skill = false;
+
+    // Shooter charging the big shot: stands still, the stick only turns the aim
+    if (p.cls === 'shooter') {
+      if (p.charging > 0) {
+        if (ml > 0.2) p.aim = Math.atan2(my, mx);
+        if (G.players.some(o => o !== p && !o.down && !o.out && dist(o.x, o.y, p.x, p.y) < BIG.protect)) p.protected = true;
+        p.charging -= dt;
+        if (p.charging <= 0) fireBig(p);
+        mx = 0; my = 0;
+      } else p.aim = Math.atan2(p.lastMy, p.lastMx);
+    }
 
     // movement
     let vx = mx * c.speed, vy = my * c.speed;
@@ -232,9 +283,9 @@
     if (p.charge > 0) {
       p.charge -= dt; vx = p.cvx; vy = p.cvy;
       for (const z of G.zombies) if (z.hp > 0 && !p.chargeHit.has(z) && dist(p.x, p.y, z.x, z.y) < 18) {
-        p.chargeHit.add(z); const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, 28, Math.cos(a) * 160, Math.sin(a) * 160);
+        p.chargeHit.add(z); const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, 42, Math.cos(a) * 160, Math.sin(a) * 160);
       }
-      if (!p.chargeHit.has('frank') && dist(p.x, p.y, G.frank.x, G.frank.y) < 36) { p.chargeHit.add('frank'); hitFrank(p, 36); }
+      if (!p.chargeHit.has('frank') && dist(p.x, p.y, G.frank.x, G.frank.y) < 36) { p.chargeHit.add('frank'); hitFrank(p, 54); }
       G.fx.push({ type: 'trail', x: p.x, y: p.y, ang: Math.atan2(p.cvy, p.cvx), age: 0, dur: 0.18 });
     }
     vx += p.kvx; vy += p.kvy; p.kvx *= Math.pow(0.02, dt); p.kvy *= Math.pow(0.02, dt);
@@ -251,7 +302,7 @@
     // attacks (automatic)
     p.atkT -= dt;
     if (p.cls === 'fighter') {
-      if (p.swing) { p.swing.age += dt; if (p.swing.age > 0.3) p.swing = null; }
+      if (p.swing) { p.swing.age += dt; if (p.swing.age > 0.25) p.swing = null; }
       if (p.atkT <= 0) {
         const tg = nearestTarget(p, 36);
         if (tg) {
@@ -269,19 +320,19 @@
       if (p.burst > 0 && p.roll <= 0) {
         p.burstT -= dt;
         if (p.burstT <= 0) { p.burst--; p.burstT = 0.08; const tg = nearestTarget(p, 300); if (tg) fire(p, tg, 1); }
-      } else if (p.atkT <= 0) {
+      } else if (p.atkT <= 0 && p.charging <= 0) {
         const tg = nearestTarget(p, 270);
-        if (tg) { fire(p, tg, p.shot.n); p.atkT = 0.45; }
+        if (tg) { fire(p, tg, p.shot.n); p.atkT = 0.52; }
       }
-    } else {                                       // rider: running over zombies (more damage when fast)
+    } else {                                       // rider: the bike's spikes hurt whatever it rides into (more when fast)
       const sp = Math.hypot(vx, vy), now = G.t;
       if (sp > 40) for (const z of G.zombies) {
-        if (z.hp <= 0 || dist(p.x, p.y, z.x, z.y) > 17) continue;
+        if (z.hp <= 0 || dist(p.x, p.y, z.x, z.y) > 21) continue;
         if ((p.contact.get(z) || 0) > now) continue;
         p.contact.set(z, now + 0.35);
-        const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, 5 + sp / 25, Math.cos(a) * 70, Math.sin(a) * 70);
+        const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, (5 + sp / 25) * 1.5, Math.cos(a) * 70, Math.sin(a) * 70);
       }
-      if (sp > 40 && dist(p.x, p.y, G.frank.x, G.frank.y) < 44 && (p.contact.get('frank') || 0) <= now) { p.contact.set('frank', now + 0.4); hitFrank(p, 9); }
+      if (sp > 40 && dist(p.x, p.y, G.frank.x, G.frank.y) < 44 && (p.contact.get('frank') || 0) <= now) { p.contact.set('frank', now + 0.4); hitFrank(p, 15); }
     }
   }
   const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
@@ -293,9 +344,32 @@
     const s = p.shot, base = Math.atan2(tg.y - (p.y - 14), tg.x - p.x);
     for (let i = 0; i < n; i++) {
       const off = n > 1 ? (i - (n - 1) / 2) * (s.spread || 0.12) : 0, a = base + off;
-      G.shots.push({ owner: p, kind: s.kind, x: p.x, y: p.y - 14, vx: Math.cos(a) * s.speed, vy: Math.sin(a) * s.speed, r: s.r, dmg: s.dmg * 1.3,
+      G.shots.push({ owner: p, kind: s.kind, x: p.x, y: p.y - 14, vx: Math.cos(a) * s.speed, vy: Math.sin(a) * s.speed, r: s.r, dmg: s.dmg * 1.15,
         life: 1.6, pierce: s.pierce || 1, homing: s.homing || 0, target: tg, hit: new Set(), spin: 0, t: 0 });
     }
+  }
+  // the Shooter's big shot travels along the ground (drawn 14 px up) and explodes on the first thing it meets
+  function fireBig(p) {
+    p.charging = 0;
+    G.bigs.push({ owner: p, x: p.x, y: p.y, vx: Math.cos(p.aim) * BIG.speed, vy: Math.sin(p.aim) * BIG.speed, went: 0, mul: p.protected ? BIG.bonus : 1 });
+    if (p.protected) G.fx.push({ type: 'num', x: p.x, y: p.y - 40, text: L().protect, color: '#6fe36a', age: 0, dur: 1.1 });
+  }
+  function updateBigs(dt) {
+    const f = G.frank;
+    for (const b of G.bigs) {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.went += BIG.speed * dt;
+      let boom = b.went >= BIG.range || b.x < LEFT || b.x > RIGHT || b.y < TOP || b.y > BOT + 6;
+      if (!boom && Math.hypot(b.x - f.x, (b.y - f.y) / 0.6) < 30) boom = true;
+      if (!boom) for (const z of G.zombies) if (z.hp > 0 && dist(b.x, b.y, z.x, z.y) < 12) { boom = true; break; }
+      if (!boom) continue;
+      b.done = true;
+      for (const z of G.zombies) if (z.hp > 0 && Math.hypot(z.x - b.x, (z.y - b.y) / 0.6) < BIG.r) {
+        const a = Math.atan2(z.y - b.y, z.x - b.x); hitZombie(b.owner, z, BIG.zombie * b.mul, Math.cos(a) * 180, Math.sin(a) * 180);
+      }
+      if (Math.hypot(f.x - b.x, (f.y - b.y) / 0.6) < BIG.r + 24) hitFrank(b.owner, BIG.frank * b.mul);
+      G.fx.push({ type: 'boom', x: b.x, y: b.y, r: BIG.r, age: 0, dur: 0.6 }); G.shake = Math.max(G.shake, 0.2);
+    }
+    G.bigs = G.bigs.filter(b => !b.done);
   }
   function updateShots(dt) {
     const f = G.frank;
@@ -483,10 +557,9 @@
     if (ph !== G.lastPhase) { G.lastPhase = ph; G.banner = { text: [L().m1, L().m2, L().m3][ph - 1], t: 2.2, rage: ph === 3 }; }
     G.banner.t -= dt; G.shake = Math.max(0, G.shake - dt);
     for (const p of G.players) updatePlayer(p, dt);
-    updateFrank(dt); spawnWaves(dt); updateZombies(dt); updateShots(dt); updateSpits(dt); updatePuddles(dt);
+    updateFrank(dt); spawnWaves(dt); updateZombies(dt); updateShots(dt); updateBigs(dt); updateSpits(dt); updatePuddles(dt);
     G.fx.forEach(e => { e.age += dt; }); G.fx = G.fx.filter(e => e.age < e.dur);
-    if (G.frank.hp <= 0) end('win');
-    else if (G.t >= DUR) end('time');
+    if (G.t >= DUR) end('time');
     else if (!G.players.some(p => !p.down && !p.out)) {
       // everyone is down: over at once when nobody could ever revive (solo, or all are out)
       end('down');
@@ -532,7 +605,7 @@
     const f = G.frank; let mx = 0, my = 0;
     const want = p.cls === 'fighter' ? 40 : p.cls === 'shooter' ? 130 : 90;
     const d = dist(p.x, p.y, f.x, f.y);
-    if (p.cls === 'rider') { const a = Math.atan2(p.y - f.y, p.x - f.x) + (d > 60 ? 2.0 : 1.2); mx = Math.cos(a); my = Math.sin(a); }
+    if (p.cls === 'rider') { const a = Math.atan2(p.y - f.y, p.x - f.x) + (d > 40 ? 3.0 : 1.7); mx = Math.cos(a); my = Math.sin(a); }
     else { mx = (f.x - p.x) / d * (d > want ? 1 : -1); my = (f.y - p.y) / d * (d > want ? 1 : -1); }
     const a = f.atk;
     if (a && !a.fired) {
@@ -546,8 +619,10 @@
       if (d2 < keep && d2 > 0) { mx += (p.x - z.x) / d2 * 1.5; my += (p.y - z.y) / d2 * 1.5; }
     }
     if (p.y > BOT - 10) my = -1; if (p.y < TOP + 10) my = 1; if (p.x < LEFT + 10) mx = 1; if (p.x > RIGHT - 10) mx = -1;
+    if (p.cls === 'shooter' && p.charging > 0) { mx = (f.x - p.x) / d; my = (f.y - p.y) / d; }
     p.input.mx = mx; p.input.my = my;
-    if (p.skillCd <= 0 && (p.cls !== 'fighter' || p.hp < p.maxHp * 0.6)) p.input.skill = true;
+    const shooterOk = p.cls !== 'shooter' || (d > 90 && d < 220 && !(a && !a.fired));
+    if (p.skillCd <= 0 && shooterOk && (p.cls !== 'fighter' || p.hp < p.maxHp * 0.6)) p.input.skill = true;
   }
 
   // ---------- drawing ----------
@@ -560,6 +635,22 @@
   }
   addEventListener('resize', resize); resize();
 
+  // Fighter's sword and shield: [sword hand x,y, idle angle, shield x,y, gear behind the body?] for each facing
+  const GEAR = { 0: [-9, -11, -Math.PI / 2 - 0.4, 9, -10, false], 3: [9, -11, -Math.PI / 2 + 0.4, -9, -10, true],
+    1: [-8, -11, -Math.PI / 2 - 0.6, 5, -11, false], 2: [8, -11, -Math.PI / 2 + 0.6, -5, -11, false] };
+  function drawSword(p) {
+    const [hx, hy, idle] = GEAR[p.dir];
+    const ang = p.swing ? p.swing.ang - 1.2 + 2.4 * Math.min(1, p.swing.age / 0.25 * 1.6) : idle;
+    RaidArt.sword(ctx, p.x + hx, p.y + hy, ang, p.swing ? 15 : 12);
+  }
+  function drawBuckler(p) { const g = GEAR[p.dir]; RaidArt.buckler(ctx, p.x + g[3], p.y + g[4], p.blockFx / 0.35); }
+  // how far the big shot can fly before it leaves the arena (it explodes there)
+  function aimReach(p) {
+    const cx = Math.cos(p.aim), cy = Math.sin(p.aim); let len = BIG.range;
+    if (cx > 0.001) len = Math.min(len, (RIGHT - p.x) / cx); if (cx < -0.001) len = Math.min(len, (LEFT - p.x) / cx);
+    if (cy > 0.001) len = Math.min(len, (BOT + 6 - p.y) / cy); if (cy < -0.001) len = Math.min(len, (TOP - p.y) / cy);
+    return Math.max(12, len);
+  }
   function drawShadow(x, y, rx, ry = rx * 0.35) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
   function drawPlayer(p, t) {
     if (p.down) {
@@ -570,7 +661,7 @@
       if (!p.out && G.players.length > 1) RaidArt.drawRevive(ctx, p.x, p.y - 22, t, p.revive, lang);
       return;
     }
-    if (p.inv > 0 && Math.floor(t * 20) % 2) ctx.globalAlpha = 0.5;
+    if (p.inv > 0 && p.blockFx <= 0 && Math.floor(t * 20) % 2) ctx.globalAlpha = 0.5;
     if (p.cls === 'rider') {
       drawShadow(p.x, p.y, 20, 5);
       if (p.charge > 0) RaidArt.chargeTrail(ctx, p.x, p.y - 12, Math.atan2(p.cvy, p.cvx), t);
@@ -578,15 +669,22 @@
       const bob = p.moving ? Math.round(Math.sin(p.anim * 2)) : 0;
       ctx.drawImage(p.look.still, 0, 0, F, 22, -25, -38 + bob, F, 22);
       if (IMG.bike) ctx.drawImage(IMG.bike, (Math.floor(p.anim) % 2) * 48, 0, 48, 28, -24, -28, 48, 28);
+      RaidArt.bikeSpikes(ctx, Math.floor(p.anim) % 2);
       ctx.restore();
     } else {
       drawShadow(p.x, p.y, 10);
+      const fighter = p.cls === 'fighter', back = fighter && GEAR[p.dir][5], side = p.dir === 1 || p.dir === 2;
+      if (back) { drawSword(p); drawBuckler(p); }                     // seen from behind: gear behind the body
+      else if (fighter && side) drawBuckler(p);                       // side view: shield on the far arm
       const frame = p.moving ? CYCLE[Math.floor(p.anim) % 4] : 0;
       if (p.look.sheet) ctx.drawImage(p.look.sheet, frame * F, p.dir * F, F, F, Math.round(p.x - 16), Math.round(p.y - 31), F, F);
       else ctx.drawImage(p.look.still, Math.round(p.x - 16), Math.round(p.y - 31));
-      if (p.swing) RaidArt.swing(ctx, p.x, p.y - 12, p.swing.ang, p.swing.age / 0.3, 22);
+      if (fighter && !back) { if (!side) drawBuckler(p); drawSword(p); }
+      if (p.swing) RaidArt.swing(ctx, p.x, p.y - 12, p.swing.ang, p.swing.age / 0.25, 22);
       if (p.guard > 0) RaidArt.shield(ctx, p.x, p.y - 14, t, 19);
+      if (p.charging > 0) RaidArt.chargeGlow(ctx, p.x, p.y - 14, 1 - p.charging / BIG.charge, t);
     }
+    if (p.cls !== 'fighter' && guarded(p)) RaidArt.shield(ctx, p.x, p.y - 14, t, p.cls === 'rider' ? 24 : 16);   // safe in a Guard circle
     ctx.globalAlpha = 1;
   }
   function drawZombie(z) {
@@ -682,6 +780,7 @@
   function drawFx(e, t) {
     const k = e.age / e.dur;
     if (e.type === 'shock') RaidArt.shockwave(ctx, e.x, e.y, e.r * (0.4 + 0.6 * k), k);
+    else if (e.type === 'boom') RaidArt.explosion(ctx, e.x, e.y, e.r, k);
     else if (e.type === 'hit') RaidArt.hit(ctx, e.x, e.y, e.dmg, k, e.crit);
     else if (e.type === 'trail') { ctx.globalAlpha = 1 - k; RaidArt.chargeTrail(ctx, e.x, e.y - 12, e.ang, t); ctx.globalAlpha = 1; }
     else if (e.type === 'poof' || e.type === 'dust') {
@@ -703,8 +802,12 @@
     // Frank's health
     const bw = 220, bx = W / 2 - bw / 2, by = 8;
     ctx.fillStyle = '#10131b'; ctx.fillRect(bx - 3, by - 3, bw + 6, 14);
-    ctx.fillStyle = '#3a1418'; ctx.fillRect(bx, by, bw, 8);
-    ctx.fillStyle = rage ? (Math.floor(t * 6) % 2 ? '#ff3030' : '#ff6b5e') : '#7dff4a'; ctx.fillRect(bx, by, bw * f.hp / f.maxHp, 8);
+    const LAYER = ['#7dff4a', '#ffd166', '#ff9a3d', '#ff5ea8', '#b48cff', '#5ee0ff'];
+    const col = i => LAYER[(i - 1) % LAYER.length];
+    ctx.fillStyle = f.layer > 1 ? col(f.layer - 1) : '#3a1418'; ctx.fillRect(bx, by, bw, 8);           // the bar already taken shows underneath
+    if (f.layer > 1) { ctx.fillStyle = 'rgba(16,19,27,.55)'; ctx.fillRect(bx, by, bw, 8); }
+    ctx.fillStyle = rage && Math.floor(t * 6) % 2 ? '#ff3030' : col(f.layer); ctx.fillRect(bx, by, bw * f.hp / f.maxHp, 8);
+    if (f.layer > 1) txt(T.layer(f.layer), bx + bw + 16, by + 4, 10, col(f.layer));
     txt(`${T.frank}${rage ? '  ' + T.rage : ''}  ${Math.ceil(f.hp)}`, W / 2, by + 20, 9, rage ? '#ff6b5e' : '#e8ffc8');
     // time left
     const left = Math.max(0, DUR - G.t), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
@@ -725,8 +828,9 @@
     ctx.beginPath(); ctx.arc(sx, sy - 4, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p.skillCd / cdMax)); ctx.stroke();
     txt(ready ? T.ready : String(Math.ceil(p.skillCd)), sx, sy - 4, ready ? 6 : 9, ready ? '#ffd166' : '#fff');
     txt(T.classes[p.cls].skill, sx + 26, sy - 4, 6, '#aab1c5', 'left');
-    // damage so far
-    txt(`⚔ ${Math.round(p.dmgFrank + p.dmgZombie)}`, W - 8, 40, 9, '#fff', 'right');
+    // the team's share of Frank's health so far, and the grade it is worth
+    const pct = teamPct(), gr = gradeOf(pct);
+    txt(`⚔ ${pct}%${gr ? '  ' + gr.g : ''}`, W - 8, 40, 10, gr ? '#ffd166' : '#fff', 'right');
     // banner
     if (G.banner.t > 0) txt(G.banner.text, W / 2, 110, G.banner.rage ? 20 : 14, G.banner.rage ? '#ff3030' : '#ffd166');
   }
@@ -737,6 +841,9 @@
     ctx.drawImage(bg, 0, 0);
     if (!G) return;
     for (const u of G.puddles) RaidArt.puddle(ctx, u.x, u.y, u.r, t, u.life / u.max);
+    for (const p of G.players) if (p.aura > 0) RaidArt.guardArea(ctx, p.x, p.y, GUARD_R, p.aura / GUARD_SAFE, t);
+    for (const p of G.players) if (p.cls === 'shooter' && !p.down && (p.charging > 0 || p.skillCd <= 0))
+      RaidArt.aimLine(ctx, p.x, p.y, p.aim, p.charging > 0 ? aimReach(p) : 50, t, p.charging > 0);
     drawWarnings(t);
     const list = [];
     for (const p of G.players) list.push({ y: p.y - (p.down ? 20 : 0), d: () => drawPlayer(p, t) });
@@ -746,6 +853,7 @@
     const f = G.frank;                              // anyone standing behind Frank shows through his body
     for (const p of G.players) if (!p.down && p.y < f.y && Math.abs(p.x - f.x) < 40 && p.y > f.y - 80) { ctx.globalAlpha = 0.55; drawPlayer(p, t); ctx.globalAlpha = 1; }
     for (const s of G.shots) drawShot(s);
+    for (const b of G.bigs) { drawShadow(b.x, b.y, 8); RaidArt.bigShot(ctx, b.x, b.y - 14, t); }
     for (const s of G.spits) RaidArt.spit(ctx, s.x, s.y, s.ang, t);
     drawGooFlight(t);
     for (const e of G.fx) drawFx(e, t);
@@ -789,13 +897,15 @@
   function showResult() {
     const T = L(), p = G.players[0];
     state = 'result'; skillBtn.style.display = 'none';
-    $('resTitle').textContent = G.reason === 'win' ? T.win : G.reason === 'time' ? T.time : T.down;
-    $('resBig').textContent = T.total(Math.round(p.dmgFrank + p.dmgZombie).toLocaleString());
+    const pct = teamPct(), gr = gradeOf(pct);
+    $('resTitle').textContent = G.reason === 'time' ? T.time : T.down;
+    $('resBig').textContent = gr ? `${T.grade} ${gr.g}` : T.noGrade;
     const secs = Math.min(DUR, Math.floor(G.t));
-    const rows = [[T.rFrank, Math.round(p.dmgFrank).toLocaleString()], [T.rZomb, Math.round(p.dmgZombie).toLocaleString()], [T.rKills, p.kills],
+    const rw = gr ? Object.entries(gr.rw).map(([k, v]) => `${RES_ICON[k]} ${v}`).join(' · ') : '-';
+    const rows = [[T.rTeam, `${pct}%`], [T.reward, rw], [T.rMine, Math.round(p.dmgFrank).toLocaleString()], [T.rZomb, Math.round(p.dmgZombie).toLocaleString()], [T.rKills, p.kills],
       [T.rTime, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`], [T.rClass, `${CLASSES[p.cls].icon} ${T.classes[p.cls].name}`]];
     if (G.bonus > 1) rows.push([T.rBonus, '+10%']);
-    $('resTable').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('') + `<tr><td colspan="2" class="hint">${T.soon}</td></tr>`;
+    $('resTable').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('') + `<tr><td colspan="2" class="hint">${T.rewardSoon}</td></tr>`;
     $('result').hidden = false;
   }
 
@@ -817,6 +927,11 @@
     startSolo(Number(Q.get('t')) || 0);
     const warp = Number(Q.get('warp')) || 0;            // test hook: play this many seconds at once (bot or standing still)
     for (let i = 0; i < warp * 60 && !G.over; i++) { if (bot) botInput(G.players[0]); update(1 / 60); }
+    if (Q.get('hit')) hitFrank(G.players[0], Number(Q.get('hit')));      // test: pretend this much damage was done
+    if (Q.get('skill')) {                                               // test: use the skill now, then play &after= seconds
+      const p = G.players[0]; p.skillCd = 0; p.input.skill = true;
+      for (let i = 0; i < (Number(Q.get('after')) || 0) * 60 && !G.over; i++) { if (bot) botInput(p); update(1 / 60); }
+    }
   }
   // fast balance test: ?sim=1&cls=... runs a whole raid with the bot instantly and writes the result into the title
   if (Q.get('sim')) {
@@ -825,7 +940,7 @@
     for (let r = 0; r < runs; r++) {
       startSolo(0); const p = G.players[0];
       for (let i = 0; i < 20000 && !G.over; i++) { botInput(p); update(1 / 60); }
-      out.push(`${G.reason}:${Math.round(G.t)}s:F${Math.round(p.dmgFrank)}:Z${Math.round(p.dmgZombie)}:K${p.kills}:hp${Math.round(G.frank.hp)}:${Object.entries(G.taken).map(([k, v]) => k + Math.round(v)).join(',')}`);
+      out.push(`${G.reason}:${Math.round(G.t)}s:${teamPct()}%:F${Math.round(p.dmgFrank)}:Z${Math.round(p.dmgZombie)}:K${p.kills}:hp${Math.round(G.frank.hp)}:${Object.entries(G.taken).map(([k, v]) => k + Math.round(v)).join(',')}`);
       G.over = true;
     }
     state = 'menu'; document.title = 'SIM ' + out.join(' | ');
