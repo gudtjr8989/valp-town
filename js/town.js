@@ -339,6 +339,10 @@
       return openPanel('Stadium', `<p>${esc((TXT.spots.stadium || {}).body || '')}</p>
         <a class="btn gold wide" href="volley.html">🏐 Play Zombie Volley</a>`);
     }
+    if (s.id === 'rally_plaza') {
+      return openPanel('Rally Plaza', `<p>${esc((TXT.spots.rally_plaza || {}).body || '')}</p>
+        <a class="btn gold wide" href="raid.html">🧟‍♂️ Frank Boss Raid · 프랭크 레이드</a>`);
+    }
     if (s.id === 'library') {
       return openPanel('Library', `<p>${esc((TXT.spots.library || {}).body || '')}</p>
         <a class="btn gold wide" href="library.html">📚 도서관 들어가기</a>`);
@@ -426,6 +430,7 @@
   const GT = () => { let l = null; try { l = localStorage.getItem('valp_lang'); } catch (e) { /* ignore */ } return GUIDE_TEXT[l] || GUIDE_TEXT[/^ko/i.test(navigator.language || '') ? 'ko' : 'en']; };
   const spotById = id => spots.find(s => s.id === id);
   const GUIDE = [   // [spot or 'home', icon, English, Korean, what is there]
+    ['rally_plaza', '🧟‍♂️', 'Rally Plaza', '모임 광장', 'Frank Boss Raid · 프랭크 레이드'],
     ['stadium', '🏐', 'Stadium', '경기장', 'Zombie Volley · 좀비 배구'],
     ['arena', '🥊', 'Arena', '아레나', 'Fighting game · 격투 게임'],
     ['arcade', '🕹️', 'Arcade', '오락기', 'Scout Survivor · 스카우트 서바이버'],

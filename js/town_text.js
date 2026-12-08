@@ -1,6 +1,7 @@
 // VALP Town texts - edit freely (keep the quotes and commas).
 window.TOWN_TEXT = {
   announcements: [
+    'NEW: 🧟‍♂️ FRANK BOSS RAID at the Rally Plaza! Fight Frank alone or with up to 4 friends online - members and guests welcome.',
     'NEW: 🧭 Guide button (top left) shows the way to every game. Got an idea or found a bug? Use 💬 Feedback, or the feedback box next to Fruckee\'s pond!',
     'Welcome to VALP Town! Walk around, find your home, and say hi.',
     'Live mode (seeing each other in real time) is coming next.',
@@ -21,7 +22,7 @@ window.TOWN_TEXT = {
     valp_tower:       { title: 'VALP Tower', body: 'The heart of the town. The VALP flag flies on top.' },
     city_hall_plaza:  { title: 'City Hall Plaza', body: 'Everyone arrives here when they enter the town.' },
     stadium:          { title: 'Stadium', body: 'Zombie Volley is open! Play against the zombie, or challenge a member online. Relay races are coming later.' },
-    rally_plaza:      { title: 'Rally Plaza', body: 'Teams line up here before alliance events.' },
+    rally_plaza:      { title: 'Rally Plaza', body: 'FRANK BOSS RAID! Pick Fighter, Shooter or Rider and take on Frank alone or with up to 4 players online. The more of his health your team takes, the better your grade. Members and guests can play; members will get rewards. (프랭크 보스 레이드: 혼자 또는 최대 4명이 함께! 멤버와 손님 모두 할 수 있어요.)' },
     squads:           { title: 'Squads 1 - 4', body: 'Squad teams for relay races. Joining a squad is coming soon.' },
     armory:           { title: 'Armory', body: 'The wardrobe: changing outfits is coming soon.' },
     black_market:     { title: 'Black Market', body: 'A trading board for members. Coming soon.' },

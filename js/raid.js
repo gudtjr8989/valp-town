@@ -20,11 +20,11 @@
   const BIG = { charge: 1, speed: 210, range: 240, r: 60, frank: 250, zombie: 90, protect: 64, bonus: 1.15 };   // Shooter's big shot
   // team grade by how much of Frank's health the team took (100% = one full bar; he never dies, a new bar starts)
   const GRADES = [
-    { g: 'SS', pct: 150, rw: { gold: 100, wood: 20, metal: 15, power: 10, ruby: 1 } },
-    { g: 'S', pct: 100, rw: { gold: 100, wood: 20, metal: 15, power: 10 } },
-    { g: 'A', pct: 80, rw: { gold: 70, wood: 15, metal: 10, power: 5 } },
-    { g: 'B', pct: 50, rw: { gold: 40, wood: 10, metal: 5 } },
-    { g: 'C', pct: 25, rw: { gold: 20, wood: 5 } }
+    { g: 'SS', pct: 150, rw: { gold: 50, wood: 10, metal: 8, power: 5, ruby: 1 } },
+    { g: 'S', pct: 100, rw: { gold: 40, wood: 8, metal: 6, power: 4 } },
+    { g: 'A', pct: 80, rw: { gold: 25, wood: 6, metal: 4, power: 2 } },
+    { g: 'B', pct: 50, rw: { gold: 15, wood: 4, metal: 2 } },
+    { g: 'C', pct: 25, rw: { gold: 8, wood: 2 } }
   ];
   const RES_ICON = { gold: '🪙', wood: '🪵', metal: '⚙️', power: '🔋', ruby: '💎' };
 
