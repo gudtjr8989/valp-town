@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Fruckdoku</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  body { overflow-x: hidden; }
+  .fd { max-width: 620px; margin: 0 auto; padding: 10px 10px 40px; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  #stats { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 4px 10px; font-size: 13px; }
+  #stats b { color: var(--gold); }
+
+  /* level menu */
+  .title { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .title img { width: 64px; height: 64px; image-rendering: pixelated; }
+  .title h1 { margin: 0; font-size: 30px; color: var(--gold); letter-spacing: 2px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .menu-btns { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .menu-btns .btn { min-height: 48px; font-size: 16px; margin: 0; }
+  .pager { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+  .pager .btn { min-width: 48px; min-height: 44px; margin: 0; }
+  .pager span { flex: 1; text-align: center; color: var(--muted); }
+  .chap { color: var(--gold); font-size: 13px; margin: 10px 0 6px; }
+  .lvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+  .lv { position: relative; min-height: 48px; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+        background: var(--card2); border: 3px solid var(--line); border-bottom-width: 5px; padding: 2px; }
+  .lv small { display: block; font-size: 10px; color: var(--gold); }
+  .lv.done { background: #2f5a3c; }
+  .lv.next { background: var(--gold); color: #1d2340; outline: 3px solid #fff; }
+  .lv.locked { color: #5d6680; cursor: default; background: #22273a; }
+  .lv.t1 { border-bottom-color: #9bd77a; } .lv.t2 { border-bottom-color: #8fd0f0; } .lv.t3 { border-bottom-color: #ffd66b; }
+  .lv.t4 { border-bottom-color: #ffb38a; } .lv.t5 { border-bottom-color: #f7a8c4; }
+
+  /* play screen */
+  .bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .bar h2 { margin: 0; font-size: 20px; color: var(--gold); flex: 1; min-width: 120px; }
+  .bar h2 small { display: block; color: var(--muted); font-size: 12px; font-weight: normal; }
+  .hearts { font-size: 22px; letter-spacing: 2px; color: #ff5d73; }
+  .hearts i { font-style: normal; color: #4a5168; }
+  .clock { font-size: 18px; min-width: 60px; text-align: right; }
+  .board { display: grid; grid-template-columns: repeat(10, 1fr); width: min(100%, 64vh, 560px); aspect-ratio: 1;
+           margin: 0 auto; border: 4px solid var(--line); background: var(--line); touch-action: none; user-select: none; -webkit-user-select: none; }
+  .c { position: relative; background: var(--c); border: 1px solid rgba(16, 19, 27, .25); display: flex; align-items: center; justify-content: center;
+       cursor: pointer; font-size: clamp(14px, 4.5vw, 26px); color: #2a2f40; line-height: 1; }
+  .c.bt { border-top: 3px solid var(--line); } .c.bb { border-bottom: 3px solid var(--line); }
+  .c.bl { border-left: 3px solid var(--line); } .c.br { border-right: 3px solid var(--line); }
+  .c.x::after { content: '✕'; font-weight: bold; }
+  .c.ax::after { content: ''; width: 16%; aspect-ratio: 1; border-radius: 50%; background: rgba(42, 47, 64, .55); }
+  .c img { width: 90%; height: auto; image-rendering: pixelated; pointer-events: none; }
+  .pick { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pick span { color: var(--muted); font-size: 13px; }
+  .piece { flex: 1; min-width: 84px; min-height: 56px; margin: 0; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .piece img { width: 45px; height: 35px; image-rendering: pixelated; }
+  .piece small { font-size: 11px; }
+  .piece.on { background: var(--green); outline: 3px solid var(--gold); }
+  .c.bad { animation: bad .5s; } .c.bad::after { color: #c0392b; }
+  @keyframes bad { 0%, 100% { transform: none; } 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+  .c.hint { animation: glow 1s 2; }
+  @keyframes glow { 50% { box-shadow: inset 0 0 0 4px #fff; } }
+  .board.won img { animation: hop .5s ease-in-out infinite alternate; }
+  @keyframes hop { to { transform: translateY(-12%); } }
+  .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px auto 0; width: min(100%, 560px); }
+  .tools .btn { min-height: 46px; margin: 0; padding: 6px 4px; font-size: 13px; }
+  .tools .btn.on { background: var(--green); }
+  .help { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; }
+
+  /* pop-up windows */
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 30; padding: 10px; }
+  .overlay .box { width: min(480px, 94vw); max-height: 88vh; overflow: auto; margin: 0; }
+  .overlay .box h2 { margin-top: 0; }
+  .overlay ul { padding-left: 20px; line-height: 1.7; margin: 8px 0; }
+  .overlay .tip { background: var(--card2); border: 3px solid var(--line); padding: 10px 12px; line-height: 1.6; }
+  .overlay .btns .btn { min-height: 44px; }
+  .sc { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .sc td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .sc td.r { text-align: right; }
+  .sc tr.tot td { color: var(--gold); font-size: 18px; border-bottom: 0; }
+  #saveMsg { min-height: 1.4em; font-size: 13px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs .btn { flex: 1; margin: 0; min-height: 44px; }
+  .tabs .btn.on { background: var(--gold); color: #1d2340; }
+  table.lb { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.lb td { padding: 5px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  table.lb td:first-child { width: 28px; color: var(--gold); font-weight: bold; }
+  table.lb td.r { text-align: right; white-space: nowrap; }
+  table.lb td.d { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  table.lb tr.me td { color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="fd">
+  <div id="topbar">
+    <a class="btn ghost" id="backBtn" href="town.html">⬅ Back to town</a>
+    <button class="btn gold" id="lbBtn" type="button">🏆 Leaderboard</button>
+    <button class="btn" id="langBtn" type="button">한국어</button>
+    <span id="stats">Loading...</span>
+  </div>
+  <div id="view"></div>
+</div>
+
+<div id="modal" class="overlay" hidden><div class="box" id="modalBox"></div></div>
+
+<div id="lb" class="overlay" hidden>
+  <div class="box">
+    <div class="btns" style="margin:0;float:right"><button class="btn small ghost" id="lbClose" type="button">Close</button></div>
+    <h2 id="lbTitle">🏆 Fruckdoku Leaderboard</h2>
+    <div class="tabs">
+      <button class="btn on" data-tab="level" type="button" id="tabLevel">Furthest level</button>
+      <button class="btn" data-tab="score" type="button" id="tabScore">Total score</button>
+    </div>
+    <div id="lbBody"><p class="hint">Loading...</p></div>
+    <p class="hint" id="lbNote"></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261207c"></script>
+<script src="js/fruckdoku_levels.js?v=20261208a"></script>
+<script src="js/fruckdoku.js?v=20261208a"></script>
+</body>
+</html>

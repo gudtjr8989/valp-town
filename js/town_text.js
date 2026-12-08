@@ -3,6 +3,7 @@ window.TOWN_TEXT = {
   announcements: [
     'Welcome to VALP Town! Walk around, find your home, and say hi.',
     'Live mode (seeing each other in real time) is coming next.',
+    'NEW: FRUCKDOKU - a frog pond puzzle with 500 levels, at the little pond across the path from Fruckee\'s pond!',
     'NEW: The LIBRARY is open (도서관)! Study biology and try the O/X quizzes.',
     'NEW: The ARENA is open (north of the Tavern)! Fight with your own character against the CPU or a member.',
     'NEW: Zombie Volley at the Stadium! Beat the zombie or challenge a member live.',
@@ -30,7 +31,8 @@ window.TOWN_TEXT = {
     special_mission:  { title: 'Special Mission Outpost', body: 'Daily and weekly challenges. Coming soon.' },
     helipad:          { title: 'Helipad', body: 'Fast travel around town. Coming soon.' },
     arcade:           { title: 'Arcade', body: 'A brand new arcade machine! Play Scout Survivor: dodge the bug swarm and the human coalition, collect weapons, and get the longest survival time on the leaderboard. (English / 한국어)' },
-    fishing_spot:     { title: 'Fishing Spot', body: 'Cast a line into the lake. Catch the biggest fish and get on the leaderboard - some say a zombie fish lives in the deep water...' },
+    fruckdoku:        { title: 'Fruckdoku', body: 'Fruckee\'s pond puzzle! Put one frog in every row, column and coloured patch, and the frogs must never touch. 500 levels, from easy to very hard. Top the leaderboard for the furthest level or the highest total score. (English / 한국어)' },
+    fishing_spot:   { title: 'Fishing Spot', body: 'Cast a line into the lake. Catch the biggest fish and get on the leaderboard - some say a zombie fish lives in the deep water...' },
     city_gate:        { title: 'City Gate', body: 'The gate is sealed. Zombies are wandering just outside the walls. Stay inside!' },
     fountain:         { title: 'Fountain', body: 'A peaceful fountain. Nice spot for a photo.' },
     arena:            { title: 'Arena (투기장)', body: 'Fight with your own character! Beat the CPU, or challenge a member online in a 1:1 fight. (English / 한국어)' }

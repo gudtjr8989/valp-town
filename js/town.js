@@ -89,9 +89,18 @@
     D.solid[ty] = row.slice(0, ARCADE.tx) + '1' + row.slice(ARCADE.tx + 1);
   }
 
+  // Fruckdoku pond: a little puzzle pond across the path from Fruckee's pond (lot 0), tiles 45-47, rows 27-28.
+  // Flat, so it is drawn on the ground under everyone. Image 56x40 (tools/fruckdoku_pond.ps1 in the backup).
+  const FRUCK_POND = { tx: 45, ty: 27, img: await loadImg('images/town/fruckdoku_pond.png?v=20261208a') };
+  for (const ty of [FRUCK_POND.ty, FRUCK_POND.ty + 1]) {
+    const row = D.solid[ty];
+    D.solid[ty] = row.slice(0, FRUCK_POND.tx) + '111' + row.slice(FRUCK_POND.tx + 3);
+  }
+
   // places you can interact with
   const spots = D.spots.map(s => ({ ...s, px: s.x * T, py: s.y * T, rad: s.r * T }));
   spots.push({ id: 'arcade', name: 'ARCADE', px: (ARCADE.tx + 0.5) * T, py: (ARCADE.ty + 2.6) * T, rad: 1.6 * T });
+  spots.push({ id: 'fruckdoku', name: 'FRUCKDOKU', px: (FRUCK_POND.tx + 1.5) * T, py: (FRUCK_POND.ty + 2.6) * T, rad: 2 * T });
   for (const h of homes) {
     spots.push({
       id: 'home', home: h, px: (h.x + 1.5) * T, py: (h.y + 3.5) * T, rad: 1.5 * T,
@@ -334,6 +343,10 @@
       return openPanel('Arcade', `<p>${esc((TXT.spots.arcade || {}).body || '')}</p>
         <a class="btn gold wide" href="scout.html">🕹️ Play Scout Survivor</a>`);
     }
+    if (s.id === 'fruckdoku') {
+      return openPanel('Fruckdoku', `<p>${esc((TXT.spots.fruckdoku || {}).body || '')}</p>
+        <a class="btn gold wide" href="fruckdoku.html">🐸 Play Fruckdoku</a>`);
+    }
     if (s.id === 'fishing_spot') {
       return openPanel('Fishing Spot', `<p>${esc((TXT.spots.fishing_spot || {}).body || '')}</p>
         <a class="btn gold wide" href="fishing.html">🎣 Go fishing</a>`);
@@ -490,6 +503,7 @@
     ctx.imageSmoothingEnabled = false;
     ctx.setTransform(k, 0, 0, k, -camX * k, -camY * k);
     if (mapImg) ctx.drawImage(mapImg, 0, 0);
+    if (FRUCK_POND.img) ctx.drawImage(FRUCK_POND.img, FRUCK_POND.tx * T - 1, FRUCK_POND.ty * T - 2);
 
     const frame = CYCLE[Math.floor(p.anim) % 4];
     const list = [];
@@ -563,6 +577,7 @@
     ctx.imageSmoothingEnabled = true; ctx.drawImage(mapImg, mx, my, mw, mh); ctx.imageSmoothingEnabled = false;
     const s = mw / WORLD_W;
     ctx.fillStyle = '#ff4fa3'; ctx.fillRect(mx + ARCADE.tx * T * s - 1, my + ARCADE.ty * T * s - 1, 4, 5);   // arcade machine
+    ctx.fillStyle = '#6fcf5a'; ctx.fillRect(mx + (FRUCK_POND.tx + 1) * T * s - 2, my + FRUCK_POND.ty * T * s - 1, 5, 4);   // Fruckdoku pond
     if (myHome) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.strokeRect(mx + myHome.x * T * s, my + myHome.y * T * s, 3 * T * s, 3 * T * s); }
     ctx.fillStyle = '#7ad3ff';
     for (const o of others.values()) if (o.known) { ctx.beginPath(); ctx.arc(mx + o.x * s, my + o.y * s, 2.5, 0, Math.PI * 2); ctx.fill(); }
