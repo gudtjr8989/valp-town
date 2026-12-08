@@ -92,7 +92,7 @@
     hohoia:      { name: 'Hohoia',      special: 'petals',  sheet: 'images/fight/hohoia_fight.png?v=20261207a' },
     nezuko523:   { name: 'Nezuko_523',  special: 'flames',  sheet: 'images/fight/nezuko523_fight.png?v=20261207a', power: 1.06 },
     jummy1:      { name: 'jummy1',      special: 'zzz',     sheet: 'images/fight/jummy1_fight.png?v=20261207h' },
-    tamgu:       { name: 'Tamgu',       nameKo: '탐구',      special: 'frogs',   sheet: 'images/fight/tamgu_fight.png?v=20261208a' },
+    tamgu:       { name: 'Tamgu',       nameKo: '탐구',      special: 'frogs',   sheet: 'images/fight/tamgu_fight.png?v=20261208b' },
     // members whose character has no Arena sheet yet fight as one of the guests
     guest_boy:   { name: 'Guest Boy',  nameKo: '게스트 남', special: 'ball',   sheet: 'images/fight/guest_boy_fight.png?v=20261207a', guest: true, power: 1.08 },
     guest_girl:  { name: 'Guest Girl', nameKo: '게스트 여', special: 'hearts', sheet: 'images/fight/guest_girl_fight.png?v=20261207a', guest: true }
