@@ -33,7 +33,12 @@
     en: {
       back: '⬅ Back to town', lang: '한국어', title: '🧟‍♂️ Frank Boss Raid',
       intro: 'Frank, the VALP mutant, is loose! Pick your class and deal as much damage as you can in 3 minutes. It gets harder every minute.',
-      solo: '▶ Start (solo)', onlineSoon: 'Raiding with friends (2-4 players) is coming next. Solo is hard on purpose!',
+      solo: '▶ Start (solo)', online: '🌐 Online raid (2-4 players)', createRoom: '➕ Create a room', connecting: 'Connecting...', join: 'Join', start: '▶ Start', cancel: 'Leave',
+      roomOf: n => `${n}'s raid`, roomsOpen: 'Open rooms - press Join. You bring the class chosen above.', noRooms: 'No open rooms right now. Create one and tell your friends!',
+      offline: 'Online play is unavailable right now. Refresh the page to try again.', waitTitle: '🧟‍♂️ Raid room',
+      waitHost: 'Your room is open (up to 4 players). Press Start when everyone is in.', waitGuest: n => `In ${n}'s room. Waiting for ${n} to start...`,
+      joining: n => `Joining ${n}'s room...`, roomClosed: 'That room was closed.', roomFull: 'That room is full or has already started.',
+      noConnect: 'Could not connect. Please try again.', hostLeft: '📡 The room owner left', leftTxt: 'left', youTag: ' (you)', mvp: '👑 MVP', rTeamDmg: 'Damage to Frank by player',
       controls: 'Controls', keys: 'Move: WASD / arrows · Skill: Space · You attack automatically. On a phone: drag on the left to move, tap the skill button.',
       again: 'Play again', change: 'Change class', classes: {
         fighter: { name: 'Fighter', role: 'Melee · sword & shield', desc: 'Sword swings up close; the shield blocks 30% of hits. Skill: Guard - 2 s shield for you and 1 s of safety for every teammate inside the blue circle.', skill: 'GUARD' },
@@ -51,7 +56,12 @@
     ko: {
       back: '⬅ 마을로', lang: 'English', title: '🧟‍♂️ 프랭크 보스 레이드',
       intro: 'VALP 돌연변이 프랭크가 풀려났어요! 직업을 고르고 3분 동안 최대한 많은 피해를 주세요. 1분마다 더 어려워져요.',
-      solo: '▶ 시작 (혼자)', onlineSoon: '친구와 함께하는 레이드(2-4명)는 곧 나와요. 혼자서는 일부러 어렵게 만들었어요!',
+      solo: '▶ 시작 (혼자)', online: '🌐 온라인 레이드 (2-4명)', createRoom: '➕ 방 만들기', connecting: '연결 중...', join: '참가', start: '▶ 시작', cancel: '나가기',
+      roomOf: n => `${n}의 레이드`, roomsOpen: '열린 방이에요 - 참가를 누르세요. 위에서 고른 직업으로 들어가요.', noRooms: '지금 열린 방이 없어요. 방을 만들고 친구에게 알려 주세요!',
+      offline: '지금은 온라인에 연결할 수 없어요. 새로고침해 보세요.', waitTitle: '🧟‍♂️ 레이드 방',
+      waitHost: '방이 열렸어요 (최대 4명). 모두 들어오면 시작을 누르세요.', waitGuest: n => `${n}님의 방이에요. ${n}님이 시작하기를 기다리는 중...`,
+      joining: n => `${n}님의 방에 들어가는 중...`, roomClosed: '방이 닫혔어요.', roomFull: '방이 꽉 찼거나 이미 시작했어요.',
+      noConnect: '연결하지 못했어요. 다시 해 보세요.', hostLeft: '📡 방장이 나갔어요', leftTxt: '나감', youTag: ' (나)', mvp: '👑 MVP', rTeamDmg: '사람별 프랭크 피해',
       controls: '조작법', keys: '이동: WASD / 방향키 · 스킬: 스페이스 · 공격은 자동이에요. 휴대폰: 왼쪽을 드래그해서 이동, 스킬 버튼을 눌러요.',
       again: '다시 하기', change: '직업 바꾸기', classes: {
         fighter: { name: '파이터', role: '근접 · 칼과 방패', desc: '가까이서 칼 공격, 방패가 30% 확률로 공격을 막아요. 스킬: 가드 - 나는 2초 방패, 파란 원 안의 팀원은 1초 무적.', skill: '가드' },
@@ -105,7 +115,8 @@
 
   let me = null;
   if (!Q.get('demo')) { try { me = await VALP.getPlayer(); } catch (e) { me = null; } }
-  const myName = (me && me.game_name) || 'Player';
+  const myName = (me && me.game_name) || Q.get('name') || ('Guest ' + Math.random().toString(16).slice(2, 6).toUpperCase());
+  const mySprite = (me && me.sprite_url) || null;
   const myChar = (me && me.character_id) || Q.get('char') || 'guest_boy';
 
   // a character's look: walk sheet (4 directions x 3 frames), a still front frame, and the downed version
@@ -116,7 +127,9 @@
     const still = document.createElement('canvas'); still.width = F; still.height = F;
     const s = still.getContext('2d'); s.imageSmoothingEnabled = false;
     if (sheet) s.drawImage(sheet, 0, 0, F, F, 0, 0, F, F); else s.drawImage(single, 0, 0, single.width, single.height, 0, 0, F, F);
-    return { sheet, still, downed: RaidArt.downed(still, charId) };
+    let downed = still;
+    try { downed = RaidArt.downed(still, charId); } catch (e) { /* a picture from another site can't be read back; keep it standing */ }
+    return { sheet, still, downed };
   }
   const myLook = await loadLook(myChar, me && me.sprite_url);
 
@@ -176,7 +189,7 @@
       t: startT, over: false, endT: 0, reason: '', players,
       frank: { x: 240, y: 150, hp, maxHp: hp, layer: 1, atk: null, next: 2.5, anim: 0, flash: 0, charge: null, step: 0 },
       dealt: 0, taken: {}, zombies: [], shots: [], bigs: [], spits: [], blobs: [], puddles: [], fx: [], kills: 0, shake: 0,
-      spawn: { walker: 1.5, runner: 3, spitter: 4 }, banner: { text: '', t: 0 }, lastPhase: 0,
+      spawn: { walker: 1.5, runner: 3, spitter: 4 }, banner: { text: '', t: 0 }, lastPhase: 0, zid: 0,
       bonus: classes.size === 3 ? 1.1 : 1
     };
   }
@@ -480,7 +493,7 @@
     const x = side === 0 ? LEFT - 4 : side === 1 ? RIGHT + 4 : rnd(LEFT, RIGHT);
     const y = side === 2 ? BOT + 6 : rnd(TOP + 10, BOT);
     const t = ZT[kind], hpMul = 1 + (phaseOf(G.t) - 1) * 0.25;
-    G.zombies.push({ kind, x, y, hp: t.hp * hpMul, maxHp: t.hp * hpMul, anim: Math.random() * 4, flash: 0, kvx: 0, kvy: 0, hitT: 0, spitT: rnd(1.5, 3), spitAnim: 0, face: 1 });
+    G.zombies.push({ id: ++G.zid, kind, x, y, hp: t.hp * hpMul, maxHp: t.hp * hpMul, anim: Math.random() * 4, flash: 0, kvx: 0, kvy: 0, hitT: 0, spitT: rnd(1.5, 3), spitAnim: 0, face: 1 });
   }
   function spawnWaves(dt) {
     const ph = phaseOf(G.t), n = G.players.length, mul = 0.6 + 0.4 * n;
@@ -577,7 +590,7 @@
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase(); keys[k] = true;
     if (k.startsWith('arrow') || k === ' ') e.preventDefault();
-    if ((k === ' ' || k === 'k' || k === 'j') && G && state === 'play') { G.players[0].input.skill = true; }
+    if ((k === ' ' || k === 'k' || k === 'j') && G && state === 'play') pressSkill();
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -592,7 +605,8 @@
   const joyEnd = e => { if (e.pointerId === joy.id) joy.on = false; };
   cv.addEventListener('pointerup', joyEnd); cv.addEventListener('pointercancel', joyEnd);
   const skillBtn = $('skillBtn');
-  skillBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (G && state === 'play') G.players[0].input.skill = true; });
+  skillBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (G && state === 'play') pressSkill(); });
+  function pressSkill() { if (mode === 'guest') skSeq++; else myP().input.skill = true; }
   function readInput(p) {
     let mx = 0, my = 0;
     if (keys['a'] || keys['arrowleft']) mx--; if (keys['d'] || keys['arrowright']) mx++;
@@ -684,6 +698,7 @@
       if (p.guard > 0) RaidArt.shield(ctx, p.x, p.y - 14, t, 19);
       if (p.charging > 0) RaidArt.chargeGlow(ctx, p.x, p.y - 14, 1 - p.charging / BIG.charge, t);
     }
+    if (G.players.length > 1 && !p.down) txt(p.name, p.x, p.y - (p.cls === 'rider' ? 44 : 38), 6, p === myP() ? '#ffd166' : '#b4ef8e');
     if (p.cls !== 'fighter' && guarded(p)) RaidArt.shield(ctx, p.x, p.y - 14, t, p.cls === 'rider' ? 24 : 16);   // safe in a Guard circle
     ctx.globalAlpha = 1;
   }
@@ -813,7 +828,7 @@
     const left = Math.max(0, DUR - G.t), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
     txt(`${mm}:${String(ss).padStart(2, '0')}`, W - 30, 16, 13, left < 30 ? '#ff6b5e' : '#ffd166');
     // me
-    const p = G.players[0], c = CLASSES[p.cls];
+    const p = myP(), c = CLASSES[p.cls];
     const hx = 8, hy = 44;                          // in the lab wall at the top (nobody walks there)
     ctx.fillStyle = 'rgba(16,19,27,.75)'; ctx.fillRect(hx - 4, hy - 14, 150, 30);
     txt(`${c.icon} ${p.name}`, hx, hy - 6, 8, '#ffd166', 'left');
@@ -880,7 +895,8 @@
         <small>${ct.desc}</small><div class="st">${T.hp}: ${T[c.stats[0]]} · ${T.speed}: ${T[c.stats[1]]}</div></button>`;
     }).join('');
     $('classes').querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { chosen = b.dataset.cls; try { localStorage.setItem('valp_raid_class', chosen); } catch (e) { /* ignore */ } applyText(); });
-    skillBtn.textContent = G ? T.classes[G.players[0].cls].skill : '';
+    skillBtn.textContent = G ? T.classes[myP().cls].skill : '';
+    trackLobby();
   }
   $('langBtn').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; try { localStorage.setItem('valp_lang', lang); } catch (e) { /* ignore */ } applyText(); };
   function startSolo(startT = 0) {
@@ -892,21 +908,302 @@
     applyText();
   }
   $('startSolo').onclick = () => startSolo();
-  $('again').onclick = () => startSolo();
-  $('toMenu').onclick = () => { $('result').hidden = true; $('menu').hidden = false; state = 'menu'; skillBtn.style.display = 'none'; };
+  $('again').onclick = () => { if (mode === 'solo') startSolo(); else leaveToMenu(); };
+  $('toMenu').onclick = () => { if (mode !== 'solo') { leaveToMenu(); return; } $('result').hidden = true; $('menu').hidden = false; state = 'menu'; skillBtn.style.display = 'none'; };
   function showResult() {
-    const T = L(), p = G.players[0];
+    if (state === 'result' || !G) return;
+    const T = L(), p = myP();
     state = 'result'; skillBtn.style.display = 'none';
+    if (mode !== 'solo') setTimeout(() => leaveRoom(true), 1500);
     const pct = teamPct(), gr = gradeOf(pct);
-    $('resTitle').textContent = G.reason === 'time' ? T.time : T.down;
+    $('resTitle').textContent = G.reason === 'host' ? T.hostLeft : G.reason === 'time' ? T.time : T.down;
     $('resBig').textContent = gr ? `${T.grade} ${gr.g}` : T.noGrade;
     const secs = Math.min(DUR, Math.floor(G.t));
     const rw = gr ? Object.entries(gr.rw).map(([k, v]) => `${RES_ICON[k]} ${v}`).join(' · ') : '-';
     const rows = [[T.rTeam, `${pct}%`], [T.reward, rw], [T.rMine, Math.round(p.dmgFrank).toLocaleString()], [T.rZomb, Math.round(p.dmgZombie).toLocaleString()], [T.rKills, p.kills],
       [T.rTime, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`], [T.rClass, `${CLASSES[p.cls].icon} ${T.classes[p.cls].name}`]];
     if (G.bonus > 1) rows.push([T.rBonus, '+10%']);
+    if (G.players.length > 1) {                     // everyone's damage to Frank, the top one is the MVP
+      rows.push([`<b>${T.rTeamDmg}</b>`, '']);
+      const best = Math.max(...G.players.map(o => o.dmgFrank));
+      [...G.players].sort((a, b) => b.dmgFrank - a.dmgFrank).forEach(o => rows.push([`${CLASSES[o.cls].icon} ${esc(o.name)}${o === p ? T.youTag : ''}${o.dmgFrank === best && best > 0 ? ' ' + T.mvp : ''}`, Math.round(o.dmgFrank).toLocaleString()]));
+    }
     $('resTable').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('') + `<tr><td colspan="2" class="hint">${T.rewardSoon}</td></tr>`;
     $('result').hidden = false;
+  }
+
+  // ---------- online rooms (2-4 players) ----------
+  // Like Zombie Volley: the room owner (host) runs the raid for everyone and sends what is happening 15 times a second.
+  // The others send their stick and skill presses, move their own character on their screen at once
+  // (gently corrected by the host's copy), and draw everything else from what the host sends.
+  const sb = window.VALP && VALP.sb, esc = (window.VALP && VALP.esc) || (x => String(x));
+  let mode = 'solo', myIdx = 0, lobby = null, lobbyReady = false, room = null, roomId = null, hostName = null, roomCount = 1;
+  let started = false, joinedAt = 0, sawHost = false, connectTimer = null, startTimer = null, acked = new Set();
+  let skSeq = 0, lastSk = {}, sendT = 0, lastInp = '', lastInpAt = 0, lastStateAt = 0;
+  const myP = () => G.players[myIdx];
+  const ZK = { w: 'walker', r: 'runner', s: 'spitter' };
+  const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+  const charImg = (c, url) => `<img src="${esc(url && /^https:\/\//.test(url) ? url : `images/character/${/^[a-z0-9_]+$/.test(c || '') ? c : 'guest_boy'}_pixel.png`)}" alt="" width="32" height="32" style="image-rendering:pixelated">`;
+
+  function trackLobby() {
+    if (!lobby || !lobbyReady) return;
+    const open = mode === 'host' && roomId && !started;
+    lobby.track({ name: myName, char: myChar, sprite: mySprite, cls: chosen, room: open ? roomId : null, count: roomCount }).catch(() => {});
+  }
+  function renderLobby() {
+    if (!lobby) return;
+    const T = L(), ul = $('roomList'), seen = new Set();
+    const list = Object.values(lobby.presenceState()).map(a => a[a.length - 1])
+      .filter(x => x && x.name && x.room && x.name !== myName && !seen.has(x.name) && seen.add(x.name));
+    ul.innerHTML = '';
+    list.forEach(x => {
+      const li = document.createElement('li'), full = (x.count || 1) >= 4;
+      li.innerHTML = `${charImg(x.char, x.sprite)}<span>${esc(T.roomOf(x.name))}<br><i class="hint">${Math.min(4, x.count || 1)}/4</i></span>`;
+      const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = T.join;
+      b.disabled = state !== 'menu' || full; b.onclick = () => openRoom('guest', String(x.room), x.name);
+      li.appendChild(b); ul.appendChild(li);
+    });
+    $('roomHint').textContent = list.length ? T.roomsOpen : T.noRooms;
+  }
+  function setupLobby() {
+    if (!sb) { $('roomHint').textContent = L().offline; $('createRoom').disabled = true; return; }
+    $('roomHint').textContent = L().connecting;
+    lobby = sb.channel('raid-lobby', { config: { presence: { key: myName } } });
+    lobby.on('presence', { event: 'sync' }, renderLobby).subscribe(st => {
+      if (st === 'SUBSCRIBED') { lobbyReady = true; trackLobby(); renderLobby(); }
+      else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') $('roomHint').textContent = L().offline;
+    });
+  }
+  $('createRoom').onclick = () => { if (state === 'menu') openRoom('host', Math.random().toString(36).slice(2, 10), myName); };
+  $('waitCancel').onclick = () => leaveToMenu();
+  $('waitStart').onclick = () => hostBegin();
+
+  // people in the room: the owner first, then in the order they came in
+  function roomPeople() {
+    if (!room) return [];
+    const seen = new Set();
+    return Object.values(room.presenceState()).map(a => a[a.length - 1])
+      .filter(x => x && x.name && !seen.has(x.name) && seen.add(x.name))
+      .sort((a, b) => (a.name === hostName ? -1 : b.name === hostName ? 1 : (a.t || 0) - (b.t || 0)));
+  }
+  function onRoomPresence() {
+    const people = roomPeople(), T = L();
+    if (people.some(x => x.name === hostName)) sawHost = true;
+    if (started) return;
+    $('waitList').innerHTML = people.slice(0, 4).map(x => `<li>${charImg(x.char, x.sprite)}<span>${esc(x.name)}${x.name === myName ? T.youTag : ''}${x.name === hostName ? ' 👑' : ''}<br><i class="hint">${CLASSES[x.cls] ? CLASSES[x.cls].icon + ' ' + T.classes[x.cls].name : ''}</i></span></li>`).join('');
+    if (mode === 'host') {
+      roomCount = Math.min(4, people.length); trackLobby();
+      if (people.length >= 4) hostBegin();                      // full: start now
+    } else if (mode === 'guest') {
+      if (sawHost && !people.some(x => x.name === hostName)) leaveToMenu(T.roomClosed);
+      else if (sawHost) $('waitText').textContent = T.waitGuest(hostName);
+    }
+  }
+  function openRoom(role, id, host) {
+    if (!sb) return;
+    mode = role; roomId = id; hostName = host; started = false; sawHost = false; acked = new Set(); lastSk = {}; skSeq = 0; roomCount = 1;
+    joinedAt = Date.now(); state = 'wait'; G = null;
+    $('menu').hidden = true; $('result').hidden = true; $('wait').hidden = false; $('waitStart').hidden = role !== 'host';
+    $('waitList').innerHTML = ''; $('waitText').textContent = role === 'host' ? L().waitHost : L().joining(host);
+    room = sb.channel('raid-room-' + id, { config: { presence: { key: myName }, broadcast: { self: false } } });
+    const r = room;
+    r.on('presence', { event: 'sync' }, () => { if (r === room) onRoomPresence(); })
+      .on('presence', { event: 'leave' }, ({ key }) => { if (r === room && started && !Object.keys(r.presenceState()).includes(key)) someoneLeft(key); })
+      .on('broadcast', { event: 'start' }, ({ payload }) => { if (r === room && mode === 'guest' && !started) guestBegin(payload); })
+      .on('broadcast', { event: 'input' }, ({ payload }) => { if (r === room && mode === 'host') takeInput(payload); })
+      .on('broadcast', { event: 'state' }, ({ payload }) => { if (r === room && mode === 'guest' && started) applyState(payload); })
+      .on('broadcast', { event: 'bye' }, ({ payload }) => { if (r === room) { if (started) someoneLeft(payload && payload.n); else onRoomPresence(); } })
+      .subscribe(st => {
+        if (r !== room) return;
+        if (st === 'SUBSCRIBED') r.track({ name: myName, char: myChar, sprite: mySprite, cls: chosen, t: joinedAt });
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') leaveToMenu(L().noConnect);
+      });
+    trackLobby();
+    if (role === 'guest') connectTimer = setTimeout(() => { if (!started && mode === 'guest' && !sawHost) leaveToMenu(L().roomClosed); }, 12000);
+  }
+  function leaveRoom(sayBye) {
+    clearTimeout(connectTimer); clearInterval(startTimer);
+    if (!room) return;
+    const r = room; room = null;
+    if (sayBye) r.send({ type: 'broadcast', event: 'bye', payload: { n: myName } }).catch(() => {});
+    setTimeout(() => sb.removeChannel(r), 300);
+  }
+  function leaveToMenu(msg) {
+    leaveRoom(true);
+    mode = 'solo'; started = false; roomId = null; state = 'menu'; G = null; myIdx = 0;
+    $('wait').hidden = true; $('result').hidden = true; $('menu').hidden = false; skillBtn.style.display = 'none';
+    trackLobby(); renderLobby();
+    if (msg) $('roomHint').textContent = msg;
+  }
+  addEventListener('beforeunload', () => { if (room) room.send({ type: 'broadcast', event: 'bye', payload: { n: myName } }); });
+
+  // seats: [{ n: name, c: character id, s: picture url, k: class }] in player order (the owner is 0)
+  function seatPlayers(seats) {
+    return Promise.all(seats.map(async st => {
+      const cid = /^[a-z0-9_]+$/.test(st.c || '') ? st.c : 'guest_boy';
+      const look = st.n === myName ? myLook : await loadLook(cid, /^https:\/\//.test(st.s || '') ? st.s : null);
+      return newPlayer(String(st.n).slice(0, 40), cid, CLASSES[st.k] ? st.k : 'fighter', look);
+    }));
+  }
+  async function hostBegin() {
+    if (started || mode !== 'host' || !room) return;
+    started = true; trackLobby();
+    const people = roomPeople().filter(x => x.name !== myName).slice(0, 3);
+    const seats = [{ n: myName, c: myChar, s: mySprite, k: chosen }, ...people.map(x => ({ n: x.name, c: x.char, s: x.sprite, k: x.cls }))];
+    const payload = { seats };
+    const tell = () => { if (room && mode === 'host') room.send({ type: 'broadcast', event: 'start', payload }); };
+    tell();
+    let n = 0; clearInterval(startTimer);
+    startTimer = setInterval(() => {                      // repeat until each of them has sent a stick message
+      const waiting = seats.some((s, i) => i > 0 && !acked.has(i));
+      if (!waiting || ++n > 25 || !room) clearInterval(startTimer); else tell();
+    }, 400);
+    myIdx = 0;
+    beginRaid(await seatPlayers(seats));
+  }
+  async function guestBegin(payload) {
+    const seats = payload && payload.seats;
+    if (!Array.isArray(seats) || seats.length < 1 || seats.length > 4) return;
+    const i = seats.findIndex(st => st && st.n === myName);
+    if (i < 0) { leaveToMenu(L().roomFull); return; }
+    started = true; clearTimeout(connectTimer); myIdx = i;
+    const players = await seatPlayers(seats);
+    beginRaid(players);
+    lastStateAt = performance.now();
+  }
+  function beginRaid(players) {
+    G = newGame(players, 0); state = 'play'; sendT = 0;
+    $('wait').hidden = true; $('menu').hidden = true; $('result').hidden = true;
+    skillBtn.style.display = touch ? 'block' : 'none';
+    applyText();
+  }
+  function someoneLeft(name) {
+    if (!name || !G || G.over) return;
+    if (mode === 'guest') { if (name === hostName) hostGone(); return; }
+    const p = G.players.find(o => o.name === name);
+    if (!p || p === G.players[0] || p.left) return;
+    p.left = true; p.out = true; p.down = true; p.hp = 0;
+    G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: `${p.name} ${L().leftTxt}`, color: '#aab1c5', age: 0, dur: 1.6 });
+  }
+  function hostGone() { if (G.over) return; G.over = true; G.reason = 'host'; G.endT = 0; leaveRoom(false); setTimeout(showResult, 300); }
+
+  // host side: a guest's stick + skill presses
+  function takeInput(m) {
+    if (!m || !Number.isInteger(m.i) || m.i < 1) return;
+    acked.add(m.i);
+    const p = G && G.players[m.i];
+    if (!p || p.left) return;
+    const cl = v => Math.max(-1.5, Math.min(1.5, Number(v) || 0));
+    p.input.mx = cl(m.mx); p.input.my = cl(m.my);
+    if (Number(m.sk) > (lastSk[m.i] || 0)) { lastSk[m.i] = Number(m.sk); p.input.skill = true; }
+  }
+  function packState() {
+    const f = G.frank, a = f.atk;
+    const fx = G.fx.filter(e => !e.sent); fx.forEach(e => { e.sent = true; });
+    return {
+      t: r1(G.t), dl: Math.round(G.dealt), ov: G.over ? G.reason : '', sh: r1(G.shake),
+      bn: G.banner.t > 0 ? [G.banner.text, r1(G.banner.t), G.banner.rage ? 1 : 0] : null,
+      f: [r1(f.x), r1(f.y), Math.round(f.hp), f.layer, f.flash > 0 ? 1 : 0, r1(f.step), f.charge ? 1 : 0],
+      fa: a ? { ty: a.type, t: r2(a.t), w: a.warn, fd: a.fired ? 1 : 0, x: r1(a.x || 0), y: r1(a.y || 0), r: a.r || 0, an: r2(a.ang || 0), l: a.len || 0, wd: a.width || 0,
+        sp: a.spots ? a.spots.map(o => [r1(o.x), r1(o.y), o.r]) : null } : null,
+      p: G.players.map(p => [r1(p.x), r1(p.y), p.dir, p.face, r1(p.hp), p.moving ? 1 : 0, p.down ? 1 : 0, p.out ? 1 : 0, p.downs, r2(p.revive),
+        r2(p.guard), r2(p.aura), r2(p.charging), r2(p.aim), r1(p.skillCd), p.swing ? r2(p.swing.ang) : null, p.swing ? r2(p.swing.age) : 0,
+        r2(p.blockFx), r2(p.inv), r2(p.charge), Math.round(p.cvx), Math.round(p.cvy), Math.round(p.dmgFrank), Math.round(p.dmgZombie), p.kills, p.left ? 1 : 0]),
+      z: G.zombies.map(z => [z.id, z.kind[0], r1(z.x), r1(z.y), Math.round(z.hp), Math.round(z.maxHp), z.face, z.flash > 0 ? 1 : 0, z.spitAnim > 0 ? 1 : 0]),
+      s: G.shots.map(o => [o.kind, r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy), o.r]),
+      b: G.bigs.map(o => [r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy)]),
+      sp: G.spits.map(o => [r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy), r2(o.ang)]),
+      pu: G.puddles.map(u => [r1(u.x), r1(u.y), u.r, r1(u.life), u.max]),
+      fx
+    };
+  }
+  // guest side: take the host's copy
+  function applyState(s) {
+    if (!s || !G || !Array.isArray(s.p) || s.p.length !== G.players.length) return;
+    lastStateAt = performance.now();
+    G.t = s.t; G.dealt = s.dl; G.shake = Math.max(G.shake, s.sh || 0);
+    if (s.bn) G.banner = { text: String(s.bn[0]), t: s.bn[1], rage: !!s.bn[2] };
+    const f = G.frank;
+    f.tx = s.f[0]; f.ty = s.f[1]; f.hp = s.f[2]; f.layer = s.f[3]; if (s.f[4]) f.flash = 0.08; f.step = s.f[5]; f.charge = s.f[6] ? {} : null;
+    const fa = s.fa;
+    f.atk = fa ? { type: fa.ty, t: fa.t, warn: fa.w, fired: !!fa.fd, x: fa.x, y: fa.y, r: fa.r, ang: fa.an, len: fa.l, width: fa.wd,
+      spots: Array.isArray(fa.sp) ? fa.sp.map(([x, y, r]) => ({ x, y, r })) : [] } : null;
+    s.p.forEach((a, i) => {
+      const p = G.players[i];
+      if (i === myIdx) {                                 // my own character: keep my quick local movement, drift toward the host's copy
+        const ex = a[0] - p.x, ey = a[1] - p.y;
+        if (Math.hypot(ex, ey) > 48 || a[6]) { p.x = a[0]; p.y = a[1]; } else { p.x += ex * 0.2; p.y += ey * 0.2; }
+      } else { p.tx = a[0]; p.ty = a[1]; p.dir = a[2]; p.face = a[3]; p.moving = !!a[5]; p.aim = a[13]; }
+      p.hp = a[4]; p.down = !!a[6]; p.out = !!a[7]; p.downs = a[8]; p.revive = a[9]; p.guard = a[10]; p.aura = a[11]; p.charging = a[12];
+      p.skillCd = a[14]; p.swing = a[15] == null ? null : { ang: a[15], age: a[16] }; p.blockFx = a[17]; p.inv = a[18];
+      p.charge = a[19]; p.cvx = a[20]; p.cvy = a[21]; p.dmgFrank = a[22]; p.dmgZombie = a[23]; p.kills = a[24]; p.left = !!a[25];
+    });
+    const old = new Map(G.zombies.map(z => [z.id, z]));
+    G.zombies = (s.z || []).map(([id, k, x, y, hp, maxHp, face, fl, sp]) => {
+      const z = old.get(id) || { id, kind: ZK[k] || 'walker', x, y, anim: Math.random() * 4, flash: 0, spitAnim: 0 };
+      z.tx = x; z.ty = y; z.hp = hp; z.maxHp = maxHp; z.face = face; if (fl) z.flash = 0.08; z.spitAnim = sp ? 0.2 : 0;
+      return z;
+    });
+    G.shots = (s.s || []).map(([kind, x, y, vx, vy, r], i) => ({ kind, x, y, vx, vy, r, spin: clock * 14 + i, t: clock }));
+    G.bigs = (s.b || []).map(([x, y, vx, vy]) => ({ x, y, vx, vy }));
+    G.spits = (s.sp || []).map(([x, y, vx, vy, ang]) => ({ x, y, vx, vy, ang }));
+    G.puddles = (s.pu || []).map(([x, y, r, life, max]) => ({ x, y, r, life, max }));
+    if (Array.isArray(s.fx)) for (const e of s.fx) if (e && typeof e.type === 'string') G.fx.push(e);
+    if (s.ov && !G.over) { G.over = true; G.reason = s.ov; G.endT = 0; setTimeout(showResult, 1400); }
+  }
+  function guestTick(dt) {
+    const k = Math.min(1, dt * 12);
+    if (!G.over) G.t += dt; else G.endT += dt;
+    G.shake = Math.max(0, G.shake - dt); G.banner.t -= dt;
+    const f = G.frank;
+    if (f.tx != null) { f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; }
+    f.anim += dt; f.flash = Math.max(0, f.flash - dt);
+    if (f.atk) f.atk.t += dt;
+    G.players.forEach((p, i) => {
+      if (i !== myIdx) {
+        if (p.tx != null) { p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k; }
+        if (p.moving) p.anim += dt * 9;
+      }
+      if (p.swing) { p.swing.age += dt; if (p.swing.age > 0.25) p.swing = null; }
+      for (const key of ['guard', 'aura', 'blockFx', 'inv', 'charge', 'skillCd']) p[key] = Math.max(0, p[key] - dt);
+      if (p.charging > 0) p.charging = Math.max(0.001, p.charging - dt);
+    });
+    for (const z of G.zombies) {
+      if (z.tx != null) { z.x += (z.tx - z.x) * k; z.y += (z.ty - z.y) * k; }
+      z.anim += dt * (z.kind === 'runner' ? 10 : 5); z.flash = Math.max(0, z.flash - dt);
+    }
+    for (const o of G.shots) { o.x += o.vx * dt; o.y += o.vy * dt; o.t += dt; o.spin += dt * 14; }
+    for (const o of G.bigs) { o.x += o.vx * dt; o.y += o.vy * dt; }
+    for (const o of G.spits) { o.x += o.vx * dt; o.y += o.vy * dt; }
+    for (const u of G.puddles) u.life = Math.max(0.01, u.life - dt);
+    G.fx.forEach(e => { e.age += dt; }); G.fx = G.fx.filter(e => e.age < e.dur);
+    // my character moves on my screen right away
+    const p = myP();
+    if (bot) { botInput(p); if (p.input.skill) { p.input.skill = false; skSeq++; } } else readInput(p);
+    if (!p.down && !p.out && !G.over) {
+      let mx = p.input.mx, my = p.input.my; const ml = Math.hypot(mx, my);
+      if (ml > 1) { mx /= ml; my /= ml; }
+      if (ml > 0.2) { p.lastMx = mx; p.lastMy = my; }
+      if (p.cls === 'shooter') { if (p.charging > 0) { if (ml > 0.2) p.aim = Math.atan2(my, mx); mx = 0; my = 0; } else p.aim = Math.atan2(p.lastMy, p.lastMx); }
+      const c = CLASSES[p.cls];
+      let vx = mx * c.speed, vy = my * c.speed;
+      if (p.guard > 0) { vx *= 0.35; vy *= 0.35; }
+      if (p.charge > 0) { vx = p.cvx; vy = p.cvy; }
+      p.x = Math.max(LEFT, Math.min(RIGHT, p.x + vx * dt)); p.y = Math.max(TOP, Math.min(BOT, p.y + vy * dt));
+      if (p.charge <= 0) pushOutOfFrank(p);
+      p.speedNow = Math.hypot(vx, vy); p.moving = p.speedNow > 8;
+      if (p.moving) {
+        p.anim += dt * 9;
+        if (Math.abs(vx) > 4) p.face = vx < 0 ? -1 : 1;
+        p.dir = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? DIR.left : DIR.right) : (vy < 0 ? DIR.up : DIR.down);
+      }
+    }
+    // send my stick and skill presses (when they change, and at least 4 times a second)
+    const now = performance.now(), msg = { i: myIdx, mx: r2(p.input.mx), my: r2(p.input.my), sk: skSeq }, key = `${msg.mx},${msg.my},${msg.sk}`;
+    if (room && ((key !== lastInp && now - lastInpAt > 45) || now - lastInpAt > 250)) {
+      room.send({ type: 'broadcast', event: 'input', payload: msg }); lastInp = key; lastInpAt = now;
+    }
+    if (!G.over && now - lastStateAt > 8000) hostGone();
   }
 
   // ---------- loop ----------
@@ -915,13 +1212,26 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
     if (G && state === 'play') {
-      if (bot) botInput(G.players[0]); else readInput(G.players[0]);
-      update(dt);
+      if (mode === 'guest') guestTick(dt);
+      else {
+        if (bot) botInput(G.players[0]); else readInput(G.players[0]);
+        update(dt);
+        if (mode === 'host' && room && (sendT += dt) >= 1 / 15) { sendT = 0; room.send({ type: 'broadcast', event: 'state', payload: packState() }); }
+      }
     }
     render(clock);
     requestAnimationFrame(loop);
   }
   applyText();
+  if (!Q.get('demo') && !Q.get('sim')) setupLobby();
+  // online test: ?rt=<room>&role=host|guest&name=..&host=..&cls=..&bot=1 (the host starts after &wait= seconds)
+  if (Q.get('rt') && sb) {
+    if (CLASSES[Q.get('cls')]) chosen = Q.get('cls');
+    if (Q.get('role') === 'host') { openRoom('host', Q.get('rt'), myName); setTimeout(hostBegin, (Number(Q.get('wait')) || 8) * 1000); }
+    else openRoom('guest', Q.get('rt'), Q.get('host') || '');
+    window.__raidDbg = () => ({ state, mode, myIdx, n: G && G.players.length, t: G && Math.round(G.t), pct: G && teamPct(), z: G && G.zombies.length,
+      ps: G && G.players.map(p => [p.name, p.cls, Math.round(p.x), Math.round(p.y), Math.round(p.hp), Math.round(p.dmgFrank)]) });
+  }
   if (Q.get('demo')) {
     if (CLASSES[Q.get('cls')]) chosen = Q.get('cls');
     startSolo(Number(Q.get('t')) || 0);
