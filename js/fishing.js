@@ -1,6 +1,39 @@
 // VALP Town - mini fishing game
 //   hold to charge a cast -> wait for the bite -> tap on "!" -> keep the fish inside the green zone -> catch!
+// English / 한국어 texts of the fishing game (js/lang.js)
+VALPLang.add({
+  en: {
+    'fs.back': '⬅ Back to town', 'fs.lb': '🏆 Leaderboard', 'fs.feedback': '💬 Feedback', 'fs.loading': 'Loading...', 'fs.close': 'Close',
+    'fs.lbTitle': '🏆 Fishing Leaderboard', 'fs.tabBig': 'Biggest fish', 'fs.tabCount': 'Most fish',
+    'fs.stats': 'Caught: <b>{n}</b> · Best: <b>{best}</b>', 'fs.statsNA': 'Stats unavailable', 'fs.none': 'No fish caught yet. Be the first!',
+    'fs.nFish': '{n} fish', 'fs.cantLoad': 'Could not load: {err}',
+    'fs.early': 'Too early! The fish got scared.', 'fs.slow': 'Too slow... it got away.', 'fs.slipped': 'It slipped off the hook.', 'fs.away': 'The fish got away!',
+    'fs.guestNote': 'Guest catch - not saved', 'fs.notSaved': 'Not saved: {err}',
+    'fs.lift': 'Hold to lift the green bar', 'fs.keep': 'Keep the fish inside it!', 'fs.oops': 'Oops...', 'fs.caught': 'You caught a',
+    'fs.junk': 'Just junk. Try again!', 'fs.best': '★ NEW PERSONAL BEST ★', 'fs.again': 'Tap to fish again',
+    'fs.cast': 'Hold to cast · let go to throw', 'fs.farther': 'Farther = rarer fish!', 'fs.wait': 'Wait for the bite...', 'fs.now': 'NOW! Tap!',
+    'fs.fish.crucian': 'Crucian Carp', 'fs.fish.perch': 'Perch', 'fs.fish.carp': 'Carp', 'fs.fish.trout': 'Trout', 'fs.fish.catfish': 'Catfish',
+    'fs.fish.golden_koi': 'Golden Koi', 'fs.fish.zombie_fish': 'Zombie Fish', 'fs.fish.boot': 'Old Boot', 'fs.fish.can': 'Tin Can',
+    'fs.rar.Common': 'Common', 'fs.rar.Uncommon': 'Uncommon', 'fs.rar.Rare': 'Rare', 'fs.rar.Very rare': 'Very rare', 'fs.rar.Junk': 'Junk'
+  },
+  ko: {
+    'fs.back': '⬅ 마을로 돌아가기', 'fs.lb': '🏆 순위표', 'fs.feedback': '💬 의견', 'fs.loading': '불러오는 중...', 'fs.close': '닫기',
+    'fs.lbTitle': '🏆 낚시 순위표', 'fs.tabBig': '가장 큰 물고기', 'fs.tabCount': '가장 많이 잡은 사람',
+    'fs.stats': '잡은 수: <b>{n}</b> · 최고: <b>{best}</b>', 'fs.statsNA': '기록을 불러올 수 없어요', 'fs.none': '아직 잡은 물고기가 없어요. 첫 번째가 되어 보세요!',
+    'fs.nFish': '{n}마리', 'fs.cantLoad': '불러오지 못했어요: {err}',
+    'fs.early': '너무 빨라요! 물고기가 놀라서 도망갔어요.', 'fs.slow': '너무 늦었어요... 놓쳤어요.', 'fs.slipped': '바늘에서 빠졌어요.', 'fs.away': '물고기가 도망갔어요!',
+    'fs.guestNote': '손님 기록 - 저장 안 됨', 'fs.notSaved': '저장 안 됨: {err}',
+    'fs.lift': '누르고 있으면 초록 막대가 올라가요', 'fs.keep': '물고기를 막대 안에 두세요!', 'fs.oops': '앗...', 'fs.caught': '잡았어요!',
+    'fs.junk': '그냥 쓰레기예요. 다시 해 보세요!', 'fs.best': '★ 개인 최고 기록 ★', 'fs.again': '눌러서 다시 낚시하기',
+    'fs.cast': '누르고 있다가 떼면 던져요', 'fs.farther': '멀리 던질수록 귀한 물고기!', 'fs.wait': '입질을 기다리는 중...', 'fs.now': '지금! 누르세요!',
+    'fs.fish.crucian': '붕어', 'fs.fish.perch': '농어', 'fs.fish.carp': '잉어', 'fs.fish.trout': '송어', 'fs.fish.catfish': '메기',
+    'fs.fish.golden_koi': '황금 비단잉어', 'fs.fish.zombie_fish': '좀비 물고기', 'fs.fish.boot': '낡은 장화', 'fs.fish.can': '깡통',
+    'fs.rar.Common': '흔함', 'fs.rar.Uncommon': '조금 귀함', 'fs.rar.Rare': '귀함', 'fs.rar.Very rare': '아주 귀함', 'fs.rar.Junk': '쓰레기'
+  }
+});
 (async () => {
+  const tr = (key, vars) => VALPLang.t(key, vars);
+  const fishName = id => tr('fs.fish.' + id);   // (FISH[id].name is the English name)
   const { esc, rpc } = VALP;
   const $ = id => document.getElementById(id);
   const cv = $('game'), ctx = cv.getContext('2d');
@@ -113,7 +146,7 @@
   // ---------- stats + leaderboard ----------
   let myBest = null, myTotal = 0;
   function showStats() {
-    $('stats').innerHTML = `Caught: <b>${myTotal}</b> · Best: <b>${myBest ? esc(FISH[myBest.fish] ? FISH[myBest.fish].name : myBest.fish) + ' ' + (+myBest.size).toFixed(1) + ' cm' : '-'}</b>`;
+    $('stats').innerHTML = tr('fs.stats', { n: myTotal, best: myBest ? esc(FISH[myBest.fish] ? fishName(myBest.fish) : myBest.fish) + ' ' + (+myBest.size).toFixed(1) + ' cm' : '-' });
   }
   function applyStats(rows) {
     const r = rows && rows[0]; if (!r) return;
@@ -122,27 +155,28 @@
     showStats();
   }
   if (isGuest) showStats();
-  else try { applyStats(await rpc('my_fish_stats')); } catch (e) { $('stats').textContent = 'Stats unavailable'; console.warn(e); }
+  else try { applyStats(await rpc('my_fish_stats')); } catch (e) { $('stats').textContent = tr('fs.statsNA'); console.warn(e); }
 
   let lbTab = 'big';
   async function loadLeaderboard() {
     const body = $('lbBody');
-    body.innerHTML = '<p class="hint">Loading...</p>';
+    body.innerHTML = `<p class="hint">${esc(tr('fs.loading'))}</p>`;
     try {
       const mine = n => n && n.toLowerCase() === me.game_name.toLowerCase() ? ' class="me"' : '';
       if (lbTab === 'big') {
         const rows = await rpc('fish_top_biggest');
         body.innerHTML = rows.length ? `<table class="lb">${rows.map((r, i) =>
-          `<tr${mine(r.game_name)}><td>${i + 1}</td><td>${esc(r.game_name)}</td><td>${esc(FISH[r.fish] ? FISH[r.fish].name : r.fish)}</td><td class="r">${(+r.size_cm).toFixed(1)} cm</td></tr>`).join('')}</table>`
-          : '<p class="hint">No fish caught yet. Be the first!</p>';
+          `<tr${mine(r.game_name)}><td>${i + 1}</td><td>${esc(r.game_name)}</td><td>${esc(FISH[r.fish] ? fishName(r.fish) : r.fish)}</td><td class="r">${(+r.size_cm).toFixed(1)} cm</td></tr>`).join('')}</table>`
+          : `<p class="hint">${esc(tr('fs.none'))}</p>`;
       } else {
         const rows = await rpc('fish_top_count');
         body.innerHTML = rows.length ? `<table class="lb">${rows.map((r, i) =>
-          `<tr${mine(r.game_name)}><td>${i + 1}</td><td>${esc(r.game_name)}</td><td class="r">${r.total} fish</td></tr>`).join('')}</table>`
-          : '<p class="hint">No fish caught yet. Be the first!</p>';
+          `<tr${mine(r.game_name)}><td>${i + 1}</td><td>${esc(r.game_name)}</td><td class="r">${esc(tr('fs.nFish', { n: r.total }))}</td></tr>`).join('')}</table>`
+          : `<p class="hint">${esc(tr('fs.none'))}</p>`;
       }
-    } catch (e) { body.innerHTML = `<p class="hint">Could not load: ${esc(e.message || e)}</p>`; }
+    } catch (e) { body.innerHTML = `<p class="hint">${esc(tr('fs.cantLoad', { err: e.message || e }))}</p>`; }
   }
+  VALPLang.onChange(() => { showStats(); if (!$('lb').hidden) loadLeaderboard(); });
   $('lbBtn').onclick = () => { $('lb').hidden = false; loadLeaderboard(); };
   $('lbClose').onclick = () => { $('lb').hidden = true; };
   $('lb').addEventListener('click', e => { if (e.target.id === 'lb') $('lb').hidden = true; });
@@ -168,7 +202,7 @@
     held = true;
     if (st === 'idle') { setState('charge'); power = 0; }
     else if (st === 'wait') {                                // too early: only scares it during a nibble
-      if (nibble) { say('Too early! The fish got scared.'); setState('idle'); }
+      if (nibble) { say(tr('fs.early')); setState('idle'); }
     }
     else if (st === 'bite') startReel();
     else if (st === 'result' && stT > 0.6) setState('idle');
@@ -206,7 +240,7 @@
     if (isGuest) {                                           // count it for this visit only
       myTotal++;
       if (!myBest || size > myBest.size) { result.best = true; myBest = { fish: fishId, size }; }
-      result.note = 'Guest catch - not saved';         // the result card shows at most 40 characters
+      result.note = tr('fs.guestNote');         // the result card shows at most 40 characters
       showStats();
       return;
     }
@@ -214,7 +248,7 @@
       const prevBest = myBest ? myBest.size : 0;
       applyStats(await rpc('record_catch', { p_fish: fishId, p_size: size }));
       if (size > prevBest) result.best = true;
-    } catch (e) { result.note = 'Not saved: ' + (e.message || e); }
+    } catch (e) { result.note = tr('fs.notSaved', { err: e.message || e }); }
   }
 
   // input: mouse / touch on the game, Space or Enter on the keyboard
@@ -245,7 +279,7 @@
     }
     else if (st === 'bite') {
       const win = FISH[fishId].rar === 'Very rare' ? 1.0 : 1.3;          // time to tap after the "!"
-      if (stT > win) { say('Too slow... it got away.'); setState('idle'); }
+      if (stT > win) { say(tr('fs.slow')); setState('idle'); }
     }
     else if (st === 'reel') {
       const r = reel;
@@ -265,7 +299,7 @@
       const inside = r.fish >= r.zone - 0.02 && r.fish <= r.zone + r.zh + 0.02;
       r.prog += (inside ? 0.38 : -0.12) * dt;
       if (r.prog >= 1) landFish();
-      else if (r.prog <= 0) { say(FISH[fishId].junk ? 'It slipped off the hook.' : 'The fish got away!'); setState('idle'); }
+      else if (r.prog <= 0) { say(tr(FISH[fishId].junk ? 'fs.slipped' : 'fs.away')); setState('idle'); }
     }
   }
 
@@ -378,8 +412,8 @@
     ctx.fillStyle = '#1d2340'; ctx.fillRect(x + w + 5, y - 3, 7, h + 6);
     ctx.fillStyle = r.prog > 0.7 ? '#ffd166' : '#ff9f43';
     ctx.fillRect(x + w + 7, y + h - r.prog * h, 3, r.prog * h);
-    text('Hold to lift the green bar', 160, 18, 9, '#ffffff');
-    text('Keep the fish inside it!', 160, 30, 9, '#b8f0a8');
+    text(tr('fs.lift'), 160, 18, 9, '#ffffff');
+    text(tr('fs.keep'), 160, 30, 9, '#b8f0a8');
   }
   function drawResult() {
     const r = result, f = FISH[r.id];
@@ -389,12 +423,12 @@
     ctx.fillStyle = 'rgba(255,209,102,.35)';
     ctx.beginPath(); ctx.arc(W / 2, by + 44, 26 + Math.sin(t * 4) * 2, 0, Math.PI * 2); ctx.fill();
     drawFish(r.id, W / 2 - 24, by + 30, 3, false);
-    text(f.junk ? 'Oops...' : 'You caught a', W / 2, by + 12, 9, '#1d2340', 'center', false);
-    text(f.name, W / 2, by + 75, 13, RAR_COLOR[f.rar] === '#e9ecf5' ? '#ffffff' : RAR_COLOR[f.rar]);
-    text(f.junk ? 'Just junk. Try again!' : `${r.size.toFixed(1)} cm · ${f.rar}`, W / 2, by + 90, 9, '#1d2340', 'center', false);
-    if (r.best) text('★ NEW PERSONAL BEST ★', W / 2, by + 102, 8, '#e0902a', 'center', false);
+    text(tr(f.junk ? 'fs.oops' : 'fs.caught'), W / 2, by + 12, 9, '#1d2340', 'center', false);
+    text(fishName(r.id), W / 2, by + 75, 13, RAR_COLOR[f.rar] === '#e9ecf5' ? '#ffffff' : RAR_COLOR[f.rar]);
+    text(f.junk ? tr('fs.junk') : `${r.size.toFixed(1)} cm · ${tr('fs.rar.' + f.rar)}`, W / 2, by + 90, 9, '#1d2340', 'center', false);
+    if (r.best) text(tr('fs.best'), W / 2, by + 102, 8, '#e0902a', 'center', false);
     else if (r.note) text(r.note.slice(0, 40), W / 2, by + 102, 7, '#c83a3a', 'center', false);
-    if (stT > 0.6) text('Tap to fish again', W / 2, by + bh + 14, 9, '#ffffff');
+    if (stT > 0.6) text(tr('fs.again'), W / 2, by + bh + 14, 9, '#ffffff');
   }
 
   function render() {
@@ -405,10 +439,10 @@
     if (st === 'charge') drawPower();
     if (st === 'reel') drawReel();
     if (st === 'result') drawResult();
-    if (st === 'idle') text(msgT > 0 ? msg : 'Hold to cast · let go to throw', 160, 18, 10, msgT > 0 ? '#ffd166' : '#ffffff');
-    else if (st === 'charge') text('Farther = rarer fish!', 160, 18, 10, '#ffffff');
-    else if (st === 'wait') text('Wait for the bite...', 160, 18, 10, '#ffffff');
-    else if (st === 'bite') text('NOW! Tap!', 160, 18, 12, '#ffd166');
+    if (st === 'idle') text(msgT > 0 ? msg : tr('fs.cast'), 160, 18, 10, msgT > 0 ? '#ffd166' : '#ffffff');
+    else if (st === 'charge') text(tr('fs.farther'), 160, 18, 10, '#ffffff');
+    else if (st === 'wait') text(tr('fs.wait'), 160, 18, 10, '#ffffff');
+    else if (st === 'bite') text(tr('fs.now'), 160, 18, 12, '#ffd166');
   }
 
   let last = performance.now();

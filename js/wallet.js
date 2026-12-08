@@ -88,6 +88,7 @@ window.VALPWallet = (() => {
     style(); chip = btn;
     try { me = await window.VALP.getPlayer(); } catch (e) { me = null; }
     paint();
+    if (window.VALPLang) VALPLang.onChange(paint);   // the 🌐 button: draw the Bag button again in the new language
     btn.onclick = () => openBag();
     await refresh();
   }

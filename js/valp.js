@@ -17,11 +17,19 @@ window.VALP = (() => {
               onerror="this.outerHTML='<div class=&quot;sprite empty&quot; style=&quot;width:${size}px;height:${size}px&quot;>?</div>'">`;
   }
 
+  // error texts in English / 한국어 (when the page loads js/lang.js)
+  const ERR = {
+    en: { dupName: 'A member with that name already exists.', dupChar: 'That character already belongs to another member.',
+          net: 'Cannot reach the server. Check your internet connection.', wrong: 'Something went wrong' },
+    ko: { dupName: '그 이름의 멤버가 이미 있어요.', dupChar: '그 캐릭터는 이미 다른 멤버의 캐릭터예요.',
+          net: '서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.', wrong: '문제가 생겼어요' }
+  };
+  const errText = k => (ERR[window.VALPLang ? VALPLang.get() : 'en'] || ERR.en)[k];
   function cleanError(message) {
-    const m = String(message || 'Something went wrong');
-    if (/duplicate key.*game_name/i.test(m)) return 'A member with that name already exists.';
-    if (/duplicate key.*character/i.test(m)) return 'That character already belongs to another member.';
-    if (/Failed to fetch|NetworkError/i.test(m)) return 'Cannot reach the server. Check your internet connection.';
+    const m = String(message || errText('wrong'));
+    if (/duplicate key.*game_name/i.test(m)) return errText('dupName');
+    if (/duplicate key.*character/i.test(m)) return errText('dupChar');
+    if (/Failed to fetch|NetworkError/i.test(m)) return errText('net');
     return m;
   }
 

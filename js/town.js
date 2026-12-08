@@ -1,6 +1,65 @@
 // VALP Town - the walkable town
+// English / 한국어 texts of the town (js/lang.js). Place names on the map stay in English; Korean names are below.
+VALPLang.add({
+  en: {
+    'town.loading': 'Entering VALP Town...', 'town.profile': 'Profile', 'town.leader': 'Leader', 'town.feedback': '💬 Feedback',
+    'town.logout': 'Log out', 'town.changeGuest': 'Change guest', 'town.leaveGuest': 'Leave guest visit',
+    'town.chatTitle': '💬 Town chat', 'town.chatPh': 'Say something... (Enter to send, Esc to cancel)', 'town.chatBtn': 'Chat (Enter)',
+    'town.run': 'RUN', 'town.close': 'Close', 'town.interact': 'Interact',
+    'town.chatEmpty': 'No messages in the last 3 days. Say hi!', 'town.delete': 'Delete',
+    'town.deleteAsk': 'Delete this message from {name}?\n\n"{msg}"', 'town.notSent': 'Not sent: {err}',
+    'town.hintGuestTouch': 'Drag to walk · hold RUN to run · tap the hand to interact',
+    'town.hintGuestKeys': 'Move: WASD / arrows · Run: Shift · Interact: E or Space',
+    'town.hintTouch': 'Drag to walk · hold RUN to run · tap the hand to interact · 💬 to chat',
+    'town.hintKeys': 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Chat: Enter',
+    'town.announcements': 'Announcements', 'town.rules': 'Rules', 'town.soon': 'Coming soon.',
+    'town.playVolley': '🏐 Play Zombie Volley', 'town.playRaid': '🧟‍♂️ Frank Boss Raid', 'town.enterLibrary': '📚 Enter the Library',
+    'town.enterArena': '⚔️ Enter the Arena', 'town.playScout': '🕹️ Play Scout Survivor', 'town.playFruck': '🐸 Play Fruckdoku',
+    'town.goFishing': '🎣 Go fishing',
+    'town.emptyLot': 'Empty lot', 'town.emptyHill': 'This lot on Honorary Hill is waiting for an honorary resident.',
+    'town.emptyRes': 'This lot is waiting for a new VALP member.', 'town.noBio': 'No bio yet.',
+    'town.ourHome': 'Our home. Go inside to decorate our room.', 'town.married': '{a} and {b} are married and live here together.',
+    'town.goInside': '🚪 Go inside', 'town.livesPond': 'lives in the pond', 'town.decorate': 'Go inside to decorate your room.',
+    'town.resting': 'Resting at home while offline.', 'town.notSigned': 'Has not signed up yet.',
+    'town.myHome': 'My home', 'town.homeOf': "{name}'s home", 'town.coupleHome': "{a} & {b}'s Home"
+  },
+  ko: {
+    'town.loading': 'VALP 타운에 들어가는 중...', 'town.profile': '프로필', 'town.leader': '리더', 'town.feedback': '💬 의견',
+    'town.logout': '로그아웃', 'town.changeGuest': '손님 바꾸기', 'town.leaveGuest': '손님 방문 끝내기',
+    'town.chatTitle': '💬 마을 채팅', 'town.chatPh': '말해 보세요... (Enter 보내기, Esc 취소)', 'town.chatBtn': '채팅 (Enter)',
+    'town.run': '달리기', 'town.close': '닫기', 'town.interact': '상호작용',
+    'town.chatEmpty': '최근 3일 동안 메시지가 없어요. 인사해 보세요!', 'town.delete': '삭제',
+    'town.deleteAsk': '{name}님의 이 메시지를 지울까요?\n\n"{msg}"', 'town.notSent': '보내지 못했어요: {err}',
+    'town.hintGuestTouch': '끌어서 걷기 · 달리기 버튼을 누르고 있으면 달리기 · 손 버튼으로 상호작용',
+    'town.hintGuestKeys': '이동: WASD / 방향키 · 달리기: Shift · 상호작용: E 또는 Space',
+    'town.hintTouch': '끌어서 걷기 · 달리기 버튼을 누르고 있으면 달리기 · 손 버튼으로 상호작용 · 💬 채팅',
+    'town.hintKeys': '이동: WASD / 방향키 · 달리기: Shift · 상호작용: E 또는 Space · 채팅: Enter',
+    'town.announcements': '공지', 'town.rules': '규칙', 'town.soon': '곧 나와요.',
+    'town.playVolley': '🏐 좀비 배구 하기', 'town.playRaid': '🧟‍♂️ 프랭크 보스 레이드', 'town.enterLibrary': '📚 도서관 들어가기',
+    'town.enterArena': '⚔️ 아레나 들어가기', 'town.playScout': '🕹️ 스카우트 서바이버 하기', 'town.playFruck': '🐸 프럭도쿠 하기',
+    'town.goFishing': '🎣 낚시하러 가기',
+    'town.emptyLot': '빈 집터', 'town.emptyHill': '명예의 언덕에 있는 이 집터는 명예 주민을 기다리고 있어요.',
+    'town.emptyRes': '이 집터는 새 VALP 멤버를 기다리고 있어요.', 'town.noBio': '아직 소개가 없어요.',
+    'town.ourHome': '우리 집이에요. 안으로 들어가 방을 꾸며 보세요.', 'town.married': '{a}님과 {b}님은 부부로 여기서 함께 살아요.',
+    'town.goInside': '🚪 안으로 들어가기', 'town.livesPond': '연못에 살아요', 'town.decorate': '안으로 들어가 방을 꾸며 보세요.',
+    'town.resting': '접속하지 않은 동안 집에서 쉬고 있어요.', 'town.notSigned': '아직 가입하지 않았어요.',
+    'town.myHome': '우리 집', 'town.homeOf': '{name}의 집', 'town.coupleHome': '{a} & {b}의 집'
+  }
+});
+const TOWN_SPOT_KO = {
+  city_gate: '성문', fountain: '분수', arena: '아레나', infirmary: '의무실', scrap_factory: '고철 공장', power_plant: '발전소',
+  hunter_s_cabin: '사냥꾼 오두막', lumber_yard: '목재소', squads: '분대', tavern: '선술집', kitchen: '주방', valp_tower: 'VALP 타워',
+  assembly_hall: '집회장', black_market: '암시장', gas_mask_room: '방독면실', armory: '무기고', vehicle_workshop: '차량 정비소',
+  construction: '공사장', radar: '레이더', warehouse: '창고', alliance_hall: '연맹 회관', medical_workshop: '의료 작업장',
+  stadium: '경기장', city_hall_plaza: '시청 광장', radio_station: '무전소', exploration_camp: '탐사 캠프', research_lab: '연구소',
+  rally_plaza: '모임 광장', special_mission: '특수 임무', training_ground: '훈련장', reserve_barracks: '예비 병영', helipad: '헬기장',
+  garage: '차고', library: '도서관', military_center: '군사 센터', emergency_center: '응급 센터', fishing_spot: '낚시터',
+  arcade: '오락기', fruckdoku: '프럭도쿠', mailbox: '의견함'
+};
+
 (async () => {
   const D = window.TOWN_DATA, TXT = window.TOWN_TEXT;
+  const spotBody = id => VALPLang.pick((TXT.spots[id] || {}).body);   // town_text.js texts are { en, ko } pairs
   const T = D.tile, WORLD_W = D.cols * T, WORLD_H = D.rows * T;
   const F = 32;                     // sprite frame size
   const CYCLE = [1, 0, 2, 0];       // walking frame order
@@ -9,6 +68,7 @@
   const WALK_SPEED = BASE_SPEED * 1.5;   // normal walking
   const RUN_SPEED = BASE_SPEED * 2.5;    // hold Shift (or the RUN button) to run
   const { esc, rpc, sb } = VALP;
+  const tr = (key, vars) => VALPLang.t(key, vars), pk = v => VALPLang.pick(v);   // (t is the clock here)
   const $ = id => document.getElementById(id);
   const cv = $('game'), ctx = cv.getContext('2d');
 
@@ -44,9 +104,12 @@
   // Special homes, by character id. The image is drawn over the normal house on that member's lot.
   //   img: drawn at (lot x + dx, lot y + dy) in world pixels;  label: shown instead of "<name>'s home"
   const HOME_STYLES = {
-    blue_rabbit: { label: "Blue Rabbit's Rabbit Hole", img: 'images/town/home_rabbit_hole.png', dx: 0, dy: -18, lives: 'lives in a rabbit hole' },
-    hohoia: { label: "Hohoia's Lotte Tower", img: 'images/town/home_lotte_tower.png', dx: 0, dy: -88, labelDy: 40, lives: 'lives in Lotte Tower' },
-    nezuko523: { label: "Nezuko_523's Mountain Cottage", img: 'images/town/home_mountain_cottage.png', dx: -12, dy: -24, lives: 'lives in a mountain cottage' }
+    blue_rabbit: { label: { en: "Blue Rabbit's Rabbit Hole", ko: 'Blue Rabbit의 토끼굴' }, img: 'images/town/home_rabbit_hole.png', dx: 0, dy: -18,
+      lives: { en: 'lives in a rabbit hole', ko: '토끼굴에 살아요' } },
+    hohoia: { label: { en: "Hohoia's Lotte Tower", ko: 'Hohoia의 롯데타워' }, img: 'images/town/home_lotte_tower.png', dx: 0, dy: -88, labelDy: 40,
+      lives: { en: 'lives in Lotte Tower', ko: '롯데타워에 살아요' } },
+    nezuko523: { label: { en: "Nezuko_523's Mountain Cottage", ko: 'Nezuko_523의 산속 오두막' }, img: 'images/town/home_mountain_cottage.png', dx: -12, dy: -24,
+      lives: { en: 'lives in a mountain cottage', ko: '산속 오두막에 살아요' } }
   };
   // VALP members get the residence lots, honorary residents the lots on Honorary Hill (both in sign-up order).
   // If one area is full, the rest spill over into the other one.
@@ -75,9 +138,9 @@
     if (st) { h.style = st; h.styleImg = await loadImg(st.img); }
   }
   // a couple's home is named after both of them, the one who moved in first: "Jummy & Fruckee's Home"
-  const coupleLabel = h => h.partner ? `${h.partner.game_name} & ${h.owner.game_name}'s Home` : null;
+  const coupleLabel = h => h.partner ? tr('town.coupleHome', { a: h.partner.game_name, b: h.owner.game_name }) : null;
   const livesHere = h => !!h.owner && (isMe(h.owner.game_name) || !!(h.partner && isMe(h.partner.game_name)));
-  const homeLabel = h => coupleLabel(h) || (h.style && h.style.label) || (isMe(h.owner.game_name) ? 'My home' : `${h.owner.game_name}'s home`);
+  const homeLabel = h => coupleLabel(h) || (h.style && pk(h.style.label)) || (isMe(h.owner.game_name) ? tr('town.myHome') : tr('town.homeOf', { name: h.owner.game_name }));
   const mySprite = await getSprite(me.character_id, me.sprite_url);
   const myHome = homes.find(livesHere);
 
@@ -112,6 +175,9 @@
       name: h.owner ? homeLabel(h) : 'Empty lot'
     });
   }
+  // the name shown for a place, in the chosen language
+  const spotName = s => s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
+    : (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || s.name;
 
   // ---------- player ----------
   const p = { x: D.spawn.x * T, y: D.spawn.y * T, dir: DIR.down, moving: false, running: false, anim: 0 };
@@ -197,8 +263,8 @@
     const atBottom = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 30;
     chatList.innerHTML = chatRows.length ? chatRows.map(r => r.sys
       ? `<div class="cl sys">${esc(r.message)}</div>`
-      : `<div class="cl"><span class="tm">${esc(fmtTime(r.created_at))}</span><b class="${isMe(r.game_name) ? 'mine' : ''}">${esc(r.game_name)}</b>: ${esc(r.message)}${isLeader ? ` <button class="del" type="button" data-id="${r.id}" title="Delete">🗑</button>` : ''}</div>`
-    ).join('') : '<div class="cl empty">No messages in the last 3 days. Say hi!</div>';
+      : `<div class="cl"><span class="tm">${esc(fmtTime(r.created_at))}</span><b class="${isMe(r.game_name) ? 'mine' : ''}">${esc(r.game_name)}</b>: ${esc(r.message)}${isLeader ? ` <button class="del" type="button" data-id="${r.id}" title="${esc(tr('town.delete'))}">🗑</button>` : ''}</div>`
+    ).join('') : `<div class="cl empty">${esc(tr('town.chatEmpty'))}</div>`;
     if (atBottom || !renderLog.done) chatList.scrollTop = chatList.scrollHeight;
     renderLog.done = true;
     chatLogBox.classList.toggle('small', logSmall);
@@ -226,7 +292,7 @@
   chatList.addEventListener('click', async e => {
     const b = e.target.closest('.del'); if (!b || !isLeader) return;
     const id = +b.dataset.id, row = chatRows.find(r => r.id === id);
-    if (!row || !confirm(`Delete this message from ${row.game_name}?\n\n"${row.message}"`)) return;
+    if (!row || !confirm(tr('town.deleteAsk', { name: row.game_name, msg: row.message }))) return;
     try {
       await rpc('admin_delete_chat', { p_id: id });
       chatRows = chatRows.filter(r => r.id !== id); renderLog();
@@ -248,7 +314,7 @@
       addRow(row);
       if (live) live.send({ type: 'broadcast', event: 'chat', payload: { n: me.game_name, t: text, row } });
     } catch (err) {
-      sysLine('Not sent: ' + (err.message || err));
+      sysLine(tr('town.notSent', { err: err.message || err }));
     }
   });
   chatInput.addEventListener('keydown', e => { if (e.key === 'Escape') closeChat(); });
@@ -331,29 +397,29 @@
   function interact(s) {
     if (s.id === 'home') return openHome(s.home);
     if (s.id === 'alliance_hall') {
-      return openPanel('Alliance Hall',
-        `<h3>Announcements</h3><ul>${TXT.announcements.map(a => `<li>${esc(a)}</li>`).join('')}</ul>
-         <h3>Rules</h3><ul>${TXT.rules.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`);
+      return openPanel(pk(TXT.spots.alliance_hall.title),
+        `<h3>${esc(tr('town.announcements'))}</h3><ul>${TXT.announcements.map(a => `<li>${esc(VALPLang.pick(a))}</li>`).join('')}</ul>
+         <h3>${esc(tr('town.rules'))}</h3><ul>${TXT.rules.map(a => `<li>${esc(VALPLang.pick(a))}</li>`).join('')}</ul>`);
     }
     if (s.id === 'stadium') {
-      return openPanel('Stadium', `<p>${esc((TXT.spots.stadium || {}).body || '')}</p>
-        <a class="btn gold wide" href="volley.html">🏐 Play Zombie Volley</a>`);
+      return openPanel(pk(TXT.spots.stadium.title), `<p>${esc(spotBody('stadium'))}</p>
+        <a class="btn gold wide" href="volley.html">${esc(tr('town.playVolley'))}</a>`);
     }
     if (s.id === 'rally_plaza') {
-      return openPanel('Rally Plaza', `<p>${esc((TXT.spots.rally_plaza || {}).body || '')}</p>
-        <a class="btn gold wide" href="raid.html">🧟‍♂️ Frank Boss Raid · 프랭크 레이드</a>`);
+      return openPanel(pk(TXT.spots.rally_plaza.title), `<p>${esc(spotBody('rally_plaza'))}</p>
+        <a class="btn gold wide" href="raid.html">${esc(tr('town.playRaid'))}</a>`);
     }
     if (s.id === 'library') {
-      return openPanel('Library', `<p>${esc((TXT.spots.library || {}).body || '')}</p>
-        <a class="btn gold wide" href="library.html">📚 도서관 들어가기</a>`);
+      return openPanel(pk(TXT.spots.library.title), `<p>${esc(spotBody('library'))}</p>
+        <a class="btn gold wide" href="library.html">${esc(tr('town.enterLibrary'))}</a>`);
     }
     if (s.id === 'arena') {
-      return openPanel('Arena', `<p>${esc((TXT.spots.arena || {}).body || '')}</p>
-        <a class="btn gold wide" href="fight.html">⚔️ Enter the Arena</a>`);
+      return openPanel(pk(TXT.spots.arena.title), `<p>${esc(spotBody('arena'))}</p>
+        <a class="btn gold wide" href="fight.html">${esc(tr('town.enterArena'))}</a>`);
     }
     if (s.id === 'arcade') {
-      return openPanel('Arcade', `<p>${esc((TXT.spots.arcade || {}).body || '')}</p>
-        <a class="btn gold wide" href="scout.html">🕹️ Play Scout Survivor</a>`);
+      return openPanel(pk(TXT.spots.arcade.title), `<p>${esc(spotBody('arcade'))}</p>
+        <a class="btn gold wide" href="scout.html">${esc(tr('town.playScout'))}</a>`);
     }
     if (s.id === 'mailbox') {
       openPanel(GT().mailTitle, `<p>${esc(GT().mailBody)}</p>
@@ -362,30 +428,28 @@
       return;
     }
     if (s.id === 'fruckdoku') {
-      return openPanel('Fruckdoku', `<p>${esc((TXT.spots.fruckdoku || {}).body || '')}</p>
-        <a class="btn gold wide" href="fruckdoku.html">🐸 Play Fruckdoku</a>`);
+      return openPanel(pk(TXT.spots.fruckdoku.title), `<p>${esc(spotBody('fruckdoku'))}</p>
+        <a class="btn gold wide" href="fruckdoku.html">${esc(tr('town.playFruck'))}</a>`);
     }
     if (s.id === 'fishing_spot') {
-      return openPanel('Fishing Spot', `<p>${esc((TXT.spots.fishing_spot || {}).body || '')}</p>
-        <a class="btn gold wide" href="fishing.html">🎣 Go fishing</a>`);
+      return openPanel(pk(TXT.spots.fishing_spot.title), `<p>${esc(spotBody('fishing_spot'))}</p>
+        <a class="btn gold wide" href="fishing.html">${esc(tr('town.goFishing'))}</a>`);
     }
-    const t = TXT.spots[s.id] || { title: s.name, body: 'Coming soon.' };
-    openPanel(t.title, `<p>${esc(t.body)}</p>`);
+    const t = TXT.spots[s.id] || { title: spotName(s), body: tr('town.soon') };
+    openPanel(VALPLang.pick(t.title), `<p>${esc(VALPLang.pick(t.body))}</p>`);
   }
   function openHome(h) {
-    if (!h.owner) return openPanel('Empty lot', h.honorary
-      ? '<p>This lot on Honorary Hill is waiting for an honorary resident.</p>'
-      : '<p>This lot is waiting for a new VALP member.</p>');
+    if (!h.owner) return openPanel(tr('town.emptyLot'), `<p>${esc(tr(h.honorary ? 'town.emptyHill' : 'town.emptyRes'))}</p>`);
     const mine = livesHere(h);
     const bio = bios[h.owner.game_name.toLowerCase()];
-    const bioLine = isGuest ? '' : `<p class="hint">${bio ? esc(bio) : 'No bio yet.'}</p>`;
+    const bioLine = isGuest ? '' : `<p class="hint">${bio ? esc(bio) : esc(tr('town.noBio'))}</p>`;
     if (h.partner) {                                  // a married couple: both of them, side by side
       const pr = h.partner, pBio = bios[pr.game_name.toLowerCase()];
-      const who = (r, b) => `<div style="text-align:center">${VALP.sprite(r.sprite_url, 72, r.game_name)}<p><b>${esc(r.game_name)}</b></p>${isGuest ? '' : `<p class="hint">${b ? esc(b) : 'No bio yet.'}</p>`}</div>`;
+      const who = (r, b) => `<div style="text-align:center">${VALP.sprite(r.sprite_url, 72, r.game_name)}<p><b>${esc(r.game_name)}</b></p>${isGuest ? '' : `<p class="hint">${b ? esc(b) : esc(tr('town.noBio'))}</p>`}</div>`;
       openPanel(homeLabel(h), `
         <div style="display:flex;gap:14px;justify-content:center;align-items:flex-start">${who(pr, pBio)}<div style="font-size:26px;padding-top:24px">💍</div>${who(h.owner, bio)}</div>
-        <p class="hint" style="text-align:center">${mine ? 'Our home. Go inside to decorate our room.' : `${esc(pr.game_name)} and ${esc(h.owner.game_name)} are married and live here together.`}</p>
-        <div class="btns"><button class="btn gold wide" id="goInside" type="button">🚪 Go inside</button></div>`);
+        <p class="hint" style="text-align:center">${esc(mine ? tr('town.ourHome') : tr('town.married', { a: pr.game_name, b: h.owner.game_name }))}</p>
+        <div class="btns"><button class="btn gold wide" id="goInside" type="button">${esc(tr('town.goInside'))}</button></div>`);
       $('goInside').onclick = () => enterHome(h);
       return;
     }
@@ -393,12 +457,12 @@
       <div class="home">
         <div class="stage">${VALP.sprite(h.owner.sprite_url, 96, h.owner.game_name)}</div>
         <div>
-          <p><b>${esc(h.owner.game_name)}</b>${h.pond ? ' · lives in the pond' : (h.style && h.style.lives ? ' · ' + esc(h.style.lives) : '')}</p>
+          <p><b>${esc(h.owner.game_name)}</b>${h.pond ? ' · ' + esc(tr('town.livesPond')) : (h.style && h.style.lives ? ' · ' + esc(pk(h.style.lives)) : '')}</p>
           ${bioLine}
-          <p class="hint">${mine ? 'Go inside to decorate your room.' : (h.owner.verified ? 'Resting at home while offline.' : 'Has not signed up yet.')}</p>
+          <p class="hint">${esc(tr(mine ? 'town.decorate' : (h.owner.verified ? 'town.resting' : 'town.notSigned')))}</p>
         </div>
       </div>
-      <div class="btns"><button class="btn gold wide" id="goInside" type="button">🚪 Go inside</button></div>`);
+      <div class="btns"><button class="btn gold wide" id="goInside" type="button">${esc(tr('town.goInside'))}</button></div>`);
     $('goInside').onclick = () => enterHome(h);
   }
   // Inside a home (js/home_room.js). The town stays paused until you leave.
@@ -427,26 +491,26 @@
       mailBody: '프러키가 모든 의견을 읽어요! 아이디어, 버그, 바라는 점을 남겨 주세요. 멤버와 손님 모두 쓸 수 있어요.',
       mailBtn: '의견 쓰기', stop: '안내 그만하기' }
   };
-  const GT = () => { let l = null; try { l = localStorage.getItem('valp_lang'); } catch (e) { /* ignore */ } return GUIDE_TEXT[l] || GUIDE_TEXT[/^ko/i.test(navigator.language || '') ? 'ko' : 'en']; };
+  const GT = () => GUIDE_TEXT[VALPLang.get()] || GUIDE_TEXT.en;
   const spotById = id => spots.find(s => s.id === id);
-  const GUIDE = [   // [spot or 'home', icon, English, Korean, what is there]
-    ['rally_plaza', '🧟‍♂️', 'Rally Plaza', '모임 광장', 'Frank Boss Raid · 프랭크 레이드'],
-    ['stadium', '🏐', 'Stadium', '경기장', 'Zombie Volley · 좀비 배구'],
-    ['arena', '🥊', 'Arena', '아레나', 'Fighting game · 격투 게임'],
-    ['arcade', '🕹️', 'Arcade', '오락기', 'Scout Survivor · 스카우트 서바이버'],
-    ['fishing_spot', '🎣', 'Fishing Spot', '낚시터', 'Fishing · 낚시'],
-    ['fruckdoku', '🐸', 'Fruckdoku Pond', '프럭도쿠 연못', '500-level puzzle · 퍼즐 500단계'],
-    ['library', '📚', 'Library', '도서관', 'Study & quizzes · 공부와 퀴즈'],
-    ['mailbox', '📮', 'Feedback box', '의견함', "Next to Fruckee's pond · 프러키 집 옆"],
-    ['alliance_hall', '📜', 'Alliance Hall', '연맹 회관', 'Announcements & rules · 공지와 규칙'],
-    ['city_hall_plaza', '⛲', 'City Hall Plaza', '시청 광장', 'Where everyone arrives · 처음 도착하는 곳'],
-    ['home', '🏠', 'My home', '우리 집', 'Decorate your room · 방 꾸미기']
+  const GUIDE = [   // [spot or 'home', icon, English, Korean, what is there (English), (Korean)]
+    ['rally_plaza', '🧟‍♂️', 'Rally Plaza', '모임 광장', 'Frank Boss Raid', '프랭크 보스 레이드'],
+    ['stadium', '🏐', 'Stadium', '경기장', 'Zombie Volley', '좀비 배구'],
+    ['arena', '🥊', 'Arena', '아레나', 'Fighting game', '격투 게임'],
+    ['arcade', '🕹️', 'Arcade', '오락기', 'Scout Survivor', '스카우트 서바이버'],
+    ['fishing_spot', '🎣', 'Fishing Spot', '낚시터', 'Fishing', '낚시'],
+    ['fruckdoku', '🐸', 'Fruckdoku Pond', '프럭도쿠 연못', '500-level puzzle', '퍼즐 500단계'],
+    ['library', '📚', 'Library', '도서관', 'Study & quizzes', '공부와 퀴즈'],
+    ['mailbox', '📮', 'Feedback box', '의견함', "Next to Fruckee's pond", '프러키 집 옆'],
+    ['alliance_hall', '📜', 'Alliance Hall', '연맹 회관', 'Announcements & rules', '공지와 규칙'],
+    ['city_hall_plaza', '⛲', 'City Hall Plaza', '시청 광장', 'Where everyone arrives', '처음 도착하는 곳'],
+    ['home', '🏠', 'My home', '우리 집', 'Decorate your room', '방 꾸미기']
   ];
   let guide = null, guideDone = 0;   // guide = { px, py, rad, name }; guideDone = time the "you are here" note ends
   function openGuide() {
     const ko = GT() === GUIDE_TEXT.ko;
-    const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : !!spotById(id)).map(([id, ic, en, kr, what]) =>
-      `<button class="btn ghost wide" type="button" data-go="${id}" style="text-align:left;margin:0 0 6px;display:block">${ic} <b>${esc(ko ? kr : en)}</b> <span class="hint">${esc(what)}</span></button>`).join('');
+    const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : !!spotById(id)).map(([id, ic, en, kr, wEn, wKo]) =>
+      `<button class="btn ghost wide" type="button" data-go="${id}" style="text-align:left;margin:0 0 6px;display:block">${ic} <b>${esc(ko ? kr : en)}</b> <span class="hint">${esc(ko ? wKo : wEn)}</span></button>`).join('');
     openPanel(GT().title, rows + (guide ? `<div class="btns"><button class="btn red" type="button" id="guideStop">${esc(GT().stop)}</button></div>` : ''));
     $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
       const id = b.dataset.go, g = GUIDE.find(r => r[0] === id);
@@ -572,7 +636,7 @@
       if (d < s.rad && d < best) { best = d; nearest = s; }
     }
     updateGuide();
-    if (nearest) { act.hidden = false; $('actLabel').textContent = (isTouch ? '' : '[E] ') + nearest.name; }
+    if (nearest) { act.hidden = false; $('actLabel').textContent = (isTouch ? '' : '[E] ') + spotName(nearest); }
     else act.hidden = true;
   }
 
@@ -625,12 +689,12 @@
       const ly = h.style ? (h.style.labelDy != null ? h.style.labelDy : Math.min(0, h.style.dy)) : 0;   // where the name sign goes
       const [sx, sy] = toS((h.x + 1.5) * T, h.y * T - 2 + ly);
       if (sx < -80 || sy < -40 || sx > innerWidth + 80 || sy > innerHeight + 40) continue;
-      tag(sx, sy, coupleLabel(h) || (h.style && h.style.label ? h.style.label : h.owner.game_name), livesHere(h) ? '#ffd166' : '#b4ef8e');
+      tag(sx, sy, coupleLabel(h) || (h.style && h.style.label ? pk(h.style.label) : h.owner.game_name), livesHere(h) ? '#ffd166' : '#b4ef8e');
     }
     // interact hint over the spot (drawn before name tags so speech bubbles stay on top)
     if (nearest && !isTouch) {
       const [sx, sy] = toS(nearest.px, nearest.py - 30);
-      tag(sx, sy + Math.sin(t * 5) * 2, '[E] ' + nearest.name, '#ffd166');
+      tag(sx, sy + Math.sin(t * 5) * 2, '[E] ' + spotName(nearest), '#ffd166');
     }
     for (const o of list) {
       const [sx, sy] = toS(o.x, o.y - 34);
@@ -690,16 +754,23 @@
   $('meName').textContent = me.game_name;
   $('leaderBtn').hidden = me.role !== 'leader';
   if (window.VALPWallet) VALPWallet.mount($('bagBtn'));   // gold in the top bar; opens the Bag (guests: "join to earn")
-  $('guideBtn').textContent = GT().btn;
   $('guideBtn').onclick = () => { if (!paused) openGuide(); };
+  let fbUnread = 0;
+  // texts that depend on who you are (the rest are data-t in town.html and switch by themselves)
+  function hudText() {
+    $('guideBtn').textContent = GT().btn;
+    $('fbBtn').textContent = tr('town.feedback') + (fbUnread ? ` (${fbUnread})` : '');
+    $('profileLink').textContent = tr(isGuest ? 'town.changeGuest' : 'town.profile');
+    $('logoutBtn').textContent = tr(isGuest ? 'town.leaveGuest' : 'town.logout');
+    $('hint').textContent = tr(isGuest ? (isTouch ? 'town.hintGuestTouch' : 'town.hintGuestKeys') : (isTouch ? 'town.hintTouch' : 'town.hintKeys'));
+    if (!isGuest) renderLog();
+  }
+  VALPLang.onChange(hudText);
   if (me.role === 'leader' && window.VALPFeedback) {   // Fruckee sees how many new notes are waiting
-    VALPFeedback.unread().then(n => { if (n) $('fbBtn').textContent += ` (${n})`; });
+    VALPFeedback.unread().then(n => { fbUnread = n || 0; hudText(); });
   }
   if (isGuest) {
-    const guestLink = document.querySelector('#hud a[href="login.html"]');
-    guestLink.textContent = 'Change guest';
-    guestLink.href = 'login.html?guest=1';
-    $('logoutBtn').textContent = 'Leave guest visit';
+    $('profileLink').href = 'login.html?guest=1';
     $('logoutBtn').onclick = () => { VALP.clearGuestProfile(); location.replace('login.html'); };
   } else {
     $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.replace('login.html'); };
@@ -707,9 +778,7 @@
   $('loading').remove();
   $('hud').hidden = false;
   const hint = $('hint');
-  hint.textContent = isGuest
-    ? (isTouch ? 'Drag to walk · hold RUN to run · tap the hand to interact' : 'Move: WASD / arrows · Run: Shift · Interact: E or Space')
-    : (isTouch ? 'Drag to walk · hold RUN to run · tap the hand to interact · 💬 to chat' : 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Chat: Enter');
+  hudText();
   hint.hidden = false;
   setTimeout(() => { hint.style.opacity = '0'; }, 6000);
   setTimeout(() => { hint.hidden = true; }, 7000);

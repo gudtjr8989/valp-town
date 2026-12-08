@@ -2,9 +2,49 @@
 //   HomeRoom.open({ owner, ownerSprite, me, mySprite, ownerOnline, onClose })
 //   The owner can decorate (saved with save_my_home_items) and choose who may visit (set_my_home_access).
 //   Who may come in is checked by the server (get_home).
+// English / 한국어 texts of the room (js/lang.js)
+VALPLang.add({
+  en: {
+    'room.feedback': '💬 Feedback', 'room.leave': 'Leave', 'room.doneDeco': '✔ Done decorating', 'room.deco': '🛋️ Decorate',
+    'room.access': '🔑 Who can visit', 'room.tapBox': 'Tap a yellow box to put something there.', 'room.empty': 'Empty',
+    'room.saving': 'Saving...', 'room.saved': 'Saved ✓', 'room.cantSave': 'Could not save: {err}',
+    'room.whoTitle': 'Who can visit your home?', 'room.anyone': 'Anyone (members and guests)', 'room.onlyList': 'Only the people on my list',
+    'room.listLabel': 'My list: one in-game name per line (up to 30)', 'room.save': 'Save',
+    'room.opening': 'Opening the door...', 'room.cantOpen': 'Could not open this home: {err}',
+    'room.locked': '🔒 {name} only lets in people on their list.',
+    'room.welcome': 'Welcome home! Use Decorate to put things in your room. ',
+    'room.sleeping1': '{names} is sleeping. Shh... ', 'room.sleeping2': '{names} are sleeping. Shh... ', 'room.visiting': 'You are visiting {names}. ',
+    'room.walk': 'Walk: WASD / arrows or tap the floor. Leave through the door.',
+    'room.item.lamp': 'Desk lamp', 'room.item.cactus': 'Cactus', 'room.item.books': 'Stack of books', 'room.item.clock': 'Alarm clock',
+    'room.item.fishbowl': 'Fish bowl', 'room.item.trophy': 'Trophy', 'room.item.teddy': 'Teddy bear', 'room.item.painting': 'Painting',
+    'room.item.poster': 'Poster', 'room.item.flag': 'VALP flag', 'room.item.plant': 'Big plant', 'room.item.guitar': 'Guitar',
+    'room.item.chest': 'Treasure chest', 'room.item.rug_red': 'Red rug', 'room.item.rug_blue': 'Blue rug', 'room.item.rug_round': 'Round rug',
+    'room.slot.0': 'Desk (left)', 'room.slot.1': 'Desk (right)', 'room.slot.2': 'Shelf (left)', 'room.slot.3': 'Shelf (right)',
+    'room.slot.4': 'Wall above the bed', 'room.slot.5': 'Wall by the window', 'room.slot.6': 'Floor (left)', 'room.slot.7': 'Floor (right)', 'room.slot.8': 'Rug'
+  },
+  ko: {
+    'room.feedback': '💬 의견', 'room.leave': '나가기', 'room.doneDeco': '✔ 꾸미기 끝', 'room.deco': '🛋️ 꾸미기',
+    'room.access': '🔑 방문 허용', 'room.tapBox': '노란 상자를 눌러 물건을 놓아 보세요.', 'room.empty': '비우기',
+    'room.saving': '저장 중...', 'room.saved': '저장했어요 ✓', 'room.cantSave': '저장하지 못했어요: {err}',
+    'room.whoTitle': '누가 우리 집에 올 수 있나요?', 'room.anyone': '누구나 (멤버와 손님)', 'room.onlyList': '내 목록에 있는 사람만',
+    'room.listLabel': '내 목록: 한 줄에 게임 닉네임 하나 (최대 30명)', 'room.save': '저장',
+    'room.opening': '문을 여는 중...', 'room.cantOpen': '이 집을 열지 못했어요: {err}',
+    'room.locked': '🔒 {name}님은 목록에 있는 사람만 들여보내요.',
+    'room.welcome': '어서 와요! 꾸미기로 방에 물건을 놓아 보세요. ',
+    'room.sleeping1': '{names}님이 자고 있어요. 쉿... ', 'room.sleeping2': '{names}님이 자고 있어요. 쉿... ', 'room.visiting': '{names}님 집에 놀러 왔어요. ',
+    'room.walk': '걷기: WASD / 방향키 또는 바닥을 눌러요. 문으로 나가요.',
+    'room.item.lamp': '책상 스탠드', 'room.item.cactus': '선인장', 'room.item.books': '책 더미', 'room.item.clock': '자명종',
+    'room.item.fishbowl': '어항', 'room.item.trophy': '트로피', 'room.item.teddy': '곰 인형', 'room.item.painting': '그림',
+    'room.item.poster': '포스터', 'room.item.flag': 'VALP 깃발', 'room.item.plant': '큰 화분', 'room.item.guitar': '기타',
+    'room.item.chest': '보물 상자', 'room.item.rug_red': '빨간 러그', 'room.item.rug_blue': '파란 러그', 'room.item.rug_round': '둥근 러그',
+    'room.slot.0': '책상 (왼쪽)', 'room.slot.1': '책상 (오른쪽)', 'room.slot.2': '선반 (왼쪽)', 'room.slot.3': '선반 (오른쪽)',
+    'room.slot.4': '침대 위 벽', 'room.slot.5': '창문 옆 벽', 'room.slot.6': '바닥 (왼쪽)', 'room.slot.7': '바닥 (오른쪽)', 'room.slot.8': '러그'
+  }
+});
 window.HomeRoom = (() => {
   const W = 200, H = 140, F = 32;                 // room size in pixels (scaled up), sprite frame size
   const { esc, rpc } = VALP;
+  const tr = (key, vars) => VALPLang.t(key, vars);
 
   // ---------- things you can put in a home (all drawn in code) ----------
   //   kinds: which slots they fit.  small = desk or shelf, wall, floor, rug = the rug spot
@@ -97,7 +137,7 @@ window.HomeRoom = (() => {
   const wrap = document.createElement('div');
   wrap.id = 'room'; wrap.className = 'overlay'; wrap.hidden = true;
   wrap.innerHTML = `<div class="box">
-      <div class="btns" style="margin:0;float:right"><button class="btn small" type="button" data-feedback="home">💬 Feedback</button><button class="btn small ghost" id="roomClose" type="button">Leave</button></div>
+      <div class="btns" style="margin:0;float:right"><button class="btn small" type="button" data-feedback="home" data-t="room.feedback">💬 Feedback</button><button class="btn small ghost" id="roomClose" type="button" data-t="room.leave">Leave</button></div>
       <h2 id="roomTitle"></h2>
       <canvas id="roomCv" width="${W}" height="${H}"></canvas>
       <p id="roomMsg" class="hint"></p>
@@ -105,6 +145,7 @@ window.HomeRoom = (() => {
       <div id="roomSide"></div>
     </div>`;
   document.body.appendChild(wrap);
+  VALPLang.apply(wrap);
   const $ = id => document.getElementById(id);
   const cv = $('roomCv'), ctx = cv.getContext('2d');
   const R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -330,16 +371,16 @@ window.HomeRoom = (() => {
     const tools = $('roomTools');
     if (!st.data || !st.data.owner) { tools.innerHTML = ''; return; }
     tools.innerHTML = `
-      <button class="btn ${st.edit ? 'gold' : 'green'}" id="roomEdit" type="button">${st.edit ? '✔ Done decorating' : '🛋️ Decorate'}</button>
-      <button class="btn ghost" id="roomAccess" type="button">🔑 Who can visit</button>`;
+      <button class="btn ${st.edit ? 'gold' : 'green'}" id="roomEdit" type="button">${esc(tr(st.edit ? 'room.doneDeco' : 'room.deco'))}</button>
+      <button class="btn ghost" id="roomAccess" type="button">${esc(tr('room.access'))}</button>`;
     $('roomEdit').onclick = () => { st.edit = !st.edit; st.pick = null; $('roomSide').innerHTML = ''; cv.classList.toggle('edit', st.edit);
-      msg(st.edit ? 'Tap a yellow box to put something there.' : ''); renderTools(); draw(); };
+      msg(st.edit ? tr('room.tapBox') : ''); renderTools(); draw(); };
     $('roomAccess').onclick = renderAccess;
   }
   function renderPicker(i) {
     const s = SLOTS[i], ids = Object.keys(ITEMS).filter(id => ITEMS[id].kinds.includes(s.kind));
     const side = $('roomSide');
-    side.innerHTML = `<h3 style="margin:0 0 6px">${esc(s.name)}</h3><div class="picks"></div>`;
+    side.innerHTML = `<h3 style="margin:0 0 6px">${esc(tr('room.slot.' + i))}</h3><div class="picks"></div>`;
     const grid = side.querySelector('.picks');
     const add = (label, id) => {
       const b = document.createElement('button');
@@ -349,34 +390,34 @@ window.HomeRoom = (() => {
       b.onclick = () => setSlot(i, id);
       grid.appendChild(b);
     };
-    ids.forEach(id => add(ITEMS[id].name, id));
-    add('Empty', null);
+    ids.forEach(id => add(tr('room.item.' + id), id));
+    add(tr('room.empty'), null);
   }
   async function setSlot(i, id) {
     const before = { ...st.items };
     if (id) st.items[i] = id; else delete st.items[i];
-    draw(); renderPicker(i); msg('Saving...');
+    draw(); renderPicker(i); msg(tr('room.saving'));
     const list = Object.keys(st.items).map(k => ({ slot: +k, item: st.items[k] }));
-    try { await rpc('save_my_home_items', { p_items: list }); msg('Saved ✓', 'ok'); }
-    catch (e) { st.items = before; draw(); renderPicker(i); msg('Could not save: ' + (e.message || e), 'err'); }
+    try { await rpc('save_my_home_items', { p_items: list }); msg(tr('room.saved'), 'ok'); }
+    catch (e) { st.items = before; draw(); renderPicker(i); msg(tr('room.cantSave', { err: e.message || e }), 'err'); }
   }
   function renderAccess() {
     st.edit = false; st.pick = null; cv.classList.remove('edit'); renderTools(); draw(); msg('');
     const d = st.data, list = (d.allowed_names || []).join('\n');
     $('roomSide').innerHTML = `
-      <h3 style="margin:0 0 6px">Who can visit your home?</h3>
-      <label class="check"><input type="radio" name="roomMode" value="all" ${d.mode !== 'list' ? 'checked' : ''}> Anyone (members and guests)</label>
-      <label class="check"><input type="radio" name="roomMode" value="list" ${d.mode === 'list' ? 'checked' : ''}> Only the people on my list</label>
-      <label for="roomNames">My list: one in-game name per line (up to 30)</label>
+      <h3 style="margin:0 0 6px">${esc(tr('room.whoTitle'))}</h3>
+      <label class="check"><input type="radio" name="roomMode" value="all" ${d.mode !== 'list' ? 'checked' : ''}> ${esc(tr('room.anyone'))}</label>
+      <label class="check"><input type="radio" name="roomMode" value="list" ${d.mode === 'list' ? 'checked' : ''}> ${esc(tr('room.onlyList'))}</label>
+      <label for="roomNames">${esc(tr('room.listLabel'))}</label>
       <textarea id="roomNames" rows="4" maxlength="800">${esc(list)}</textarea>
-      <div class="btns"><button class="btn green" id="roomSaveAccess" type="button">Save</button></div>`;
+      <div class="btns"><button class="btn green" id="roomSaveAccess" type="button">${esc(tr('room.save'))}</button></div>`;
     $('roomSaveAccess').onclick = async () => {
       const mode = (document.querySelector('input[name=roomMode]:checked') || {}).value || 'all';
       const names = $('roomNames').value.split(/[\n,]/).map(n => n.trim()).filter(Boolean);
       try {
         await rpc('set_my_home_access', { p_mode: mode, p_names: names });
-        d.mode = mode; d.allowed_names = names; msg('Saved ✓', 'ok');
-      } catch (e) { msg('Could not save: ' + (e.message || e), 'err'); }
+        d.mode = mode; d.allowed_names = names; msg(tr('room.saved'), 'ok');
+      } catch (e) { msg(tr('room.cantSave', { err: e.message || e }), 'err'); }
     };
   }
   cv.addEventListener('click', e => {
@@ -416,15 +457,15 @@ window.HomeRoom = (() => {
     const room = st; last = 0; requestAnimationFrame(t => loop(t, room));
     $('roomTitle').textContent = opt.title;
     $('roomTools').innerHTML = ''; $('roomSide').innerHTML = ''; cv.classList.remove('edit');
-    cv.hidden = false; msg('Opening the door...');
+    cv.hidden = false; msg(tr('room.opening'));
     wrap.hidden = false; fitCanvas(); draw();
     let data;
     try { data = await rpc('get_home', { p_owner: opt.owner }); }
-    catch (e) { if (st && st.opt === opt) msg('Could not open this home: ' + (e.message || e), 'err'); return; }
+    catch (e) { if (st && st.opt === opt) msg(tr('room.cantOpen', { err: e.message || e }), 'err'); return; }
     if (!st || st.opt !== opt) return;                // closed while loading
     if (!data || !data.allowed) {
       cv.hidden = true;
-      msg(`🔒 ${opt.owner} only lets in people on their list.`, 'err');
+      msg(tr('room.locked', { name: opt.owner }), 'err');
       return;
     }
     st.data = data;
@@ -432,9 +473,9 @@ window.HomeRoom = (() => {
     // names partner first, like the house name ("Jummy & Fruckee")
     const asleep = (opt.residents || [{ name: opt.owner }]).filter((r, i) => st.sleepers[i]).map(r => r.name).reverse();
     const hosts = (opt.residents || [{ name: opt.owner }]).map(r => r.name).reverse().join(' & ');
-    msg((data.owner ? 'Welcome home! Use Decorate to put things in your room. '
-        : (asleep.length ? `${asleep.join(' & ')} ${asleep.length > 1 ? 'are' : 'is'} sleeping. Shh... ` : `You are visiting ${hosts}. `))
-      + 'Walk: WASD / arrows or tap the floor. Leave through the door.');
+    msg((data.owner ? tr('room.welcome')
+        : (asleep.length ? tr(asleep.length > 1 ? 'room.sleeping2' : 'room.sleeping1', { names: asleep.join(' & ') }) : tr('room.visiting', { names: hosts })))
+      + tr('room.walk'));
     st.ready = true;
     renderTools(); draw();
     try { joinLive(); } catch (e) { console.warn('Room live view unavailable', e); }

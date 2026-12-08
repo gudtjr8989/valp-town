@@ -77,17 +77,20 @@
 <body>
 <div class="lib">
   <div class="top">
-    <h1>📚 VALP 도서관</h1>
-    <button class="btn small" type="button" data-feedback="library">💬 의견</button>
-    <a class="btn small ghost" href="town.html">마을로</a>
+    <h1 data-t="lib.title">📚 VALP 도서관</h1>
+    <button class="btn small" type="button" data-feedback="library" data-t="lib.feedback">💬 의견</button>
+    <button class="btn small ghost" type="button" data-lang-btn>🌐</button>
+    <a class="btn small ghost" href="town.html" data-t="lib.town">마을로</a>
   </div>
   <div id="view"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/valp.js?v=20261207c"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/valp.js?v=20261208f"></script>
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/library_bio.js?v=20261207c"></script>
-<script src="js/library.js?v=20261207c"></script>
+<script src="js/library_bio_en.js?v=20261208f"></script>
+<script src="js/library.js?v=20261208f"></script>
 </body>
 </html>

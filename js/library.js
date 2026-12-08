@@ -1,12 +1,50 @@
 // VALP Library: pick a subject, then a chapter, then study its notes or take an O/X quiz.
 // Subjects are data files (js/library_<id>.js) that set window.LIBRARY_<ID>.
+// English / 한국어 texts of the library (js/lang.js). The notes themselves: js/library_bio.js (한국어), js/library_bio_en.js (English).
+VALPLang.add({
+  en: {
+    'lib.title': '📚 VALP Library', 'lib.feedback': '💬 Feedback', 'lib.town': 'To town',
+    'lib.subjects': 'Subjects', 'lib.nChapters': '{n} chapters', 'lib.pickChapter': 'Pick a chapter to study, then try its O/X quiz.',
+    'lib.chInfo': '{notes} topics · {ox} O/X questions', 'lib.best': ' · best {b}/{n}', 'lib.subjectList': 'Subject list',
+    'lib.chNo': 'Chapter {no}', 'lib.readFirst': 'Read the notes first, then check yourself with the O/X quiz.', 'lib.myBest': ' My best score: <b>{b}/{n}</b>',
+    'lib.study': '📖 Study', 'lib.quiz': '⭕❌ O/X quiz', 'lib.chapterList': 'Chapter list', 'lib.studying': 'Study',
+    'lib.prev': '◀ Back', 'lib.next': 'Next ▶', 'lib.takeQuiz': '⭕❌ Take the O/X quiz', 'lib.toChapter': 'To the chapter',
+    'lib.turnTip': '▶ Turn pages with the Next button, the ← → keys, or by swiping sideways.', 'lib.cont': '(continued)',
+    'lib.doneReading': '📗 All read!', 'lib.checkNow': 'Shall we check with the O/X quiz now?', 'lib.readAgain': 'Read again from the start',
+    'lib.oxQuiz': 'O/X quiz', 'lib.progress': '{i} / {n} · {r} right', 'lib.stop': 'Stop',
+    'lib.right': 'Correct!', 'lib.wrong': 'Wrong', 'lib.answerIs': 'The answer is', 'lib.seeResult': 'See result', 'lib.nextQ': 'Next question →',
+    'lib.perfect': 'Perfect! 🎉', 'lib.great': 'Great job!', 'lib.good': 'Good - check the ones you missed.', 'lib.tryAgain': 'Read the notes once more and try again!',
+    'lib.newBest': ' (new best!)', 'lib.prevBest': ' Best score: {b}', 'lib.result': 'Result', 'lib.missed': 'Questions you missed', 'lib.answer': 'Answer',
+    'lib.again': 'Try again', 'lib.seeNotes': '📖 See the notes', 'lib.noSubjects': 'No subjects yet.'
+  },
+  ko: {
+    'lib.title': '📚 VALP 도서관', 'lib.feedback': '💬 의견', 'lib.town': '마을로',
+    'lib.subjects': '과목', 'lib.nChapters': '{n}개 단원', 'lib.pickChapter': '단원을 골라 공부하고 OX 퀴즈를 풀어 보세요.',
+    'lib.chInfo': '정리 {notes}개 · OX {ox}문제', 'lib.best': ' · 최고 {b}/{n}', 'lib.subjectList': '과목 목록',
+    'lib.chNo': '{no}단원', 'lib.readFirst': '정리를 먼저 읽고 OX 퀴즈로 확인해 보세요.', 'lib.myBest': ' 내 최고 점수: <b>{b}/{n}</b>',
+    'lib.study': '📖 공부하기', 'lib.quiz': '⭕❌ OX 퀴즈', 'lib.chapterList': '단원 목록', 'lib.studying': '공부하기',
+    'lib.prev': '◀ 이전', 'lib.next': '다음 ▶', 'lib.takeQuiz': '⭕❌ OX 퀴즈 풀기', 'lib.toChapter': '단원으로',
+    'lib.turnTip': '▶ 다음 버튼, ← → 키, 또는 옆으로 밀어서 넘겨요.', 'lib.cont': '(이어서)',
+    'lib.doneReading': '📗 다 읽었어요!', 'lib.checkNow': '이제 OX 퀴즈로 확인해 볼까요?', 'lib.readAgain': '처음부터 다시 읽기',
+    'lib.oxQuiz': 'OX 퀴즈', 'lib.progress': '{i} / {n} · 맞힌 문제 {r}', 'lib.stop': '그만하기',
+    'lib.right': '정답!', 'lib.wrong': '오답', 'lib.answerIs': '정답은', 'lib.seeResult': '결과 보기', 'lib.nextQ': '다음 문제 →',
+    'lib.perfect': '완벽해요! 🎉', 'lib.great': '아주 잘했어요!', 'lib.good': '좋아요, 틀린 문제를 다시 확인해 봐요.', 'lib.tryAgain': '정리를 한 번 더 읽고 다시 도전해 봐요!',
+    'lib.newBest': ' (최고 점수!)', 'lib.prevBest': ' 최고 점수: {b}', 'lib.result': '결과', 'lib.missed': '틀린 문제', 'lib.answer': '정답',
+    'lib.again': '다시 풀기', 'lib.seeNotes': '📖 정리 보기', 'lib.noSubjects': '아직 준비된 과목이 없어요.'
+  }
+});
 (async () => {
+  const tr = (key, vars) => VALPLang.t(key, vars);
   const $ = id => document.getElementById(id);
   let me = null;
   try { me = window.VALP ? await VALP.getPlayer() : null; } catch { me = null; }
   if (!me && location.protocol !== 'file:') { location.replace('login.html'); return; }   // a local file is for testing
 
-  const SUBJECTS = [window.LIBRARY_BIO].filter(Boolean);
+  // each subject in both languages: [Korean, English]. The English edition is used when the language is English.
+  const EDITIONS = [[window.LIBRARY_BIO, window.LIBRARY_BIO_EN]].filter(e => e[0]);
+  let SUBJECTS = [];
+  const pickEditions = () => { SUBJECTS = EDITIONS.map(([ko, en]) => (VALPLang.get() === 'en' && en) ? en : ko); };
+  pickEditions();
   const QUIZ_LEN = 10;
   const view = $('view');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,40 +54,44 @@
   const top = () => scrollTo(0, 0);
 
   // ---------- screens ----------
+  let curCh = null;                                  // the chapter on screen (to stay there when the language changes)
   function showSubjects() {
+    curCh = null;
     if (SUBJECTS.length === 1) return showChapters(SUBJECTS[0]);
-    view.innerHTML = '<div class="box"><h2>과목</h2><div class="list" id="subs"></div></div>';
+    view.innerHTML = `<div class="box"><h2>${esc(tr('lib.subjects'))}</h2><div class="list" id="subs"></div></div>`;
     SUBJECTS.forEach(sub => {
       const b = document.createElement('button'); b.className = 'item'; b.type = 'button';
-      b.innerHTML = `<span class="ic">${sub.icon}</span><span class="t">${esc(sub.title)}<span class="s">${sub.chapters.length}개 단원</span></span>`;
+      b.innerHTML = `<span class="ic">${sub.icon}</span><span class="t">${esc(sub.title)}<span class="s">${esc(tr('lib.nChapters', { n: sub.chapters.length }))}</span></span>`;
       b.onclick = () => showChapters(sub);
       $('subs').appendChild(b);
     });
     top();
   }
   function showChapters(sub) {
+    curCh = null;
     view.innerHTML = `<div class="box"><h2>${sub.icon} ${esc(sub.title)}</h2>
-      <p class="hint">단원을 골라 공부하고 OX 퀴즈를 풀어 보세요.</p><div class="list" id="chs"></div></div>`;
+      <p class="hint">${esc(tr('lib.pickChapter'))}</p><div class="list" id="chs"></div></div>`;
     sub.chapters.forEach(ch => {
       const best = getBest(sub, ch);
       const b = document.createElement('button'); b.className = 'item'; b.type = 'button';
       b.innerHTML = `<span class="no">${String(ch.no).padStart(2, '0')}</span><span class="t">${esc(ch.title)}
-        <span class="s">정리 ${ch.notes.length}개 · OX ${ch.ox.length}문제${best ? ` · 최고 ${best}/${Math.min(QUIZ_LEN, ch.ox.length)}` : ''}</span></span>`;
+        <span class="s">${esc(tr('lib.chInfo', { notes: ch.notes.length, ox: ch.ox.length }))}${best ? esc(tr('lib.best', { b: best, n: Math.min(QUIZ_LEN, ch.ox.length) })) : ''}</span></span>`;
       b.onclick = () => showChapter(sub, ch);
       $('chs').appendChild(b);
     });
-    if (SUBJECTS.length > 1) addBack(view.firstChild, '과목 목록', showSubjects);
+    if (SUBJECTS.length > 1) addBack(view.firstChild, tr('lib.subjectList'), showSubjects);
     top();
   }
   function showChapter(sub, ch) {
+    curCh = ch.no;
     const best = getBest(sub, ch);
-    view.innerHTML = `<p class="crumb">${esc(sub.title)} › ${ch.no}단원</p>
+    view.innerHTML = `<p class="crumb">${esc(sub.title)} › ${esc(tr('lib.chNo', { no: ch.no }))}</p>
       <div class="box"><h2>${String(ch.no).padStart(2, '0')} ${esc(ch.title)}</h2>
-      <p class="hint">정리를 먼저 읽고 OX 퀴즈로 확인해 보세요.${best ? ` 내 최고 점수: <b>${best}/${Math.min(QUIZ_LEN, ch.ox.length)}</b>` : ''}</p>
-      <div class="modes"><button class="btn gold" type="button" id="goNotes">📖 공부하기</button><button class="btn green" type="button" id="goQuiz">⭕❌ OX 퀴즈</button></div></div>`;
+      <p class="hint">${esc(tr('lib.readFirst'))}${best ? tr('lib.myBest', { b: best, n: Math.min(QUIZ_LEN, ch.ox.length) }) : ''}</p>
+      <div class="modes"><button class="btn gold" type="button" id="goNotes">${esc(tr('lib.study'))}</button><button class="btn green" type="button" id="goQuiz">${esc(tr('lib.quiz'))}</button></div></div>`;
     $('goNotes').onclick = () => showNotes(sub, ch);
     $('goQuiz').onclick = () => startQuiz(sub, ch);
-    addBack(view, '단원 목록', () => showChapters(sub));
+    addBack(view, tr('lib.chapterList'), () => showChapters(sub));
     top();
   }
   // ---------- the notes as a book ----------
@@ -59,11 +101,12 @@
   let fontsReady = false;
   const PAD = n => String(n).padStart(2, '0');
   function showNotes(sub, ch, at = 0) {
-    view.innerHTML = `<p class="crumb">${esc(sub.title)} › ${ch.no}단원 › 공부하기</p>
+    curCh = ch.no;
+    view.innerHTML = `<p class="crumb">${esc(sub.title)} › ${esc(tr('lib.chNo', { no: ch.no }))} › ${esc(tr('lib.studying'))}</p>
       <div class="book" id="book"><div class="page" id="pgUnder"></div>
         <div class="leaf" id="leaf" hidden><div class="page front"></div><div class="page back"></div></div></div>
-      <div class="bookbar"><button class="btn ghost" type="button" id="pgPrev">◀ 이전</button><span id="pgNum"></span><button class="btn gold" type="button" id="pgNext">다음 ▶</button></div>
-      <div class="row"><button class="btn green" type="button" id="toQuiz">⭕❌ OX 퀴즈 풀기</button><button class="btn ghost" type="button" id="toCh">단원으로</button></div>`;
+      <div class="bookbar"><button class="btn ghost" type="button" id="pgPrev">${esc(tr('lib.prev'))}</button><span id="pgNum"></span><button class="btn gold" type="button" id="pgNext">${esc(tr('lib.next'))}</button></div>
+      <div class="row"><button class="btn green" type="button" id="toQuiz">${esc(tr('lib.takeQuiz'))}</button><button class="btn ghost" type="button" id="toCh">${esc(tr('lib.toChapter'))}</button></div>`;
     book = { sub, ch, pages: paginate(sub, ch), i: 0, busy: false, w: $('book').clientWidth, h: $('book').clientHeight };
     book.i = Math.max(0, Math.min(at, book.pages.length - 1));
     $('pgUnder').innerHTML = book.pages[book.i];
@@ -110,7 +153,7 @@
     // cover with the table of contents
     bodies.push(`<div class="cover"><div class="cv-sub">${esc(sub.icon)} ${esc(sub.title)}</div><div class="cv-no">${PAD(ch.no)}</div>
       <h2>${esc(ch.title)}</h2><ol>${ch.notes.map(n => `<li>${esc(n.h)}</li>`).join('')}</ol>
-      <p class="tip">▶ 다음 버튼, ← → 키, 또는 옆으로 밀어서 넘겨요.</p></div>`);
+      <p class="tip">${esc(tr('lib.turnTip'))}</p></div>`);
     // measure on a hidden page of the same size
     const m = document.createElement('div'); m.className = 'page'; m.style.visibility = 'hidden';
     m.innerHTML = pageHtml('', 1, 1, sub, ch);
@@ -121,7 +164,7 @@
     const newPage = () => { if (body.innerHTML) bodies.push(body.innerHTML); body.innerHTML = ''; ul = null; };
     for (const n of ch.notes) {
       let first = true;
-      const head = cont => { const h = document.createElement('h3'); h.innerHTML = esc(n.h) + (cont ? ' <span class="more">(이어서)</span>' : ''); body.appendChild(h); ul = document.createElement('ul'); body.appendChild(ul); };
+      const head = cont => { const h = document.createElement('h3'); h.innerHTML = esc(n.h) + (cont ? ` <span class="more">${esc(tr('lib.cont'))}</span>` : ''); body.appendChild(h); ul = document.createElement('ul'); body.appendChild(ul); };
       head(false);
       if (!fits()) { body.lastChild.remove(); body.lastChild.remove(); newPage(); head(false); }
       for (const line of n.p) {
@@ -137,9 +180,9 @@
     }
     newPage();
     m.remove();
-    bodies.push(`<div class="end"><h2>📗 다 읽었어요!</h2><p>이제 OX 퀴즈로 확인해 볼까요?</p>
-      <button class="btn green" type="button" data-act="quiz">⭕❌ OX 퀴즈 풀기</button>
-      <button class="btn ghost" type="button" data-act="first">처음부터 다시 읽기</button></div>`);
+    bodies.push(`<div class="end"><h2>${esc(tr('lib.doneReading'))}</h2><p>${esc(tr('lib.checkNow'))}</p>
+      <button class="btn green" type="button" data-act="quiz">${esc(tr('lib.takeQuiz'))}</button>
+      <button class="btn ghost" type="button" data-act="first">${esc(tr('lib.readAgain'))}</button></div>`);
     return bodies.map((b, i) => pageHtml(b, i + 1, bodies.length, sub, ch));
   }
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -192,19 +235,20 @@
   // ---------- O/X quiz ----------
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   function startQuiz(sub, ch) {
+    curCh = ch.no;
     const qs = shuffle(ch.ox).slice(0, QUIZ_LEN);
     const quiz = { sub, ch, qs, i: 0, right: 0, wrong: [] };
     showQuestion(quiz);
   }
   function showQuestion(quiz) {
     const { qs, i } = quiz, q = qs[i];
-    view.innerHTML = `<p class="crumb">${esc(quiz.sub.title)} › ${quiz.ch.no}단원 › OX 퀴즈</p>
-      <div class="box"><div class="hint">${i + 1} / ${qs.length} · 맞힌 문제 ${quiz.right}</div>
+    view.innerHTML = `<p class="crumb">${esc(quiz.sub.title)} › ${esc(tr('lib.chNo', { no: quiz.ch.no }))} › ${esc(tr('lib.oxQuiz'))}</p>
+      <div class="box"><div class="hint">${esc(tr('lib.progress', { i: i + 1, n: qs.length, r: quiz.right }))}</div>
       <div class="bar"><i style="width:${(i / qs.length) * 100}%"></i></div>
       <p class="q">${esc(q.q)}</p>
       <div class="ox"><button class="btn o" type="button" data-a="1">O</button><button class="btn x" type="button" data-a="0">X</button></div>
       <div id="fb"></div></div>
-      <div class="row"><button class="btn ghost" type="button" id="quit">그만하기</button></div>`;
+      <div class="row"><button class="btn ghost" type="button" id="quit">${esc(tr('lib.stop'))}</button></div>`;
     $('quit').onclick = () => showChapter(quiz.sub, quiz.ch);
     view.querySelectorAll('.ox .btn').forEach(b => b.onclick = () => answer(quiz, b.dataset.a === '1', b));
     top();
@@ -215,8 +259,8 @@
     btn.classList.add('pick');
     if (ok) quiz.right++; else quiz.wrong.push(q);
     const last = quiz.i === quiz.qs.length - 1;
-    $('fb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? '정답!' : '오답'}</b> 정답은 <b>${q.a ? 'O' : 'X'}</b><br>${esc(q.why)}</div>
-      <div class="row"><button class="btn gold" type="button" id="next">${last ? '결과 보기' : '다음 문제 →'}</button></div>`;
+    $('fb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${esc(tr(ok ? 'lib.right' : 'lib.wrong'))}</b> ${esc(tr('lib.answerIs'))} <b>${q.a ? 'O' : 'X'}</b><br>${esc(q.why)}</div>
+      <div class="row"><button class="btn gold" type="button" id="next">${esc(tr(last ? 'lib.seeResult' : 'lib.nextQ'))}</button></div>`;
     $('next').onclick = () => { if (last) showResult(quiz); else { quiz.i++; showQuestion(quiz); } };
     $('next').focus();
   }
@@ -224,13 +268,13 @@
     const { sub, ch, qs, right, wrong } = quiz;
     const prev = getBest(sub, ch), isBest = right > prev;
     if (isBest) localStorage.setItem(bestKey(sub, ch), String(right));
-    const msg = right === qs.length ? '완벽해요! 🎉' : right >= qs.length * 0.8 ? '아주 잘했어요!' : right >= qs.length * 0.5 ? '좋아요, 틀린 문제를 다시 확인해 봐요.' : '정리를 한 번 더 읽고 다시 도전해 봐요!';
-    view.innerHTML = `<p class="crumb">${esc(sub.title)} › ${ch.no}단원 › 결과</p>
+    const msg = tr(right === qs.length ? 'lib.perfect' : right >= qs.length * 0.8 ? 'lib.great' : right >= qs.length * 0.5 ? 'lib.good' : 'lib.tryAgain');
+    view.innerHTML = `<p class="crumb">${esc(sub.title)} › ${esc(tr('lib.chNo', { no: ch.no }))} › ${esc(tr('lib.result'))}</p>
       <div class="box"><h2>${String(ch.no).padStart(2, '0')} ${esc(ch.title)}</h2>
       <div class="score">${right} / ${qs.length}</div>
-      <p class="hint" style="text-align:center">${msg}${isBest ? ' (최고 점수!)' : prev ? ` 최고 점수: ${prev}` : ''}</p>
-      ${wrong.length ? `<h3>틀린 문제</h3><ol class="wrong">${wrong.map(q => `<li>${esc(q.q)}<br><span class="ans">정답 ${q.a ? 'O' : 'X'}</span> · <span class="hint">${esc(q.why)}</span></li>`).join('')}</ol>` : ''}
-      <div class="row"><button class="btn green" type="button" id="again">다시 풀기</button><button class="btn gold" type="button" id="study">📖 정리 보기</button><button class="btn ghost" type="button" id="chs">단원 목록</button></div></div>`;
+      <p class="hint" style="text-align:center">${esc(msg)}${esc(isBest ? tr('lib.newBest') : prev ? tr('lib.prevBest', { b: prev }) : '')}</p>
+      ${wrong.length ? `<h3>${esc(tr('lib.missed'))}</h3><ol class="wrong">${wrong.map(q => `<li>${esc(q.q)}<br><span class="ans">${esc(tr('lib.answer'))} ${q.a ? 'O' : 'X'}</span> · <span class="hint">${esc(q.why)}</span></li>`).join('')}</ol>` : ''}
+      <div class="row"><button class="btn green" type="button" id="again">${esc(tr('lib.again'))}</button><button class="btn gold" type="button" id="study">${esc(tr('lib.seeNotes'))}</button><button class="btn ghost" type="button" id="chs">${esc(tr('lib.chapterList'))}</button></div></div>`;
     $('again').onclick = () => startQuiz(sub, ch);
     $('study').onclick = () => showNotes(sub, ch);
     $('chs').onclick = () => showChapters(sub);
@@ -245,7 +289,15 @@
     if (btn && !btn.disabled) btn.click();
   });
 
-  if (!SUBJECTS.length) view.innerHTML = '<div class="box"><p>아직 준비된 과목이 없어요.</p></div>';
+  // switching the language opens the same chapter in the other edition (a quiz in progress starts over)
+  VALPLang.onChange(() => {
+    const reading = book && $('book') ? book.i : null, no = curCh;
+    pickEditions(); book = null;
+    const sub = SUBJECTS[0]; if (!sub) return;
+    const ch = no != null ? sub.chapters.find(c => c.no === no) : null;
+    if (ch && reading != null) showNotes(sub, ch, reading); else if (ch) showChapter(sub, ch); else showSubjects();
+  });
+  if (!SUBJECTS.length) view.innerHTML = `<div class="box"><p>${esc(tr('lib.noSubjects'))}</p></div>`;
   else {
     // ?ch=3&m=notes|quiz opens a chapter directly (for links)
     const q = new URLSearchParams(location.search), sub = SUBJECTS[0], ch = sub.chapters.find(c => String(c.no) === q.get('ch'));

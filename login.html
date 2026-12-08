@@ -12,49 +12,50 @@
     <img class="sprite" src="images/character/blue_rabbit_pixel.png" width="64" height="64" alt="">
     <div>
       <h1>VALP TOWN</h1>
-      <p>Safe zone for VALP alliance members</p>
+      <p data-t="login.tagline">Safe zone for VALP alliance members</p>
+      <button class="btn small ghost" type="button" data-lang-btn>🌐</button>
     </div>
   </header>
 
   <!-- Log in / Sign up / Guest -->
   <section id="authBox" class="box">
     <div class="tabs">
-      <button type="button" data-tab="login" class="on">Log in</button>
-      <button type="button" data-tab="signup">Sign up</button>
-      <button type="button" data-tab="guest">Guest</button>
+      <button type="button" data-tab="login" class="on" data-t="login.tabLogin">Log in</button>
+      <button type="button" data-tab="signup" data-t="login.tabSignup">Sign up</button>
+      <button type="button" data-tab="guest" data-t="login.tabGuest">Guest</button>
     </div>
 
     <form id="loginForm" autocomplete="on">
-      <label for="liName">In-game name</label>
+      <label for="liName" data-t="login.name">In-game name</label>
       <input id="liName" autocomplete="username" maxlength="24" required>
-      <label for="liPw">Password</label>
+      <label for="liPw" data-t="login.password">Password</label>
       <input id="liPw" type="password" autocomplete="current-password" required>
-      <button class="btn gold wide" type="submit">Log in</button>
+      <button class="btn gold wide" type="submit" data-t="login.tabLogin">Log in</button>
     </form>
 
     <form id="signupForm" hidden autocomplete="off">
-      <p class="hint">First time? Use the passcode your leader sent you. It works only once.</p>
-      <label for="suName">In-game name</label>
+      <p class="hint" data-t="login.firstTime">First time? Use the passcode your leader sent you. It works only once.</p>
+      <label for="suName" data-t="login.name">In-game name</label>
       <input id="suName" maxlength="24" required>
-      <label for="suCode">Passcode</label>
+      <label for="suCode" data-t="login.passcode">Passcode</label>
       <input id="suCode" placeholder="VALP-XXXX-XXXX" maxlength="20" required style="text-transform:uppercase">
-      <label for="suPw">Make a password (6+ characters)</label>
+      <label for="suPw" data-t="login.makePw">Make a password (6+ characters)</label>
       <input id="suPw" type="password" autocomplete="new-password" minlength="6" required>
-      <label for="suPw2">Password again</label>
+      <label for="suPw2" data-t="login.pwAgain">Password again</label>
       <input id="suPw2" type="password" autocomplete="new-password" minlength="6" required>
-      <button class="btn green wide" type="submit">Sign up</button>
+      <button class="btn green wide" type="submit" data-t="login.tabSignup">Sign up</button>
     </form>
 
     <div id="guestBox" hidden>
-      <p class="hint">Visit as a temporary guest. Guests can walk around and see member names and homes, but not member bios. Progress is not saved.</p>
+      <p class="hint" data-t="login.guestInfo">Visit as a temporary guest. Guests can walk around and see member names and homes, but not member bios. Progress is not saved.</p>
       <div class="row2 guest-choices">
         <button class="btn ghost guest-choice" type="button" data-guest-character="guest_boy">
           <img class="sprite" src="images/character/guest_boy_pixel.png" width="64" height="64" alt="">
-          <span>Boy</span>
+          <span data-t="login.boy">Boy</span>
         </button>
         <button class="btn ghost guest-choice" type="button" data-guest-character="guest_girl">
           <img class="sprite" src="images/character/guest_girl_pixel.png" width="64" height="64" alt="">
-          <span>Girl</span>
+          <span data-t="login.girl">Girl</span>
         </button>
       </div>
     </div>
@@ -72,15 +73,15 @@
         <p class="hint" id="pCharName"></p>
       </div>
     </div>
-    <label for="pBio">Short bio (members can read this)</label>
+    <label for="pBio" data-t="login.bioLabel">Short bio (members can read this)</label>
     <textarea id="pBio" maxlength="200"></textarea>
     <div class="btns">
-      <button class="btn small ghost" id="saveBio" type="button">Save bio</button>
+      <button class="btn small ghost" id="saveBio" type="button" data-t="login.saveBio">Save bio</button>
     </div>
-    <a class="btn gold wide" href="town.html">Enter the town</a>
+    <a class="btn gold wide" href="town.html" data-t="login.enter">Enter the town</a>
     <div class="btns">
-      <a class="btn ghost" id="leaderLink" href="leader.html" hidden>Leader Page</a>
-      <button class="btn red" id="logout" type="button">Log out</button>
+      <a class="btn ghost" id="leaderLink" href="leader.html" hidden data-t="login.leaderPage">Leader Page</a>
+      <button class="btn red" id="logout" type="button" data-t="login.logout">Log out</button>
     </div>
     <p id="pMsg" class="msg"></p>
   </section>
@@ -88,8 +89,42 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/valp.js?v=20261207b"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/valp.js?v=20261208f"></script>
 <script>
+VALPLang.add({
+  en: {
+    'login.tagline': 'Safe zone for VALP alliance members', 'login.tabLogin': 'Log in', 'login.tabSignup': 'Sign up', 'login.tabGuest': 'Guest',
+    'login.name': 'In-game name', 'login.password': 'Password', 'login.firstTime': 'First time? Use the passcode your leader sent you. It works only once.',
+    'login.passcode': 'Passcode', 'login.makePw': 'Make a password (6+ characters)', 'login.pwAgain': 'Password again',
+    'login.guestInfo': 'Visit as a temporary guest. Guests can walk around and see member names and homes, but not member bios. Progress is not saved.',
+    'login.boy': 'Boy', 'login.girl': 'Girl', 'login.bioLabel': 'Short bio (members can read this)', 'login.saveBio': 'Save bio',
+    'login.enter': 'Enter the town', 'login.leaderPage': 'Leader Page', 'login.logout': 'Log out',
+    'login.guestFail': 'Could not start a guest visit.', 'login.loggingIn': 'Logging in...',
+    'login.noMember': 'No signed-up member with that name. First time? Use the Sign up tab with your passcode.', 'login.wrongPw': 'Wrong password.',
+    'login.pwDiff': 'The two passwords are different.', 'login.pwShort': 'Password must be at least 6 characters.',
+    'login.checking': 'Checking your passcode...', 'login.badCode': 'That name and passcode do not match, or the passcode was already used. Ask your leader.',
+    'login.creating': 'Creating your account...', 'login.blocked': 'Sign-up is blocked: "Confirm email" must be turned OFF in Supabase.',
+    'login.welcome': 'Welcome to VALP Town! Your account is verified.', 'login.roleLeader': 'Leader', 'login.roleMember': 'Member',
+    'login.noChar': 'Your leader has not given you a character yet.', 'login.bioSaved': 'Bio saved.'
+  },
+  ko: {
+    'login.tagline': 'VALP 연맹 멤버들의 안전 지대', 'login.tabLogin': '로그인', 'login.tabSignup': '가입', 'login.tabGuest': '손님',
+    'login.name': '게임 닉네임', 'login.password': '비밀번호', 'login.firstTime': '처음이세요? 리더가 보내 준 패스코드를 쓰세요. 한 번만 쓸 수 있어요.',
+    'login.passcode': '패스코드', 'login.makePw': '비밀번호 만들기 (6자 이상)', 'login.pwAgain': '비밀번호 다시 입력',
+    'login.guestInfo': '임시 손님으로 둘러보기. 손님은 마을을 걸어 다니며 멤버 이름과 집을 볼 수 있지만, 멤버 소개는 볼 수 없어요. 기록은 저장되지 않아요.',
+    'login.boy': '남자', 'login.girl': '여자', 'login.bioLabel': '짧은 소개 (멤버들이 볼 수 있어요)', 'login.saveBio': '소개 저장',
+    'login.enter': '마을로 들어가기', 'login.leaderPage': '리더 페이지', 'login.logout': '로그아웃',
+    'login.guestFail': '손님 방문을 시작하지 못했어요.', 'login.loggingIn': '로그인 중...',
+    'login.noMember': '그 이름으로 가입한 멤버가 없어요. 처음이라면 가입 탭에서 패스코드로 가입하세요.', 'login.wrongPw': '비밀번호가 틀렸어요.',
+    'login.pwDiff': '두 비밀번호가 달라요.', 'login.pwShort': '비밀번호는 6자 이상이어야 해요.',
+    'login.checking': '패스코드 확인 중...', 'login.badCode': '이름과 패스코드가 맞지 않거나, 이미 사용한 패스코드예요. 리더에게 물어보세요.',
+    'login.creating': '계정 만드는 중...', 'login.blocked': '가입이 막혀 있어요: Supabase에서 "Confirm email"을 꺼야 해요.',
+    'login.welcome': 'VALP 타운에 오신 걸 환영해요! 계정이 확인되었어요.', 'login.roleLeader': '리더', 'login.roleMember': '멤버',
+    'login.noChar': '리더가 아직 캐릭터를 정해 주지 않았어요.', 'login.bioSaved': '소개를 저장했어요.'
+  }
+});
+const tr = (k, v) => VALPLang.t(k, v);
 const $ = id => document.getElementById(id);
 const sb = VALP.sb;
 
@@ -111,7 +146,7 @@ document.querySelectorAll('[data-guest-character]').forEach(button => {
       VALP.createGuestProfile(button.dataset.guestCharacter);
       location.href = 'town.html?guest=1';
     } catch (err) {
-      setMsg(err.message || 'Could not start a guest visit.');
+      setMsg(err.message || tr('login.guestFail'));
     }
   });
 });
@@ -123,12 +158,12 @@ $('loginForm').onsubmit = async e => {
   e.preventDefault();
   const form = e.target;
   const name = $('liName').value.trim(), password = $('liPw').value;
-  busy(form, true); setMsg('Logging in...', 'info');
+  busy(form, true); setMsg(tr('login.loggingIn'), 'info');
   try {
     const email = await VALP.rpc('login_email_for', { p_name: name });
-    if (!email) throw new Error('No signed-up member with that name. First time? Use the Sign up tab with your passcode.');
+    if (!email) throw new Error(tr('login.noMember'));
     const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) throw new Error('Wrong password.');
+    if (error) throw new Error(tr('login.wrongPw'));
     await showProfile();
   } catch (err) { setMsg(err.message); }
   finally { busy(form, false); }
@@ -141,23 +176,23 @@ $('signupForm').onsubmit = async e => {
   const name = $('suName').value.trim();
   const code = $('suCode').value.trim().toUpperCase();
   const pw = $('suPw').value, pw2 = $('suPw2').value;
-  if (pw !== pw2) { setMsg('The two passwords are different.'); return; }
-  if (pw.length < 6) { setMsg('Password must be at least 6 characters.'); return; }
-  busy(form, true); setMsg('Checking your passcode...', 'info');
+  if (pw !== pw2) { setMsg(tr('login.pwDiff')); return; }
+  if (pw.length < 6) { setMsg(tr('login.pwShort')); return; }
+  busy(form, true); setMsg(tr('login.checking'), 'info');
   try {
     const ok = await VALP.rpc('check_passcode', { p_name: name, p_passcode: code });
-    if (!ok) throw new Error('That name and passcode do not match, or the passcode was already used. Ask your leader.');
+    if (!ok) throw new Error(tr('login.badCode'));
 
-    setMsg('Creating your account...', 'info');
+    setMsg(tr('login.creating'), 'info');
     const { data, error } = await sb.auth.signUp({ email: VALP.randomLoginEmail(), password: pw });
     if (error) throw new Error(VALP.cleanError(error.message));
-    if (!data.session) throw new Error('Sign-up is blocked: "Confirm email" must be turned OFF in Supabase.');
+    if (!data.session) throw new Error(tr('login.blocked'));
 
     try { await VALP.rpc('claim_member', { p_name: name, p_passcode: code }); }
     catch (err) { await sb.auth.signOut(); throw err; }
 
     await showProfile();
-    setMsg('Welcome to VALP Town! Your account is verified.', 'ok', $('pMsg'));
+    setMsg(tr('login.welcome'), 'ok', $('pMsg'));
   } catch (err) { setMsg(err.message); }
   finally { busy(form, false); }
 };
@@ -170,16 +205,17 @@ async function showProfile() {
   $('profileBox').hidden = false;
   $('pSprite').innerHTML = VALP.sprite(p.sprite_url, 160, p.game_name);
   $('pName').textContent = p.game_name;
-  $('pRole').textContent = p.role === 'leader' ? 'Leader' : 'Member';
+  $('pRole').textContent = tr(p.role === 'leader' ? 'login.roleLeader' : 'login.roleMember');
+  $('pRole').dataset.t = p.role === 'leader' ? 'login.roleLeader' : 'login.roleMember';
   $('pRole').className = 'tag ' + (p.role === 'leader' ? 'gold' : 'blue');
-  $('pCharName').textContent = p.character_id ? '' : 'Your leader has not given you a character yet.';
+  $('pCharName').textContent = p.character_id ? '' : tr('login.noChar');
   $('pBio').value = p.bio || '';
   $('leaderLink').hidden = p.role !== 'leader';
   return true;
 }
 
 $('saveBio').onclick = async () => {
-  try { await VALP.rpc('update_my_bio', { p_bio: $('pBio').value }); setMsg('Bio saved.', 'ok', $('pMsg')); }
+  try { await VALP.rpc('update_my_bio', { p_bio: $('pBio').value }); setMsg(tr('login.bioSaved'), 'ok', $('pMsg')); }
   catch (err) { setMsg(err.message, 'err', $('pMsg')); }
 };
 $('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };

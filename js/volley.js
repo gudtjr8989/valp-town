@@ -1,5 +1,59 @@
 // VALP Town - Zombie Volley (vs computer zombie, or live vs another member)
+// English / 한국어 texts of Zombie Volley (js/lang.js)
+VALPLang.add({
+  en: {
+    'vb.title': '🏐 Zombie Volley', 'vb.intro': 'Hit the ball over the net. If it lands on your side, the other side scores. First to <b>5</b> wins!',
+    'vb.vsAi': 'vs Zombie (computer) 1:1', 'vb.vsAi4': 'vs Zombies 2:2', 'vb.vsAi4Note': '(you + a zombie buddy vs two zombies)',
+    'vb.easy': 'Easy', 'vb.normal': 'Normal', 'vb.hard': 'Hard', 'vb.online': 'vs Members (online)',
+    'vb.room1': '➕ 1:1 room', 'vb.room4': '➕ 2:2 room', 'vb.seatNote': '2:2: players sit left, right, left, right as they join. Empty seats are played by zombies.',
+    'vb.connecting': 'Connecting...', 'vb.controls': 'Controls',
+    'vb.controlsText': 'Move: ← → or A D · Jump: ↑ or W · Smash: Space (or Z / Enter) (while jumping, right as you hit the ball)<br>On a phone, use the buttons on screen.',
+    'vb.back': 'Back to town', 'vb.feedback': '💬 Feedback', 'vb.leave': 'Leave', 'vb.waiting': 'Waiting...', 'vb.start': '▶ Start', 'vb.cancel': 'Cancel',
+    'vb.again': 'Play again', 'vb.menu': 'Menu', 'vb.smash': 'SMASH', 'vb.jump': 'JUMP',
+    'vb.zombieLvl': 'Zombie ({lvl})', 'vb.zombieA': 'Zombie A', 'vb.zombieB': 'Zombie B', 'vb.buddy': 'Zombie buddy', 'vb.zombie': 'Zombie',
+    'vb.zombieFor': 'Zombie (for {name})', 'vb.you': ' (YOU)', 'vb.point': 'POINT!',
+    'vb.win': '🏆 You win! ', 'vb.lose': '🧟 You lose... ',
+    'vb.room4Note': '2:2 room · {n}/4 players', 'vb.waitOpp': 'waiting for an opponent', 'vb.playing': 'playing a match', 'vb.looking': 'looking around',
+    'vb.roomOf': "{name}'s room", 'vb.room4Of': "{name}'s 2:2 room", 'vb.join': 'Join',
+    'vb.openRooms': 'Open rooms - press Join to play:', 'vb.noRooms': 'No open rooms yet. Create one, or wait for someone to create one.',
+    'vb.nobody': 'Nobody else is here right now. Create a room and tell a member to join!',
+    'vb.offline': 'Online play is unavailable right now (could not connect). Refresh the page to try again.',
+    'vb.youTag': ' (you)', 'vb.rightTeam': 'right team', 'vb.leftTeam': 'left team', 'vb.closed': 'That room was closed.',
+    'vb.inRoom4': "In {name}'s 2:2 room. Waiting for {name} to start...", 'vb.joining': "Joining {name}'s room...",
+    'vb.open4': 'Your 2:2 room is open! Players are seated as they come in. Press Start any time - zombies take the empty seats.',
+    'vb.open2': 'Your room is open! Waiting for someone to join...', 'vb.cantConnect': 'Could not connect. Please try again.',
+    'vb.cantJoin': 'Could not join that room. It may be closed - try again.', 'vb.full': 'That room is already full.',
+    'vb.ownerLeft': 'The room owner left the match.', 'vb.oppLeft': 'Your opponent left the match.', 'vb.lost': 'Lost the connection to the room owner.',
+    'vb.direct': '⚡ Direct', 'vb.server': '🌐 Server'
+  },
+  ko: {
+    'vb.title': '🏐 좀비 배구', 'vb.intro': '공을 네트 너머로 넘기세요. 공이 내 쪽에 떨어지면 상대가 점수를 얻어요. <b>5</b>점을 먼저 내면 이겨요!',
+    'vb.vsAi': '좀비(컴퓨터)와 1:1', 'vb.vsAi4': '좀비들과 2:2', 'vb.vsAi4Note': '(나 + 좀비 친구 vs 좀비 둘)',
+    'vb.easy': '쉬움', 'vb.normal': '보통', 'vb.hard': '어려움', 'vb.online': '멤버와 대결 (온라인)',
+    'vb.room1': '➕ 1:1 방', 'vb.room4': '➕ 2:2 방', 'vb.seatNote': '2:2: 들어온 순서대로 왼쪽, 오른쪽, 왼쪽, 오른쪽에 앉아요. 빈자리는 좀비가 맡아요.',
+    'vb.connecting': '연결 중...', 'vb.controls': '조작',
+    'vb.controlsText': '이동: ← → 또는 A D · 점프: ↑ 또는 W · 스매시: Space (또는 Z / Enter) (점프 중, 공을 칠 때)<br>휴대폰에서는 화면의 버튼을 쓰세요.',
+    'vb.back': '마을로 돌아가기', 'vb.feedback': '💬 의견', 'vb.leave': '나가기', 'vb.waiting': '기다리는 중...', 'vb.start': '▶ 시작', 'vb.cancel': '취소',
+    'vb.again': '다시 하기', 'vb.menu': '메뉴', 'vb.smash': '스매시', 'vb.jump': '점프',
+    'vb.zombieLvl': '좀비 ({lvl})', 'vb.zombieA': '좀비 A', 'vb.zombieB': '좀비 B', 'vb.buddy': '좀비 친구', 'vb.zombie': '좀비',
+    'vb.zombieFor': '좀비 ({name} 대신)', 'vb.you': ' (나)', 'vb.point': '득점!',
+    'vb.win': '🏆 이겼어요! ', 'vb.lose': '🧟 졌어요... ',
+    'vb.room4Note': '2:2 방 · {n}/4명', 'vb.waitOpp': '상대를 기다리는 중', 'vb.playing': '경기 중', 'vb.looking': '둘러보는 중',
+    'vb.roomOf': '{name}의 방', 'vb.room4Of': '{name}의 2:2 방', 'vb.join': '참가',
+    'vb.openRooms': '열린 방 - 참가를 눌러 시작하세요:', 'vb.noRooms': '아직 열린 방이 없어요. 방을 만들거나 누가 만들 때까지 기다리세요.',
+    'vb.nobody': '지금은 아무도 없어요. 방을 만들고 멤버에게 들어오라고 알려 주세요!',
+    'vb.offline': '지금은 온라인 게임을 할 수 없어요 (연결 실패). 페이지를 새로 고쳐 다시 시도하세요.',
+    'vb.youTag': ' (나)', 'vb.rightTeam': '오른쪽 팀', 'vb.leftTeam': '왼쪽 팀', 'vb.closed': '그 방이 닫혔어요.',
+    'vb.inRoom4': '{name}의 2:2 방에 있어요. {name}님이 시작하기를 기다리는 중...', 'vb.joining': '{name}의 방에 들어가는 중...',
+    'vb.open4': '2:2 방이 열렸어요! 들어온 순서대로 자리에 앉아요. 언제든 시작을 누르세요 - 빈자리는 좀비가 맡아요.',
+    'vb.open2': '방이 열렸어요! 누군가 들어오기를 기다리는 중...', 'vb.cantConnect': '연결하지 못했어요. 다시 시도해 주세요.',
+    'vb.cantJoin': '그 방에 들어가지 못했어요. 닫혔을 수도 있어요 - 다시 시도해 주세요.', 'vb.full': '그 방은 이미 꽉 찼어요.',
+    'vb.ownerLeft': '방장이 경기를 나갔어요.', 'vb.oppLeft': '상대가 경기를 나갔어요.', 'vb.lost': '방장과의 연결이 끊겼어요.',
+    'vb.direct': '⚡ 직접 연결', 'vb.server': '🌐 서버 경유'
+  }
+});
 (async () => {
+  const tr = (key, vars) => VALPLang.t(key, vars);
   const $ = id => document.getElementById(id);
   const { sb, esc } = VALP;
 
@@ -361,7 +415,7 @@
     game.p.forEach((p, i) => {
       const s = sides[i] || { name: '...', spr: null };
       const isMe = i === mySide, mate = !isMe && i % 2 === mySide % 2;
-      drawChar(s.spr, p, p.side === 0, isMe ? s.name + ' (YOU)' : s.name, isMe ? '#ffd166' : (mate ? '#b4ef8e' : '#ffffff'));
+      drawChar(s.spr, p, p.side === 0, isMe ? s.name + tr('vb.you') : s.name, isMe ? '#ffd166' : (mate ? '#b4ef8e' : '#ffffff'));
     });
     // scoreboard
     ctx.fillStyle = 'rgba(16,19,27,.85)'; ctx.fillRect(W / 2 - 70, 6, 140, 34);
@@ -375,10 +429,10 @@
     if (game.phase !== 'point' || (game.timer % 20) < 14) drawBall(game.ball);   // ball on top of the scoreboard
     if (game.phase === 'point') {
       ctx.font = 'bold 26px Galmuri11, monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = '#10131b'; ctx.fillText('POINT!', W / 2 + 2, 92);
-      ctx.fillStyle = '#ffd166'; ctx.fillText('POINT!', W / 2, 90);
+      ctx.fillStyle = '#10131b'; ctx.fillText(tr('vb.point'), W / 2 + 2, 92);
+      ctx.fillStyle = '#ffd166'; ctx.fillText(tr('vb.point'), W / 2, 90);
     }
-    if (mode === 'guest' && !gotState) { ctx.font = 'bold 14px Galmuri11, monospace'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('Connecting...', W / 2, 120); }
+    if (mode === 'guest' && !gotState) { ctx.font = 'bold 14px Galmuri11, monospace'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(tr('vb.connecting'), W / 2, 120); }
   }
 
   // ---------- input ----------
@@ -425,7 +479,7 @@
     ctrl = game.p.map((p, i) => (i === 0 ? 'me' : 'ai'));
     game.p.forEach((p, i) => { if (i) p.spd = LEVELS[lvl].spd; });
     sides = game.p.map((p, i) => i === 0 ? { name: me.game_name, spr: mySprite }
-      : { name: n === 2 ? `Zombie (${lvl})` : (i % 2 ? `Zombie ${i === 1 ? 'A' : 'B'}` : 'Zombie buddy'), spr: ZOMBIE });
+      : { name: n === 2 ? tr('vb.zombieLvl', { lvl: tr('vb.' + lvl) }) : (i % 2 ? tr(i === 1 ? 'vb.zombieA' : 'vb.zombieB') : tr('vb.buddy')), spr: ZOMBIE });
     resetAI();
     enterMatch();
   }
@@ -434,7 +488,7 @@
   function finishCheck() {
     if (game && game.phase === 'over' && $('result').hidden) {
       const team = mySide % 2, won = game.winner === team;
-      $('resultText').textContent = (won ? '🏆 You win! ' : '🧟 You lose... ') + game.score[team] + ' : ' + game.score[1 - team];
+      $('resultText').textContent = tr(won ? 'vb.win' : 'vb.lose') + game.score[team] + ' : ' + game.score[1 - team];
       $('againBtn').hidden = mode !== 'ai';
       show('result');
       if (mode === 'host' || mode === 'guest') setTimeout(() => leaveRoom(false), 1500);
@@ -462,19 +516,18 @@
       if (seen.has(x.name)) return; seen.add(x.name);
       const li = document.createElement('li');
       const four = x.size === 4;
-      const note = x.room ? (four ? `2:2 room · ${Math.min(4, x.count || 1)}/4 players` : 'waiting for an opponent') : (x.busy ? 'playing a match' : 'looking around');
-      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.room ? x.name + (four ? "'s 2:2 room" : "'s room") : x.name)}<br><i class="hint">${note}</i></span>`;
+      const note = x.room ? (four ? tr('vb.room4Note', { n: Math.min(4, x.count || 1) }) : tr('vb.waitOpp')) : tr(x.busy ? 'vb.playing' : 'vb.looking');
+      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.room ? tr(four ? 'vb.room4Of' : 'vb.roomOf', { name: x.name }) : x.name)}<br><i class="hint">${esc(note)}</i></span>`;
       if (x.room) {
         rooms++;
-        const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = 'Join';
+        const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = tr('vb.join');
         b.disabled = mode !== 'menu';
         b.onclick = () => startOnline('guest', x.room, { name: x.name, char: x.char, sprite: x.sprite }, four ? 4 : 2);
         li.appendChild(b);
       }
       ul.appendChild(li);
     });
-    $('lobbyHint').textContent = rooms ? 'Open rooms - press Join to play:'
-      : (seen.size ? 'No open rooms yet. Create one, or wait for someone to create one.' : 'Nobody else is here right now. Create a room and tell a member to join!');
+    $('lobbyHint').textContent = tr(rooms ? 'vb.openRooms' : (seen.size ? 'vb.noRooms' : 'vb.nobody'));
   }
   function setupLobby() {
     lobby = sb.channel('volley-lobby', { config: { presence: { key: me.game_name } } });
@@ -482,7 +535,7 @@
       .on('presence', { event: 'sync' }, renderLobby)
       .subscribe(st => {
         if (st === 'SUBSCRIBED') { lobbyReady = true; trackLobby(); renderLobby(); }
-        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') $('lobbyHint').textContent = 'Online play is unavailable right now (could not connect). Refresh the page to try again.';
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') $('lobbyHint').textContent = tr('vb.offline');
       });
   }
   const newRoomId = () => Math.random().toString(36).slice(2, 10);
@@ -492,7 +545,7 @@
 
   // ---------- online: a match ----------
   // The room owner (host) runs the game for everyone; the others send button presses and draw what the host sends.
-  let room = null, started = false, gotState = false, remoteInputs = {}, acked = new Set();
+  let room = null, net = null, started = false, gotState = false, remoteInputs = {}, acked = new Set();
   let lastSent = '', lastSentAt = 0, lastStateAt = 0, tick = 0;
   let connectTimer = null, startTimer = null, hostName = null, joinedAt = 0, sawHost = false;
   function backToMenu(msg) {
@@ -515,13 +568,13 @@
     if (people.some(x => x.name === hostName)) sawHost = true;
     if (started) return;
     $('waitList').innerHTML = roomSize === 4 ? people.slice(0, 4).map((x, i) =>
-      `<li>${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.name)}${x.name === me.game_name ? ' (you)' : ''}<br><i class="hint">${i % 2 ? 'right team' : 'left team'}</i></span></li>`).join('') : '';
+      `<li>${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.name)}${x.name === me.game_name ? esc(tr('vb.youTag')) : ''}<br><i class="hint">${esc(tr(i % 2 ? 'vb.rightTeam' : 'vb.leftTeam'))}</i></span></li>`).join('') : '';
     if (mode === 'host') {
       roomCount = Math.min(people.length, roomSize); trackLobby();
       if (people.length >= roomSize) hostBegin();             // full: start now (a 1:1 room starts as soon as someone joins)
     } else if (mode === 'guest') {
-      if (sawHost && !people.some(x => x.name === hostName)) backToMenu('That room was closed.');
-      else if (sawHost) $('waitText').textContent = roomSize === 4 ? `In ${hostName}'s 2:2 room. Waiting for ${hostName} to start...` : `Joining ${hostName}'s room...`;
+      if (sawHost && !people.some(x => x.name === hostName)) backToMenu(tr('vb.closed'));
+      else if (sawHost) $('waitText').textContent = tr(roomSize === 4 ? 'vb.inRoom4' : 'vb.joining', { name: hostName });
     }
   }
   async function startOnline(role, roomId, opp, size) {
@@ -534,37 +587,39 @@
     $('waitStart').hidden = !(role === 'host' && size === 4);
     $('waitList').innerHTML = '';
     $('waitText').textContent = role === 'host'
-      ? (size === 4 ? 'Your 2:2 room is open! Players are seated as they come in. Press Start any time - zombies take the empty seats.' : 'Your room is open! Waiting for someone to join...')
-      : `Joining ${opp.name}'s room...`;
+      ? tr(size === 4 ? 'vb.open4' : 'vb.open2')
+      : tr('vb.joining', { name: opp.name });
     show('wait');
     room = sb.channel('volley-room-' + roomId, { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
     const r = room;
+    // button presses and snapshots go over a direct line when we can get one (js/net.js), else through Supabase
+    net = VALPNet.attach(r, { me: me.game_name, host: hostName });
+    net.on('input', payload => {
+      if (r !== room || mode !== 'host' || !payload || !Number.isInteger(payload.i) || ctrl[payload.i] !== 'remote') return;
+      remoteInputs[payload.i] = payload; acked.add(payload.i);
+    });
+    net.on('state', payload => { if (r === room && mode === 'guest' && started) applyState(payload); });
     r.on('presence', { event: 'sync' }, () => { if (r === room) onRoomPresence(); })
       .on('presence', { event: 'leave' }, ({ key }) => {
         if (r !== room || !started || !game || game.phase === 'over') return;
         if (!Object.keys(r.presenceState()).includes(key)) playerLeft(key);
       })
       .on('broadcast', { event: 'start' }, ({ payload }) => { if (r === room && mode === 'guest' && !started) guestBegin(payload); })
-      .on('broadcast', { event: 'input' }, ({ payload }) => {
-        if (r !== room || mode !== 'host' || !payload || !Number.isInteger(payload.i) || ctrl[payload.i] !== 'remote') return;
-        remoteInputs[payload.i] = payload; acked.add(payload.i);
-      })
-      .on('broadcast', { event: 'state' }, ({ payload }) => { if (r === room && mode === 'guest' && started) applyState(payload); })
       .on('broadcast', { event: 'swap' }, ({ payload }) => {      // a player left; a zombie took the seat
         if (r === room && mode === 'guest' && payload && sides[payload.i]) sides[payload.i] = { name: String(payload.name), spr: ZOMBIE };
       })
       .on('broadcast', { event: 'bye' }, ({ payload }) => { if (r === room && game && started && game.phase !== 'over') playerLeft(payload && payload.n); })
       .subscribe(st => {
         if (r !== room) return;
-        if (st === 'SUBSCRIBED') r.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, t: joinedAt });
-        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') backToMenu('Could not connect. Please try again.');
+        if (st === 'SUBSCRIBED') { r.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, t: joinedAt }); net.ready(); }
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') backToMenu(tr('vb.cantConnect'));
       });
     trackLobby();
-    if (role === 'guest') connectTimer = setTimeout(() => { if (!started && mode === 'guest' && !sawHost) backToMenu('Could not join that room. It may be closed - try again.'); }, 12000);
+    if (role === 'guest') connectTimer = setTimeout(() => { if (!started && mode === 'guest' && !sawHost) backToMenu(tr('vb.cantJoin')); }, 12000);
   }
   // seats = one entry per player index: { n: name, c: character id, s: sprite url } or null (a zombie)
   function setSeats(seats) {
-    sides = seats.map(s => s ? { name: s.n, spr: s.n === me.game_name ? mySprite : null } : { name: 'Zombie', spr: ZOMBIE });
+    sides = seats.map(s => s ? { name: s.n, spr: s.n === me.game_name ? mySprite : null } : { name: tr('vb.zombie'), spr: ZOMBIE });
     seats.forEach((s, i) => {
       if (!s || s.n === me.game_name) return;
       loadChar(s.c, s.s).then(spr => { if (sides[i] && sides[i].name === s.n) sides[i].spr = spr; })
@@ -595,7 +650,7 @@
     const seats = payload && payload.seats;
     if (!Array.isArray(seats) || (seats.length !== 2 && seats.length !== 4)) return;
     const i = seats.findIndex(s => s && s.n === me.game_name);
-    if (i < 0) { backToMenu('That room is already full.'); return; }
+    if (i < 0) { backToMenu(tr('vb.full')); return; }
     mySide = i; roomSize = seats.length;
     ctrl = seats.map(() => 'remote');
     setSeats(seats);
@@ -613,28 +668,42 @@
     clearTimeout(connectTimer); clearInterval(startTimer);
     if (!room) return;
     const r = room; room = null;
+    if (net) { net.close(); net = null; }
     if (sayBye) r.send({ type: 'broadcast', event: 'bye', payload: { n: me.game_name } }).catch(() => {});
     setTimeout(() => sb.removeChannel(r), 300);
   }
   // Someone left during a match. 1:1 ends the match; in 2:2 a zombie takes the seat (if the owner leaves, it ends).
   function playerLeft(name) {
     if (!name) return;
-    if (mode === 'guest') { if (name === hostName) opponentLeft(roomSize === 4 ? 'The room owner left the match.' : 'Your opponent left the match.'); return; }
+    if (mode === 'guest') { if (name === hostName) opponentLeft(tr(roomSize === 4 ? 'vb.ownerLeft' : 'vb.oppLeft')); return; }
     if (mode !== 'host') return;
     const i = sides.findIndex(s => s && s.name === name);
     if (i <= 0 || ctrl[i] !== 'remote') return;
-    if (roomSize === 2) { opponentLeft('Your opponent left the match.'); return; }
+    if (roomSize === 2) { opponentLeft(tr('vb.oppLeft')); return; }
     ctrl[i] = 'ai'; game.p[i].spd = LEVELS.normal.spd;
-    sides[i] = { name: `Zombie (for ${name})`, spr: ZOMBIE };
+    sides[i] = { name: tr('vb.zombieFor', { name }), spr: ZOMBIE };
     if (room) room.send({ type: 'broadcast', event: 'swap', payload: { i, name: sides[i].name } });
   }
   function opponentLeft(msg) {
     leaveRoom(false);
     if (mode !== 'host' && mode !== 'guest') return;
-    $('resultText').textContent = msg || 'Your opponent left the match.';
+    $('resultText').textContent = msg || tr('vb.oppLeft');
     $('againBtn').hidden = true;
     if (game) game.phase = 'over';
     show('result');
+  }
+  const remoteNames = () => sides.filter((s, i) => ctrl[i] === 'remote' && s).map(s => s.name);   // host: the players to send snapshots to
+  // a small label in the corner: how each player is connected (⚡ direct line or 🌐 through the server)
+  function drawNetLabel() {
+    if (!net || !started || (mode !== 'host' && mode !== 'guest')) return;
+    const names = mode === 'host' ? remoteNames() : [hostName];
+    if (!names.length) return;
+    ctx.font = '10px Galmuri11, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    names.forEach((n, i) => {
+      const d = net.isDirect(n);
+      ctx.fillStyle = d ? '#8fe3a0' : '#ffd166';
+      ctx.fillText(tr(d ? 'vb.direct' : 'vb.server') + ' · ' + n, W - 6, 6 + i * 12);
+    });
   }
   const r1 = v => Math.round(v * 10) / 10;
   function packState(g) {
@@ -665,6 +734,7 @@
     for (const o of [g.ball, ...g.p]) { o.ox *= 0.7; o.oy *= 0.7; if (Math.abs(o.ox) < 0.1) o.ox = 0; if (Math.abs(o.oy) < 0.1) o.oy = 0; }
   }
 
+  window.__volleyDbg = () => ({ mode, started, gotState, score: game && game.score, xs: game && game.p.map(q => Math.round(q.x)), net: net && net.status() });   // for tests
   addEventListener('beforeunload', () => { if (room) room.send({ type: 'broadcast', event: 'bye', payload: { n: me.game_name } }); });
 
   // ---------- main loop ----------
@@ -678,20 +748,25 @@
         stepGame(game, game.p.map((p, i) => inputFor(game, i)));
       } else if (mode === 'host' && game && started) {
         stepGame(game, game.p.map((p, i) => inputFor(game, i)));
-        if (++tick % 3 === 0 && room) room.send({ type: 'broadcast', event: 'state', payload: packState(game) });
+        // 30 snapshots a second when every player has a direct line, 20 when someone goes through Supabase
+        const to = remoteNames();
+        if (room && net && ++tick % (to.every(n => net.isDirect(n)) ? 2 : 3) === 0) net.send('state', packState(game), to, { fast: true });
       } else if (mode === 'guest' && game && started) {
         guestPredict(game); decayOffsets(game);
         const inp = localInput(), key = JSON.stringify(inp), t = performance.now();
         if (room && (key !== lastSent || t - lastSentAt > 150)) {
-          room.send({ type: 'broadcast', event: 'input', payload: { i: mySide, ...inp } }); lastSent = key; lastSentAt = t;
+          if (net) net.send('input', { i: mySide, ...inp }, [hostName]);
+          lastSent = key; lastSentAt = t;
         }
-        if (gotState && t - lastStateAt > 6000 && game.phase !== 'over') opponentLeft('Lost the connection to the room owner.');
+        if (gotState && t - lastStateAt > 6000 && game.phase !== 'over') opponentLeft(tr('vb.lost'));
       }
     }
     render();
+    drawNetLabel();
     finishCheck();
     requestAnimationFrame(frame);
   }
+  VALPLang.onChange(() => { if (mode === 'menu') renderLobby(); });
   setupLobby();
   requestAnimationFrame(frame);
 })();
