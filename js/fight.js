@@ -25,6 +25,7 @@
       special_petals: 'Special: Rose Petals (4 petals)',
       special_flames: 'Special: Pink Flame Missiles (3 flames that chase the opponent)',
       special_zzz: 'Special: Sleepy Zzz (3 slow Z letters at different heights)',
+      special_frogs: 'Special: Frog Toss (2 hopping frogs, the second one low)',
       pickGuest: 'Your character is not ready for the Arena yet. Fight as a guest:',
       createRoom: '➕ Create a 1:1 room', join: 'Join', cancel: 'Cancel', connecting: 'Connecting...',
       needLogin: 'Sign in to fight members online.',
@@ -51,6 +52,7 @@
       special_petals: '필살기: 장미 꽃잎 (꽃잎 4장)',
       special_flames: '필살기: 분홍 불꽃 미사일 (상대를 쫓아가는 불꽃 3발)',
       special_zzz: '필살기: 졸린 Zzz (높이가 다른 느린 Z 3개)',
+      special_frogs: '필살기: 개구리 던지기 (폴짝폴짝 뛰어가는 개구리 2마리, 두 번째는 낮게)',
       pickGuest: '내 캐릭터는 아직 투기장 준비 중이에요. 게스트 캐릭터로 싸워요:',
       createRoom: '➕ 1:1 방 만들기', join: '참가', cancel: '취소', connecting: '연결 중...',
       needLogin: '온라인 대전은 로그인해야 할 수 있어요.',
@@ -90,6 +92,7 @@
     hohoia:      { name: 'Hohoia',      special: 'petals',  sheet: 'images/fight/hohoia_fight.png?v=20261207a' },
     nezuko523:   { name: 'Nezuko_523',  special: 'flames',  sheet: 'images/fight/nezuko523_fight.png?v=20261207a', power: 1.06 },
     jummy1:      { name: 'jummy1',      special: 'zzz',     sheet: 'images/fight/jummy1_fight.png?v=20261207h' },
+    tamgu:       { name: 'Tamgu',       nameKo: '탐구',      special: 'frogs',   sheet: 'images/fight/tamgu_fight.png?v=20261208a' },
     // members whose character has no Arena sheet yet fight as one of the guests
     guest_boy:   { name: 'Guest Boy',  nameKo: '게스트 남', special: 'ball',   sheet: 'images/fight/guest_boy_fight.png?v=20261207a', guest: true, power: 1.08 },
     guest_girl:  { name: 'Guest Girl', nameKo: '게스트 여', special: 'hearts', sheet: 'images/fight/guest_girl_fight.png?v=20261207a', guest: true }
@@ -158,7 +161,9 @@
     flames:  { n: 3, gap: 6, speed: 3.6, top: 5.6, r: 7, dmg: 4, stun: 13, bstun: 8, push: 2.2, chip: 1, at: [26, -82],
                homing: true, turn: 0.06, free: 14, life: 160, angles: [-1.15, -0.75, -1.45] },
     // jummy1: three sleepy Z's drift out slowly at three heights (the top one passes over a crouch)
-    zzz:     { n: 3, gap: 8, speed: 3.2, r: 7, dmg: 4, stun: 13, bstun: 8, push: 1.8, chip: 1, at: [40, -64], spread: [8, -8, -22] }
+    zzz:     { n: 3, gap: 8, speed: 3.2, r: 7, dmg: 4, stun: 13, bstun: 8, push: 1.8, chip: 1, at: [40, -64], spread: [8, -8, -22] },
+    // tamgu: two frogs hop at the other fighter; the second one hops low (it hits a crouch too)
+    frogs:   { n: 2, gap: 12, speed: 4.4, r: 8, dmg: 5, stun: 13, bstun: 8, push: 2.4, chip: 1, at: [44, -64], spread: [0, 18] }
   };
 
   function newFighter(side, id) {
@@ -568,6 +573,24 @@
       ctx.strokeStyle = '#10131b'; z(6);
       ctx.strokeStyle = '#d9d2ff'; z(3);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(-5, -7, 3, 2);
+    } else if (s.kind === 'frogs') {
+      // a little green frog hopping along (the hop is only drawn; the hit point does not move)
+      const ph = Math.abs(Math.sin(s.x / 16)), up = ph > 0.25;
+      ctx.translate(0, -Math.round(ph * 9));
+      if (s.vx < 0) ctx.scale(-1, 1);
+      ctx.fillStyle = '#10131b';
+      ctx.beginPath(); ctx.ellipse(0, 0, 10, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-4, -6, 4, 0, Math.PI * 2); ctx.arc(5, -6, 4, 0, Math.PI * 2); ctx.fill();
+      if (up) { ctx.fillRect(-13, 3, 7, 4); ctx.fillRect(6, 3, 7, 4); } else { ctx.fillRect(-11, 4, 6, 4); ctx.fillRect(5, 4, 6, 4); }
+      ctx.fillStyle = '#86d95a';
+      ctx.beginPath(); ctx.ellipse(0, 0, 8.5, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-4, -6, 2.6, 0, Math.PI * 2); ctx.arc(5, -6, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#66bb43';
+      if (up) { ctx.fillRect(-12, 4, 5, 2); ctx.fillRect(7, 4, 5, 2); } else { ctx.fillRect(-10, 5, 4, 2); ctx.fillRect(6, 5, 4, 2); }
+      ctx.fillStyle = '#10131b';
+      ctx.fillRect(-5, -7, 2, 2); ctx.fillRect(4, -7, 2, 2);        // eyes
+      ctx.fillRect(-3, 1, 7, 1);                                     // mouth
+      ctx.fillStyle = '#b4ef8e'; ctx.fillRect(-6, -9, 2, 1);
     } else if (s.kind === 'petals') {
       ctx.rotate(s.spin);
       ctx.fillStyle = '#10131b'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
