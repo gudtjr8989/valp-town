@@ -23,6 +23,13 @@
   </section>
 
   <div id="app" hidden>
+    <!-- Resources: everyone's balances, give / take (js/wallet.js, supabase/economy.sql) -->
+    <section class="box">
+      <h2>🎒 자원 (Resources) <button class="btn small ghost" id="resReload" type="button">↻</button></h2>
+      <p class="hint">Gold is the money; Wood, Metal and Power are materials; Rubies are rare. Every change is logged.</p>
+      <div id="resAdmin"></div>
+    </section>
+
     <!-- Feedback from members and guests (js/feedback.js, supabase/feedback.sql) -->
     <section class="box">
       <h2>💬 받은 의견 (Feedback) <button class="btn small ghost" id="fbReload" type="button">↻</button></h2>
@@ -93,6 +100,7 @@
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261207d"></script>
 <script src="js/feedback.js?v=20261208a"></script>
+<script src="js/wallet.js?v=20261208a"></script>
 <script>
 const $ = id => document.getElementById(id);
 const { esc, sprite, rpc, sb } = VALP;
@@ -107,6 +115,8 @@ async function init() {
   if (!me || me.role !== 'leader') { $('gate').hidden = false; return; }
   $('app').hidden = false;
   VALPFeedback.mountInbox($('fbInbox'));
+  VALPWallet.mountAdmin($('resAdmin'));
+  $('resReload').onclick = () => VALPWallet.mountAdmin($('resAdmin'));
   $('fbReload').onclick = () => VALPFeedback.mountInbox($('fbInbox'));
   $('meName').textContent = me.game_name;
   await reload();

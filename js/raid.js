@@ -1,0 +1,835 @@
+// VALP Town - Frank Boss Raid (solo version; online rooms come next)
+// Choose a class (Fighter / Shooter / Rider), fight Frank and his zombie waves for up to 3 minutes.
+//   0:00-1:00 slow stomps + walkers · 1:00-2:00 goo, slams, runners, spitters · 2:00-3:00 RAGE (faster, charges)
+// Downed players lie with ✖ eyes; a teammate revives them by standing next to them for 3 s (2 revives each).
+// Test hooks: ?demo=1&cls=fighter&t=130 starts at once (t = start time); &bot=1 lets a simple bot play.
+(async () => {
+  const $ = id => document.getElementById(id);
+  const cv = $('game'), ctx = cv.getContext('2d');
+  const Q = new URLSearchParams(location.search);
+  const W = 480, H = 300;                                  // world size (pixels)
+  const LEFT = 14, RIGHT = 466, TOP = 70, BOT = 292;       // where feet can go
+  const F = 32, CYCLE = [1, 0, 2, 0], DIR = { down: 0, left: 1, right: 2, up: 3 };
+  const DUR = 180;                                         // 3 minutes
+  const MAX_ZOMBIES = 28;
+
+  // ---------- text ----------
+  const TEXT = {
+    en: {
+      back: '⬅ Back to town', lang: '한국어', title: '🧟‍♂️ Frank Boss Raid',
+      intro: 'Frank, the VALP mutant, is loose! Pick your class and deal as much damage as you can in 3 minutes. It gets harder every minute.',
+      solo: '▶ Start (solo)', onlineSoon: 'Raiding with friends (2-4 players) is coming next. Solo is hard on purpose!',
+      controls: 'Controls', keys: 'Move: WASD / arrows · Skill: Space · You attack automatically. On a phone: drag on the left to move, tap the skill button.',
+      again: 'Play again', change: 'Change class', classes: {
+        fighter: { name: 'Fighter', role: 'Melee · front line', desc: 'Big sword swings up close. Skill: Guard - a shield for 2 s that blocks everything and pulls zombies to you.', skill: 'GUARD' },
+        shooter: { name: 'Shooter', role: 'Ranged', desc: 'Fires your character\'s own shots from far away. Skill: Roll - dodge, then a quick burst of 5 shots.', skill: 'ROLL' },
+        rider: { name: 'Rider', role: 'Motorbike', desc: 'Very fast; runs over zombies. Skill: Charge - a long dash through everything.', skill: 'CHARGE' } },
+      hp: 'HP', speed: 'Speed', low: 'Low', mid: 'Medium', high: 'High', vhigh: 'Very fast', normal: 'Normal',
+      frank: 'FRANK', rage: 'RAGE!', m1: 'Minute 1', m2: 'Minute 2: Frank gets angry!', m3: 'RAGE MODE!',
+      win: '🎉 Frank defeated!', time: '⏱ Time\'s up!', down: '💀 You went down!', total: n => `${n} damage`,
+      rFrank: 'Damage to Frank', rZomb: 'Damage to zombies', rKills: 'Zombies defeated', rTime: 'Time survived', rClass: 'Class', rBonus: 'Mixed squad bonus',
+      soon: 'Leaderboards and rewards are coming soon.', revives: n => `Revives left: ${n}`, ready: 'READY'
+    },
+    ko: {
+      back: '⬅ 마을로', lang: 'English', title: '🧟‍♂️ 프랭크 보스 레이드',
+      intro: 'VALP 돌연변이 프랭크가 풀려났어요! 직업을 고르고 3분 동안 최대한 많은 피해를 주세요. 1분마다 더 어려워져요.',
+      solo: '▶ 시작 (혼자)', onlineSoon: '친구와 함께하는 레이드(2-4명)는 곧 나와요. 혼자서는 일부러 어렵게 만들었어요!',
+      controls: '조작법', keys: '이동: WASD / 방향키 · 스킬: 스페이스 · 공격은 자동이에요. 휴대폰: 왼쪽을 드래그해서 이동, 스킬 버튼을 눌러요.',
+      again: '다시 하기', change: '직업 바꾸기', classes: {
+        fighter: { name: '파이터', role: '근접 · 최전방', desc: '가까이서 큰 칼 공격. 스킬: 가드 - 2초 동안 모든 공격을 막는 방패, 좀비를 끌어당겨요.', skill: '가드' },
+        shooter: { name: '슈터', role: '원거리', desc: '멀리서 내 캐릭터만의 공격을 쏴요. 스킬: 구르기 - 피한 뒤 빠르게 5발 연사.', skill: '구르기' },
+        rider: { name: '라이더', role: '오토바이', desc: '아주 빨라요. 좀비를 치고 지나가요. 스킬: 돌진 - 모든 것을 뚫고 길게 돌진.', skill: '돌진' } },
+      hp: '체력', speed: '속도', low: '낮음', mid: '보통', high: '높음', vhigh: '아주 빠름', normal: '보통',
+      frank: '프랭크', rage: '분노!', m1: '1분', m2: '2분: 프랭크가 화났어요!', m3: '분노 모드!',
+      win: '🎉 프랭크 처치!', time: '⏱ 시간 종료!', down: '💀 쓰러졌어요!', total: n => `피해량 ${n}`,
+      rFrank: '프랭크에게 준 피해', rZomb: '좀비에게 준 피해', rKills: '처치한 좀비', rTime: '버틴 시간', rClass: '직업', rBonus: '혼합 분대 보너스',
+      soon: '리더보드와 보상은 곧 나와요.', revives: n => `남은 부활: ${n}`, ready: '준비'
+    }
+  };
+  let lang = (() => { try { const l = localStorage.getItem('valp_lang'); if (TEXT[l]) return l; } catch (e) { /* ignore */ } return /^ko/i.test(navigator.language || '') ? 'ko' : 'en'; })();
+  const L = () => TEXT[lang];
+
+  // ---------- classes and signature shots ----------
+  const CLASSES = {
+    fighter: { hp: 150, speed: 72, icon: '🗡️', cd: 9, stats: ['high', 'normal'] },
+    shooter: { hp: 80, speed: 76, icon: '🏹', cd: 6, stats: ['low', 'normal'] },
+    rider:   { hp: 110, speed: 125, icon: '🏍️', cd: 5, stats: ['mid', 'vhigh'] }
+  };
+  // each character's own shot (the Arena specials); others throw a ball
+  const SHOT_OF = {
+    fruckee:     { kind: 'bubble',  n: 1, dmg: 13, speed: 180, r: 8, pierce: 3 },
+    blue_rabbit: { kind: 'carrots', n: 3, dmg: 4.5, speed: 260, r: 5, spread: 0.1 },
+    hohoia:      { kind: 'petals',  n: 4, dmg: 3.4, speed: 230, r: 5, spread: 0.18 },
+    nezuko523:   { kind: 'flames',  n: 3, dmg: 4.5, speed: 190, r: 6, spread: 0.35, homing: 3 },
+    jummy1:      { kind: 'zzz',     n: 3, dmg: 4.5, speed: 170, r: 6, spread: 0.22 },
+    tamgu:       { kind: 'frogs',   n: 2, dmg: 6.5, speed: 190, r: 7, spread: 0.14 },
+    barbie_loli: { kind: 'cleaver', n: 1, dmg: 13, speed: 200, r: 7 },
+    guest_girl:  { kind: 'hearts',  n: 2, dmg: 6.5, speed: 210, r: 6, spread: 0.14 },
+    default:     { kind: 'ball',    n: 1, dmg: 12, speed: 220, r: 7 }
+  };
+  const ZT = {
+    walker:  { hp: 30, speed: 22, dmg: 8, r: 8 },
+    runner:  { hp: 20, speed: 62, dmg: 6, r: 8 },
+    spitter: { hp: 24, speed: 19, dmg: 0, r: 8 }
+  };
+
+  // ---------- loading ----------
+  const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  const V = '?v=20261208a';
+  const IMG = {};
+  await Promise.all(Object.entries({
+    frank: 'frank', frankWind: 'frank_windup', frankRage: 'frank_rage', frankRageWind: 'frank_rage_windup',
+    walker: 'raid_walker', runner: 'raid_runner', spitter: 'raid_spitter', bike: 'raid_bike'
+  }).map(async ([k, f]) => { IMG[k] = await loadImg(`images/raid/${f}.png${V}`); }));
+
+  let me = null;
+  if (!Q.get('demo')) { try { me = await VALP.getPlayer(); } catch (e) { me = null; } }
+  const myName = (me && me.game_name) || 'Player';
+  const myChar = (me && me.character_id) || Q.get('char') || 'guest_boy';
+
+  // a character's look: walk sheet (4 directions x 3 frames), a still front frame, and the downed version
+  async function loadLook(charId, spriteUrl) {
+    let sheet = await loadImg(`images/character/${charId}_walk.png`);
+    let single = sheet ? null : await loadImg(spriteUrl || `images/character/${charId}_pixel.png`);
+    if (!sheet && !single) { sheet = await loadImg('images/character/guest_boy_walk.png'); charId = 'guest_boy'; }
+    const still = document.createElement('canvas'); still.width = F; still.height = F;
+    const s = still.getContext('2d'); s.imageSmoothingEnabled = false;
+    if (sheet) s.drawImage(sheet, 0, 0, F, F, 0, 0, F, F); else s.drawImage(single, 0, 0, single.width, single.height, 0, 0, F, F);
+    return { sheet, still, downed: RaidArt.downed(still, charId) };
+  }
+  const myLook = await loadLook(myChar, me && me.sprite_url);
+
+  // ---------- arena background (drawn once) ----------
+  const bg = (() => {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    g.fillStyle = '#5f5b4b'; g.fillRect(0, 0, W, H);
+    for (let y = 60; y < H; y += 24) for (let x = (y / 24) % 2 ? 0 : 16; x < W; x += 32) {   // cracked concrete slabs
+      g.fillStyle = rnd() < 0.5 ? '#625e4e' : '#5a5647'; g.fillRect(x, y, 31, 23);
+    }
+    g.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i < 500; i++) g.fillRect(Math.floor(rnd() * W), 60 + Math.floor(rnd() * (H - 60)), 1, 1);
+    g.strokeStyle = '#3f3c31'; g.lineWidth = 1;
+    for (let i = 0; i < 14; i++) {                                                         // cracks
+      let x = rnd() * W, y = 70 + rnd() * (H - 80); g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 4; k++) { x += (rnd() - 0.5) * 30; y += (rnd() - 0.5) * 16; g.lineTo(x, y); }
+      g.stroke();
+    }
+    for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(40, 70, 30, .35)'; g.beginPath(); g.ellipse(rnd() * W, 90 + rnd() * 190, 10 + rnd() * 14, 5 + rnd() * 5, 0, 0, Math.PI * 2); g.fill(); }   // old goo stains
+    // the ruined lab wall at the top
+    g.fillStyle = '#3a3d47'; g.fillRect(0, 0, W, 58);
+    g.fillStyle = '#2c2f37'; for (let x = 0; x < W; x += 24) g.fillRect(x, 0, 2, 58);
+    g.fillStyle = '#4a4e5a'; g.fillRect(0, 0, W, 4);
+    for (let x = 30; x < W; x += 90) {                                                    // broken windows glowing green
+      g.fillStyle = '#10131b'; g.fillRect(x, 14, 34, 22);
+      g.fillStyle = 'rgba(125,255,74,.25)'; g.fillRect(x + 2, 16, 30, 18);
+      g.fillStyle = '#10131b'; g.fillRect(x + 16, 14, 2, 22); g.fillRect(x, 24, 34, 2);
+    }
+    for (let x = 0; x < W; x += 16) { g.fillStyle = (x / 16) % 2 ? '#ffd166' : '#10131b'; g.fillRect(x, 52, 16, 6); }   // hazard stripe
+    g.fillStyle = '#10131b'; g.fillRect(0, 58, W, 3);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 61, W, 8);                              // the wall's shadow
+    return c;
+  })();
+
+  // ---------- game state ----------
+  let G = null, state = 'menu', chosen = (() => { try { return localStorage.getItem('valp_raid_class') || 'fighter'; } catch (e) { return 'fighter'; } })();
+  if (!CLASSES[chosen]) chosen = 'fighter';
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
+  const phaseOf = t => t < 60 ? 1 : t < 120 ? 2 : 3;
+
+  function newPlayer(name, charId, cls, look) {
+    const c = CLASSES[cls];
+    return { name, charId, cls, look, shot: SHOT_OF[charId] || SHOT_OF.default,
+      x: 240, y: 250, dir: DIR.up, face: 1, hp: c.hp, maxHp: c.hp, moving: false, anim: 0,
+      input: { mx: 0, my: 0, skill: false }, atkT: 0.6, skillCd: 0, guard: 0, roll: 0, rvx: 0, rvy: 0, burst: 0, burstT: 0,
+      charge: 0, cvx: 0, cvy: 0, chargeHit: new Set(), inv: 0, down: false, out: false, downs: 0, revive: 0,
+      dmgFrank: 0, dmgZombie: 0, kills: 0, swing: null, contact: new Map(), kvx: 0, kvy: 0, lastMx: 0, lastMy: -1 };
+  }
+  function newGame(players, startT = 0) {
+    const n = players.length;
+    const hp = Math.round(5000 * (1 + 0.75 * (n - 1)));
+    const classes = new Set(players.map(p => p.cls));
+    return {
+      t: startT, over: false, endT: 0, reason: '', players,
+      frank: { x: 240, y: 150, hp, maxHp: hp, atk: null, next: 2.5, anim: 0, flash: 0, charge: null, step: 0 },
+      taken: {}, zombies: [], shots: [], spits: [], blobs: [], puddles: [], fx: [], kills: 0, shake: 0,
+      spawn: { walker: 1.5, runner: 3, spitter: 4 }, banner: { text: '', t: 0 }, lastPhase: 0,
+      bonus: classes.size === 3 ? 1.1 : 1
+    };
+  }
+
+  // ---------- damage ----------
+  function hurt(p, dmg, fromX, fromY, push = 0, src = '?') {
+    if (p.down || p.out || p.inv > 0 || p.guard > 0 || p.charge > 0 || p.roll > 0) return false;
+    p.hp -= dmg; p.inv = 0.45; G.taken[src] = (G.taken[src] || 0) + dmg;
+    if (push) { const a = Math.atan2(p.y - fromY, p.x - fromX); p.kvx += Math.cos(a) * push; p.kvy += Math.sin(a) * push; }
+    G.fx.push({ type: 'num', x: p.x, y: p.y - 30, text: '-' + Math.round(dmg), color: '#ff6b5e', age: 0, dur: 0.8 });
+    if (p.hp <= 0) knockDown(p);
+    return true;
+  }
+  function drain(p, amount) {                     // poison puddles: a little every frame
+    if (p.down || p.out || p.guard > 0 || p.charge > 0) return;
+    p.hp -= amount; G.taken.puddle = (G.taken.puddle || 0) + amount;
+    if (p.hp <= 0) knockDown(p);
+  }
+  function knockDown(p) {
+    p.hp = 0; p.down = true; p.downs++; p.revive = 0; p.guard = 0; p.charge = 0; p.roll = 0; p.burst = 0;
+    if (p.downs >= 3) p.out = true;                // 2 revives, then out for good
+  }
+  function hitFrank(p, d) {
+    const f = G.frank; if (f.hp <= 0) return;
+    d *= G.bonus; f.hp = Math.max(0, f.hp - d); p.dmgFrank += d; f.flash = 0.08;
+    G.fx.push({ type: 'hit', x: f.x + rnd(-14, 14), y: f.y - 46 + rnd(-14, 10), dmg: Math.round(d), crit: d >= 20, age: 0, dur: 0.7 });
+  }
+  function hitZombie(p, z, d, kx = 0, ky = 0) {
+    if (z.hp <= 0) return;
+    d *= G.bonus; z.hp -= d; p.dmgZombie += d; z.flash = 0.08; z.kvx += kx; z.kvy += ky;
+    if (z.hp <= 0) { p.kills++; G.kills++; G.fx.push({ type: 'poof', x: z.x, y: z.y - 10, age: 0, dur: 0.45 }); }
+  }
+  // the nearest thing to attack: { kind:'frank'|'zombie', z, x, y, d }
+  function nearestTarget(p, range) {
+    let best = null;
+    const f = G.frank;
+    if (f.hp > 0) { const d = dist(p.x, p.y, f.x, f.y) - 22; if (d < range) best = { kind: 'frank', x: f.x, y: f.y - 36, d }; }
+    for (const z of G.zombies) {
+      if (z.hp <= 0) continue;
+      const d = dist(p.x, p.y, z.x, z.y);
+      if (d < range && (!best || d < best.d)) best = { kind: 'zombie', z, x: z.x, y: z.y - 12, d };
+    }
+    return best;
+  }
+
+  // ---------- players ----------
+  function updatePlayer(p, dt) {
+    if (p.out) return;
+    if (p.down) {                                  // wait for a teammate to stand next to you
+      const helper = G.players.some(o => o !== p && !o.down && !o.out && dist(o.x, o.y, p.x, p.y) < 26);
+      p.revive = helper ? p.revive + dt / 3 : Math.max(0, p.revive - dt * 0.5);
+      if (p.revive >= 1) { p.down = false; p.hp = p.maxHp * 0.5; p.inv = 1.5; p.revive = 0; }
+      return;
+    }
+    const c = CLASSES[p.cls], inp = p.input;
+    p.inv = Math.max(0, p.inv - dt); p.guard = Math.max(0, p.guard - dt); p.skillCd = Math.max(0, p.skillCd - dt);
+    let mx = inp.mx, my = inp.my; const ml = Math.hypot(mx, my);
+    if (ml > 1) { mx /= ml; my /= ml; }
+    if (ml > 0.2) { p.lastMx = mx; p.lastMy = my; }
+
+    // skill
+    if (inp.skill && p.skillCd <= 0) {
+      inp.skill = false; p.skillCd = c.cd;
+      const ax = ml > 0.2 ? mx : p.lastMx, ay = ml > 0.2 ? my : p.lastMy, al = Math.hypot(ax, ay) || 1;
+      if (p.cls === 'fighter') p.guard = 2;
+      else if (p.cls === 'shooter') { p.roll = 0.25; p.rvx = ax / al * 260; p.rvy = ay / al * 260; p.burst = 5; p.burstT = 0.25; }
+      else { p.charge = 0.55; p.cvx = ax / al * 330; p.cvy = ay / al * 330; p.chargeHit.clear(); }
+    }
+    inp.skill = false;
+
+    // movement
+    let vx = mx * c.speed, vy = my * c.speed;
+    if (p.guard > 0) { vx *= 0.35; vy *= 0.35; }
+    if (p.roll > 0) { p.roll -= dt; vx = p.rvx; vy = p.rvy; }
+    if (p.charge > 0) {
+      p.charge -= dt; vx = p.cvx; vy = p.cvy;
+      for (const z of G.zombies) if (z.hp > 0 && !p.chargeHit.has(z) && dist(p.x, p.y, z.x, z.y) < 18) {
+        p.chargeHit.add(z); const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, 28, Math.cos(a) * 160, Math.sin(a) * 160);
+      }
+      if (!p.chargeHit.has('frank') && dist(p.x, p.y, G.frank.x, G.frank.y) < 36) { p.chargeHit.add('frank'); hitFrank(p, 36); }
+      G.fx.push({ type: 'trail', x: p.x, y: p.y, ang: Math.atan2(p.cvy, p.cvx), age: 0, dur: 0.18 });
+    }
+    vx += p.kvx; vy += p.kvy; p.kvx *= Math.pow(0.02, dt); p.kvy *= Math.pow(0.02, dt);
+    p.x = Math.max(LEFT, Math.min(RIGHT, p.x + vx * dt)); p.y = Math.max(TOP, Math.min(BOT, p.y + vy * dt));
+    if (p.charge <= 0) pushOutOfFrank(p);
+    p.speedNow = Math.hypot(vx, vy);
+    p.moving = p.speedNow > 8;
+    if (p.moving) {
+      p.anim += dt * 9;
+      if (Math.abs(vx) > 4) p.face = vx < 0 ? -1 : 1;
+      p.dir = Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? DIR.left : DIR.right) : (vy < 0 ? DIR.up : DIR.down);
+    }
+
+    // attacks (automatic)
+    p.atkT -= dt;
+    if (p.cls === 'fighter') {
+      if (p.swing) { p.swing.age += dt; if (p.swing.age > 0.3) p.swing = null; }
+      if (p.atkT <= 0) {
+        const tg = nearestTarget(p, 36);
+        if (tg) {
+          const ang = Math.atan2(tg.y + 12 - p.y, tg.x - p.x);
+          p.swing = { ang, age: 0 }; p.atkT = 0.5;
+          for (const z of G.zombies) {
+            if (z.hp <= 0) continue;
+            const d = dist(p.x, p.y, z.x, z.y), a = Math.atan2(z.y - p.y, z.x - p.x);
+            if (d < 38 && Math.abs(angDiff(a, ang)) < 1.15) hitZombie(p, z, 18, Math.cos(a) * 90, Math.sin(a) * 90);
+          }
+          if (tg.kind === 'frank' || dist(p.x, p.y, G.frank.x, G.frank.y) < 56) hitFrank(p, 18);
+        }
+      }
+    } else if (p.cls === 'shooter') {
+      if (p.burst > 0 && p.roll <= 0) {
+        p.burstT -= dt;
+        if (p.burstT <= 0) { p.burst--; p.burstT = 0.08; const tg = nearestTarget(p, 300); if (tg) fire(p, tg, 1); }
+      } else if (p.atkT <= 0) {
+        const tg = nearestTarget(p, 270);
+        if (tg) { fire(p, tg, p.shot.n); p.atkT = 0.45; }
+      }
+    } else {                                       // rider: running over zombies (more damage when fast)
+      const sp = Math.hypot(vx, vy), now = G.t;
+      if (sp > 40) for (const z of G.zombies) {
+        if (z.hp <= 0 || dist(p.x, p.y, z.x, z.y) > 17) continue;
+        if ((p.contact.get(z) || 0) > now) continue;
+        p.contact.set(z, now + 0.35);
+        const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, 5 + sp / 25, Math.cos(a) * 70, Math.sin(a) * 70);
+      }
+      if (sp > 40 && dist(p.x, p.y, G.frank.x, G.frank.y) < 44 && (p.contact.get('frank') || 0) <= now) { p.contact.set('frank', now + 0.4); hitFrank(p, 9); }
+    }
+  }
+  const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+  function pushOutOfFrank(o) {
+    const f = G.frank, dx = o.x - f.x, dy = (o.y - f.y) * 1.6, d = Math.hypot(dx, dy), min = 30;
+    if (d < min) { const k = d ? min / d : 1; o.x = f.x + (d ? dx * k : min); o.y = f.y + (d ? dy * k : 0) / 1.6; }
+  }
+  function fire(p, tg, n) {
+    const s = p.shot, base = Math.atan2(tg.y - (p.y - 14), tg.x - p.x);
+    for (let i = 0; i < n; i++) {
+      const off = n > 1 ? (i - (n - 1) / 2) * (s.spread || 0.12) : 0, a = base + off;
+      G.shots.push({ owner: p, kind: s.kind, x: p.x, y: p.y - 14, vx: Math.cos(a) * s.speed, vy: Math.sin(a) * s.speed, r: s.r, dmg: s.dmg * 1.3,
+        life: 1.6, pierce: s.pierce || 1, homing: s.homing || 0, target: tg, hit: new Set(), spin: 0, t: 0 });
+    }
+  }
+  function updateShots(dt) {
+    const f = G.frank;
+    for (const s of G.shots) {
+      s.t += dt; s.life -= dt; s.spin += dt * 14;
+      if (s.homing && s.target) {
+        const tx = s.target.kind === 'frank' ? f.x : s.target.z.x, ty = s.target.kind === 'frank' ? f.y - 36 : s.target.z.y - 12;
+        const want = Math.atan2(ty - s.y, tx - s.x), cur = Math.atan2(s.vy, s.vx), sp = Math.hypot(s.vx, s.vy);
+        const na = cur + Math.max(-s.homing * dt, Math.min(s.homing * dt, angDiff(want, cur)));
+        s.vx = Math.cos(na) * sp; s.vy = Math.sin(na) * sp;
+      }
+      s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.x < -20 || s.x > W + 20 || s.y < -20 || s.y > H + 20) s.life = 0;
+      for (const z of G.zombies) {
+        if (s.life <= 0) break;
+        if (z.hp <= 0 || s.hit.has(z)) continue;
+        if (dist(s.x, s.y, z.x, z.y - 12) < s.r + 8) { s.hit.add(z); hitZombie(s.owner, z, s.dmg, s.vx * 0.15, s.vy * 0.15); if (--s.pierce <= 0) s.life = 0; }
+      }
+      if (s.life > 0 && f.hp > 0 && !s.hit.has('frank') && dist(s.x, s.y, f.x, f.y - 38) < s.r + 28) { s.hit.add('frank'); hitFrank(s.owner, s.dmg); if (--s.pierce <= 0) s.life = 0; }
+    }
+    G.shots = G.shots.filter(s => s.life > 0);
+  }
+
+  // ---------- Frank ----------
+  const standing = () => G.players.filter(p => !p.down && !p.out);
+  function frankTarget() {
+    let best = null, bd = Infinity;
+    for (const p of standing()) { const d = dist(p.x, p.y, G.frank.x, G.frank.y); if (d < bd) { bd = d; best = p; } }
+    return best;
+  }
+  function startAttack(phase) {
+    const f = G.frank, tg = frankTarget(), rage = phase === 3;
+    const pools = { 1: ['stomp', 'stomp', 'summon'], 2: ['stomp', 'goo', 'slam', 'goo', 'summon'], 3: ['stomp', 'goo', 'slam', 'charge', 'goo', 'charge'] };
+    let type = pools[phase][Math.floor(Math.random() * pools[phase].length)];
+    if (!tg) type = 'summon';
+    const a = { type, t: 0, fired: false, rage };
+    if (type === 'stomp') Object.assign(a, { warn: rage ? 0.75 : 1.1, after: 0.5, x: f.x, y: f.y, r: 78 });
+    else if (type === 'summon') Object.assign(a, { warn: 0.6, after: 0.4 });
+    else if (type === 'goo') {
+      const spots = [];
+      for (const p of standing()) { spots.push({ x: p.x + rnd(-10, 10), y: p.y + rnd(-6, 6) }); if (phase >= 2) spots.push({ x: p.x + rnd(-45, 45), y: p.y + rnd(-25, 25) }); }
+      for (let i = 0; i < (rage ? 3 : 1); i++) spots.push({ x: rnd(60, 420), y: rnd(100, 280) });
+      spots.forEach(s => { s.x = Math.max(LEFT, Math.min(RIGHT, s.x)); s.y = Math.max(TOP + 10, Math.min(BOT, s.y)); s.r = 22; });
+      Object.assign(a, { warn: rage ? 1.1 : 1.4, after: 0.3, spots });
+    } else {                                     // slam / charge: a line toward the target
+      const ang = Math.atan2(tg.y - f.y, tg.x - f.x);
+      const len = type === 'slam' ? 170 : 230;
+      Object.assign(a, { warn: type === 'slam' ? (rage ? 0.7 : 1.0) : (rage ? 0.7 : 0.9), after: type === 'slam' ? 0.5 : 0.3, ang, len, width: type === 'slam' ? 36 : 40 });
+    }
+    f.atk = a;
+  }
+  function fireAttack(a) {
+    const f = G.frank;
+    if (a.type === 'stomp') {
+      for (const p of standing()) { const dx = p.x - a.x, dy = (p.y - a.y) / 0.6; if (Math.hypot(dx, dy) < a.r) hurt(p, 22, a.x, a.y, 260, 'stomp'); }
+      G.fx.push({ type: 'shock', x: a.x, y: a.y, r: a.r, age: 0, dur: 0.5 }); G.shake = 0.3;
+    } else if (a.type === 'summon') {
+      for (let i = 0; i < (a.rage ? 5 : 3); i++) spawnZombie('walker');
+    } else if (a.type === 'goo') {
+      for (const s of a.spots) {
+        for (const p of standing()) { const dx = p.x - s.x, dy = (p.y - s.y) / 0.6; if (Math.hypot(dx, dy) < s.r) hurt(p, 14, s.x, s.y, 80, 'goo'); }
+        G.puddles.push({ x: s.x, y: s.y, r: 22, life: 6, max: 6, dps: 7 });
+      }
+    } else if (a.type === 'slam') {
+      for (const p of standing()) if (inLine(p, f.x, f.y, a.ang, a.len, a.width)) hurt(p, 28, f.x, f.y, 220, 'slam');
+      for (let i = 1; i <= 5; i++) G.fx.push({ type: 'dust', x: f.x + Math.cos(a.ang) * a.len * i / 5, y: f.y + Math.sin(a.ang) * a.len * i / 5, age: 0, dur: 0.5 });
+      G.shake = 0.35;
+    } else if (a.type === 'charge') {
+      f.charge = { vx: Math.cos(a.ang) * 330, vy: Math.sin(a.ang) * 330, t: a.len / 330, hit: new Set() };
+      a.after = a.len / 330 + 0.3;
+    }
+  }
+  function inLine(p, x, y, ang, len, width) {
+    const dx = p.x - x, dy = p.y - y, along = dx * Math.cos(ang) + dy * Math.sin(ang), across = -dx * Math.sin(ang) + dy * Math.cos(ang);
+    return along > 0 && along < len && Math.abs(across) < width / 2;
+  }
+  function updateFrank(dt) {
+    const f = G.frank, phase = phaseOf(G.t);
+    f.anim += dt; f.flash = Math.max(0, f.flash - dt);
+    if (f.hp <= 0) return;
+    if (f.charge) {
+      const c = f.charge; c.t -= dt;
+      f.x = Math.max(LEFT + 20, Math.min(RIGHT - 20, f.x + c.vx * dt)); f.y = Math.max(TOP + 20, Math.min(BOT - 10, f.y + c.vy * dt));
+      for (const p of standing()) if (!c.hit.has(p) && dist(p.x, p.y, f.x, f.y) < 34) { c.hit.add(p); hurt(p, 24, f.x, f.y, 300, 'charge'); }
+      for (const z of G.zombies) if (dist(z.x, z.y, f.x, f.y) < 30) { const a = Math.atan2(z.y - f.y, z.x - f.x); z.kvx += Math.cos(a) * 30; z.kvy += Math.sin(a) * 30; }
+      if (c.t <= 0) f.charge = null;
+    }
+    if (f.atk) {
+      const a = f.atk; a.t += dt;
+      if (!a.fired && a.t >= a.warn) { a.fired = true; fireAttack(a); }
+      if (a.fired && a.t >= a.warn + a.after && !f.charge) { f.atk = null; f.next = phase === 1 ? 3.0 : phase === 2 ? 2.3 : 1.6; }
+      return;
+    }
+    const tg = frankTarget();
+    if (tg) {                                      // lumber toward the nearest player
+      const d = dist(tg.x, tg.y, f.x, f.y);
+      if (d > 52) { const sp = phase === 3 ? 24 : 16; f.x += (tg.x - f.x) / d * sp * dt; f.y += (tg.y - f.y) / d * sp * dt; f.step += dt; }
+    }
+    f.y = Math.max(TOP + 20, f.y);
+    f.next -= dt;
+    if (f.next <= 0) startAttack(phase);
+  }
+
+  // ---------- zombies ----------
+  function spawnZombie(kind) {
+    if (G.zombies.length >= MAX_ZOMBIES) return;
+    const side = Math.floor(Math.random() * 3);
+    const x = side === 0 ? LEFT - 4 : side === 1 ? RIGHT + 4 : rnd(LEFT, RIGHT);
+    const y = side === 2 ? BOT + 6 : rnd(TOP + 10, BOT);
+    const t = ZT[kind], hpMul = 1 + (phaseOf(G.t) - 1) * 0.25;
+    G.zombies.push({ kind, x, y, hp: t.hp * hpMul, maxHp: t.hp * hpMul, anim: Math.random() * 4, flash: 0, kvx: 0, kvy: 0, hitT: 0, spitT: rnd(1.5, 3), spitAnim: 0, face: 1 });
+  }
+  function spawnWaves(dt) {
+    const ph = phaseOf(G.t), n = G.players.length, mul = 0.6 + 0.4 * n;
+    const every = { 1: { walker: 3.2 }, 2: { walker: 2.2, runner: 4.5, spitter: 8 }, 3: { walker: 1.4, runner: 2.6, spitter: 5.5 } }[ph];
+    for (const k of ['walker', 'runner', 'spitter']) {
+      if (!every[k]) continue;
+      G.spawn[k] -= dt * mul;
+      if (G.spawn[k] <= 0) { G.spawn[k] = every[k] * rnd(0.8, 1.2); spawnZombie(k); }
+    }
+  }
+  function updateZombies(dt) {
+    const st = standing();
+    for (const z of G.zombies) {
+      if (z.hp <= 0) continue;
+      const t = ZT[z.kind];
+      z.flash = Math.max(0, z.flash - dt); z.hitT -= dt; z.spitAnim = Math.max(0, z.spitAnim - dt);
+      // target: a guarding Fighter nearby pulls zombies in; otherwise the nearest standing player
+      let tg = null, bd = Infinity;
+      for (const p of st) { const d = dist(p.x, p.y, z.x, z.y) - (p.guard > 0 && dist(p.x, p.y, z.x, z.y) < 140 ? 1000 : 0); if (d < bd) { bd = d; tg = p; } }
+      let vx = 0, vy = 0;
+      if (tg) {
+        const d = dist(tg.x, tg.y, z.x, z.y), ux = (tg.x - z.x) / (d || 1), uy = (tg.y - z.y) / (d || 1);
+        if (z.kind === 'spitter') {
+          if (d > 150) { vx = ux * t.speed; vy = uy * t.speed; } else if (d < 100) { vx = -ux * t.speed; vy = -uy * t.speed; }
+          z.spitT -= dt;
+          if (z.spitT <= 0 && d < 200) {
+            z.spitT = rnd(2.8, 3.6); z.spitAnim = 0.4;
+            const a = Math.atan2(tg.y - 10 - (z.y - 16), tg.x - z.x);
+            G.spits.push({ x: z.x + Math.cos(a) * 8, y: z.y - 16, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120, life: 2.2, ang: a });
+          }
+        } else {
+          const pull = tg.guard > 0 ? 1.4 : 1;
+          vx = ux * t.speed * pull; vy = uy * t.speed * pull;
+          const fastBike = tg.cls === 'rider' && (tg.speedNow || 0) > 60;          // a speeding bike can't be bitten
+          if (d < 14 && z.hitT <= 0 && !fastBike) { z.hitT = 0.9; hurt(tg, t.dmg, z.x, z.y, 60, z.kind); }
+        }
+      }
+      if (Math.abs(vx) > 1) z.face = vx < 0 ? -1 : 1;
+      z.x += (vx + z.kvx) * dt; z.y += (vy + z.kvy) * dt;
+      z.kvx *= Math.pow(0.01, dt); z.kvy *= Math.pow(0.01, dt);
+      z.x = Math.max(LEFT - 6, Math.min(RIGHT + 6, z.x)); z.y = Math.max(TOP, Math.min(BOT + 8, z.y));
+      z.anim += dt * (z.kind === 'runner' ? 10 : 5);
+      pushOutOfFrank(z);
+    }
+    // keep them from stacking on one spot
+    for (let i = 0; i < G.zombies.length; i++) for (let j = i + 1; j < G.zombies.length; j++) {
+      const a = G.zombies[i], b = G.zombies[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d > 0 && d < 12) { const k = (12 - d) / 2 / d; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; }
+    }
+    G.zombies = G.zombies.filter(z => z.hp > 0);
+  }
+  function updateSpits(dt) {
+    for (const s of G.spits) {
+      s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      for (const p of standing()) if (dist(p.x, p.y - 12, s.x, s.y) < 11) { hurt(p, 8, s.x, s.y, 50, 'spit'); s.life = 0; G.puddles.push({ x: p.x, y: p.y, r: 12, life: 3, max: 3, dps: 5 }); break; }
+      if (s.life <= 0 && s.life > -1) { /* hit or fell */ }
+    }
+    for (const s of G.spits) if (s.life <= 0 && !s.landed) { s.landed = true; if (s.y > TOP) G.puddles.push({ x: s.x, y: s.y + 10, r: 12, life: 3, max: 3, dps: 5 }); }
+    G.spits = G.spits.filter(s => s.life > 0);
+  }
+  function updatePuddles(dt) {
+    for (const u of G.puddles) {
+      u.life -= dt;
+      for (const p of standing()) { const dx = p.x - u.x, dy = (p.y - u.y) / 0.55; if (Math.hypot(dx, dy) < u.r) drain(p, u.dps * dt); }
+    }
+    G.puddles = G.puddles.filter(u => u.life > 0);
+  }
+
+  // ---------- the round ----------
+  function update(dt) {
+    if (G.over) { G.endT += dt; G.fx.forEach(e => { e.age += dt; }); G.fx = G.fx.filter(e => e.age < e.dur); return; }
+    G.t += dt;
+    const ph = phaseOf(G.t);
+    if (ph !== G.lastPhase) { G.lastPhase = ph; G.banner = { text: [L().m1, L().m2, L().m3][ph - 1], t: 2.2, rage: ph === 3 }; }
+    G.banner.t -= dt; G.shake = Math.max(0, G.shake - dt);
+    for (const p of G.players) updatePlayer(p, dt);
+    updateFrank(dt); spawnWaves(dt); updateZombies(dt); updateShots(dt); updateSpits(dt); updatePuddles(dt);
+    G.fx.forEach(e => { e.age += dt; }); G.fx = G.fx.filter(e => e.age < e.dur);
+    if (G.frank.hp <= 0) end('win');
+    else if (G.t >= DUR) end('time');
+    else if (!G.players.some(p => !p.down && !p.out)) {
+      // everyone is down: over at once when nobody could ever revive (solo, or all are out)
+      end('down');
+    }
+  }
+  function end(reason) {
+    if (G.over) return;
+    G.over = true; G.reason = reason; G.endT = 0;
+    if (reason === 'win') G.fx.push({ type: 'shock', x: G.frank.x, y: G.frank.y, r: 120, age: 0, dur: 0.9 });
+    setTimeout(showResult, 1400);
+  }
+
+  // ---------- input ----------
+  const keys = {};
+  addEventListener('keydown', e => {
+    const k = e.key.toLowerCase(); keys[k] = true;
+    if (k.startsWith('arrow') || k === ' ') e.preventDefault();
+    if ((k === ' ' || k === 'k' || k === 'j') && G && state === 'play') { G.players[0].input.skill = true; }
+  });
+  addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+  const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  const joy = { on: false, id: null, bx: 0, by: 0, x: 0, y: 0 };
+  cv.addEventListener('pointerdown', e => {
+    if (state !== 'play' || e.clientX > innerWidth * 0.65) return;
+    joy.on = true; joy.id = e.pointerId; joy.bx = joy.x = e.clientX; joy.by = joy.y = e.clientY;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  cv.addEventListener('pointermove', e => { if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
+  const joyEnd = e => { if (e.pointerId === joy.id) joy.on = false; };
+  cv.addEventListener('pointerup', joyEnd); cv.addEventListener('pointercancel', joyEnd);
+  const skillBtn = $('skillBtn');
+  skillBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (G && state === 'play') G.players[0].input.skill = true; });
+  function readInput(p) {
+    let mx = 0, my = 0;
+    if (keys['a'] || keys['arrowleft']) mx--; if (keys['d'] || keys['arrowright']) mx++;
+    if (keys['w'] || keys['arrowup']) my--; if (keys['s'] || keys['arrowdown']) my++;
+    if (joy.on) { const jx = (joy.x - joy.bx) / 40, jy = (joy.y - joy.by) / 40; if (Math.hypot(jx, jy) > 0.2) { mx += jx; my += jy; } }
+    p.input.mx = mx; p.input.my = my;
+  }
+  // a simple bot for testing (?bot=1): keeps a sensible distance and steps out of red warnings
+  function botInput(p) {
+    const f = G.frank; let mx = 0, my = 0;
+    const want = p.cls === 'fighter' ? 40 : p.cls === 'shooter' ? 130 : 90;
+    const d = dist(p.x, p.y, f.x, f.y);
+    if (p.cls === 'rider') { const a = Math.atan2(p.y - f.y, p.x - f.x) + (d > 60 ? 2.0 : 1.2); mx = Math.cos(a); my = Math.sin(a); }
+    else { mx = (f.x - p.x) / d * (d > want ? 1 : -1); my = (f.y - p.y) / d * (d > want ? 1 : -1); }
+    const a = f.atk;
+    if (a && !a.fired) {
+      if (a.type === 'stomp' && Math.hypot(p.x - a.x, (p.y - a.y) / 0.6) < a.r + 10) { mx = (p.x - a.x) / d; my = (p.y - a.y) / d; }
+      if ((a.type === 'slam' || a.type === 'charge') && inLine(p, f.x, f.y, a.ang, a.len, a.width + 16)) { mx = -Math.sin(a.ang); my = Math.cos(a.ang); }
+      if (a.type === 'goo') for (const s of a.spots) if (dist(p.x, p.y, s.x, s.y) < 30) { mx = (p.x - s.x) || 1; my = (p.y - s.y); }
+    }
+    for (const u of G.puddles) if (dist(p.x, p.y, u.x, u.y) < u.r + 6) { mx += (p.x - u.x) / 10; my += (p.y - u.y) / 10; }
+    if (p.cls !== 'rider') for (const z of G.zombies) {                     // step away from zombies that get close
+      const d2 = dist(p.x, p.y, z.x, z.y), keep = p.cls === 'fighter' ? 16 : 45;
+      if (d2 < keep && d2 > 0) { mx += (p.x - z.x) / d2 * 1.5; my += (p.y - z.y) / d2 * 1.5; }
+    }
+    if (p.y > BOT - 10) my = -1; if (p.y < TOP + 10) my = 1; if (p.x < LEFT + 10) mx = 1; if (p.x > RIGHT - 10) mx = -1;
+    p.input.mx = mx; p.input.my = my;
+    if (p.skillCd <= 0 && (p.cls !== 'fighter' || p.hp < p.maxHp * 0.6)) p.input.skill = true;
+  }
+
+  // ---------- drawing ----------
+  let scale = 1, dpr = 1;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    scale = Math.min(innerWidth / W, innerHeight / H);
+    cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
+    cv.style.width = Math.round(W * scale) + 'px'; cv.style.height = Math.round(H * scale) + 'px';
+  }
+  addEventListener('resize', resize); resize();
+
+  function drawShadow(x, y, rx, ry = rx * 0.35) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
+  function drawPlayer(p, t) {
+    if (p.down) {
+      drawShadow(p.x, p.y, 14);
+      ctx.globalAlpha = p.out ? 0.45 : 1;
+      ctx.drawImage(p.look.downed, Math.round(p.x - 16), Math.round(p.y - 30));
+      ctx.globalAlpha = 1;
+      if (!p.out && G.players.length > 1) RaidArt.drawRevive(ctx, p.x, p.y - 22, t, p.revive, lang);
+      return;
+    }
+    if (p.inv > 0 && Math.floor(t * 20) % 2) ctx.globalAlpha = 0.5;
+    if (p.cls === 'rider') {
+      drawShadow(p.x, p.y, 20, 5);
+      if (p.charge > 0) RaidArt.chargeTrail(ctx, p.x, p.y - 12, Math.atan2(p.cvy, p.cvx), t);
+      ctx.save(); ctx.translate(Math.round(p.x), Math.round(p.y)); if (p.face < 0) ctx.scale(-1, 1);
+      const bob = p.moving ? Math.round(Math.sin(p.anim * 2)) : 0;
+      ctx.drawImage(p.look.still, 0, 0, F, 22, -25, -38 + bob, F, 22);
+      if (IMG.bike) ctx.drawImage(IMG.bike, (Math.floor(p.anim) % 2) * 48, 0, 48, 28, -24, -28, 48, 28);
+      ctx.restore();
+    } else {
+      drawShadow(p.x, p.y, 10);
+      const frame = p.moving ? CYCLE[Math.floor(p.anim) % 4] : 0;
+      if (p.look.sheet) ctx.drawImage(p.look.sheet, frame * F, p.dir * F, F, F, Math.round(p.x - 16), Math.round(p.y - 31), F, F);
+      else ctx.drawImage(p.look.still, Math.round(p.x - 16), Math.round(p.y - 31));
+      if (p.swing) RaidArt.swing(ctx, p.x, p.y - 12, p.swing.ang, p.swing.age / 0.3, 22);
+      if (p.guard > 0) RaidArt.shield(ctx, p.x, p.y - 14, t, 19);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawZombie(z) {
+    const img = IMG[z.kind]; if (!img) return;
+    const s = 0.85, sz = F * s;
+    drawShadow(z.x, z.y, 8);
+    const frame = z.kind === 'spitter' && z.spitAnim > 0 ? 2 : [0, 1, 0, 2][Math.floor(z.anim) % 4];
+    ctx.save(); ctx.translate(Math.round(z.x), Math.round(z.y)); if (z.face < 0) ctx.scale(-1, 1);
+    if (z.flash > 0) ctx.filter = 'brightness(2.2)';
+    ctx.drawImage(img, frame * F, 0, F, F, -sz / 2, -sz + 1, sz, sz);
+    ctx.restore();
+    if (z.hp < z.maxHp) { ctx.fillStyle = '#10131b'; ctx.fillRect(z.x - 9, z.y - 30, 18, 3); ctx.fillStyle = '#ff6b5e'; ctx.fillRect(z.x - 9, z.y - 30, 18 * Math.max(0, z.hp / z.maxHp), 3); }
+  }
+  function drawFrank(t) {
+    const f = G.frank, rage = phaseOf(G.t) === 3;
+    const wind = f.atk && !f.atk.fired && (f.atk.type === 'slam' || f.atk.type === 'stomp');
+    const img = rage ? (wind ? IMG.frankRageWind : IMG.frankRage) : (wind ? IMG.frankWind : IMG.frank);
+    drawShadow(f.x, f.y, 34, 9);
+    if (!img) return;
+    const bob = f.charge ? 0 : Math.round(Math.sin(f.step * 5) * 1.5);
+    ctx.save();
+    if (f.hp <= 0) { ctx.globalAlpha = Math.max(0, 1 - G.endT); ctx.translate(f.x, f.y); ctx.rotate(Math.min(1.3, G.endT * 2)); ctx.translate(-f.x, -f.y); }
+    if (f.flash > 0) ctx.filter = 'brightness(1.45)';
+    if (wind && f.atk.t > f.atk.warn - 0.25) ctx.translate(rnd(-1, 1), 0);        // shaking just before it lands
+    ctx.drawImage(img, Math.round(f.x - 48), Math.round(f.y - 92 + bob), 96, 96);
+    ctx.restore();
+  }
+  function drawWarnings(t) {
+    const a = G.frank.atk, f = G.frank;
+    if (!a || a.fired) return;
+    const pr = Math.min(1, a.t / a.warn);
+    if (a.type === 'stomp') RaidArt.warnCircle(ctx, a.x, a.y, a.r, pr, t);
+    else if (a.type === 'goo') a.spots.forEach(s => RaidArt.warnCircle(ctx, s.x, s.y, s.r, pr, t));
+    else if (a.type === 'slam' || a.type === 'charge') RaidArt.warnLine(ctx, f.x, f.y, a.ang, a.len, a.width, pr, t);
+  }
+  function drawGooFlight(t) {                    // blobs fly from the tank during the last 0.7 s of the warning
+    const a = G.frank.atk, f = G.frank;
+    if (!a || a.type !== 'goo' || a.fired) return;
+    const k = (a.t - (a.warn - 0.7)) / 0.7; if (k < 0) return;
+    for (const s of a.spots) {
+      const sx = f.x + 16, sy = f.y - 4;
+      const x = sx + (s.x - sx) * k, y = sy + (s.y - sy) * k, h = 70 + Math.sin(k * Math.PI) * 70 - 70 * k;
+      RaidArt.gooBlob(ctx, x, y, Math.max(0, h + (1 - k) * 0), t, 6);
+    }
+  }
+  function drawShot(s) {
+    ctx.save(); ctx.translate(Math.round(s.x), Math.round(s.y));
+    const ang = Math.atan2(s.vy, s.vx), k = s.kind;
+    if (k === 'bubble') {
+      ctx.fillStyle = 'rgba(150,220,255,.5)'; ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#10131b'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.fillRect(-4, -5, 2, 2);
+    } else if (k === 'petals') {
+      ctx.rotate(s.spin); ctx.fillStyle = '#10131b'; ctx.beginPath(); ctx.ellipse(0, 0, 5.5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d6334a'; ctx.beginPath(); ctx.ellipse(0, 0, 4.2, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (k === 'hearts') {
+      const heart = sz => { ctx.beginPath(); ctx.moveTo(0, sz * 0.9); ctx.bezierCurveTo(-sz * 1.3, -sz * 0.1, -sz * 0.7, -sz * 1.1, 0, -sz * 0.4); ctx.bezierCurveTo(sz * 0.7, -sz * 1.1, sz * 1.3, -sz * 0.1, 0, sz * 0.9); ctx.closePath(); };
+      ctx.fillStyle = '#10131b'; heart(7); ctx.fill(); ctx.fillStyle = '#ff6fa8'; heart(5.5); ctx.fill();
+    } else if (k === 'zzz') {
+      ctx.translate(0, Math.round(Math.sin(s.t * 10) * 2));
+      const z = w => { ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(4, -4); ctx.lineTo(-4, 4); ctx.lineTo(4, 4); ctx.lineWidth = w; ctx.stroke(); };
+      ctx.strokeStyle = '#10131b'; z(4.5); ctx.strokeStyle = '#d9d2ff'; z(2);
+    } else if (k === 'frogs') {
+      ctx.translate(0, -Math.round(Math.abs(Math.sin(s.t * 12)) * 5)); if (s.vx < 0) ctx.scale(-1, 1);
+      ctx.fillStyle = '#10131b'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-3, -4.5, 3, 0, Math.PI * 2); ctx.arc(3.5, -4.5, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#86d95a'; ctx.beginPath(); ctx.ellipse(0, 0, 5.8, 4.3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-3, -4.5, 2, 0, Math.PI * 2); ctx.arc(3.5, -4.5, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#10131b'; ctx.fillRect(-4, -5, 1.5, 1.5); ctx.fillRect(3, -5, 1.5, 1.5);
+    } else if (k === 'flames') {
+      ctx.rotate(ang);
+      ctx.fillStyle = '#10131b'; ctx.beginPath(); ctx.moveTo(-15, 0); ctx.quadraticCurveTo(-4, -8, 6, 0); ctx.quadraticCurveTo(-4, 8, -15, 0); ctx.fill();
+      ctx.fillStyle = '#ff4f9a'; ctx.beginPath(); ctx.moveTo(-13, 0); ctx.quadraticCurveTo(-4, -6, 4, 0); ctx.quadraticCurveTo(-4, 6, -13, 0); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 2, 0, Math.PI * 2); ctx.fill();
+    } else if (k === 'cleaver') {                // Barbie Loli's spinning cleaver
+      ctx.rotate(s.spin);
+      ctx.fillStyle = '#10131b'; ctx.fillRect(-7, -6, 12, 10); ctx.fillRect(4, -2, 6, 3);
+      ctx.fillStyle = '#d6dce5'; ctx.fillRect(-6, -5, 10, 8); ctx.fillStyle = '#f4f8ff'; ctx.fillRect(-6, -5, 10, 2);
+      ctx.fillStyle = '#8a5a2b'; ctx.fillRect(5, -1, 4, 1.5);
+    } else if (k === 'carrots') {
+      ctx.rotate(ang);
+      ctx.fillStyle = '#10131b'; ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-5, -4.5); ctx.lineTo(-5, 4.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.moveTo(7, 0); ctx.lineTo(-4, -3); ctx.lineTo(-4, 3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#5cb85c'; ctx.fillRect(-8, -2, 4, 1.5); ctx.fillRect(-8, 1, 4, 1.5);
+    } else {                                     // ball
+      ctx.rotate(s.spin);
+      ctx.fillStyle = '#10131b'; ctx.beginPath(); ctx.arc(0, 0, s.r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, s.r - 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1d2340'; ctx.fillRect(-2, -2, 4, 4); ctx.fillRect(-6, -1, 2, 2); ctx.fillRect(4, -1, 2, 2);
+    }
+    ctx.restore();
+  }
+  function drawFx(e, t) {
+    const k = e.age / e.dur;
+    if (e.type === 'shock') RaidArt.shockwave(ctx, e.x, e.y, e.r * (0.4 + 0.6 * k), k);
+    else if (e.type === 'hit') RaidArt.hit(ctx, e.x, e.y, e.dmg, k, e.crit);
+    else if (e.type === 'trail') { ctx.globalAlpha = 1 - k; RaidArt.chargeTrail(ctx, e.x, e.y - 12, e.ang, t); ctx.globalAlpha = 1; }
+    else if (e.type === 'poof' || e.type === 'dust') {
+      ctx.fillStyle = e.type === 'poof' ? `rgba(160, 200, 140, ${1 - k})` : `rgba(150, 130, 100, ${1 - k})`;
+      for (let i = 0; i < 6; i++) { const a = i * 1.05; ctx.beginPath(); ctx.arc(e.x + Math.cos(a) * (4 + k * 12), e.y + Math.sin(a) * (3 + k * 7) - k * 6, 3 + k * 3, 0, Math.PI * 2); ctx.fill(); }
+    } else if (e.type === 'num') {
+      ctx.save(); ctx.globalAlpha = 1 - k; ctx.font = 'bold 10px Galmuri11, sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = '#10131b'; ctx.fillStyle = e.color;
+      ctx.strokeText(e.text, e.x, e.y - k * 14); ctx.fillText(e.text, e.x, e.y - k * 14); ctx.restore();
+    }
+  }
+  function txt(s, x, y, size, color, align = 'center') {
+    ctx.font = `bold ${size}px Galmuri11, monospace`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(3, size / 4); ctx.strokeStyle = '#10131b'; ctx.strokeText(s, x, y);
+    ctx.fillStyle = color; ctx.fillText(s, x, y);
+  }
+  function drawHud(t) {
+    const f = G.frank, rage = phaseOf(G.t) === 3, T = L();
+    // Frank's health
+    const bw = 220, bx = W / 2 - bw / 2, by = 8;
+    ctx.fillStyle = '#10131b'; ctx.fillRect(bx - 3, by - 3, bw + 6, 14);
+    ctx.fillStyle = '#3a1418'; ctx.fillRect(bx, by, bw, 8);
+    ctx.fillStyle = rage ? (Math.floor(t * 6) % 2 ? '#ff3030' : '#ff6b5e') : '#7dff4a'; ctx.fillRect(bx, by, bw * f.hp / f.maxHp, 8);
+    txt(`${T.frank}${rage ? '  ' + T.rage : ''}  ${Math.ceil(f.hp)}`, W / 2, by + 20, 9, rage ? '#ff6b5e' : '#e8ffc8');
+    // time left
+    const left = Math.max(0, DUR - G.t), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
+    txt(`${mm}:${String(ss).padStart(2, '0')}`, W - 30, 16, 13, left < 30 ? '#ff6b5e' : '#ffd166');
+    // me
+    const p = G.players[0], c = CLASSES[p.cls];
+    const hx = 8, hy = 44;                          // in the lab wall at the top (nobody walks there)
+    ctx.fillStyle = 'rgba(16,19,27,.75)'; ctx.fillRect(hx - 4, hy - 14, 150, 30);
+    txt(`${c.icon} ${p.name}`, hx, hy - 6, 8, '#ffd166', 'left');
+    ctx.fillStyle = '#10131b'; ctx.fillRect(hx - 1, hy + 2, 102, 8);
+    ctx.fillStyle = p.hp / p.maxHp < 0.3 ? '#ff6b5e' : '#6fe36a'; ctx.fillRect(hx, hy + 3, 100 * Math.max(0, p.hp) / p.maxHp, 6);
+    txt(`${Math.ceil(Math.max(0, p.hp))}`, hx + 112, hy + 6, 7, '#fff', 'left');
+    txt(T.revives(Math.max(0, 2 - Math.max(0, p.downs - (p.down ? 1 : 0)))), hx + 70, hy - 6, 6, '#aab1c5', 'left');
+    // skill
+    const sx = 172, sy = 46, cdMax = c.cd, ready = p.skillCd <= 0;
+    ctx.fillStyle = 'rgba(16,19,27,.75)'; ctx.beginPath(); ctx.arc(sx, sy - 4, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = ready ? '#ffd166' : '#555c6e'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(sx, sy - 4, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p.skillCd / cdMax)); ctx.stroke();
+    txt(ready ? T.ready : String(Math.ceil(p.skillCd)), sx, sy - 4, ready ? 6 : 9, ready ? '#ffd166' : '#fff');
+    txt(T.classes[p.cls].skill, sx + 26, sy - 4, 6, '#aab1c5', 'left');
+    // damage so far
+    txt(`⚔ ${Math.round(p.dmgFrank + p.dmgZombie)}`, W - 8, 40, 9, '#fff', 'right');
+    // banner
+    if (G.banner.t > 0) txt(G.banner.text, W / 2, 110, G.banner.rage ? 20 : 14, G.banner.rage ? '#ff3030' : '#ffd166');
+  }
+  function render(t) {
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    if (G && G.shake > 0) ctx.translate(rnd(-2, 2), rnd(-2, 2));
+    ctx.drawImage(bg, 0, 0);
+    if (!G) return;
+    for (const u of G.puddles) RaidArt.puddle(ctx, u.x, u.y, u.r, t, u.life / u.max);
+    drawWarnings(t);
+    const list = [];
+    for (const p of G.players) list.push({ y: p.y - (p.down ? 20 : 0), d: () => drawPlayer(p, t) });
+    for (const z of G.zombies) list.push({ y: z.y, d: () => drawZombie(z) });
+    list.push({ y: G.frank.y, d: () => drawFrank(t) });
+    list.sort((a, b) => a.y - b.y).forEach(o => o.d());
+    const f = G.frank;                              // anyone standing behind Frank shows through his body
+    for (const p of G.players) if (!p.down && p.y < f.y && Math.abs(p.x - f.x) < 40 && p.y > f.y - 80) { ctx.globalAlpha = 0.55; drawPlayer(p, t); ctx.globalAlpha = 1; }
+    for (const s of G.shots) drawShot(s);
+    for (const s of G.spits) RaidArt.spit(ctx, s.x, s.y, s.ang, t);
+    drawGooFlight(t);
+    for (const e of G.fx) drawFx(e, t);
+    drawHud(t);
+    if (joy.on) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const r = cv.getBoundingClientRect(), bx = joy.bx - r.left, by = joy.by - r.top;
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(bx, by, 40, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const jx = joy.x - joy.bx, jy = joy.y - joy.by, l = Math.hypot(jx, jy), m = l > 40 ? 40 / l : 1;
+      ctx.fillStyle = 'rgba(255,209,102,.85)'; ctx.beginPath(); ctx.arc(bx + jx * m, by + jy * m, 16, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // ---------- menu / results ----------
+  function applyText() {
+    const T = L();
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+    $('langBtn').textContent = T.lang;
+    $('classes').innerHTML = Object.keys(CLASSES).map(k => {
+      const c = CLASSES[k], ct = T.classes[k];
+      return `<button class="cls ${k === chosen ? 'on' : ''}" type="button" data-cls="${k}"><div class="ic">${c.icon}</div><b>${ct.name}</b><small>${ct.role}</small>
+        <small>${ct.desc}</small><div class="st">${T.hp}: ${T[c.stats[0]]} · ${T.speed}: ${T[c.stats[1]]}</div></button>`;
+    }).join('');
+    $('classes').querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { chosen = b.dataset.cls; try { localStorage.setItem('valp_raid_class', chosen); } catch (e) { /* ignore */ } applyText(); });
+    skillBtn.textContent = G ? T.classes[G.players[0].cls].skill : '';
+  }
+  $('langBtn').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; try { localStorage.setItem('valp_lang', lang); } catch (e) { /* ignore */ } applyText(); };
+  function startSolo(startT = 0) {
+    const p = newPlayer(myName, myChar, chosen, myLook);
+    G = newGame([p], startT);
+    state = 'play';
+    $('menu').hidden = true; $('result').hidden = true;
+    skillBtn.style.display = touch ? 'block' : 'none';
+    applyText();
+  }
+  $('startSolo').onclick = () => startSolo();
+  $('again').onclick = () => startSolo();
+  $('toMenu').onclick = () => { $('result').hidden = true; $('menu').hidden = false; state = 'menu'; skillBtn.style.display = 'none'; };
+  function showResult() {
+    const T = L(), p = G.players[0];
+    state = 'result'; skillBtn.style.display = 'none';
+    $('resTitle').textContent = G.reason === 'win' ? T.win : G.reason === 'time' ? T.time : T.down;
+    $('resBig').textContent = T.total(Math.round(p.dmgFrank + p.dmgZombie).toLocaleString());
+    const secs = Math.min(DUR, Math.floor(G.t));
+    const rows = [[T.rFrank, Math.round(p.dmgFrank).toLocaleString()], [T.rZomb, Math.round(p.dmgZombie).toLocaleString()], [T.rKills, p.kills],
+      [T.rTime, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`], [T.rClass, `${CLASSES[p.cls].icon} ${T.classes[p.cls].name}`]];
+    if (G.bonus > 1) rows.push([T.rBonus, '+10%']);
+    $('resTable').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('') + `<tr><td colspan="2" class="hint">${T.soon}</td></tr>`;
+    $('result').hidden = false;
+  }
+
+  // ---------- loop ----------
+  let last = performance.now(), clock = 0;
+  const bot = Q.get('bot') === '1';
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+    if (G && state === 'play') {
+      if (bot) botInput(G.players[0]); else readInput(G.players[0]);
+      update(dt);
+    }
+    render(clock);
+    requestAnimationFrame(loop);
+  }
+  applyText();
+  if (Q.get('demo')) {
+    if (CLASSES[Q.get('cls')]) chosen = Q.get('cls');
+    startSolo(Number(Q.get('t')) || 0);
+    const warp = Number(Q.get('warp')) || 0;            // test hook: play this many seconds at once (bot or standing still)
+    for (let i = 0; i < warp * 60 && !G.over; i++) { if (bot) botInput(G.players[0]); update(1 / 60); }
+  }
+  // fast balance test: ?sim=1&cls=... runs a whole raid with the bot instantly and writes the result into the title
+  if (Q.get('sim')) {
+    if (CLASSES[Q.get('cls')]) chosen = Q.get('cls');
+    const runs = Number(Q.get('sim')) || 1, out = [];
+    for (let r = 0; r < runs; r++) {
+      startSolo(0); const p = G.players[0];
+      for (let i = 0; i < 20000 && !G.over; i++) { botInput(p); update(1 / 60); }
+      out.push(`${G.reason}:${Math.round(G.t)}s:F${Math.round(p.dmgFrank)}:Z${Math.round(p.dmgZombie)}:K${p.kills}:hp${Math.round(G.frank.hp)}:${Object.entries(G.taken).map(([k, v]) => k + Math.round(v)).join(',')}`);
+      G.over = true;
+    }
+    state = 'menu'; document.title = 'SIM ' + out.join(' | ');
+    const pre = document.createElement('pre'); pre.id = 'simOut'; pre.textContent = out.join('\n'); pre.style.cssText = 'position:fixed;z-index:99;color:#fff;background:#000;top:40px;left:8px'; document.body.appendChild(pre);
+  }
+  requestAnimationFrame(loop);
+})();

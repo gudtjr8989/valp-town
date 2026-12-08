@@ -123,7 +123,7 @@
   }
   const blocked = (x, y) => solidAt(x - 6, y - 1) || solidAt(x + 6, y - 1) || solidAt(x - 6, y - 7) || solidAt(x + 6, y - 7);
 
-  const fbOpen = () => !!(window.VALPFeedback && VALPFeedback.isOpen());
+  const fbOpen = () => !!((window.VALPFeedback && VALPFeedback.isOpen()) || (window.VALPWallet && VALPWallet.isOpen()));   // feedback window or the Bag
 
   // ---------- input ----------
   const keys = {};
@@ -684,6 +684,7 @@
   // ---------- start ----------
   $('meName').textContent = me.game_name;
   $('leaderBtn').hidden = me.role !== 'leader';
+  if (window.VALPWallet) VALPWallet.mount($('bagBtn'));   // gold in the top bar; opens the Bag (guests: "join to earn")
   $('guideBtn').textContent = GT().btn;
   $('guideBtn').onclick = () => { if (!paused) openGuide(); };
   if (me.role === 'leader' && window.VALPFeedback) {   // Fruckee sees how many new notes are waiting

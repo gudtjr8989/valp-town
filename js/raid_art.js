@@ -1,0 +1,230 @@
+// VALP Town - Frank Boss Raid art helpers (used by the raid game).
+//   RaidArt.downed(img, characterId) -> a canvas: the character lying on their back with ✖✖ eyes
+//   RaidArt.drawRevive(ctx, x, y, t, progress, lang) -> the bouncing "REVIVE" arrow (and the revive ring)
+window.RaidArt = (() => {
+  // Where each character's eyes are in its 32x32 sprite: [x, y, size of the ✖] (centre of each eye).
+  // A new character uses DEFAULT_EYES until its own entry is added here.
+  const EYES = {
+    adxad: [[13, 8, 3], [18, 8, 3]],
+    barbie_loli: [[12, 12, 3], [19, 12, 3]],
+    blue_hood: [[12, 10, 3], [18, 10, 3]],
+    blue_rabbit: [[10, 15, 4], [21, 15, 4]],
+    fruckee: [[11, 9, 3], [20, 9, 3]],
+    gaebulbul: [[10, 9, 3], [22, 9, 3]],
+    guest_boy: [[12, 11, 3], [20, 11, 3]],
+    guest_girl: [[12, 11, 3], [20, 11, 3]],
+    hohoia: [[12, 11, 3], [20, 11, 3]],
+    jummy1: [[13, 12, 3], [19, 12, 3]],
+    little_ghost: [[12, 12, 3], [19, 12, 3]],
+    nezuko523: [[13, 11, 3], [20, 11, 3]],
+    nuugets: [[13, 9, 3], [19, 9, 3]],
+    sobamisomaru: [[11, 14, 4], [20, 14, 4]],
+    tamgu: [[13, 15, 4], [19, 15, 4]]
+  };
+  const DEFAULT_EYES = [[12, 11, 3], [20, 11, 3]];
+  const X_COLOR = '#1b1622';
+
+  // the colour of the face next to an eye: the first light, non-transparent pixel found around it
+  function faceColor(data, x, y, r) {
+    const tries = [[0, r + 1], [0, -r - 1], [-r - 1, 0], [r + 1, 0], [0, r + 2], [r + 2, r + 1], [-r - 2, r + 1]];
+    for (const [dx, dy] of tries) {
+      const px = x + dx, py = y + dy;
+      if (px < 0 || py < 0 || px > 31 || py > 31) continue;
+      const i = (py * 32 + px) * 4, a = data[i + 3];
+      if (a < 200) continue;
+      const lum = data[i] * 0.3 + data[i + 1] * 0.59 + data[i + 2] * 0.11;
+      if (lum > 90) return `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
+    }
+    return null;
+  }
+
+  // img: the character's 32x32 sprite (or any image/canvas with the sprite at 0,0)
+  function downed(img, charId) {
+    const face = document.createElement('canvas'); face.width = 32; face.height = 32;
+    const f = face.getContext('2d');
+    f.imageSmoothingEnabled = false;
+    f.drawImage(img, 0, 0, 32, 32, 0, 0, 32, 32);
+    const data = f.getImageData(0, 0, 32, 32).data;
+    for (const [x, y, s] of EYES[charId] || DEFAULT_EYES) {
+      const r = Math.floor(s / 2);
+      const col = faceColor(data, x, y, r + (s % 2 ? 0 : 0));
+      const x0 = x - r, y0 = y - r, n = s % 2 ? s : s;
+      if (col) { f.fillStyle = col; f.fillRect(x0 - 1, y0 - 1, n + 2, n + 2); }   // cover the open eye
+      f.fillStyle = X_COLOR;
+      for (let i = 0; i < n; i++) { f.fillRect(x0 + i, y0 + i, 1, 1); f.fillRect(x0 + n - 1 - i, y0 + i, 1, 1); }   // ✖
+    }
+    // lying on their back: turned a quarter so the head points left, sitting on the ground line
+    const out = document.createElement('canvas'); out.width = 32; out.height = 32;
+    const o = out.getContext('2d');
+    o.imageSmoothingEnabled = false;
+    o.translate(0, 32); o.rotate(-Math.PI / 2);
+    o.drawImage(face, 0, 0);
+    // trim: move the figure down so it rests on the bottom edge
+    const d = o.getImageData(0, 0, 32, 32).data;
+    let bottom = 31; while (bottom > 0 && ![...Array(32).keys()].some(x => d[(bottom * 32 + x) * 4 + 3] > 0)) bottom--;
+    if (bottom < 31) {
+      const tmp = document.createElement('canvas'); tmp.width = 32; tmp.height = 32;
+      tmp.getContext('2d').drawImage(out, 0, 31 - bottom);
+      return tmp;
+    }
+    return out;
+  }
+
+  // the "REVIVE ⬇" arrow bouncing over a downed player; progress 0..1 draws the revive ring around them
+  function drawRevive(ctx, x, y, t, progress, lang) {
+    const bob = Math.sin(t * 6) * 3;
+    const label = lang === 'ko' ? '부활' : 'REVIVE';
+    ctx.save();
+    ctx.font = 'bold 11px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.lineWidth = 3; ctx.strokeStyle = '#10131b'; ctx.fillStyle = '#ffd166';
+    ctx.strokeText(label, x, y - 18 + bob); ctx.fillText(label, x, y - 18 + bob);
+    ctx.beginPath();                                     // arrow pointing down at them
+    ctx.moveTo(x - 7, y - 16 + bob); ctx.lineTo(x + 7, y - 16 + bob); ctx.lineTo(x, y - 7 + bob); ctx.closePath();
+    ctx.lineWidth = 2.5; ctx.stroke(); ctx.fill();
+    if (progress > 0) {                                  // filling ring while a teammate revives
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(16,19,27,.7)';
+      ctx.beginPath(); ctx.arc(x, y + 10, 20, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#6fe36a';
+      ctx.beginPath(); ctx.arc(x, y + 10, 20, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, progress)); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ---------- attack effects (drawn in world pixels; t = time in seconds, for wobble/animation) ----------
+  const OUT = '#10131b', GOO = '#7dff4a', GOO_D = '#2f8a24', GOO_L = '#e8ffc8';
+
+  // red warning on the ground before an attack lands; progress 0..1 fills it (full = it hits now)
+  function warnCircle(ctx, x, y, r, progress, t) {
+    ctx.save();
+    ctx.fillStyle = `rgba(230, 40, 40, ${0.16 + 0.08 * Math.sin(t * 14)})`;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 60, 50, .38)';
+    ctx.beginPath(); ctx.ellipse(x, y, r * progress, r * 0.6 * progress, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t * 20; ctx.lineWidth = 2; ctx.strokeStyle = '#ff4a3d';
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  // red warning strip (gauntlet slam / charge path) from x,y in direction ang
+  function warnLine(ctx, x, y, ang, len, width, progress, t) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.fillStyle = `rgba(230, 40, 40, ${0.16 + 0.08 * Math.sin(t * 14)})`; ctx.fillRect(0, -width / 2, len, width);
+    ctx.fillStyle = 'rgba(255, 60, 50, .38)'; ctx.fillRect(0, -width / 2, len * progress, width);
+    ctx.setLineDash([5, 4]); ctx.lineDashOffset = -t * 20; ctx.lineWidth = 2; ctx.strokeStyle = '#ff4a3d';
+    ctx.strokeRect(0, -width / 2, len, width);
+    ctx.setLineDash([]); ctx.fillStyle = '#ff4a3d';                       // chevrons showing the direction
+    for (let i = 1; i <= 3; i++) {
+      const cx = len * i / 4;
+      ctx.beginPath(); ctx.moveTo(cx - 4, -6); ctx.lineTo(cx + 3, 0); ctx.lineTo(cx - 4, 6); ctx.lineTo(cx - 1, 0); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // stomp shockwave: an expanding ring with dust; age 0..1
+  function shockwave(ctx, x, y, r, age) {
+    ctx.save();
+    const a = 1 - age;
+    ctx.lineWidth = 6 * a + 1; ctx.strokeStyle = `rgba(232, 255, 200, ${a})`;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = `rgba(125, 255, 74, ${a})`;
+    ctx.beginPath(); ctx.ellipse(x, y, r - 5, (r - 5) * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = `rgba(150, 130, 100, ${a * 0.9})`;                    // dust kicked up along the ring
+    for (let i = 0; i < 14; i++) {
+      const ang = i / 14 * Math.PI * 2, d = r + Math.sin(i * 7) * 4;
+      ctx.fillRect(x + Math.cos(ang) * d - 2, y + Math.sin(ang) * d * 0.6 - 2 - age * 6, 4, 4);
+    }
+    ctx.restore();
+  }
+  // a goo blob flying from Frank's tank: (x,y) on the ground, h = height above it (shadow stays on the ground)
+  function gooBlob(ctx, x, y, h, t, size = 7) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, size * (1 - h / 400), size * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+    const by = y - h, w = Math.sin(t * 18) * 0.8;
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.ellipse(x, by, size + 1.5 + w, size + 1.5 - w, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = GOO; ctx.beginPath(); ctx.ellipse(x, by, size + w, size - w, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = GOO_D; ctx.beginPath(); ctx.ellipse(x + 2, by + 2, size * 0.55, size * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = GOO_L; ctx.fillRect(x - size * 0.5, by - size * 0.55, 3, 3);
+    ctx.fillStyle = GOO; ctx.fillRect(x - 1, by + size + 1, 2, 3); ctx.fillRect(x + 3, by + size, 2, 2);   // drips
+    ctx.restore();
+  }
+  // poison puddle left on the ground (hurts while you stand in it); life 0..1 shrinks it at the end
+  function puddle(ctx, x, y, r, t, life = 1) {
+    ctx.save();
+    const rr = r * Math.min(1, life * 4);
+    ctx.globalAlpha = Math.min(1, life * 3);
+    ctx.fillStyle = 'rgba(30, 90, 20, .55)'; ctx.beginPath(); ctx.ellipse(x, y, rr + 2, rr * 0.55 + 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(110, 230, 70, .62)'; ctx.beginPath(); ctx.ellipse(x, y, rr, rr * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(200, 255, 160, .6)'; ctx.fillRect(x - rr * 0.4, y - rr * 0.2, rr * 0.35, 2);
+    for (let i = 0; i < 3; i++) {                                         // bubbles popping
+      const ph = (t * 1.3 + i * 0.37) % 1, bx = x + Math.cos(i * 2.4) * rr * 0.5, by = y + Math.sin(i * 2.4) * rr * 0.25;
+      ctx.strokeStyle = `rgba(232, 255, 200, ${1 - ph})`; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(bx, by - ph * 3, 1 + ph * 3, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // the Spitter's spit: a small glob with a trail, flying in direction ang
+  function spit(ctx, x, y, ang, t) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.fillStyle = 'rgba(125, 255, 74, .35)'; ctx.fillRect(-14, -2, 10, 4);
+    ctx.fillStyle = 'rgba(125, 255, 74, .6)'; ctx.fillRect(-8, -2.5, 6, 5);
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = GOO; ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = GOO_L; ctx.fillRect(0, -2, 2, 2);
+    ctx.restore();
+  }
+  // Fighter's sword swing: a bright crescent slash in front (ang), progress 0..1
+  function swing(ctx, x, y, ang, progress, r = 26) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    const a0 = -1.2 + progress * 0.4, a1 = a0 + 2.4 * Math.min(1, progress * 1.6), fade = 1 - Math.max(0, progress - 0.6) / 0.4;
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = 'rgba(255, 245, 200, .9)';
+    ctx.beginPath(); ctx.arc(0, 0, r, a0, a1); ctx.arc(-6, 0, r - 4, a1, a0, true); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 209, 102, .7)';
+    ctx.beginPath(); ctx.arc(0, 0, r - 5, a0, a1); ctx.arc(-6, 0, r - 10, a1, a0, true); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // Fighter's Guard: a shield bubble with a hex pattern
+  function shield(ctx, x, y, t, r = 20) {
+    ctx.save();
+    const p = 1 + Math.sin(t * 8) * 0.04;
+    ctx.fillStyle = 'rgba(122, 211, 255, .18)'; ctx.beginPath(); ctx.arc(x, y, r * p, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(122, 211, 255, .95)'; ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(200, 240, 255, .55)';
+    for (let i = 0; i < 6; i++) {                                         // hex panels
+      const a = i * Math.PI / 3 + t * 0.6;
+      const hx = x + Math.cos(a) * r * 0.55, hy = y + Math.sin(a) * r * 0.55;
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) { const b = k * Math.PI / 3; ctx.lineTo(hx + Math.cos(b) * 5, hy + Math.sin(b) * 5); }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(x - r * 0.5, y - r * 0.6, 4, 2);
+    ctx.restore();
+  }
+  // Rider's charge: speed lines and dust behind (ang = riding direction)
+  function chargeTrail(ctx, x, y, ang, t) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.strokeStyle = 'rgba(255, 255, 255, .7)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      const yy = -12 + i * 6, off = (t * 90 + i * 13) % 20;
+      ctx.beginPath(); ctx.moveTo(-18 - off, yy); ctx.lineTo(-34 - off, yy); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(170, 150, 120, .6)';
+    for (let i = 0; i < 4; i++) { const d = (t * 60 + i * 9) % 30; ctx.beginPath(); ctx.arc(-20 - d, 10 + Math.sin(i) * 3, 3 + d / 10, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  // hit spark + floating damage number (age 0..1)
+  function hit(ctx, x, y, dmg, age, crit) {
+    ctx.save();
+    const a = 1 - age;
+    if (age < 0.35) {
+      ctx.fillStyle = crit ? '#ffd166' : '#ffffff';
+      const s = 6 + age * 16;
+      for (let i = 0; i < 4; i++) { const ang = i * Math.PI / 2 + 0.4; ctx.fillRect(x + Math.cos(ang) * s - 1.5, y + Math.sin(ang) * s - 1.5, 3, 3); }
+    }
+    ctx.globalAlpha = a;
+    ctx.font = `bold ${crit ? 14 : 11}px Galmuri11, sans-serif`; ctx.textAlign = 'center';
+    ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.fillStyle = crit ? '#ffd166' : '#ffffff';
+    ctx.strokeText(dmg, x, y - 8 - age * 16); ctx.fillText(dmg, x, y - 8 - age * 16);
+    ctx.restore();
+  }
+
+  return { EYES, DEFAULT_EYES, downed, drawRevive, warnCircle, warnLine, shockwave, gooBlob, puddle, spit, swing, shield, chargeTrail, hit };
+})();
