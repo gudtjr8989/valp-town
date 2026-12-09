@@ -293,7 +293,7 @@
       def.guardKind = def.state === 'block' ? def.guardKind : def.state;
       def.state = 'block'; def.stun = m.bstun; def.vx = fromDir * m.push * 0.9;
       def.hp = Math.max(1, def.hp - (m.chip || 0));
-      g.fx.push({ kind: 'block', x: px, y: py, t: 0 });
+      g.fx.push({ kind: 'block', x: px, y: py, t: 0, side: def.side });
       // pushed into the wall: the attacker slides back instead
       if (!isShot && (def.x <= WALL + 1 || def.x >= W - WALL - 1)) att.vx = -fromDir * m.push * 0.6;
       return;
@@ -303,7 +303,7 @@
     def.hp -= dmg; def.state = 'hit'; def.stun = m.stun; def.move = null; def.shots = 0;
     def.vx = fromDir * m.push;
     if (!grounded(def)) def.vy = Math.min(def.vy, -4);
-    g.fx.push({ kind: isShot && m.homing ? 'flame' : 'hit', x: px, y: py, t: 0 }); g.shake = Math.max(g.shake, dmg >= 8 ? 7 : 4);
+    g.fx.push({ kind: isShot && m.homing ? 'flame' : 'hit', x: px, y: py, t: 0, dmg, side: def.side, ko: def.hp <= 0 }); g.shake = Math.max(g.shake, dmg >= 8 ? 7 : 4);
     if (!isShot && (def.x <= WALL + 1 || def.x >= W - WALL - 1)) att.vx = -fromDir * m.push * 0.6;
     if (def.hp <= 0) {
       def.hp = 0; def.state = 'ko'; def.vx = fromDir * 5; def.vy = -6; def.y = Math.min(def.y, GROUND - 1);
@@ -673,20 +673,53 @@
     text(String(Math.ceil(g.clock / 60)), W / 2, 22, 20, g.clock < 600 ? '#ff8a7a' : '#ffffff');
   }
 
+  // ---------- game feel (js/juice.js): only drawing, the fight itself is not changed ----------
+  const juice = VALPFx.create();
+  const offline = () => mode === 'cpu' || mode === 'watch';
+  function feel(e) {
+    const mine = e.side === mySide;               // I was the one who got hit
+    if (e.kind === 'block') {
+      juice.burst(e.x, e.y, 'parry');
+      juice.sparks(e.x, e.y, { n: 6, colors: ['#7ad3ff', '#ffffff'], speed: 120, life: 0.25, size: 2 });
+      if (offline()) juice.hitstop(0.03);
+      return;
+    }
+    const big = e.dmg >= 8;
+    if (e.kind === 'flame') juice.sparks(e.x, e.y, { n: 12, colors: ['#ff4f9a', '#ff9ccb', '#ffffff'], speed: 170, life: 0.4 });
+    else juice.burst(e.x, e.y, big ? 'heavy' : 'small');
+    if (e.kind !== 'flame') juice.sparks(e.x, e.y, { n: big ? 14 : 8, colors: ['#ffd166', '#ffffff', '#ff8a5c'], speed: big ? 230 : 160, life: big ? 0.45 : 0.32 });
+    if (e.dmg) juice.text(e.x, e.y - 14, e.dmg, { color: big ? '#ff8a5c' : '#ffd166', size: big ? 18 : 13, life: 0.7 });
+    if (offline()) juice.hitstop(big ? 0.09 : 0.05);
+    if (mine) { juice.flash('#ff3b3b', 0.12, 0.18); VALPTouch.buzz(big ? 40 : 20); }
+    if (e.ko) {                                    // the finishing blow: slow motion, a zoom, a white flash
+      juice.flash('#ffffff', 0.25, 0.7);
+      juice.zoom(0.08, 1.1, e.x, e.y);
+      juice.burst(e.x, e.y, 'counter');
+      juice.sparks(e.x, e.y, { n: 24, colors: ['#ffd166', '#ffffff', '#ff6b6b'], speed: 280, life: 0.7 });
+      juice.dust(e.x, GROUND, { n: 10, speed: 110 });
+      if (offline()) { juice.hitstop(0.18); juice.slowmo(0.3, 1.0); }
+      VALPTouch.buzz(80);
+    }
+  }
+
   function render() {
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     const g = game;
     const sh = g && g.shake ? (g.shake % 2 ? 1 : -1) * Math.ceil(g.shake / 2) : 0;
     ctx.translate(sh, 0);
+    juice.camera(ctx, W, H);
     ctx.drawImage(bg, 0, 0);
     if (!g) return;
+    for (const e of g.fx) if (!e.seen) { e.seen = true; feel(e); }
     // the one attacking is drawn on top
     const order = [...g.f].sort((a, b) => (a.state === 'attack') - (b.state === 'attack'));
     order.forEach(f => drawFighter(f, g));
     g.shots.forEach(drawShot);
     g.fx.forEach(drawFx);
+    juice.drawWorld(ctx);
     ctx.setTransform(k, 0, 0, k, 0, 0);
+    juice.drawScreen(ctx, W, H);
     drawHud(g);
     if (g.banner) text(g.banner === 'round' ? `${T('round')} ${g.round}` : T(g.banner), W / 2, H / 2 - 50, 40, g.banner === 'fight' ? '#ff8a7a' : '#ffd166');
     if (g.phase === 'roundEnd' && g.timer < 100) {
@@ -946,7 +979,7 @@
     return {
       f: g.f.map(f => [r1(f.x), r1(f.y), r1(f.vx), r1(f.vy), f.dir, f.hp, f.state, f.move, f.t, f.hit ? 1 : 0, f.stun, f.guardKind, f.cd, f.airUsed ? 1 : 0, f.shots, f.shotT]),
       s: g.shots.map(s => [s.owner, s.kind, r1(s.x), r1(s.y), r1(s.vx), r1(s.vy || 0), s.life, r1(s.spin || 0), s.t || 0]),
-      fx: g.fx.filter(e => e.t < 3).map(e => [e.kind, Math.round(e.x), Math.round(e.y)]),
+      fx: g.fx.filter(e => e.t < 3).map(e => [e.kind, Math.round(e.x), Math.round(e.y), e.dmg || 0, e.side ?? -1, e.ko ? 1 : 0]),
       ph: g.phase, tm: g.timer, c: g.clock, b: g.banner, w: g.wins, rd: g.round, wn: g.winner, rw: g.roundWinner, sh: g.shake, i: hi
     };
   }
@@ -969,7 +1002,7 @@
     // sparks the host made that this screen did not already make
     for (const e of (Array.isArray(s.fx) ? s.fx : [])) {
       if (!Array.isArray(e) || g.fx.some(x => x.t < 10 && Math.abs(x.x - e[1]) < 40 && Math.abs(x.y - e[2]) < 40)) continue;
-      g.fx.push({ kind: String(e[0]), x: +e[1] || 0, y: +e[2] || 0, t: 0 });
+      g.fx.push({ kind: String(e[0]), x: +e[1] || 0, y: +e[2] || 0, t: 0, dmg: +e[3] || 0, side: e[4] === 0 || e[4] === 1 ? e[4] : -1, ko: !!e[5] });
     }
     g.phase = s.ph; g.timer = s.tm; g.clock = s.c; g.banner = s.b; g.round = s.rd; g.winner = s.wn; g.roundWinner = s.rw;
     if (Array.isArray(s.w)) g.wins = s.w;
@@ -990,7 +1023,11 @@
 
   let last = performance.now(), acc = 0;
   function frame(now) {
-    acc += Math.min(250, now - last); last = now;
+    const real = Math.min(250, now - last); last = now;
+    juice.update(real / 1000);
+    // offline games: a short freeze on a hit, slow motion on a KO (online games keep the normal speed to stay in sync)
+    if (offline() && juice.frozen()) { render(); requestAnimationFrame(frame); return; }
+    acc += offline() ? real * juice.speed() : real;
     while (acc >= STEP) {
       acc -= STEP;
       if (held() && (mode === 'cpu' || mode === 'host' || mode === 'guest')) {
