@@ -14,9 +14,10 @@
   const F = 32, CYCLE = [1, 0, 2, 0], DIR = { down: 0, left: 1, right: 2, up: 3 };
   const DUR = 180;                                         // 3 minutes
   const MAX_ZOMBIES = 28;
-  const GUARD_R = 60;                                      // Fighter's Guard: teammates inside this ground ellipse (r x r*0.6) are safe
+  const GUARD_R = 80;                                      // Fighter's Guard: teammates inside this ground ellipse (r x r*0.6) are safe
   const GUARD_SAFE = 1;                                    //   ...for this many seconds
   const BLOCK = 0.3;                                       // Fighter's shield: chance to block a hit completely
+  const ARMOR = 0.8;                                       // Fighter's armour: takes 20% less damage (hits and puddles)
   const BIG = { charge: 1, speed: 210, range: 240, r: 60, frank: 250, zombie: 90, protect: 64, bonus: 1.15 };   // Shooter's big shot
   // team grade by how much of Frank's health the team took (100% = one full bar; he never dies, a new bar starts)
   const GRADES = [
@@ -41,7 +42,7 @@
       noConnect: 'Could not connect. Please try again.', hostLeft: '📡 The room owner left', leftTxt: 'left', youTag: ' (you)', mvp: '👑 MVP', rTeamDmg: 'Damage to Frank by player',
       controls: 'Controls', keys: 'Move: WASD / arrows · Skill: Space · You attack automatically. On a phone: drag on the left to move, tap the skill button.',
       again: 'Play again', change: 'Change class', classes: {
-        fighter: { name: 'Fighter', role: 'Melee · sword & shield', desc: 'Sword swings up close; the shield blocks 30% of hits. Skill: Guard - 2 s shield for you and 1 s of safety for every teammate inside the blue circle.', skill: 'GUARD' },
+        fighter: { name: 'Fighter', role: 'Melee · sword & shield', desc: 'Sword swings up close; armour takes 20% less damage and the shield blocks 30% of hits. Skill: Guard - 2 s shield for you and 1 s of safety for every teammate inside the blue circle.', skill: 'GUARD' },
         shooter: { name: 'Shooter', role: 'Ranged', desc: 'Fires your character\'s own shots from far away. Skill: Big Shot - stand still 1 s to charge, then a huge exploding shot where you aim (+15% if a teammate is close).', skill: 'BIG SHOT' },
         rider: { name: 'Rider', role: 'Spiked motorbike', desc: 'Very fast; the spikes hurt everything you ride into. Revives teammates twice as fast. Skill: Charge - a long dash through everything.', skill: 'CHARGE' } },
       hp: 'HP', speed: 'Speed', low: 'Low', mid: 'Medium', high: 'High', vhigh: 'Very fast', normal: 'Normal',
@@ -64,7 +65,7 @@
       noConnect: '연결하지 못했어요. 다시 해 보세요.', hostLeft: '📡 방장이 나갔어요', leftTxt: '나감', youTag: ' (나)', mvp: '👑 MVP', rTeamDmg: '사람별 프랭크 피해',
       controls: '조작법', keys: '이동: WASD / 방향키 · 스킬: 스페이스 · 공격은 자동이에요. 휴대폰: 왼쪽을 드래그해서 이동, 스킬 버튼을 눌러요.',
       again: '다시 하기', change: '직업 바꾸기', classes: {
-        fighter: { name: '파이터', role: '근접 · 칼과 방패', desc: '가까이서 칼 공격, 방패가 30% 확률로 공격을 막아요. 스킬: 가드 - 나는 2초 방패, 파란 원 안의 팀원은 1초 무적.', skill: '가드' },
+        fighter: { name: '파이터', role: '근접 · 칼과 방패', desc: '가까이서 칼 공격, 갑옷이 피해를 20% 줄이고 방패가 30% 확률로 공격을 막아요. 스킬: 가드 - 나는 2초 방패, 파란 원 안의 팀원은 1초 무적.', skill: '가드' },
         shooter: { name: '슈터', role: '원거리', desc: '멀리서 내 캐릭터만의 공격을 쏴요. 스킬: 대형탄 - 1초 동안 서서 모은 뒤 조준한 곳에 터지는 큰 탄 (팀원이 가까이 있으면 +15%).', skill: '대형탄' },
         rider: { name: '라이더', role: '가시 오토바이', desc: '아주 빨라요. 가시로 부딪히는 모든 것에 피해. 팀원을 2배 빨리 살려요. 스킬: 돌진 - 모든 것을 뚫고 길게 돌진.', skill: '돌진' } },
       hp: '체력', speed: '속도', low: '낮음', mid: '보통', high: '높음', vhigh: '아주 빠름', normal: '보통',
@@ -208,6 +209,7 @@
       G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().guardTxt, color: '#7ad3ff', age: 0, dur: 0.8 });
       return false;
     }
+    if (p.cls === 'fighter') dmg *= ARMOR;
     p.hp -= dmg; p.inv = 0.45; G.taken[src] = (G.taken[src] || 0) + dmg;
     if (push) { const a = Math.atan2(p.y - fromY, p.x - fromX); p.kvx += Math.cos(a) * push; p.kvy += Math.sin(a) * push; }
     G.fx.push({ type: 'num', x: p.x, y: p.y - 30, text: '-' + Math.round(dmg), color: '#ff6b5e', age: 0, dur: 0.8 });
@@ -216,6 +218,7 @@
   }
   function drain(p, amount) {                     // poison puddles: a little every frame
     if (p.down || p.out || p.guard > 0 || p.charge > 0 || guarded(p)) return;
+    if (p.cls === 'fighter') amount *= ARMOR;
     p.hp -= amount; G.taken.puddle = (G.taken.puddle || 0) + amount;
     if (p.hp <= 0) knockDown(p);
   }
