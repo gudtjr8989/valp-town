@@ -11,6 +11,7 @@
   #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #1b1f2a; touch-action: none; cursor: pointer; }
   #topbar { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   #topbar .btn { padding: 4px 10px; font-size: 13px; text-decoration: none; margin: 0; }
+  body.has-vt-exit #topbar { right: 56px; } body.has-vt-gear #topbar { right: 104px; }
   #stats { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 4px 10px; font-size: 13px; }
   #stats b { color: var(--gold); }
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; }
@@ -53,6 +54,7 @@
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/feedback.js?v=20261208a"></script>
-<script src="js/fishing.js?v=20261208f"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/fishing.js?v=20261209a"></script>
 </body>
 </html>

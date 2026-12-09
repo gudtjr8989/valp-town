@@ -590,22 +590,38 @@
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase(); keys[k] = true;
     if (k.startsWith('arrow') || k === ' ') e.preventDefault();
-    if ((k === ' ' || k === 'k' || k === 'j') && G && state === 'play') pressSkill();
+    if ((k === ' ' || k === 'k' || k === 'j') && G && state === 'play' && !held()) pressSkill();
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-  const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  const touch = VALPTouch.isTouch;
   const joy = { on: false, id: null, bx: 0, by: 0, x: 0, y: 0 };
-  cv.addEventListener('pointerdown', e => {
-    if (state !== 'play' || e.clientX > innerWidth * 0.65) return;
+  const ghost = touch ? VALPTouch.ghost() : null;     // "drag here to move", until you start dragging
+  // the stick you are dragging, drawn over everything (so it also shows outside the arena on an upright phone)
+  const joyRing = touch ? (() => {
+    const el = document.createElement('div');
+    el.style.cssText = 'position:fixed;z-index:8;pointer-events:none;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.45);display:none';
+    const k = document.createElement('div');
+    k.style.cssText = 'position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,209,102,.9)';
+    el.appendChild(k); document.body.appendChild(el);
+    return { show(on) { el.style.display = on ? 'block' : 'none'; },
+      at(bx, by, x, y) { el.style.left = bx + 'px'; el.style.top = by + 'px'; const dx = x - bx, dy = y - by, l = Math.hypot(dx, dy), m = l > 40 ? 40 / l : 1; k.style.transform = `translate(${dx * m}px, ${dy * m}px)`; } };
+  })() : null;
+  if (ghost) ghost.show(false);
+  // drag anywhere that is not a button: on the arena, or on the empty space around it (a phone held upright)
+  addEventListener('pointerdown', e => {
+    if (state !== 'play' || joy.on) return;
+    if (e.target !== cv && e.target !== document.body && e.target !== document.documentElement) return;
+    const left = VALPTouch.settings().left;          // left-hand mode: move on the right side, skill button on the left
+    if (left ? e.clientX < innerWidth * 0.35 : e.clientX > innerWidth * 0.65) return;
     joy.on = true; joy.id = e.pointerId; joy.bx = joy.x = e.clientX; joy.by = joy.y = e.clientY;
-    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
-  cv.addEventListener('pointermove', e => { if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
+  addEventListener('pointermove', e => { if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
   const joyEnd = e => { if (e.pointerId === joy.id) joy.on = false; };
-  cv.addEventListener('pointerup', joyEnd); cv.addEventListener('pointercancel', joyEnd);
+  addEventListener('pointerup', joyEnd); addEventListener('pointercancel', joyEnd);
   const skillBtn = $('skillBtn');
-  skillBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (G && state === 'play') pressSkill(); });
+  skillBtn.addEventListener('pointerdown', e => { e.preventDefault(); if (G && state === 'play' && !held()) { VALPTouch.buzz(20); pressSkill(); } });
+  skillBtn.addEventListener('contextmenu', e => e.preventDefault());
   function pressSkill() { if (mode === 'guest') skSeq++; else myP().input.skill = true; }
   function readInput(p) {
     let mx = 0, my = 0;
@@ -643,11 +659,13 @@
   let scale = 1, dpr = 1;
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    scale = Math.min(innerWidth / W, innerHeight / H);
+    // on a phone the skill button gets room at the side (landscape) or below the arena (upright): js/touchpad.js
+    scale = VALPTouch.place(cv, W, H, { side: 108, bottom: 120, top: 52 });
     cv.width = Math.round(W * scale * dpr); cv.height = Math.round(H * scale * dpr);
-    cv.style.width = Math.round(W * scale) + 'px'; cv.style.height = Math.round(H * scale) + 'px';
   }
   addEventListener('resize', resize); resize();
+  VALPTouch.onChange(resize);
+  VALPTouch.preferLandscape();
 
   // Fighter's sword and shield: [sword hand x,y, idle angle, shield x,y, gear behind the body?] for each facing
   const GEAR = { 0: [-9, -11, -Math.PI / 2 - 0.4, 9, -10, false], 3: [9, -11, -Math.PI / 2 + 0.4, -9, -10, true],
@@ -873,7 +891,7 @@
     drawGooFlight(t);
     for (const e of G.fx) drawFx(e, t);
     drawHud(t);
-    if (joy.on) {
+    if (joy.on && !joyRing) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const r = cv.getBoundingClientRect(), bx = joy.bx - r.left, by = joy.by - r.top;
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 2;
@@ -899,6 +917,18 @@
     trackLobby();
   }
   $('langBtn').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; try { localStorage.setItem('valp_lang', lang); } catch (e) { /* ignore */ } applyText(); };
+  // every raid starts with "Get ready!" and 3 seconds to get a grip on the controls (nothing moves until GO)
+  let holdUntil = 0;
+  const held = () => performance.now() < holdUntil;
+  function readyGo() {
+    if (Q.get('demo') || Q.get('sim') || Q.get('rt')) return;       // test pages start at once
+    holdUntil = performance.now() + 3000;
+    const T = L();
+    VALPTouch.countdown([touch
+      ? { en: 'Drag on the screen to move · attacks are automatic', ko: '화면을 끌어서 이동 · 공격은 자동이에요' }
+      : { en: 'WASD / arrows to move · attacks are automatic', ko: 'WASD / 방향키로 이동 · 공격은 자동이에요' },
+      (touch ? { en: 'Skill button: ', ko: '스킬 버튼: ' } : { en: 'Space: ', ko: 'Space: ' })[lang === 'ko' ? 'ko' : 'en'] + T.classes[myP().cls].skill]);
+  }
   function startSolo(startT = 0) {
     const p = newPlayer(myName, myChar, chosen, myLook);
     G = newGame([p], startT);
@@ -906,6 +936,7 @@
     $('menu').hidden = true; $('result').hidden = true;
     skillBtn.style.display = touch ? 'block' : 'none';
     applyText();
+    readyGo();
   }
   $('startSolo').onclick = () => startSolo();
   $('again').onclick = () => { if (mode === 'solo') startSolo(); else leaveToMenu(); };
@@ -1076,7 +1107,10 @@
     $('wait').hidden = true; $('menu').hidden = true; $('result').hidden = true;
     skillBtn.style.display = touch ? 'block' : 'none';
     applyText();
+    readyGo();
   }
+  // ✕ in the corner of every screen (menu, waiting room, raid, results): back to town (asks first during a raid)
+  VALPTouch.exitButton({ ask: () => state === 'play' && !!G && !G.over, onExit: () => leaveRoom(true) });
   function someoneLeft(name) {
     if (!name || !G || G.over) return;
     if (mode === 'guest') { if (name === hostName) hostGone(); return; }
@@ -1211,7 +1245,12 @@
   const bot = Q.get('bot') === '1';
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
-    if (G && state === 'play') {
+    if (ghost) ghost.show(state === 'play' && !joy.on && !(G && G.over));
+    if (joyRing) { const on = state === 'play' && joy.on; joyRing.show(on); if (on) joyRing.at(joy.bx, joy.by, joy.x, joy.y); }
+    if (G && state === 'play' && held()) {
+      // "Get ready!": nothing moves yet (the host keeps everyone's screen in step)
+      if (mode === 'host' && room && (sendT += dt) >= 1 / 15) { sendT = 0; room.send({ type: 'broadcast', event: 'state', payload: packState() }); }
+    } else if (G && state === 'play') {
       if (mode === 'guest') guestTick(dt);
       else {
         if (bot) botInput(G.players[0]); else readInput(G.players[0]);

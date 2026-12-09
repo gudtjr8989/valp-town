@@ -23,14 +23,16 @@
   #topbar .btn { padding: 4px 10px; font-size: 13px; }
   #lang { position: absolute; top: 14px; right: 14px; }
   .box { position: relative; }
-  #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 10px 14px; pointer-events: none; }
+  #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; align-items: flex-end;
+         padding: 0 12px calc(12px + env(safe-area-inset-bottom)); pointer-events: none; opacity: var(--pad-alpha, .9); }
+  body.pad-left #pad { flex-direction: row-reverse; }
   #pad .grp { display: grid; gap: 8px; pointer-events: auto; }
-  #pad .dirs { grid-template-columns: repeat(3, 58px); grid-template-rows: repeat(2, 58px); }
-  #pad .acts { grid-template-columns: repeat(2, 64px); grid-template-rows: repeat(2, 64px); }
-  #pad button { width: 100%; height: 100%; border-radius: 50%; font: inherit; font-weight: bold; font-size: 14px;
+  #pad #stick { width: calc(124px * var(--pad-scale, 1)); height: calc(124px * var(--pad-scale, 1)); margin-bottom: 4px; }
+  #pad .acts { grid-template-columns: repeat(2, calc(60px * var(--pad-scale, 1))); grid-template-rows: repeat(2, calc(60px * var(--pad-scale, 1))); }
+  #pad button { width: 100%; height: 100%; border-radius: 50%; font: inherit; font-weight: bold; font-size: calc(14px * var(--pad-scale, 1));
                 border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); background: rgba(255,255,255,.85); color: #1d2340; touch-action: none; padding: 0; }
   #pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); filter: brightness(.85); }
-  #pad .up { grid-column: 2; grid-row: 1; } #pad .lt { grid-column: 1; grid-row: 2; } #pad .dn { grid-column: 2; grid-row: 2; } #pad .rt { grid-column: 3; grid-row: 2; }
+  #pad button small { display: block; font-size: 9px; font-weight: normal; }
   #pad .p { background: #ffd166; } #pad .k { background: #ff7b54; color: #fff; } #pad .g { background: #7ad3ff; } #pad .s { background: #b07bff; color: #fff; }
   .big { font-size: 22px; text-align: center; margin: 6px 0 14px; }
   .keys { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; color: var(--muted); }
@@ -47,12 +49,7 @@
 <div id="topbar" hidden><button class="btn red" id="leaveBtn" type="button">Leave</button></div>
 
 <div id="pad" hidden>
-  <div class="grp dirs">
-    <button class="up" data-k="u" type="button">▲</button>
-    <button class="lt" data-k="l" type="button">◀</button>
-    <button class="dn" data-k="d" type="button">▼</button>
-    <button class="rt" data-k="r" type="button">▶</button>
-  </div>
+  <div id="stick"></div>
   <div class="grp acts">
     <button class="g" data-k="g" type="button">G</button>
     <button class="s" data-k="s" type="button">SP</button>
@@ -121,6 +118,7 @@
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/feedback.js?v=20261208a"></script>
-<script src="js/fight.js?v=20261208b"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/fight.js?v=20261209a"></script>
 </body>
 </html>

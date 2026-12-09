@@ -28,8 +28,11 @@
   .res td.r { text-align: right; color: var(--gold); font-weight: bold; }
   .big { font-size: 22px; color: var(--gold); text-align: center; margin: 4px 0 10px; }
   #pad { position: fixed; inset: auto 0 0 0; z-index: 6; pointer-events: none; display: none; }
-  #skillBtn { position: fixed; right: 22px; bottom: 26px; width: 84px; height: 84px; border-radius: 50%; z-index: 7; pointer-events: auto;
-    border: 4px solid var(--line); background: var(--gold); color: #1d2340; font: bold 15px 'Galmuri11', sans-serif; box-shadow: 0 5px 0 var(--line); display: none; }
+  #skillBtn { position: fixed; right: 18px; bottom: calc(22px + env(safe-area-inset-bottom)); width: calc(84px * var(--pad-scale, 1)); height: calc(84px * var(--pad-scale, 1));
+    border-radius: 50%; z-index: 7; pointer-events: auto; opacity: var(--pad-alpha, .9); touch-action: none;
+    border: 4px solid var(--line); background: var(--gold); color: #1d2340; font: bold calc(15px * var(--pad-scale, 1)) 'Galmuri11', sans-serif; box-shadow: 0 5px 0 var(--line); display: none; }
+  #skillBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+  body.pad-left #skillBtn { right: auto; left: 18px; }
   #skillBtn:disabled { opacity: .5; }
   .hint { color: var(--muted); font-size: 13px; }
   .rooms { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; }
@@ -95,6 +98,7 @@
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/raid_art.js?v=20261208c"></script>
-<script src="js/raid.js?v=20261208e"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/raid.js?v=20261209a"></script>
 </body>
 </html>

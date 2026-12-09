@@ -289,13 +289,15 @@ VALPLang.add({
   const cv = $('game'), ctx = cv.getContext('2d');
   let k = 2;
   function resize() {
-    const fit = Math.min(innerWidth / W, innerHeight / H);
+    // on a phone the buttons get their own room at the sides (landscape) or below the court (upright): js/touchpad.js
+    const fit = VALPTouch.place(cv, W, H, { side: 144, bottom: 100, top: 48 });
     const dpr = Math.min(devicePixelRatio || 1, 2);
     k = Math.max(1, Math.ceil(fit * dpr));
     cv.width = W * k; cv.height = H * k;
-    cv.style.width = Math.floor(W * fit) + 'px'; cv.style.height = Math.floor(H * fit) + 'px';
   }
   addEventListener('resize', resize); resize();
+  VALPTouch.onChange(resize);
+  VALPTouch.preferLandscape();
 
   // background, drawn once
   const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
@@ -447,28 +449,36 @@ VALPLang.add({
       j: !!(keys['arrowup'] || keys['w'] || touch.j), s: !!(keys[' '] || keys['z'] || keys['enter'] || touch.s)   // Space = smash
     };
   }
-  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-  document.querySelectorAll('#pad button').forEach(btn => {
-    const set = on => { touch[btn.dataset.k] = on ? 1 : 0; btn.classList.toggle('on', on); };
-    btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); set(true); });
-    btn.addEventListener('pointerup', () => set(false));
-    btn.addEventListener('pointercancel', () => set(false));
-    btn.addEventListener('contextmenu', e => e.preventDefault());
-  });
+  const isTouch = VALPTouch.isTouch;
+  VALPTouch.bindButtons('#pad button', touch);
 
   // ---------- screens ----------
   const show = id => ['menu', 'wait', 'result'].forEach(x => { $(x).hidden = x !== id; });
+  // every match starts with "Get ready!" and 3 seconds to find the buttons (nothing moves until GO)
+  let holdUntil = 0;
+  const held = () => performance.now() < holdUntil;
+  const READY_LINES = () => [isTouch
+    ? { en: '◀ ▶ move · JUMP jump · SMASH hit hard', ko: '◀ ▶ 이동 · JUMP 점프 · SMASH 세게 치기' }
+    : { en: '← → move · ↑ jump · Space smash', ko: '← → 이동 · ↑ 점프 · Space 스매시' },
+    { en: 'First to 5 points wins!', ko: '5점을 먼저 내면 이겨요!' }];
   function enterMatch() {
     show(null); $('topbar').hidden = false; $('pad').hidden = !isTouch;
+    holdUntil = performance.now() + 3000;
+    VALPTouch.countdown(READY_LINES());
     trackLobby();
   }
   function toMenu() {
     if (mode === 'host' || mode === 'guest') leaveRoom(true);
-    mode = 'menu'; game = null; started = false; myRoomId = null;
+    mode = 'menu'; game = null; started = false; myRoomId = null; VALPTouch.stopCountdown();
     show('menu'); $('topbar').hidden = true; $('pad').hidden = true;
     trackLobby(); renderLobby();
   }
   $('leaveBtn').onclick = toMenu;
+  // ✕ in the corner of every screen: back to town (asks first during a match)
+  VALPTouch.exitButton({
+    ask: () => !!(game && mode !== 'menu' && game.phase !== 'over' && $('result').hidden),
+    onExit: () => { if (mode === 'host' || mode === 'guest') leaveRoom(true); }
+  });
   $('menuBtn').onclick = toMenu;
   $('againBtn').onclick = () => { if (mode === 'ai') startAI(level, game ? game.n : 2); else toMenu(); };
 
@@ -550,7 +560,7 @@ VALPLang.add({
   let connectTimer = null, startTimer = null, hostName = null, joinedAt = 0, sawHost = false;
   function backToMenu(msg) {
     leaveRoom(false);
-    mode = 'menu'; game = null; started = false; myRoomId = null;
+    mode = 'menu'; game = null; started = false; myRoomId = null; VALPTouch.stopCountdown();
     show('menu'); $('topbar').hidden = true; $('pad').hidden = true;
     trackLobby(); renderLobby();
     if (msg) $('lobbyHint').textContent = msg;
@@ -745,14 +755,15 @@ VALPLang.add({
     while (acc >= STEP) {
       acc -= STEP;
       if (mode === 'ai' && game) {
-        stepGame(game, game.p.map((p, i) => inputFor(game, i)));
+        if (!held()) stepGame(game, game.p.map((p, i) => inputFor(game, i)));
       } else if (mode === 'host' && game && started) {
-        stepGame(game, game.p.map((p, i) => inputFor(game, i)));
+        if (!held()) stepGame(game, game.p.map((p, i) => inputFor(game, i)));
         // 30 snapshots a second when every player has a direct line, 20 when someone goes through Supabase
         const to = remoteNames();
         if (room && net && ++tick % (to.every(n => net.isDirect(n)) ? 2 : 3) === 0) net.send('state', packState(game), to, { fast: true });
       } else if (mode === 'guest' && game && started) {
-        guestPredict(game); decayOffsets(game);
+        if (!held()) guestPredict(game);
+        decayOffsets(game);
         const inp = localInput(), key = JSON.stringify(inp), t = performance.now();
         if (room && (key !== lastSent || t - lastSentAt > 150)) {
           if (net) net.send('input', { i: mySide, ...inp }, [hostName]);

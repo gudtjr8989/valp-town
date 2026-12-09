@@ -13,12 +13,19 @@
   #hud .who { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 5px 10px; }
   #hud .who b { color: var(--gold); }
   #hud .btn { padding: 4px 10px; font-size: 13px; text-decoration: none; }
-  #act { position: fixed; right: 18px; bottom: 22px; z-index: 6; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; }
-  #act img { width: 96px; height: 96px; image-rendering: pixelated; display: block; margin: 0 auto; }
-  #act span { display: block; margin-top: 2px; background: rgba(20, 24, 36, .88); border: 2px solid var(--line); color: var(--gold); padding: 2px 8px; font-size: 13px; white-space: nowrap; }
-  #runBtn { position: fixed; right: 128px; bottom: 44px; z-index: 6; width: 72px; height: 72px; border-radius: 50%;
-            font: inherit; font-size: 16px; font-weight: bold; color: #1d2340; background: var(--gold);
-            border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: none; }
+  /* the hand (interact) and RUN buttons, bottom right; left-hand mode puts them bottom left (js/touchpad.js settings) */
+  #act { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 6; background: none; border: 0; padding: 0; cursor: pointer;
+         display: flex; flex-direction: column-reverse; align-items: flex-end; opacity: var(--pad-alpha, 1); }
+  #act[hidden] { display: none; }
+  #act img { width: calc(92px * var(--pad-scale, 1)); height: calc(92px * var(--pad-scale, 1)); image-rendering: pixelated; display: block; }
+  #act span { display: block; margin-bottom: 2px; background: rgba(20, 24, 36, .88); border: 2px solid var(--line); color: var(--gold); padding: 2px 8px; font-size: 13px;
+              white-space: nowrap; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; }
+  body.pad-left #act { right: auto; left: 16px; align-items: flex-start; }
+  #runBtn { position: fixed; right: calc(28px + 92px * var(--pad-scale, 1)); bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 6;
+            width: calc(70px * var(--pad-scale, 1)); height: calc(70px * var(--pad-scale, 1)); border-radius: 50%; opacity: var(--pad-alpha, 1);
+            font: inherit; font-size: calc(15px * var(--pad-scale, 1)); font-weight: bold; color: #1d2340; background: var(--gold);
+            border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: none; padding: 0; }
+  body.pad-left #runBtn { right: auto; left: calc(28px + 92px * var(--pad-scale, 1)); }
   #runBtn small { display: block; font-size: 10px; font-weight: normal; }
   #runBtn.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); background: #ff9f43; }
   #chatBtn { position: fixed; left: 16px; bottom: 44px; z-index: 6; width: 60px; height: 60px; border-radius: 50%;
@@ -41,6 +48,23 @@
   .cl.empty { color: #8a93ad; }
   @media (max-height: 520px) { #chatList { max-height: 90px; } }
   #hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 6px 12px; font-size: 13px; z-index: 5; transition: opacity 1s; white-space: nowrap; }
+  /* ---------- phones (body.compact): a short top bar + ☰ menu, chat log under it, tips in the middle ---------- */
+  #menuBtn { position: relative; }
+  #menuDot { position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: #ff5d5d; border: 2px solid var(--line); }
+  #hudMenu { position: fixed; top: 54px; left: 10px; z-index: 9; display: flex; flex-direction: column; gap: 6px; min-width: 210px; max-width: 80vw;
+             background: rgba(20, 24, 36, .96); border: 3px solid var(--line); box-shadow: 0 5px 0 var(--line); padding: 8px; }
+  #hudMenu[hidden] { display: none; }
+  #hudMenu .btn { margin: 0; text-align: left; padding: 9px 12px; font-size: 15px; text-decoration: none; }
+  body.compact #hud { gap: 6px; flex-wrap: nowrap; max-width: calc(100vw - 150px); }
+  body.compact #hud .who { padding: 4px 8px; max-width: 32vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  body.compact #hud .who .tw { display: none; }
+  body.compact #hud .btn { padding: 6px 9px; font-size: 15px; white-space: nowrap; }
+  body.compact #chatBtn { position: static; width: auto; height: auto; padding: 4px 8px; font-size: 17px; border-width: 3px; box-shadow: 0 3px 0 var(--line); border-radius: 0; }
+  body.compact #chatLog { top: 54px; bottom: auto; width: min(300px, 58vw); }
+  body.compact #chatList { max-height: 120px; }
+  @media (orientation: portrait) { body.compact #hud .who { display: none; } }
+  #hudMenu .menuName { color: var(--gold); padding: 2px 4px 4px; border-bottom: 2px solid var(--line); margin-bottom: 2px; overflow-wrap: anywhere; }
+  body.compact #hint { bottom: auto; top: 24%; white-space: normal; text-align: center; max-width: 86vw; width: max-content; line-height: 1.5; padding: 8px 14px; z-index: 7; }
   #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: var(--bg); z-index: 20; color: var(--gold); }
   #loading img { width: 96px; image-rendering: pixelated; animation: bob .6s infinite alternate; }
   @keyframes bob { to { transform: translateY(-6px); } }
@@ -57,15 +81,17 @@
 <div id="loading"><img src="images/character/fruckee_pixel.png" alt=""><div data-t="town.loading">Entering VALP Town...</div></div>
 
 <div id="hud" hidden>
-  <div class="who"><b>VALP</b> Town · <span id="meName"></span></div>
+  <div class="who"><span class="tw"><b>VALP</b> Town · </span><span id="meName"></span></div>
   <button class="btn gold" id="bagBtn" type="button">🎒</button>
-  <a class="btn ghost" id="profileLink" href="login.html">Profile</a>
-  <a class="btn ghost" id="leaderBtn" href="leader.html" hidden data-t="town.leader">Leader</a>
+  <a class="btn ghost more" id="profileLink" href="login.html">Profile</a>
+  <a class="btn ghost more" id="leaderBtn" href="leader.html" hidden data-t="town.leader">Leader</a>
   <button class="btn gold" id="guideBtn" type="button">🧭 Guide</button>
-  <button class="btn" id="fbBtn" type="button" data-feedback="town">💬 Feedback</button>
-  <button class="btn red" id="logoutBtn" type="button">Log out</button>
-  <button class="btn ghost" type="button" data-lang-btn>🌐</button>
+  <button class="btn more" id="fbBtn" type="button" data-feedback="town">💬 Feedback</button>
+  <button class="btn red more" id="logoutBtn" type="button">Log out</button>
+  <button class="btn ghost more" type="button" data-lang-btn>🌐</button>
+  <button class="btn" id="menuBtn" type="button" hidden>☰<span id="menuDot" hidden></span></button>
 </div>
+<div id="hudMenu" hidden></div>
 
 <div id="hint" hidden></div>
 
@@ -100,6 +126,7 @@
 <script src="js/town_data.js?v=20261207f"></script>
 <script src="js/town_text.js?v=20261208e"></script>
 <script src="js/home_room.js?v=20261208f"></script>
-<script src="js/town.js?v=20261208f"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/town.js?v=20261209a"></script>
 </body>
 </html>

@@ -74,6 +74,7 @@
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
     $('lang').textContent = lang === 'en' ? '한국어' : 'English';
     $('leaveBtn').textContent = T('leave');
+    try { padLabels(); } catch (e) { /* the pad is set up a little later */ }
     showMyFighter();
     renderLobby();
   }
@@ -457,13 +458,15 @@
   const cv = $('game'), ctx = cv.getContext('2d');
   let k = 2;
   function resize() {
-    const fit = Math.min(innerWidth / W, innerHeight / H);
+    // on a phone the stick and buttons get their own room, so they never cover the fighters (js/touchpad.js)
+    const fit = VALPTouch.place(cv, W, H, { side: 150, bottom: 150, top: 48 });
     const dpr = Math.min(devicePixelRatio || 1, 2);
     k = Math.max(1, Math.ceil(fit * dpr));
     cv.width = W * k; cv.height = H * k;
-    cv.style.width = Math.floor(W * fit) + 'px'; cv.style.height = Math.floor(H * fit) + 'px';
   }
   addEventListener('resize', resize); resize();
+  VALPTouch.onChange(resize);
+  VALPTouch.preferLandscape();
 
   // Arena background (our own design), drawn once
   const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
@@ -698,23 +701,39 @@
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   addEventListener('blur', () => { for (const x in keys) keys[x] = false; });
   const any = (...ks) => ks.some(x => keys[x]);
+  // phones: one joystick instead of four arrow buttons (push up = jump, down = crouch)
+  const stick = $('stick') ? VALPTouch.stick($('stick')) : { x: 0, y: 0, on: false };
   function localInput() {
     // arrows move / jump / crouch; A punch, S kick, D special; hold Shift to guard
+    const sx = stick.on ? stick.x : 0, sy = stick.on ? stick.y : 0;
     return {
-      l: any('arrowleft') || !!touch.l, r: any('arrowright') || !!touch.r,
-      u: any('arrowup') || !!touch.u, d: any('arrowdown') || !!touch.d,
+      l: any('arrowleft') || !!touch.l || sx < -0.35, r: any('arrowright') || !!touch.r || sx > 0.35,
+      u: any('arrowup') || !!touch.u || sy < -0.55, d: any('arrowdown') || !!touch.d || sy > 0.6,
       p: any('a') || !!touch.p, k: any('s') || !!touch.k,
       g: any('shift') || !!touch.g, s: any('d') || !!touch.s
     };
   }
-  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-  document.querySelectorAll('#pad button').forEach(btn => {
-    const set = on => { touch[btn.dataset.k] = on ? 1 : 0; btn.classList.toggle('on', on); };
-    btn.addEventListener('pointerdown', e => { e.preventDefault(); btn.setPointerCapture(e.pointerId); set(true); });
-    btn.addEventListener('pointerup', () => set(false));
-    btn.addEventListener('pointercancel', () => set(false));
-    btn.addEventListener('lostpointercapture', () => set(false));
-  });
+  const isTouch = VALPTouch.isTouch;
+  VALPTouch.bindButtons('#pad button', touch);
+  // the action buttons say what they do, in the chosen language
+  const PAD_NAMES = { en: { g: 'guard', s: 'special', p: 'punch', k: 'kick' }, ko: { g: '막기', s: '필살기', p: '펀치', k: '킥' } };
+  function padLabels() {
+    document.querySelectorAll('#pad button[data-k]').forEach(b => {
+      b.innerHTML = `${{ g: 'G', s: 'SP', p: 'P', k: 'K' }[b.dataset.k]}<small>${(PAD_NAMES[lang] || PAD_NAMES.en)[b.dataset.k]}</small>`;
+    });
+  }
+  // every match starts with "Get ready!" and 3 seconds (nothing moves until GO)
+  let holdUntil = 0;
+  const held = () => performance.now() < holdUntil;
+  function readyGo() {
+    holdUntil = performance.now() + 3000;
+    if (game && game.phase === 'intro') game.timer = 40;   // the countdown replaces "ROUND 1": only a short "FIGHT!" after GO
+    VALPTouch.countdown([isTouch
+      ? { en: 'Stick: move · up = jump · down = crouch', ko: '조이스틱: 이동 · 위 = 점프 · 아래 = 앉기' }
+      : { en: 'Arrows: move / jump / crouch', ko: '방향키: 이동 / 점프 / 앉기' },
+    isTouch ? { en: 'P punch · K kick · G guard · SP special', ko: 'P 펀치 · K 킥 · G 막기 · SP 필살기' }
+      : { en: 'A punch · S kick · D special · Shift guard', ko: 'A 펀치 · S 킥 · D 필살기 · Shift 막기' }]);
+  }
 
   // ---------- match flow ----------
   let game = null, mode = 'menu', mySide = 0, names = ['', ''], ais = [null, null], level = 'normal';
@@ -728,6 +747,7 @@
     ais = [null, newAI(lv)];
     mode = 'cpu';
     $('menu').hidden = true; $('result').hidden = true; $('topbar').hidden = false; $('pad').hidden = !isTouch;
+    readyGo();
   }
   // ?demo=watch : two CPUs fight each other (for testing)
   function startWatch() {
@@ -741,10 +761,15 @@
   const online = () => mode === 'host' || mode === 'guest';
   function toMenu() {
     if (online()) leaveRoom(true);
-    mode = 'menu'; game = null; started = false; myRoomId = null;
+    mode = 'menu'; game = null; started = false; myRoomId = null; VALPTouch.stopCountdown();
     $('menu').hidden = false; $('result').hidden = true; $('wait').hidden = true; $('topbar').hidden = true; $('pad').hidden = true;
     trackLobby(); renderLobby();
   }
+  // ✕ in the corner of every screen: back to town (asks first during a fight)
+  VALPTouch.exitButton({
+    ask: () => !!(game && (mode === 'cpu' || online()) && game.phase !== 'over' && $('result').hidden),
+    onExit: () => { if (online()) leaveRoom(true); }
+  });
   document.querySelectorAll('[data-ai]').forEach(b => b.addEventListener('click', () => { startCpu(b.dataset.ai); trackLobby(); }));
   $('againBtn').addEventListener('click', () => startCpu(level));
   $('menuBtn').addEventListener('click', toMenu);
@@ -888,6 +913,7 @@
     ais = [null, null];
     lastStateAt = performance.now();
     $('wait').hidden = true; $('menu').hidden = true; $('result').hidden = true; $('topbar').hidden = false; $('pad').hidden = !isTouch;
+    readyGo();
     trackLobby();
   }
   function leaveRoom(sayBye) {
@@ -966,7 +992,12 @@
     acc += Math.min(250, now - last); last = now;
     while (acc >= STEP) {
       acc -= STEP;
-      if (game && (mode === 'cpu' || mode === 'watch') && game.phase !== 'over') {
+      if (held() && (mode === 'cpu' || mode === 'host' || mode === 'guest')) {
+        // "Get ready!": nothing moves (the guest keeps telling the host it is here)
+        if (mode === 'guest' && room && performance.now() - lastSentAt > 150) {
+          const mine = localInput(); room.send({ type: 'broadcast', event: 'input', payload: mine }); lastSent = JSON.stringify(mine); lastSentAt = performance.now();
+        }
+      } else if (game && (mode === 'cpu' || mode === 'watch') && game.phase !== 'over') {
         const inputs = [0, 1].map(i => ais[i] ? aiInput(game, i, ais[i]) : localInput());
         stepGame(game, inputs);
         if (game.phase === 'over') { if (mode === 'cpu') showResult(); else setTimeout(startWatch, 1500); }

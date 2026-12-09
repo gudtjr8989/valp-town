@@ -314,6 +314,9 @@ VALPLang.add({
     ctx.imageSmoothingEnabled = false;
   }
   addEventListener('resize', resize); resize();
+  // fishing is easier sideways on a phone; ✕ in the corner goes back to town (no buttons to make room for here)
+  VALPTouch.preferLandscape();
+  VALPTouch.exitButton({ gear: false });
 
   function text(s, x, y, size, color, align = 'center', outline = true) {
     ctx.font = `bold ${size}px Galmuri11, Trebuchet MS, sans-serif`;

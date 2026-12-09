@@ -20,9 +20,10 @@
   .players li span { flex: 1; }
   #topbar { position: fixed; top: 8px; left: 8px; z-index: 5; display: flex; gap: 8px; }
   #topbar .btn { padding: 4px 10px; font-size: 13px; }
-  #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; padding: 0 14px 18px; pointer-events: none; }
-  #pad div { display: flex; gap: 12px; pointer-events: auto; }
-  #pad button { width: 68px; height: 68px; border-radius: 50%; font: inherit; font-weight: bold; font-size: 15px;
+  #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; padding: 0 10px calc(14px + env(safe-area-inset-bottom)); pointer-events: none; opacity: var(--pad-alpha, .9); }
+  #pad div { display: flex; gap: 10px; pointer-events: auto; }
+  body.pad-left #pad { flex-direction: row-reverse; }
+  #pad button { width: calc(62px * var(--pad-scale, 1)); height: calc(62px * var(--pad-scale, 1)); border-radius: 50%; font: inherit; font-weight: bold; font-size: calc(14px * var(--pad-scale, 1)); padding: 0;
                 border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); background: rgba(255,255,255,.85); color: #1d2340; touch-action: none; }
   #pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); filter: brightness(.85); }
   #pad .jump { background: var(--gold); }
@@ -102,6 +103,7 @@
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/net.js?v=20261208a"></script>
-<script src="js/volley.js?v=20261208f"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/volley.js?v=20261209a"></script>
 </body>
 </html>

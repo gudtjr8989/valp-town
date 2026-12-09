@@ -21,7 +21,8 @@ VALPLang.add({
     'town.ourHome': 'Our home. Go inside to decorate our room.', 'town.married': '{a} and {b} are married and live here together.',
     'town.goInside': '🚪 Go inside', 'town.livesPond': 'lives in the pond', 'town.decorate': 'Go inside to decorate your room.',
     'town.resting': 'Resting at home while offline.', 'town.notSigned': 'Has not signed up yet.',
-    'town.myHome': 'My home', 'town.homeOf': "{name}'s home", 'town.coupleHome': "{a} & {b}'s Home"
+    'town.myHome': 'My home', 'town.homeOf': "{name}'s home", 'town.coupleHome': "{a} & {b}'s Home",
+    'town.controls': '⚙️ Controls', 'town.fullscreen': '⛶ Fullscreen', 'town.tapHide': '(tap to close)'
   },
   ko: {
     'town.loading': 'VALP 타운에 들어가는 중...', 'town.profile': '프로필', 'town.leader': '리더', 'town.feedback': '💬 의견',
@@ -43,7 +44,8 @@ VALPLang.add({
     'town.ourHome': '우리 집이에요. 안으로 들어가 방을 꾸며 보세요.', 'town.married': '{a}님과 {b}님은 부부로 여기서 함께 살아요.',
     'town.goInside': '🚪 안으로 들어가기', 'town.livesPond': '연못에 살아요', 'town.decorate': '안으로 들어가 방을 꾸며 보세요.',
     'town.resting': '접속하지 않은 동안 집에서 쉬고 있어요.', 'town.notSigned': '아직 가입하지 않았어요.',
-    'town.myHome': '우리 집', 'town.homeOf': '{name}의 집', 'town.coupleHome': '{a} & {b}의 집'
+    'town.myHome': '우리 집', 'town.homeOf': '{name}의 집', 'town.coupleHome': '{a} & {b}의 집',
+    'town.controls': '⚙️ 조작 설정', 'town.fullscreen': '⛶ 전체화면', 'town.tapHide': '(누르면 닫혀요)'
   }
 });
 const TOWN_SPOT_KO = {
@@ -207,7 +209,7 @@ const TOWN_SPOT_KO = {
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-  const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const isTouch = VALPTouch.isTouch;
   const joy = { on: false, id: null, bx: 0, by: 0, x: 0, y: 0 };
   cv.addEventListener('pointerdown', e => {
     if (joy.on) return;
@@ -744,10 +746,29 @@ const TOWN_SPOT_KO = {
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     if (!paused && !chatOpen && !fbOpen()) update(dt); else p.moving = false;
+    if (ghost) ghost.show(!joy.on && !paused && !chatOpen && !fbOpen());
     updateOthers(dt);
     sendPos(false);
     render();
     requestAnimationFrame(loop);
+  }
+
+  // ---------- phones: a short top bar (name, Bag, guide, chat, ☰) and the rest in the ☰ menu ----------
+  const compact = isTouch || innerWidth < 720;
+  const ghost = isTouch ? VALPTouch.ghost() : null;       // "drag to move" circle, bottom left (bottom right in left-hand mode)
+  if (compact) {
+    document.body.classList.add('compact');
+    const menu = $('hudMenu'), mb = $('menuBtn');
+    const nm = document.createElement('div'); nm.className = 'menuName'; nm.textContent = '👤 ' + me.game_name; menu.appendChild(nm);   // the top bar hides the name on an upright phone
+    document.querySelectorAll('#hud .more').forEach(el => menu.appendChild(el));
+    const extra = (id, fn) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.id = id; b.onclick = fn; menu.appendChild(b); };
+    if (isTouch) extra('ctlBtn', () => VALPTouch.openSettings());
+    if (VALPTouch.canFull) extra('fsBtn', () => VALPTouch.fullscreen());
+    if (!isGuest) $('hud').insertBefore($('chatBtn'), mb);
+    mb.hidden = false;
+    mb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+    menu.addEventListener('click', e => { if (e.target.closest('.btn') && !e.target.closest('[data-lang-btn]')) menu.hidden = true; });
+    document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !mb.contains(e.target)) menu.hidden = true; });
   }
 
   // ---------- start ----------
@@ -758,8 +779,12 @@ const TOWN_SPOT_KO = {
   let fbUnread = 0;
   // texts that depend on who you are (the rest are data-t in town.html and switch by themselves)
   function hudText() {
-    $('guideBtn').textContent = GT().btn;
+    $('guideBtn').textContent = compact ? '🧭' : GT().btn;
+    $('guideBtn').title = GT().btn;
     $('fbBtn').textContent = tr('town.feedback') + (fbUnread ? ` (${fbUnread})` : '');
+    $('menuDot').hidden = !fbUnread;
+    if ($('ctlBtn')) $('ctlBtn').textContent = tr('town.controls');
+    if ($('fsBtn')) $('fsBtn').textContent = tr('town.fullscreen');
     $('profileLink').textContent = tr(isGuest ? 'town.changeGuest' : 'town.profile');
     $('logoutBtn').textContent = tr(isGuest ? 'town.leaveGuest' : 'town.logout');
     $('hint').textContent = tr(isGuest ? (isTouch ? 'town.hintGuestTouch' : 'town.hintGuestKeys') : (isTouch ? 'town.hintTouch' : 'town.hintKeys'));
@@ -779,9 +804,15 @@ const TOWN_SPOT_KO = {
   $('hud').hidden = false;
   const hint = $('hint');
   hudText();
-  hint.hidden = false;
-  setTimeout(() => { hint.style.opacity = '0'; }, 6000);
-  setTimeout(() => { hint.hidden = true; }, 7000);
+  // the controls tip: on a phone it shows in the middle of the screen, the first time only (tap it to close)
+  let hintSeen = false;
+  try { hintSeen = compact && localStorage.getItem('valp_town_hint') === '1'; localStorage.setItem('valp_town_hint', '1'); } catch (e) { /* ignore */ }
+  if (!hintSeen) {
+    hint.hidden = false;
+    if (compact) { hint.textContent += ' ' + tr('town.tapHide'); hint.style.pointerEvents = 'auto'; hint.onclick = () => { hint.hidden = true; }; }
+    setTimeout(() => { hint.style.opacity = '0'; }, compact ? 8000 : 6000);
+    setTimeout(() => { hint.hidden = true; }, compact ? 9000 : 7000);
+  }
   setupLive();
   if (!isGuest) loadChat();
   addEventListener('beforeunload', () => { if (live) sb.removeChannel(live); });

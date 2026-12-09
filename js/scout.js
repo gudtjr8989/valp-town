@@ -159,7 +159,14 @@
     currentChoices = [];
     state = 'play';
     hideOverlay();
+    // "Get ready!" and 3 seconds before the bugs come (nothing moves until GO)
+    holdUntil = performance.now() + 3000;
+    VALPTouch.countdown([VALPTouch.isTouch
+      ? { en: 'Drag on the screen to fly · weapons fire by themselves', ko: '화면을 끌어서 이동 · 무기는 저절로 쏴요' }
+      : { en: 'WASD / arrows to fly · weapons fire by themselves', ko: 'WASD / 방향키로 이동 · 무기는 저절로 쏴요' },
+      { en: 'Pick up gems to level up!', ko: '보석을 모으면 레벨 업!' }]);
   }
+  let holdUntil = 0;
 
   function applyPassives() {
     const lv = id => passives[id] || 0;
@@ -989,7 +996,7 @@
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    if (state === 'play') update(dt);
+    if (state === 'play' && now >= holdUntil) update(dt);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#05060f';
@@ -1093,6 +1100,8 @@
   };
 
   // ================== start ==================
+  // ✕ in the corner of every screen: back to town (asks first during a run)
+  VALPTouch.exitButton({ ask: () => state === 'play' || state === 'paused' || state === 'levelup' });
   showTitle();
   applyLang();
   requestAnimationFrame(loop);
