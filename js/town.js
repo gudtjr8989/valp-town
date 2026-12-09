@@ -66,7 +66,7 @@ const TOWN_SPOT_KO = {
   const F = 32;                     // sprite frame size
   const CYCLE = [1, 0, 2, 0];       // walking frame order
   const DIR = { down: 0, left: 1, right: 2, up: 3 };
-  const BASE_SPEED = 95;                 // world px per second (the original speed = 1x)
+  const BASE_SPEED = 152;                // world px per second (95 on the old 20px map; x1.6 for the 32px tiles)
   const WALK_SPEED = BASE_SPEED * 1.5;   // normal walking
   const RUN_SPEED = BASE_SPEED * 2.5;    // hold Shift (or the RUN button) to run
   const { esc, rpc, sb } = VALP;
@@ -94,7 +94,7 @@ const TOWN_SPOT_KO = {
   }
 
   const [mapImg, btnUp, btnDown] = await Promise.all([
-    loadImg('images/town/town_map.png?v=20261207f'),   // bump with town_data.js: the map and its data must match loadImg('images/ui/interact_button.png'), loadImg('images/ui/interact_button_pressed.png')
+    loadImg('images/town/town_map.png?v=20261209m'),   // bump with town_data.js: the map and its data must match loadImg('images/ui/interact_button.png'), loadImg('images/ui/interact_button_pressed.png')
   ]);
   let residents = [], bios = {};
   try { residents = await rpc('get_residents'); } catch (e) { console.warn(e); }
@@ -105,12 +105,15 @@ const TOWN_SPOT_KO = {
   const isMe = name => name && name.toLowerCase() === me.game_name.toLowerCase();
   // Special homes, by character id. The image is drawn over the normal house on that member's lot.
   //   img: drawn at (lot x + dx, lot y + dy) in world pixels;  label: shown instead of "<name>'s home"
+  // The images were made for the old 20px lots; HS scales them (and dx/dy/labelDy) to the new 32px-tile lots.
+  // (_m32 copies: the old grass around them made see-through. The normal house under them is hidden with plain grass.)
+  const HS = T / 20;
   const HOME_STYLES = {
-    blue_rabbit: { label: { en: "Blue Rabbit's Rabbit Hole", ko: 'Blue Rabbit의 토끼굴' }, img: 'images/town/home_rabbit_hole.png', dx: 0, dy: -18,
+    blue_rabbit: { label: { en: "Blue Rabbit's Rabbit Hole", ko: 'Blue Rabbit의 토끼굴' }, img: 'images/town/home_rabbit_hole_m32.png', dx: 0, dy: -18,
       lives: { en: 'lives in a rabbit hole', ko: '토끼굴에 살아요' } },
-    hohoia: { label: { en: "Hohoia's Lotte Tower", ko: 'Hohoia의 롯데타워' }, img: 'images/town/home_lotte_tower.png', dx: 0, dy: -88, labelDy: 40,
+    hohoia: { label: { en: "Hohoia's Lotte Tower", ko: 'Hohoia의 롯데타워' }, img: 'images/town/home_lotte_tower_m32.png', dx: 0, dy: -88, labelDy: 40,
       lives: { en: 'lives in Lotte Tower', ko: '롯데타워에 살아요' } },
-    nezuko523: { label: { en: "Nezuko_523's Mountain Cottage", ko: 'Nezuko_523의 산속 오두막' }, img: 'images/town/home_mountain_cottage.png', dx: -12, dy: -24,
+    nezuko523: { label: { en: "Nezuko_523's Mountain Cottage", ko: 'Nezuko_523의 산속 오두막' }, img: 'images/town/home_mountain_cottage_m32.png', dx: -12, dy: -24,
       lives: { en: 'lives in a mountain cottage', ko: '산속 오두막에 살아요' } }
   };
   // VALP members get the residence lots, honorary residents the lots on Honorary Hill (both in sign-up order).
@@ -146,40 +149,37 @@ const TOWN_SPOT_KO = {
   const mySprite = await getSprite(me.character_id, me.sprite_url);
   const myHome = homes.find(livesHere);
 
-  // Arcade machine on the grass right of the Tavern (tile 32, rows 29-30). It is added here, not by the map builder.
-  // (Rows 13-14 before Honorary Hill pushed the old town 16 tiles down.)
-  const ARCADE = { tx: 32, ty: 29, img: await loadImg('images/town/arcade_machine.png') };
-  for (const ty of [ARCADE.ty, ARCADE.ty + 1]) {
-    const row = D.solid[ty];
-    D.solid[ty] = row.slice(0, ARCADE.tx) + '1' + row.slice(ARCADE.tx + 1);
-  }
+  // Small things added here, not by the map builder (32px-tile map). They keep their size next to the characters.
+  const setSolid = (tx, ty, n) => { const row = D.solid[ty]; D.solid[ty] = row.slice(0, tx) + '1'.repeat(n) + row.slice(tx + n); };
+  // Arcade machine on the grass between the Tavern and the Kitchen (tile 28, row 31 = its feet).
+  const ARCADE = { tx: 28, ty: 31, img: await loadImg('images/town/arcade_machine.png') };
+  setSolid(ARCADE.tx, ARCADE.ty, 1);
+  // Fruckdoku pond: in the little park below Fruckee's pond (lot 0), tiles 50-51, row 43. Flat, drawn on the ground.
+  // Image 56x40 (tools/fruckdoku_pond.ps1 in the backup); its bottom edge sits on the bottom of row 43.
+  const FRUCK_POND = { tx: 50, ty: 43, img: await loadImg('images/town/fruckdoku_pond.png?v=20261208a') };
+  setSolid(FRUCK_POND.tx, FRUCK_POND.ty, 2);
+  // Feedback mailbox (의견함): right of Fruckee's pond (lot 0), tile 57, row 36. Image 18x30 (tools/mailbox.ps1 in the backup).
+  const MAILBOX = { tx: 57, ty: 36, img: await loadImg('images/town/feedback_mailbox.png?v=20261208a') };
+  setSolid(MAILBOX.tx, MAILBOX.ty, 1);
 
-  // Fruckdoku pond: a little puzzle pond across the path from Fruckee's pond (lot 0), tiles 45-47, rows 27-28.
-  // Flat, so it is drawn on the ground under everyone. Image 56x40 (tools/fruckdoku_pond.ps1 in the backup).
-  const FRUCK_POND = { tx: 45, ty: 27, img: await loadImg('images/town/fruckdoku_pond.png?v=20261208a') };
-  for (const ty of [FRUCK_POND.ty, FRUCK_POND.ty + 1]) {
-    const row = D.solid[ty];
-    D.solid[ty] = row.slice(0, FRUCK_POND.tx) + '111' + row.slice(FRUCK_POND.tx + 3);
-  }
-
-  // Feedback mailbox (의견함): next to Fruckee's pond (lot 0), tile 49, row 29. Image 18x30 (tools/mailbox.ps1 in the backup).
-  const MAILBOX = { tx: 49, ty: 29, img: await loadImg('images/town/feedback_mailbox.png?v=20261208a') };
-  D.solid[MAILBOX.ty] = D.solid[MAILBOX.ty].slice(0, MAILBOX.tx) + '1' + D.solid[MAILBOX.ty].slice(MAILBOX.tx + 1);
+  // a plain 3x3-tile piece of grass on the map (the park), used to hide the normal house under a special home
+  const GRASS = { x: 48, y: 44 };
 
   // places you can interact with
   const spots = D.spots.map(s => ({ ...s, px: s.x * T, py: s.y * T, rad: s.r * T }));
-  spots.push({ id: 'arcade', name: 'ARCADE', px: (ARCADE.tx + 0.5) * T, py: (ARCADE.ty + 2.6) * T, rad: 1.6 * T });
-  spots.push({ id: 'fruckdoku', name: 'FRUCKDOKU', px: (FRUCK_POND.tx + 1.5) * T, py: (FRUCK_POND.ty + 2.6) * T, rad: 2 * T });
-  spots.push({ id: 'mailbox', name: 'FEEDBACK BOX', px: (MAILBOX.tx + 0.5) * T, py: (MAILBOX.ty + 1.6) * T, rad: 1.5 * T });
+  spots.push({ id: 'arcade', name: 'ARCADE', px: (ARCADE.tx + 0.5) * T, py: (ARCADE.ty + 1.6) * T, rad: 1.4 * T });
+  spots.push({ id: 'fruckdoku', name: 'FRUCKDOKU', px: (FRUCK_POND.tx + 0.9) * T, py: (FRUCK_POND.ty + 1.6) * T, rad: 1.4 * T });
+  spots.push({ id: 'mailbox', name: 'FEEDBACK BOX', px: (MAILBOX.tx + 0.5) * T, py: (MAILBOX.ty + 1.5) * T, rad: 1.2 * T });
   for (const h of homes) {
     spots.push({
       id: 'home', home: h, px: (h.x + 1.5) * T, py: (h.y + 3.5) * T, rad: 1.5 * T,
       name: h.owner ? homeLabel(h) : 'Empty lot'
     });
   }
-  // the name shown for a place, in the chosen language
+  // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
+  const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
   const spotName = s => s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
-    : (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || s.name;
+    : placeName(s.id) || (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || s.name;
 
   // ---------- player ----------
   const p = { x: D.spawn.x * T, y: D.spawn.y * T, dir: DIR.down, moving: false, running: false, anim: 0 };
@@ -654,14 +654,15 @@ const TOWN_SPOT_KO = {
     ctx.imageSmoothingEnabled = false;
     ctx.setTransform(k, 0, 0, k, -camX * k, -camY * k);
     if (mapImg) ctx.drawImage(mapImg, 0, 0);
-    if (FRUCK_POND.img) ctx.drawImage(FRUCK_POND.img, FRUCK_POND.tx * T - 1, FRUCK_POND.ty * T - 2);
+    for (const h of homes) if (h.styleImg) ctx.drawImage(mapImg, GRASS.x * T, GRASS.y * T, 3 * T, 3 * T, h.x * T, h.y * T, 3 * T, 3 * T);   // hide the normal house
+    if (FRUCK_POND.img) ctx.drawImage(FRUCK_POND.img, FRUCK_POND.tx * T, (FRUCK_POND.ty + 1) * T - FRUCK_POND.img.height);
 
     const frame = CYCLE[Math.floor(p.anim) % 4];
     const list = [];
     // special homes are sorted with the characters, so a tall one (Lotte Tower) hides people walking behind it
-    if (MAILBOX.img) list.push({ y: (MAILBOX.ty + 1) * T, x: 0, draw: () => ctx.drawImage(MAILBOX.img, MAILBOX.tx * T + 1, (MAILBOX.ty + 1) * T - 27), building: true });
-    if (ARCADE.img) list.push({ y: (ARCADE.ty + 2) * T, x: 0, draw: () => ctx.drawImage(ARCADE.img, (ARCADE.tx + 0.5) * T - 12, (ARCADE.ty + 2) * T - 44), building: true });
-    for (const h of homes) if (h.styleImg) list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx, h.y * T + h.style.dy), building: true });
+    if (MAILBOX.img) list.push({ y: (MAILBOX.ty + 1) * T - 4, x: 0, draw: () => ctx.drawImage(MAILBOX.img, (MAILBOX.tx + 0.5) * T - 9, (MAILBOX.ty + 1) * T - 4 - MAILBOX.img.height), building: true });
+    if (ARCADE.img) list.push({ y: (ARCADE.ty + 1) * T - 4, x: 0, draw: () => ctx.drawImage(ARCADE.img, (ARCADE.tx + 0.5) * T - ARCADE.img.width / 2, (ARCADE.ty + 1) * T - 4 - ARCADE.img.height), building: true });
+    for (const h of homes) if (h.styleImg) list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx * HS, h.y * T + h.style.dy * HS, h.styleImg.width * HS, h.styleImg.height * HS), building: true });
     for (const h of homes) {
       if (!h.owner) continue;
       const r = restPos(h), sleepers = [];
@@ -688,10 +689,21 @@ const TOWN_SPOT_KO = {
     const toS = (wx, wy) => [(wx - camX) * zoom, (wy - camY) * zoom];
     for (const h of homes) {                       // home name signs
       if (!h.owner) continue;
-      const ly = h.style ? (h.style.labelDy != null ? h.style.labelDy : Math.min(0, h.style.dy)) : 0;   // where the name sign goes
+      const ly = h.style ? (h.style.labelDy != null ? h.style.labelDy : Math.min(0, h.style.dy)) * HS : 0;   // where the name sign goes
       const [sx, sy] = toS((h.x + 1.5) * T, h.y * T - 2 + ly);
       if (sx < -80 || sy < -40 || sx > innerWidth + 80 || sy > innerHeight + 40) continue;
       tag(sx, sy, coupleLabel(h) || (h.style && h.style.label ? pk(h.style.label) : h.owner.game_name), livesHere(h) ? '#ffd166' : '#b4ef8e');
+    }
+    // place names: text signs under each building (names come from js/town_text.js, not from the map picture)
+    ctx.font = 'bold 11px Galmuri11, Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const l of (D.labels || [])) {
+      if (nearest && nearest.id === l.id) continue;   // the [E] hint shows the name instead
+      const [sx, sy] = toS(l.x * T, (l.y - 0.35) * T);
+      if (sx < -120 || sy < -20 || sx > innerWidth + 120 || sy > innerHeight + 20) continue;
+      const s = spotById(l.id), text = s ? spotName(s) : (placeName(l.id) || l.id);
+      const w = ctx.measureText(text).width + 10;
+      ctx.fillStyle = 'rgba(20,24,36,.7)'; ctx.fillRect(Math.round(sx - w / 2), Math.round(sy - 8), Math.round(w), 16);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(text, Math.round(sx), Math.round(sy + 1));
     }
     // interact hint over the spot (drawn before name tags so speech bubbles stay on top)
     if (nearest && !isTouch) {
