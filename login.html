@@ -2,90 +2,350 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VALP Town - Log in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/valp.css?v=20261207b">
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    min-height: 100dvh;
+    width: 100%;
+    background: #b9e2ff url('images/ui/login_bg.jpg') center center / cover no-repeat fixed;
+    overflow-x: hidden;
+  }
+  body::before {
+    display: none;
+  }
+
+  /* Full-screen splash layout */
+  .login-stage {
+    position: relative;
+    min-height: 100dvh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(8px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+
+  /* Top-right floating language toggle */
+  .lang-float {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 30;
+    pointer-events: auto;
+    border-radius: 999px;
+    padding: 6px 14px;
+    background: rgba(255, 252, 240, 0.95);
+    color: #222b45;
+    border: 3px solid #222b45;
+    box-shadow: 0 3px 0 #222b45, 0 6px 14px rgba(24, 34, 62, 0.22);
+    font-weight: 700;
+    backdrop-filter: blur(4px);
+    cursor: pointer;
+  }
+  .lang-float:hover {
+    background: #fff4c2;
+    filter: none;
+  }
+
+  /* Top sky arched logo */
+  .sky-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 640px;
+    margin-top: clamp(-14px, -1vh, 0px);
+    user-select: none;
+  }
+  .title-arch {
+    width: min(560px, 92vw);
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+  .title-arch text {
+    font-family: 'Fredoka', 'Galmuri11', 'Trebuchet MS', sans-serif;
+    font-weight: 700;
+    font-size: 62px;
+    letter-spacing: 5px;
+    fill: url(#valpTitleGrad);
+    stroke: #222b45;
+    stroke-width: 11px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    paint-order: stroke fill;
+  }
+  .bottom-dock {
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 540px;
+    margin-top: auto;
+  }
+  .sky-tagline {
+    margin: 0;
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: rgba(255, 252, 240, 0.88);
+    border: 2px solid rgba(34, 43, 69, 0.88);
+    color: #222b45;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 0 rgba(34, 43, 69, 0.75);
+    backdrop-filter: blur(4px);
+    text-align: center;
+  }
+
+  /* Bottom grassy strip action bar */
+  .splash-actions {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .splash-btn {
+    min-width: 132px;
+    padding: 11px 22px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 14px;
+    border: 3px solid #222b45;
+    box-shadow: 0 4px 0 #222b45, 0 8px 16px rgba(24, 34, 62, 0.28);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+  }
+  .splash-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #222b45, 0 3px 8px rgba(24, 34, 62, 0.24);
+  }
+  .splash-btn.gold {
+    background: linear-gradient(180deg, #ffe285 0%, #ffd166 100%);
+    color: #222b45;
+  }
+  .splash-btn.green {
+    background: linear-gradient(180deg, #52b76d 0%, #3f9f5a 100%);
+    color: #fffdf5;
+  }
+  .splash-btn.cream {
+    background: rgba(255, 250, 236, 0.94);
+    color: #222b45;
+  }
+  .splash-btn.cream:hover {
+    background: #fffdf5;
+    filter: none;
+  }
+
+  /* Centered modal overlay for #authBox and #profileBox */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    background: rgba(16, 22, 38, 0.56);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    overflow-y: auto;
+  }
+  .modal-card-wrap {
+    width: 100%;
+    max-width: 440px;
+    margin: auto;
+  }
+  .modal-card-wrap .box {
+    position: relative;
+    margin-bottom: 0;
+    border-radius: 14px;
+    box-shadow: 0 8px 0 var(--line), 0 18px 40px rgba(10, 14, 26, 0.55);
+  }
+  .modal-close {
+    position: absolute;
+    top: -14px;
+    right: -14px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    border: 3px solid var(--line);
+    background: #f3f1ea;
+    color: #222b45;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 0 var(--line);
+    z-index: 2;
+  }
+  .modal-close:hover {
+    background: var(--gold);
+  }
+  .modal-close:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+
+  /* Responsive tuning for mobile portrait */
+  @media (max-width: 640px) {
+    .login-stage {
+      padding-top: max(46px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .title-arch {
+      width: min(370px, 94vw);
+    }
+    .title-arch text {
+      font-size: 58px;
+      letter-spacing: 3px;
+    }
+    .sky-tagline {
+      margin-top: -10px;
+      font-size: 12px;
+      padding: 4px 11px;
+    }
+    .splash-actions {
+      gap: 8px;
+    }
+    .splash-btn {
+      flex: 1 1 0;
+      min-width: 96px;
+      padding: 10px 10px;
+      font-size: 14px;
+    }
+    .modal-close {
+      top: -12px;
+      right: -10px;
+    }
+  }
+</style>
 </head>
 <body>
-<main class="wrap narrow">
-  <header class="brand">
-    <img class="sprite" src="images/character/blue_rabbit_pixel.png" width="64" height="64" alt="">
-    <div>
-      <h1>VALP TOWN</h1>
-      <p data-t="login.tagline">Safe zone for VALP alliance members</p>
-      <button class="btn small ghost" type="button" data-lang-btn>🌐</button>
-    </div>
+<button class="lang-float" type="button" data-lang-btn>🌐</button>
+
+<main class="login-stage">
+  <header class="sky-header">
+    <svg class="title-arch" viewBox="0 0 560 116" role="img" aria-label="VALP TOWN">
+      <defs>
+        <linearGradient id="valpTitleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fff8cc"/>
+          <stop offset="52%" stop-color="#ffd86b"/>
+          <stop offset="100%" stop-color="#f4a62a"/>
+        </linearGradient>
+        <filter id="valpTitleShadow" x="-10%" y="-20%" width="120%" height="160%">
+          <feDropShadow dx="0" dy="5" stdDeviation="2.5" flood-color="#1a2238" flood-opacity="0.42"/>
+        </filter>
+        <path id="valpTitleArc" d="M 32 96 Q 280 18 528 96" fill="none"/>
+      </defs>
+      <text filter="url(#valpTitleShadow)">
+        <textPath href="#valpTitleArc" startOffset="50%" text-anchor="middle">VALP TOWN</textPath>
+      </text>
+    </svg>
   </header>
 
-  <!-- Log in / Sign up / Guest -->
-  <section id="authBox" class="box">
-    <div class="tabs">
-      <button type="button" data-tab="login" class="on" data-t="login.tabLogin">Log in</button>
-      <button type="button" data-tab="signup" data-t="login.tabSignup">Sign up</button>
-      <button type="button" data-tab="guest" data-t="login.tabGuest">Guest</button>
-    </div>
-
-    <form id="loginForm" autocomplete="on">
-      <label for="liName" data-t="login.name">In-game name</label>
-      <input id="liName" autocomplete="username" maxlength="24" required>
-      <label for="liPw" data-t="login.password">Password</label>
-      <input id="liPw" type="password" autocomplete="current-password" required>
-      <button class="btn gold wide" type="submit" data-t="login.tabLogin">Log in</button>
-    </form>
-
-    <form id="signupForm" hidden autocomplete="off">
-      <p class="hint" data-t="login.firstTime">First time? Use the passcode your leader sent you. It works only once.</p>
-      <label for="suName" data-t="login.name">In-game name</label>
-      <input id="suName" maxlength="24" required>
-      <label for="suCode" data-t="login.passcode">Passcode</label>
-      <input id="suCode" placeholder="VALP-XXXX-XXXX" maxlength="20" required style="text-transform:uppercase">
-      <label for="suPw" data-t="login.makePw">Make a password (6+ characters)</label>
-      <input id="suPw" type="password" autocomplete="new-password" minlength="6" required>
-      <label for="suPw2" data-t="login.pwAgain">Password again</label>
-      <input id="suPw2" type="password" autocomplete="new-password" minlength="6" required>
-      <button class="btn green wide" type="submit" data-t="login.tabSignup">Sign up</button>
-    </form>
-
-    <div id="guestBox" hidden>
-      <p class="hint" data-t="login.guestInfo">Visit as a temporary guest. Guests can walk around and see member names and homes, but not member bios. Progress is not saved.</p>
-      <div class="row2 guest-choices">
-        <button class="btn ghost guest-choice" type="button" data-guest-character="guest_boy">
-          <img class="sprite" src="images/character/guest_boy_pixel.png" width="64" height="64" alt="">
-          <span data-t="login.boy">Boy</span>
-        </button>
-        <button class="btn ghost guest-choice" type="button" data-guest-character="guest_girl">
-          <img class="sprite" src="images/character/guest_girl_pixel.png" width="64" height="64" alt="">
-          <span data-t="login.girl">Girl</span>
-        </button>
-      </div>
-    </div>
-
-    <p id="msg" class="msg"></p>
-  </section>
-
-  <!-- After logging in -->
-  <section id="profileBox" class="box" hidden>
-    <div class="profile">
-      <div class="stage" id="pSprite"></div>
-      <div>
-        <h2 id="pName"></h2>
-        <p><span class="tag" id="pRole"></span></p>
-        <p class="hint" id="pCharName"></p>
-      </div>
-    </div>
-    <label for="pBio" data-t="login.bioLabel">Short bio (members can read this)</label>
-    <textarea id="pBio" maxlength="200"></textarea>
-    <div class="btns">
-      <button class="btn small ghost" id="saveBio" type="button" data-t="login.saveBio">Save bio</button>
-    </div>
-    <a class="btn gold wide" href="town.html" data-t="login.enter">Enter the town</a>
-    <div class="btns">
-      <a class="btn ghost" id="leaderLink" href="leader.html" hidden data-t="login.leaderPage">Leader Page</a>
-      <button class="btn red" id="logout" type="button" data-t="login.logout">Log out</button>
-    </div>
-    <p id="pMsg" class="msg"></p>
-  </section>
+  <div class="bottom-dock">
+    <nav id="splashActions" class="splash-actions" aria-label="Account actions">
+      <button class="btn gold splash-btn" type="button" data-open-tab="login" data-t="login.tabLogin">Log in</button>
+      <button class="btn green splash-btn" type="button" data-open-tab="signup" data-t="login.tabSignup">Sign up</button>
+      <button class="btn cream splash-btn" type="button" data-open-tab="guest" data-t="login.tabGuest">Guest</button>
+    </nav>
+    <p class="sky-tagline" data-t="login.tagline">Safe zone for VALP alliance members</p>
+  </div>
 </main>
+
+<div id="authModal" class="modal-overlay" role="dialog" aria-modal="true" hidden>
+  <div class="modal-card-wrap">
+    <!-- Log in / Sign up / Guest -->
+    <section id="authBox" class="box">
+      <button id="closeModal" class="modal-close" type="button" aria-label="Close">&times;</button>
+      <div class="tabs">
+        <button type="button" data-tab="login" class="on" data-t="login.tabLogin">Log in</button>
+        <button type="button" data-tab="signup" data-t="login.tabSignup">Sign up</button>
+        <button type="button" data-tab="guest" data-t="login.tabGuest">Guest</button>
+      </div>
+
+      <form id="loginForm" autocomplete="on">
+        <label for="liName" data-t="login.name">In-game name</label>
+        <input id="liName" autocomplete="username" maxlength="24" required>
+        <label for="liPw" data-t="login.password">Password</label>
+        <input id="liPw" type="password" autocomplete="current-password" required>
+        <button class="btn gold wide" type="submit" data-t="login.tabLogin">Log in</button>
+      </form>
+
+      <form id="signupForm" hidden autocomplete="off">
+        <p class="hint" data-t="login.firstTime">First time? Use the passcode your leader sent you. It works only once.</p>
+        <label for="suName" data-t="login.name">In-game name</label>
+        <input id="suName" maxlength="24" required>
+        <label for="suCode" data-t="login.passcode">Passcode</label>
+        <input id="suCode" placeholder="VALP-XXXX-XXXX" maxlength="20" required style="text-transform:uppercase">
+        <label for="suPw" data-t="login.makePw">Make a password (6+ characters)</label>
+        <input id="suPw" type="password" autocomplete="new-password" minlength="6" required>
+        <label for="suPw2" data-t="login.pwAgain">Password again</label>
+        <input id="suPw2" type="password" autocomplete="new-password" minlength="6" required>
+        <button class="btn green wide" type="submit" data-t="login.tabSignup">Sign up</button>
+      </form>
+
+      <div id="guestBox" hidden>
+        <p class="hint" data-t="login.guestInfo">Visit as a temporary guest. Guests can walk around and see member names and homes, but not member bios. Progress is not saved.</p>
+        <div class="row2 guest-choices">
+          <button class="btn ghost guest-choice" type="button" data-guest-character="guest_boy">
+            <img class="sprite" src="images/character/guest_boy_pixel.png" width="64" height="64" alt="">
+            <span data-t="login.boy">Boy</span>
+          </button>
+          <button class="btn ghost guest-choice" type="button" data-guest-character="guest_girl">
+            <img class="sprite" src="images/character/guest_girl_pixel.png" width="64" height="64" alt="">
+            <span data-t="login.girl">Girl</span>
+          </button>
+        </div>
+      </div>
+
+      <p id="msg" class="msg"></p>
+    </section>
+
+    <!-- After logging in -->
+    <section id="profileBox" class="box" hidden>
+      <div class="profile">
+        <div class="stage" id="pSprite"></div>
+        <div>
+          <h2 id="pName"></h2>
+          <p><span class="tag" id="pRole"></span></p>
+          <p class="hint" id="pCharName"></p>
+        </div>
+      </div>
+      <label for="pBio" data-t="login.bioLabel">Short bio (members can read this)</label>
+      <textarea id="pBio" maxlength="200"></textarea>
+      <div class="btns">
+        <button class="btn small ghost" id="saveBio" type="button" data-t="login.saveBio">Save bio</button>
+      </div>
+      <a class="btn gold wide" href="town.html" data-t="login.enter">Enter the town</a>
+      <div class="btns">
+        <a class="btn ghost" id="leaderLink" href="leader.html" hidden data-t="login.leaderPage">Leader Page</a>
+        <button class="btn red" id="logout" type="button" data-t="login.logout">Log out</button>
+      </div>
+      <p id="pMsg" class="msg"></p>
+    </section>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=20261206a"></script>
@@ -131,7 +391,7 @@ const sb = VALP.sb;
 function setMsg(text, kind = 'err', el = $('msg')) { el.textContent = text || ''; el.className = 'msg ' + kind; }
 function busy(form, on) { form.querySelectorAll('button, input, textarea').forEach(x => x.disabled = on); }
 
-// ---- tabs ----
+// ---- modal & tabs ----
 function showTab(tab) {
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('loginForm').hidden = tab !== 'login';
@@ -139,6 +399,31 @@ function showTab(tab) {
   $('guestBox').hidden = tab !== 'guest';
   setMsg('');
 }
+function openAuthModal(tab) {
+  $('profileBox').hidden = true;
+  $('authBox').hidden = false;
+  $('authModal').hidden = false;
+  showTab(tab || 'login');
+  if (tab === 'login') $('liName').focus();
+  else if (tab === 'signup') $('suName').focus();
+}
+function closeAuthModal() {
+  if (!$('profileBox').hidden) return;
+  $('authModal').hidden = true;
+  setMsg('');
+}
+
+document.querySelectorAll('[data-open-tab]').forEach(btn => {
+  btn.addEventListener('click', () => openAuthModal(btn.dataset.openTab));
+});
+$('closeModal').addEventListener('click', closeAuthModal);
+$('authModal').addEventListener('click', e => {
+  if (e.target === $('authModal')) closeAuthModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('authModal').hidden) closeAuthModal();
+});
+
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 document.querySelectorAll('[data-guest-character]').forEach(button => {
   button.addEventListener('click', () => {
@@ -151,7 +436,7 @@ document.querySelectorAll('[data-guest-character]').forEach(button => {
   });
 });
 const guestPicker = new URLSearchParams(location.search).get('guest') === '1';
-if (guestPicker) showTab('guest');
+if (guestPicker) openAuthModal('guest');
 
 // ---- log in ----
 $('loginForm').onsubmit = async e => {
@@ -203,6 +488,8 @@ async function showProfile() {
   if (!p) { await sb.auth.signOut(); return false; }
   $('authBox').hidden = true;
   $('profileBox').hidden = false;
+  $('authModal').hidden = false;
+  $('splashActions').hidden = true;
   $('pSprite').innerHTML = VALP.sprite(p.sprite_url, 160, p.game_name);
   $('pName').textContent = p.game_name;
   $('pRole').textContent = tr(p.role === 'leader' ? 'login.roleLeader' : 'login.roleMember');
