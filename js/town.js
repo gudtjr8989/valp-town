@@ -22,7 +22,8 @@ VALPLang.add({
     'town.goInside': '🚪 Go inside', 'town.livesPond': 'lives in the pond', 'town.decorate': 'Go inside to decorate your room.',
     'town.resting': 'Resting at home while offline.', 'town.notSigned': 'Has not signed up yet.',
     'town.myHome': 'My home', 'town.homeOf': "{name}'s home", 'town.coupleHome': "{a} & {b}'s Home",
-    'town.controls': '⚙️ Controls', 'town.fullscreen': '⛶ Fullscreen', 'town.tapHide': '(tap to close)'
+    'town.controls': '⚙️ Controls', 'town.fullscreen': '⛶ Fullscreen', 'town.tapHide': '(tap to close)',
+    'town.tombTitle': '✌️ VALP Monument', 'town.tombBody': 'ADL & ACEV — Pulverized by VALP ✌️'
   },
   ko: {
     'town.loading': 'VALP 타운에 들어가는 중...', 'town.profile': '프로필', 'town.leader': '리더', 'town.feedback': '💬 의견',
@@ -45,7 +46,8 @@ VALPLang.add({
     'town.goInside': '🚪 안으로 들어가기', 'town.livesPond': '연못에 살아요', 'town.decorate': '안으로 들어가 방을 꾸며 보세요.',
     'town.resting': '접속하지 않은 동안 집에서 쉬고 있어요.', 'town.notSigned': '아직 가입하지 않았어요.',
     'town.myHome': '우리 집', 'town.homeOf': '{name}의 집', 'town.coupleHome': '{a} & {b}의 집',
-    'town.controls': '⚙️ 조작 설정', 'town.fullscreen': '⛶ 전체화면', 'town.tapHide': '(누르면 닫혀요)'
+    'town.controls': '⚙️ 조작 설정', 'town.fullscreen': '⛶ 전체화면', 'town.tapHide': '(누르면 닫혀요)',
+    'town.tombTitle': '✌️ VALP 기념비', 'town.tombBody': 'ADL & ACEV — VALP에게 완파됨 ✌️'
   }
 });
 const TOWN_SPOT_KO = {
@@ -56,7 +58,7 @@ const TOWN_SPOT_KO = {
   stadium: '경기장', city_hall_plaza: '시청 광장', radio_station: '무전소', exploration_camp: '탐사 캠프', research_lab: '연구소',
   rally_plaza: '모임 광장', special_mission: '특수 임무', training_ground: '훈련장', reserve_barracks: '예비 병영', helipad: '헬기장',
   garage: '차고', library: '도서관', military_center: '군사 센터', emergency_center: '응급 센터', fishing_spot: '낚시터',
-  arcade: '오락기', fruckdoku: '프럭도쿠', mailbox: '의견함'
+  arcade: '오락기', fruckdoku: '프럭도쿠', mailbox: '의견함', tombstone: 'VALP 기념비'
 };
 
 (async () => {
@@ -118,7 +120,11 @@ const TOWN_SPOT_KO = {
     hdung: { label: { en: "Hdung's Mushroom Cottage", ko: 'Hdung의 버섯 오두막' }, img: 'images/town/home_hdung_m32.png', dx: -8, dy: -16, native32: true,
       lives: { en: 'lives in a mushroom cottage', ko: '버섯 오두막에 살아요' } },
     noctis: { label: { en: "Noctis's Flower Cottage", ko: 'Noctis의 꽃 오두막' }, img: 'images/town/home_noctis_m32.png', dx: -16, dy: -16, native32: true,
-      lives: { en: 'lives in a flower cottage', ko: '꽃 오두막에 살아요' } }
+      lives: { en: 'lives in a flower cottage', ko: '꽃 오두막에 살아요' } },
+    dunkin: { label: { en: "Bank of Dunkin", ko: '덩킨 은행' }, img: 'images/town/home_dunkin_m32.png', dx: -16, dy: -32, native32: true,
+      lives: { en: 'runs the Bank of Dunkin', ko: '덩킨 은행을 운영해요' } },
+    caster: { label: { en: "Caster's Steam Train", ko: 'Caster의 증기 기관차' }, img: 'images/town/home_caster_m32.png', dx: -16, dy: -16, native32: true,
+      lives: { en: 'lives in a steam train', ko: '증기 기관차에 살아요' } }
   };
   // VALP members get the residence lots, honorary residents the lots on Honorary Hill (both in sign-up order).
   // If one area is full, the rest spill over into the other one.
@@ -165,6 +171,8 @@ const TOWN_SPOT_KO = {
   // Feedback mailbox (의견함): right of Fruckee's pond (lot 0), tile 57, row 36. Image 18x30 (tools/mailbox.ps1 in the backup).
   const MAILBOX = { tx: 57, ty: 36, img: await loadImg('images/town/feedback_mailbox.png?v=20261208a') };
   setSolid(MAILBOX.tx, MAILBOX.ty, 1);
+  const TOMBSTONE = { tx: 48, ty: 40, img: await loadImg('images/town/valp_tombstone_m32.png?v=20261211d') };
+  setSolid(TOMBSTONE.tx, TOMBSTONE.ty, 2);
 
   // a plain 3x3-tile piece of grass on the map (the park), used to hide the normal house under a special home
   const GRASS = { x: 48, y: 44 };
@@ -174,6 +182,7 @@ const TOWN_SPOT_KO = {
   spots.push({ id: 'arcade', name: 'ARCADE', px: (ARCADE.tx + 0.5) * T, py: (ARCADE.ty + 1.6) * T, rad: 1.4 * T });
   spots.push({ id: 'fruckdoku', name: 'FRUCKDOKU', px: (FRUCK_POND.tx + 0.9) * T, py: (FRUCK_POND.ty + 1.6) * T, rad: 1.4 * T });
   spots.push({ id: 'mailbox', name: 'FEEDBACK BOX', px: (MAILBOX.tx + 0.5) * T, py: (MAILBOX.ty + 1.5) * T, rad: 1.2 * T });
+  spots.push({ id: 'tombstone', name: 'VALP MONUMENT', px: (TOMBSTONE.tx + 1) * T, py: (TOMBSTONE.ty + 1.6) * T, rad: 1.5 * T });
   for (const h of homes) {
     spots.push({
       id: 'home', home: h, px: (h.x + 1.5) * T, py: (h.y + 3.5) * T, rad: 1.5 * T,
@@ -431,6 +440,9 @@ const TOWN_SPOT_KO = {
     if (s.id === 'arcade') {
       return openPanel(pk(TXT.spots.arcade.title), `<p>${esc(spotBody('arcade'))}</p>
         <a class="btn gold wide" href="scout.html">${esc(tr('town.playScout'))}</a>`);
+    }
+    if (s.id === 'tombstone') {
+      return openPanel(tr('town.tombTitle'), `<p style="font-size:15px;font-weight:700;text-align:center">${esc(tr('town.tombBody'))}</p>`);
     }
     if (s.id === 'mailbox') {
       openPanel(GT().mailTitle, `<p>${esc(GT().mailBody)}</p>
@@ -849,6 +861,7 @@ const TOWN_SPOT_KO = {
     // special homes are sorted with the characters, so a tall one (Lotte Tower) hides people walking behind it
     if (MAILBOX.img) list.push({ y: (MAILBOX.ty + 1) * T - 4, x: 0, draw: () => ctx.drawImage(MAILBOX.img, (MAILBOX.tx + 0.5) * T - 9, (MAILBOX.ty + 1) * T - 4 - MAILBOX.img.height), building: true });
     if (ARCADE.img) list.push({ y: (ARCADE.ty + 1) * T - 4, x: 0, draw: () => ctx.drawImage(ARCADE.img, (ARCADE.tx + 0.5) * T - ARCADE.img.width / 2, (ARCADE.ty + 1) * T - 4 - ARCADE.img.height), building: true });
+    if (TOMBSTONE.img) list.push({ y: (TOMBSTONE.ty + 1) * T - 2, x: 0, draw: () => ctx.drawImage(TOMBSTONE.img, TOMBSTONE.tx * T, (TOMBSTONE.ty + 1) * T - TOMBSTONE.img.height), building: true });
     for (const h of homes) if (h.styleImg) {
       const sc = h.style.native32 ? 1 : HS;
       list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx * sc, h.y * T + h.style.dy * sc, h.styleImg.width * sc, h.styleImg.height * sc), building: true });
