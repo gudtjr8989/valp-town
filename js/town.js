@@ -401,6 +401,7 @@ const TOWN_SPOT_KO = {
   $('panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); });
 
   function interact(s) {
+    if (s.id === 'imposter_fruckee') return openImposterDialog();
     if (s.id === 'home') return openHome(s.home);
     if (s.id === 'alliance_hall') {
       return openPanel(pk(TXT.spots.alliance_hall.title),
@@ -624,6 +625,171 @@ const TOWN_SPOT_KO = {
   // where offline members rest
   const restPos = h => h.pond ? { x: (h.x + 1.5) * T, y: (h.y + 2.3) * T } : { x: (h.x + 1.5) * T, y: (h.y + 3.4) * T };
 
+  // ---------- Imposter Fruckee NPC (local roaming event: 3 variants) ----------
+  const IMPOSTER_VARIANTS = [
+    {
+      id: 'sunglasses', badge: '🕶️', speedMult: 0.72, useRun: false, animRate: 8,
+      filter: 'hue-rotate(35deg) saturate(1.25)',
+      lines: [
+        'Totally the real Fruckee. Ribbit.',
+        'Too bright out here. Do not check my ID.'
+      ]
+    },
+    {
+      id: 'mustache', badge: '🥸', speedMult: 0.72, useRun: false, animRate: 8,
+      filter: 'hue-rotate(-40deg) saturate(1.2)',
+      lines: [
+        'Nothing suspicious in this mustache.',
+        'Yes, I definitely live in that pond.'
+      ]
+    },
+    {
+      id: 'skates', badge: '🛼', speedMult: 0.95, useRun: true, animRate: 13,
+      filter: 'hue-rotate(155deg) saturate(1.3)',
+      lines: [
+        'Just gliding through, ribbit!',
+        'Gotta roll fast! Totally Fruckee!'
+      ]
+    }
+  ];
+  const IMPOSTER_NERVOUS = 'Uh... ribbit?';
+  const IMPOSTER_SPOTS = [
+    { x: 46 * T, y: 57 * T },     // City Hall Plaza
+    { x: 6.5 * T, y: 60.6 * T },  // Black Market
+    { x: 54.5 * T, y: 38.5 * T }  // Near Fruckee's Pond
+  ];
+  const imposterSprites = {};
+  (async () => {
+    const base = await getSprite('fruckee');
+    await Promise.all(IMPOSTER_VARIANTS.map(async v => {
+      const custom = await loadImg(`images/character/imposter_fruckee_${v.id}_walk.png`);
+      imposterSprites[v.id] = custom
+        ? { img: custom, sheet: true, fallback: false }
+        : { img: base.img, sheet: base.sheet, fallback: true };
+    }));
+  })();
+
+  const imposter = {
+    active: false, firstVisit: true, variant: IMPOSTER_VARIANTS[0],
+    state: 'idle', x: 46 * T, y: 57 * T, dir: DIR.down, anim: 0,
+    tx: 46 * T, ty: 57 * T, stateTimer: 0, nextVisit: 15, lifeTimer: 0,
+    bubbleText: '', bubbleUntil: 0, nextBubble: 0, fleeDx: 1, fleeDy: 0
+  };
+  const imposterTag = () => `Fruckee? ${imposter.variant.badge}`;
+
+  function pickWalkableNear(cx, cy, radiusTiles) {
+    for (let i = 0; i < 20; i++) {
+      const a = Math.random() * Math.PI * 2, r = (1.5 + Math.random() * radiusTiles) * T;
+      const nx = cx + Math.cos(a) * r, ny = cy + Math.sin(a) * r;
+      if (!blocked(nx, ny)) return { x: nx, y: ny };
+    }
+    return { x: cx, y: cy };
+  }
+
+  function spawnImposter(first) {
+    const v = IMPOSTER_VARIANTS[Math.floor(Math.random() * IMPOSTER_VARIANTS.length)];
+    const anchor = first ? IMPOSTER_SPOTS[0] : IMPOSTER_SPOTS[Math.floor(Math.random() * IMPOSTER_SPOTS.length)];
+    const pos = pickWalkableNear(anchor.x, anchor.y, 4);
+    Object.assign(imposter, {
+      active: true, variant: v, state: 'pause', x: pos.x, y: pos.y, tx: pos.x, ty: pos.y,
+      dir: DIR.down, anim: 0, stateTimer: 1.2, lifeTimer: 65 + Math.random() * 25,
+      bubbleText: v.lines[Math.floor(Math.random() * v.lines.length)],
+      bubbleUntil: t + 3.5, nextBubble: t + 6 + Math.random() * 5
+    });
+  }
+
+  function playBlip() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = new AC(), osc = ac.createOscillator(), gain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, ac.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(880, ac.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.12, ac.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.2);
+      osc.connect(gain); gain.connect(ac.destination);
+      osc.start(); osc.stop(ac.currentTime + 0.21);
+    } catch {}
+  }
+
+  function bustImposter() {
+    closePanel();
+    const count = (parseInt(localStorage.getItem('valp_imposter_caught') || '0', 10) || 0) + 1;
+    localStorage.setItem('valp_imposter_caught', String(count));
+    playBlip();
+    const dx = imposter.x - p.x, dy = imposter.y - p.y, l = Math.hypot(dx, dy) || 1;
+    imposter.fleeDx = dx / l; imposter.fleeDy = dy / l;
+    imposter.state = 'flee'; imposter.stateTimer = 2.4;
+    imposter.bubbleText = '!?'; imposter.bubbleUntil = t + 2.4;
+    openPanel(`${imposter.variant.badge} Fruckee?`, `<p>Busted! Imposter Fruckee panicked and ran off! (Caught: ${count})</p>`);
+  }
+
+  function openImposterDialog() {
+    const lines = imposter.variant.lines;
+    const line = lines[Math.floor(Math.random() * lines.length)];
+    openPanel(`${imposter.variant.badge} Fruckee?`,
+      `<p>"${esc(line)}"</p>
+       <button class="btn gold wide" type="button" id="imposterBustBtn">🔍 Call out the Imposter!</button>`);
+    $('imposterBustBtn').onclick = bustImposter;
+  }
+
+  function updateImposter(dt) {
+    if (!imposter.active) {
+      imposter.nextVisit -= dt;
+      if (imposter.nextVisit <= 0) { spawnImposter(imposter.firstVisit); imposter.firstVisit = false; }
+      return;
+    }
+    if (imposter.state === 'flee') {
+      imposter.stateTimer -= dt;
+      imposter.anim += dt * 15;
+      const spd = RUN_SPEED * 1.25;
+      const nx = imposter.x + imposter.fleeDx * spd * dt, ny = imposter.y + imposter.fleeDy * spd * dt;
+      if (!blocked(nx, imposter.y)) imposter.x = nx; else imposter.fleeDx *= -1;
+      if (!blocked(imposter.x, ny)) imposter.y = ny; else imposter.fleeDy *= -1;
+      imposter.dir = Math.abs(imposter.fleeDx) > Math.abs(imposter.fleeDy)
+        ? (imposter.fleeDx < 0 ? DIR.left : DIR.right) : (imposter.fleeDy < 0 ? DIR.up : DIR.down);
+      if (imposter.stateTimer <= 0) {
+        imposter.active = false;
+        imposter.nextVisit = 120 + Math.random() * 60;
+      }
+      return;
+    }
+    imposter.lifeTimer -= dt;
+    if (imposter.lifeTimer <= 0) {
+      imposter.active = false;
+      imposter.nextVisit = 120 + Math.random() * 60;
+      return;
+    }
+    const distToPlayer = Math.hypot(p.x - imposter.x, p.y - imposter.y);
+    if (t >= imposter.nextBubble) {
+      const vLines = imposter.variant.lines;
+      imposter.bubbleText = distToPlayer < 95 ? IMPOSTER_NERVOUS : vLines[Math.floor(Math.random() * vLines.length)];
+      imposter.bubbleUntil = t + 3.2;
+      imposter.nextBubble = t + 6 + Math.random() * 6;
+    }
+    imposter.stateTimer -= dt;
+    if (imposter.state === 'walk') {
+      const dx = imposter.tx - imposter.x, dy = imposter.ty - imposter.y, d = Math.hypot(dx, dy);
+      if (d < 4 || imposter.stateTimer <= 0) {
+        imposter.state = 'pause';
+        imposter.stateTimer = imposter.variant.id === 'skates' ? 0.6 + Math.random() * 1.0 : 1.5 + Math.random() * 2.5;
+      } else {
+        const baseSpd = imposter.variant.useRun ? RUN_SPEED : WALK_SPEED;
+        const spd = baseSpd * imposter.variant.speedMult, vx = (dx / d) * spd * dt, vy = (dy / d) * spd * dt;
+        imposter.anim += dt * imposter.variant.animRate;
+        if (!blocked(imposter.x + vx, imposter.y)) imposter.x += vx; else imposter.stateTimer = 0;
+        if (!blocked(imposter.x, imposter.y + vy)) imposter.y += vy; else imposter.stateTimer = 0;
+        imposter.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? DIR.left : DIR.right) : (dy < 0 ? DIR.up : DIR.down);
+      }
+    } else if (imposter.stateTimer <= 0) {
+      const next = pickWalkableNear(imposter.x, imposter.y, imposter.variant.id === 'skates' ? 7 : 4.5);
+      imposter.tx = next.x; imposter.ty = next.y;
+      imposter.state = 'walk';
+      imposter.stateTimer = 3.5 + Math.random() * 2.5;
+    }
+  }
+
   let nearest = null, t = 0, last = performance.now();
   function update(dt) {
     let dx = 0, dy = 0;
@@ -645,10 +811,18 @@ const TOWN_SPOT_KO = {
       if (!blocked(p.x, ny)) p.y = ny;
       p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? DIR.left : DIR.right) : (dy < 0 ? DIR.up : DIR.down);
     }
+    updateImposter(dt);
     nearest = null; let best = Infinity;
     for (const s of spots) {
       const d = Math.hypot(s.px - p.x, s.py - p.y);
       if (d < s.rad && d < best) { best = d; nearest = s; }
+    }
+    if (imposter.active && imposter.state !== 'flee') {
+      const idist = Math.hypot(imposter.x - p.x, imposter.y - p.y);
+      if (idist < 36 && idist < best) {
+        best = idist;
+        nearest = { id: 'imposter_fruckee', px: imposter.x, py: imposter.y, name: imposterTag() };
+      }
     }
     updateGuide();
     if (nearest) { act.hidden = false; $('actLabel').textContent = (isTouch ? '' : '[E] ') + spotName(nearest); }
@@ -696,6 +870,19 @@ const TOWN_SPOT_KO = {
       const f = CYCLE[Math.floor(o.anim) % 4];
       list.push({ y: o.y, x: o.x, draw: () => drawChar(o.spr, o.x, o.y, o.dir, o.moving ? f : 0), name: o.name, live: true });
     }
+    if (imposter.active) {
+      const f = CYCLE[Math.floor(imposter.anim) % 4];
+      const spr = imposterSprites[imposter.variant.id];
+      list.push({
+        y: imposter.y, x: imposter.x, name: imposterTag(), imposter: true,
+        draw: () => {
+          ctx.save();
+          if (spr && spr.fallback) ctx.filter = imposter.variant.filter;
+          drawChar(spr, imposter.x, imposter.y, imposter.dir, imposter.state === 'walk' || imposter.state === 'flee' ? f : 0);
+          ctx.restore();
+        }
+      });
+    }
     list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y, p.dir, p.moving ? frame : 0), name: me.game_name, me: true });
     list.sort((a, b) => a.y - b.y);
     list.forEach(o => o.draw());
@@ -729,7 +916,10 @@ const TOWN_SPOT_KO = {
     }
     for (const o of list) {
       const [sx, sy] = toS(o.x, o.y - 34);
-      if (o.me || o.live) {
+      if (o.imposter) {
+        tag(sx, sy, o.name, '#ff8fa3');
+        if (imposter.bubbleUntil > t && imposter.bubbleText) bubble(sx, sy - 13, imposter.bubbleText);
+      } else if (o.me || o.live) {
         tag(sx, sy, o.name, o.me ? '#ffd166' : '#7ad3ff');
         const b = bubbles[o.name.toLowerCase()];
         if (b && b.until > t) bubble(sx, sy - 13, b.text);
@@ -768,6 +958,10 @@ const TOWN_SPOT_KO = {
     if (myHome) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.strokeRect(mx + myHome.x * T * s, my + myHome.y * T * s, 3 * T * s, 3 * T * s); }
     ctx.fillStyle = '#7ad3ff';
     for (const o of others.values()) if (o.known) { ctx.beginPath(); ctx.arc(mx + o.x * s, my + o.y * s, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    if (imposter.active) {
+      ctx.fillStyle = '#ff8fa3';
+      ctx.beginPath(); ctx.arc(mx + imposter.x * s, my + imposter.y * s, 3, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(mx + p.x * s, my + p.y * s, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
