@@ -48,7 +48,7 @@
   .cl.empty { color: #8a93ad; }
   @media (max-height: 520px) { #chatList { max-height: 90px; } }
   #hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 6px 12px; font-size: 13px; z-index: 5; transition: opacity 1s; white-space: nowrap; }
-  /* ---------- phones (body.compact): a short top bar + â˜° menu, chat log under it, tips in the middle ---------- */
+  /* ---------- phones (body.compact): a short top bar + ??menu, chat log under it, tips in the middle ---------- */
   #menuBtn { position: relative; }
   #menuDot { position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: #ff5d5d; border: 2px solid var(--line); }
   #hudMenu { position: fixed; top: 54px; left: 10px; z-index: 9; display: flex; flex-direction: column; gap: 6px; min-width: 210px; max-width: 80vw;
@@ -82,24 +82,24 @@
 
 <div id="hud" hidden>
   <div class="who"><span class="tw"><b>VALP</b> Town Â· </span><span id="meName"></span></div>
-  <button class="btn gold" id="bagBtn" type="button">ğŸ’</button>
+  <button class="btn gold" id="bagBtn" type="button">?’</button>
   <a class="btn ghost more" id="profileLink" href="login.html">Profile</a>
   <a class="btn ghost more" id="leaderBtn" href="leader.html" hidden data-t="town.leader">Leader</a>
-  <button class="btn gold" id="guideBtn" type="button">ğŸ§­ Guide</button>
-  <button class="btn more" id="fbBtn" type="button" data-feedback="town">ğŸ’¬ Feedback</button>
+  <button class="btn gold" id="guideBtn" type="button">?§­ Guide</button>
+  <button class="btn more" id="fbBtn" type="button" data-feedback="town">?’¬ Feedback</button>
   <button class="btn red more" id="logoutBtn" type="button">Log out</button>
-  <button class="btn ghost more" type="button" data-lang-btn>ğŸŒ</button>
-  <button class="btn" id="menuBtn" type="button" hidden>â˜°<span id="menuDot" hidden></span></button>
+  <button class="btn ghost more" type="button" data-lang-btn>?Œ</button>
+  <button class="btn" id="menuBtn" type="button" hidden>??span id="menuDot" hidden></span></button>
 </div>
 <div id="hudMenu" hidden></div>
 
 <div id="hint" hidden></div>
 
 <div id="chatLog">
-  <button id="chatLogHead" type="button"><span><span data-t="town.chatTitle">ğŸ’¬ Town chat</span> <span id="chatUnread" hidden></span></span><span class="arrow">â–¾</span></button>
+  <button id="chatLogHead" type="button"><span><span data-t="town.chatTitle">?’¬ Town chat</span> <span id="chatUnread" hidden></span></span><span class="arrow">??/span></button>
   <div id="chatList"></div>
 </div>
-<button id="chatBtn" type="button" title="Chat (Enter)" data-t-title="town.chatBtn">ğŸ’¬</button>
+<button id="chatBtn" type="button" title="Chat (Enter)" data-t-title="town.chatBtn">?’¬</button>
 <form id="chatBar" hidden><input id="chatInput" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Say something... (Enter to send, Esc to cancel)" data-t-ph="town.chatPh"></form>
 
 <button id="runBtn" type="button"><span data-t="town.run">RUN</span><small>Shift</small></button>
