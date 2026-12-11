@@ -23,6 +23,9 @@ VALPLang.add({
     'town.resting': 'Resting at home while offline.', 'town.notSigned': 'Has not signed up yet.',
     'town.myHome': 'My home', 'town.homeOf': "{name}'s home", 'town.coupleHome': "{a} & {b}'s Home",
     'town.controls': '⚙️ Controls', 'town.fullscreen': '⛶ Fullscreen', 'town.tapHide': '(tap to close)',
+    'town.imposterTag': 'Fruckee? 👀', 'town.imposterTitle': '🐸 Fruckee?',
+    'town.imposterCallOut': '🔍 Call out the Imposter!',
+    'town.imposterCaught': 'Busted! Imposter Fruckee panicked and ran off! (Caught: {n})',
     'town.tombTitle': '✌️ VALP Monument', 'town.tombBody': 'ADL & ACEV — Pulverized by VALP ✌️'
   },
   ko: {
@@ -47,6 +50,9 @@ VALPLang.add({
     'town.resting': '접속하지 않은 동안 집에서 쉬고 있어요.', 'town.notSigned': '아직 가입하지 않았어요.',
     'town.myHome': '우리 집', 'town.homeOf': '{name}의 집', 'town.coupleHome': '{a} & {b}의 집',
     'town.controls': '⚙️ 조작 설정', 'town.fullscreen': '⛶ 전체화면', 'town.tapHide': '(누르면 닫혀요)',
+    'town.imposterTag': '프러키? 👀', 'town.imposterTitle': '🐸 프러키?',
+    'town.imposterCallOut': '🔍 정체 밝히기!',
+    'town.imposterCaught': '딱 걸렸다! 가짜 프러키가 당황해서 도망쳤어요! (적발: {n}회)',
     'town.tombTitle': '✌️ VALP 기념비', 'town.tombBody': 'ADL & ACEV — VALP에게 완파됨 ✌️'
   }
 });
@@ -171,6 +177,7 @@ const TOWN_SPOT_KO = {
   // Feedback mailbox (의견함): right of Fruckee's pond (lot 0), tile 57, row 36. Image 18x30 (tools/mailbox.ps1 in the backup).
   const MAILBOX = { tx: 57, ty: 36, img: await loadImg('images/town/feedback_mailbox.png?v=20261208a') };
   setSolid(MAILBOX.tx, MAILBOX.ty, 1);
+  // VALP Tombstone monument: on open grass right beside the SE corner of VALP Tower Square (tiles 48-49, row 40).
   const TOMBSTONE = { tx: 48, ty: 40, img: await loadImg('images/town/valp_tombstone_m32.png?v=20261211d') };
   setSolid(TOMBSTONE.tx, TOMBSTONE.ty, 2);
 
@@ -191,7 +198,8 @@ const TOWN_SPOT_KO = {
   }
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
-  const spotName = s => s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
+  const spotName = s => s.id === 'imposter_fruckee' ? imposterTag()
+    : s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
     : placeName(s.id) || (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || s.name;
 
   // ---------- player ----------
@@ -643,28 +651,28 @@ const TOWN_SPOT_KO = {
       id: 'trenchcoat', badge: '🎩', speedMult: 0.75, useRun: false, animRate: 8,
       filter: 'none',
       lines: [
-        'Totally a normal frog in a trench coat.',
-        'Nothing suspicious under this fedora, ribbit.'
+        { en: 'Totally a normal frog in a trench coat.', ko: '바바리 코트 입은 평범한 개구리입니다.' },
+        { en: 'Nothing suspicious under this fedora, ribbit.', ko: '이 중절모 아래엔 아무것도 없어요, 개굴.' }
       ]
     },
     {
       id: 'purple', badge: '🟣', speedMult: 0.78, useRun: false, animRate: 8,
       filter: 'hue-rotate(155deg) saturate(1.3)',
       lines: [
-        'What? Fruckee was always purple. Ribbit.',
-        'I just got a tan... a purple tan.'
+        { en: 'What? Fruckee was always purple. Ribbit.', ko: '뭐요? 프러키는 원래 보라색이었어요. 개굴.' },
+        { en: 'I just got a tan... a purple tan.', ko: '햇볕에 좀 탔을 뿐이에요. 진짜임.' }
       ]
     },
     {
       id: 'finger', badge: '🖕', speedMult: 0.85, useRun: false, animRate: 9,
       filter: 'none',
       lines: [
-        'Hey! I am waving at you with my OTHER hand!',
-        'Totally the real Fruckee. Do not look at my hand.'
+        { en: 'Hey! I am waving at you with my OTHER hand!', ko: '어이! 반대 손으로 인사하는 거 안 보여요?' },
+        { en: 'Totally the real Fruckee. Do not look at my hand.', ko: '나 진짜 프러키 맞음. 손가락 보지 마세요.' }
       ]
     }
   ];
-  const IMPOSTER_NERVOUS = 'Uh... ribbit?';
+  const IMPOSTER_NERVOUS = { en: 'Uh... ribbit?', ko: '어... 개굴?' };
   const IMPOSTER_SPOTS = [
     { x: 46 * T, y: 57 * T },     // City Hall Plaza
     { x: 6.5 * T, y: 60.6 * T },  // Black Market
@@ -687,7 +695,7 @@ const TOWN_SPOT_KO = {
     tx: 46 * T, ty: 57 * T, stateTimer: 0, nextVisit: 15, lifeTimer: 0,
     bubbleText: '', bubbleUntil: 0, nextBubble: 0, fleeDx: 1, fleeDy: 0
   };
-  const imposterTag = () => `Fruckee? ${imposter.variant.badge}`;
+  const imposterTag = () => `${VALPLang.get() === 'ko' ? '프러키?' : 'Fruckee?'} ${imposter.variant.badge}`;
 
   function pickWalkableNear(cx, cy, radiusTiles) {
     for (let i = 0; i < 20; i++) {
@@ -705,7 +713,7 @@ const TOWN_SPOT_KO = {
     Object.assign(imposter, {
       active: true, variant: v, state: 'pause', x: pos.x, y: pos.y, tx: pos.x, ty: pos.y,
       dir: DIR.down, anim: 0, stateTimer: 1.2, lifeTimer: 65 + Math.random() * 25,
-      bubbleText: v.lines[Math.floor(Math.random() * v.lines.length)],
+      bubbleText: pk(v.lines[Math.floor(Math.random() * v.lines.length)]),
       bubbleUntil: t + 3.5, nextBubble: t + 6 + Math.random() * 5
     });
   }
@@ -734,15 +742,15 @@ const TOWN_SPOT_KO = {
     imposter.fleeDx = dx / l; imposter.fleeDy = dy / l;
     imposter.state = 'flee'; imposter.stateTimer = 2.4;
     imposter.bubbleText = '!?'; imposter.bubbleUntil = t + 2.4;
-    openPanel(`${imposter.variant.badge} Fruckee?`, `<p>Busted! Imposter Fruckee panicked and ran off! (Caught: ${count})</p>`);
+    openPanel(tr('town.imposterTitle'), `<p>${esc(tr('town.imposterCaught', { n: count }))}</p>`);
   }
 
   function openImposterDialog() {
     const lines = imposter.variant.lines;
-    const line = lines[Math.floor(Math.random() * lines.length)];
-    openPanel(`${imposter.variant.badge} Fruckee?`,
+    const line = pk(lines[Math.floor(Math.random() * lines.length)]);
+    openPanel(`${imposter.variant.badge} ${tr('town.imposterTitle')}`,
       `<p>"${esc(line)}"</p>
-       <button class="btn gold wide" type="button" id="imposterBustBtn">🔍 Call out the Imposter!</button>`);
+       <button class="btn gold wide" type="button" id="imposterBustBtn">${esc(tr('town.imposterCallOut'))}</button>`);
     $('imposterBustBtn').onclick = bustImposter;
   }
 
@@ -776,7 +784,7 @@ const TOWN_SPOT_KO = {
     const distToPlayer = Math.hypot(p.x - imposter.x, p.y - imposter.y);
     if (t >= imposter.nextBubble) {
       const vLines = imposter.variant.lines;
-      imposter.bubbleText = distToPlayer < 95 ? IMPOSTER_NERVOUS : vLines[Math.floor(Math.random() * vLines.length)];
+      imposter.bubbleText = distToPlayer < 95 ? pk(IMPOSTER_NERVOUS) : pk(vLines[Math.floor(Math.random() * vLines.length)]);
       imposter.bubbleUntil = t + 3.2;
       imposter.nextBubble = t + 6 + Math.random() * 6;
     }
@@ -831,9 +839,9 @@ const TOWN_SPOT_KO = {
     }
     if (imposter.active && imposter.state !== 'flee') {
       const idist = Math.hypot(imposter.x - p.x, imposter.y - p.y);
-      if (idist < 36 && idist < best) {
+      if (idist < 44 && idist < best) {
         best = idist;
-        nearest = { id: 'imposter_fruckee', px: imposter.x, py: imposter.y, name: imposterTag() };
+        nearest = { id: 'imposter_fruckee', px: imposter.x, py: imposter.y };
       }
     }
     updateGuide();
