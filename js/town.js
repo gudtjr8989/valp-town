@@ -468,7 +468,7 @@ const TOWN_SPOT_KO = {
     }
     if (s.id === 'valp_tower') {
       return openPanel(pk(TXT.spots.valp_tower.title), `<p>${esc(spotBody('valp_tower'))}</p>
-        <a class="btn gold wide" href="valp-tower/index.html">${esc(tr('town.enterTower'))}</a>`);
+        <a class="btn gold wide" href="tower.html">${esc(tr('town.enterTower'))}</a>`);
     }
     const t = TXT.spots[s.id] || { title: spotName(s), body: tr('town.soon') };
     openPanel(VALPLang.pick(t.title), `<p>${esc(VALPLang.pick(t.body))}</p>`);

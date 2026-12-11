@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Tower - 1F Hall of Fame</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #14161e; touch-action: none; }
+  #topbar { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 5; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; text-decoration: none; margin: 0; }
+  body.has-vt-exit #topbar { right: 56px; } body.has-vt-gear #topbar { right: 104px; }
+  #floorTag { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 4px 10px; font-size: 13px; }
+  #floorTag b { color: var(--gold); }
+  #help { color: var(--muted); font-size: 12px; }
+  body.touch #help, body.touch #floorTag { display: none; }
+
+  /* the hand (interact) and RUN buttons, bottom right; left-hand mode puts them bottom left (js/touchpad.js settings) */
+  #act { position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 6; background: none; border: 0; padding: 0; cursor: pointer;
+         display: flex; flex-direction: column-reverse; align-items: flex-end; opacity: var(--pad-alpha, 1); }
+  #act[hidden] { display: none; }
+  #act img { width: calc(92px * var(--pad-scale, 1)); height: calc(92px * var(--pad-scale, 1)); image-rendering: pixelated; display: block; }
+  #act span { display: block; margin-bottom: 2px; background: rgba(20, 24, 36, .88); border: 2px solid var(--line); color: var(--gold); padding: 2px 8px; font-size: 13px;
+              white-space: nowrap; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; }
+  body.pad-left #act { right: auto; left: 16px; align-items: flex-start; }
+  #runBtn { position: fixed; right: calc(28px + 92px * var(--pad-scale, 1)); bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 6;
+            width: calc(70px * var(--pad-scale, 1)); height: calc(70px * var(--pad-scale, 1)); border-radius: 50%; opacity: var(--pad-alpha, 1);
+            font: inherit; font-size: calc(15px * var(--pad-scale, 1)); font-weight: bold; color: #1d2340; background: var(--gold);
+            border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: none; padding: 0; }
+  body.pad-left #runBtn { right: auto; left: calc(28px + 92px * var(--pad-scale, 1)); }
+  #runBtn small { display: block; font-size: 10px; font-weight: normal; }
+  #runBtn.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); background: #ff9f43; }
+  #joy { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
+
+  /* memorial window */
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; }
+  .overlay[hidden] { display: none; }
+  .overlay .box { width: min(560px, 92vw); max-height: 86vh; overflow: auto; margin: 0; }
+  .mmHead { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; color: var(--gold); font-size: 13px; letter-spacing: 1px; }
+  .slotTag { background: #6e1922; color: var(--gold); border: 3px solid var(--line); padding: 2px 8px; font-weight: bold; }
+  .mmBody { display: flex; gap: 16px; align-items: flex-start; }
+  .portrait { width: 120px; height: 150px; flex: none; border: 4px solid var(--line); background: var(--card2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .portrait img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+  .portrait img[hidden], .pfb[hidden] { display: none; }
+  .pfb { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .pfb b { font-size: 36px; color: var(--gold); }
+  .pfb span { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+  .mmInfo { flex: 1; min-width: 0; }
+  .mmInfo h2 { margin: 0 0 4px; }
+  .mmRole { margin: 0 0 12px; color: var(--muted); }
+  .tribute { background: var(--card2); border: 3px solid var(--line); border-left: 6px solid #6e1922; padding: 8px 10px; }
+  .tribute small { color: var(--muted); letter-spacing: 1px; }
+  .tribute p { margin: 6px 0 0; white-space: pre-wrap; }
+  .mmFoot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .mmFoot .hint { color: var(--muted); font-size: 12px; }
+  body.touch .mmFoot .hint { visibility: hidden; }
+  @media (max-width: 520px) { .mmBody { flex-direction: column; align-items: center; } .mmInfo { width: 100%; } }
+</style>
+</head>
+<body>
+<canvas id="game" width="960" height="720"></canvas>
+
+<div id="topbar">
+  <a class="btn ghost" href="town.html" data-t="tw.back">⬅ Back to town</a>
+  <button class="btn" type="button" data-feedback="town">💬 Feedback</button>
+  <button class="btn ghost" type="button" data-lang-btn>🌐</button>
+  <span id="floorTag"><b data-t="tw.floor">1F</b> · <span data-t="tw.hall">HALL OF FAME</span></span>
+  <span id="help" data-t="tw.help">WASD / Arrows: move · E / Space or click: look</span>
+</div>
+
+<canvas id="joy"></canvas>
+
+<button id="runBtn" type="button"><span data-t="tw.run">RUN</span><small>Shift</small></button>
+
+<button id="act" type="button" hidden>
+  <img id="actImg" src="images/ui/interact_button.png" alt="Interact">
+  <span id="actLabel"></span>
+</button>
+
+<div id="memorial" class="overlay" role="dialog" aria-modal="true" aria-labelledby="mmName" hidden>
+  <div class="box">
+    <div class="mmHead"><span id="mmSlot" class="slotTag">S1</span><span data-t="tw.memorial">VALP HALL OF FAME — MEMORIAL</span></div>
+    <div class="mmBody">
+      <div class="portrait">
+        <img id="mmImg" alt="" hidden>
+        <div id="mmFallback" class="pfb"><b id="mmInitials">?</b><span data-t="tw.noProfile">PROFILE</span></div>
+      </div>
+      <div class="mmInfo">
+        <h2 id="mmName">-</h2>
+        <p id="mmRole" class="mmRole"></p>
+        <div class="tribute"><small data-t="tw.msgFrom">MESSAGE FROM US</small><p id="mmMsg"></p></div>
+      </div>
+    </div>
+    <div class="mmFoot"><span class="hint" data-t="tw.escHint">Esc: close</span><button id="mmClose" class="btn gold" type="button" data-t="tw.close">Close</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/tower_members.js?v=20261211a"></script>
+<script src="js/tower.js?v=20261211a"></script>
+</body>
+</html>
