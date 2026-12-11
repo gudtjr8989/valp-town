@@ -14,8 +14,8 @@ VALPLang.add({
     'town.hintKeys': 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Chat: Enter',
     'town.announcements': 'Announcements', 'town.rules': 'Rules', 'town.soon': 'Coming soon.',
     'town.playVolley': '🏐 Play Zombie Volley', 'town.playRaid': '🧟‍♂️ Frank Boss Raid', 'town.enterLibrary': '📚 Enter the Library',
-    'town.enterArena': '⚔️ Enter the Arena', 'town.playScout': '🕹️ Play Scout Survivor', 'town.playFruck': '🐸 Play Fruckdoku',
-    'town.goFishing': '🎣 Go fishing',
+    'town.enterArena': '⚔️ Enter the Arena', 'town.playScout': '🕹️ Play Scout Survivor', 'town.playPoker': "🃏 Sit at the poker table", 'town.playFruck': '🐸 Play Fruckdoku',
+    'town.goFishing': '🎣 Go fishing', 'town.enterTower': '🏰 Enter VALP Tower',
     'town.emptyLot': 'Empty lot', 'town.emptyHill': 'This lot on Honorary Hill is waiting for an honorary resident.',
     'town.emptyRes': 'This lot is waiting for a new VALP member.', 'town.noBio': 'No bio yet.',
     'town.ourHome': 'Our home. Go inside to decorate our room.', 'town.married': '{a} and {b} are married and live here together.',
@@ -37,8 +37,8 @@ VALPLang.add({
     'town.hintKeys': '이동: WASD / 방향키 · 달리기: Shift · 상호작용: E 또는 Space · 채팅: Enter',
     'town.announcements': '공지', 'town.rules': '규칙', 'town.soon': '곧 나와요.',
     'town.playVolley': '🏐 좀비 배구 하기', 'town.playRaid': '🧟‍♂️ 프랭크 보스 레이드', 'town.enterLibrary': '📚 도서관 들어가기',
-    'town.enterArena': '⚔️ 아레나 들어가기', 'town.playScout': '🕹️ 스카우트 서바이버 하기', 'town.playFruck': '🐸 프럭도쿠 하기',
-    'town.goFishing': '🎣 낚시하러 가기',
+    'town.enterArena': '⚔️ 아레나 들어가기', 'town.playScout': '🕹️ 스카우트 서바이버 하기', 'town.playPoker': '🃏 포커 테이블에 앉기', 'town.playFruck': '🐸 프럭도쿠 하기',
+    'town.goFishing': '🎣 낚시하러 가기', 'town.enterTower': '🏰 VALP 타워 들어가기',
     'town.emptyLot': '빈 집터', 'town.emptyHill': '명예의 언덕에 있는 이 집터는 명예 주민을 기다리고 있어요.',
     'town.emptyRes': '이 집터는 새 VALP 멤버를 기다리고 있어요.', 'town.noBio': '아직 소개가 없어요.',
     'town.ourHome': '우리 집이에요. 안으로 들어가 방을 꾸며 보세요.', 'town.married': '{a}님과 {b}님은 부부로 여기서 함께 살아요.',
@@ -114,7 +114,11 @@ const TOWN_SPOT_KO = {
     hohoia: { label: { en: "Hohoia's Lotte Tower", ko: 'Hohoia의 롯데타워' }, img: 'images/town/home_lotte_tower_m32.png', dx: 0, dy: -88, labelDy: 40,
       lives: { en: 'lives in Lotte Tower', ko: '롯데타워에 살아요' } },
     nezuko523: { label: { en: "Nezuko_523's Mountain Cottage", ko: 'Nezuko_523의 산속 오두막' }, img: 'images/town/home_mountain_cottage_m32.png', dx: -12, dy: -24,
-      lives: { en: 'lives in a mountain cottage', ko: '산속 오두막에 살아요' } }
+      lives: { en: 'lives in a mountain cottage', ko: '산속 오두막에 살아요' } },
+    hdung: { label: { en: "Hdung's Mushroom Cottage", ko: 'Hdung의 버섯 오두막' }, img: 'images/town/home_hdung_m32.png', dx: -8, dy: -16, native32: true,
+      lives: { en: 'lives in a mushroom cottage', ko: '버섯 오두막에 살아요' } },
+    noctis: { label: { en: "Noctis's Flower Cottage", ko: 'Noctis의 꽃 오두막' }, img: 'images/town/home_noctis_m32.png', dx: -16, dy: -16, native32: true,
+      lives: { en: 'lives in a flower cottage', ko: '꽃 오두막에 살아요' } }
   };
   // VALP members get the residence lots, honorary residents the lots on Honorary Hill (both in sign-up order).
   // If one area is full, the rest spill over into the other one.
@@ -419,6 +423,10 @@ const TOWN_SPOT_KO = {
       return openPanel(pk(TXT.spots.arena.title), `<p>${esc(spotBody('arena'))}</p>
         <a class="btn gold wide" href="fight.html">${esc(tr('town.enterArena'))}</a>`);
     }
+    if (s.id === 'tavern') {
+      return openPanel(pk(TXT.spots.tavern.title), `<p>${esc(spotBody('tavern'))}</p>
+        <a class="btn gold wide" href="poker.html">${esc(tr('town.playPoker'))}</a>`);
+    }
     if (s.id === 'arcade') {
       return openPanel(pk(TXT.spots.arcade.title), `<p>${esc(spotBody('arcade'))}</p>
         <a class="btn gold wide" href="scout.html">${esc(tr('town.playScout'))}</a>`);
@@ -436,6 +444,10 @@ const TOWN_SPOT_KO = {
     if (s.id === 'fishing_spot') {
       return openPanel(pk(TXT.spots.fishing_spot.title), `<p>${esc(spotBody('fishing_spot'))}</p>
         <a class="btn gold wide" href="fishing.html">${esc(tr('town.goFishing'))}</a>`);
+    }
+    if (s.id === 'valp_tower') {
+      return openPanel(pk(TXT.spots.valp_tower.title), `<p>${esc(spotBody('valp_tower'))}</p>
+        <a class="btn gold wide" href="valp-tower/index.html">${esc(tr('town.enterTower'))}</a>`);
     }
     const t = TXT.spots[s.id] || { title: spotName(s), body: tr('town.soon') };
     openPanel(VALPLang.pick(t.title), `<p>${esc(VALPLang.pick(t.body))}</p>`);
@@ -500,6 +512,7 @@ const TOWN_SPOT_KO = {
     ['stadium', '🏐', 'Stadium', '경기장', 'Zombie Volley', '좀비 배구'],
     ['arena', '🥊', 'Arena', '아레나', 'Fighting game', '격투 게임'],
     ['arcade', '🕹️', 'Arcade', '오락기', 'Scout Survivor', '스카우트 서바이버'],
+    ['tavern', '🃏', 'Tavern', '선술집', "VALP Hold'em (poker)", 'VALP 홀덤 (포커)'],
     ['fishing_spot', '🎣', 'Fishing Spot', '낚시터', 'Fishing', '낚시'],
     ['fruckdoku', '🐸', 'Fruckdoku Pond', '프럭도쿠 연못', '500-level puzzle', '퍼즐 500단계'],
     ['library', '📚', 'Library', '도서관', 'Study & quizzes', '공부와 퀴즈'],
@@ -662,7 +675,10 @@ const TOWN_SPOT_KO = {
     // special homes are sorted with the characters, so a tall one (Lotte Tower) hides people walking behind it
     if (MAILBOX.img) list.push({ y: (MAILBOX.ty + 1) * T - 4, x: 0, draw: () => ctx.drawImage(MAILBOX.img, (MAILBOX.tx + 0.5) * T - 9, (MAILBOX.ty + 1) * T - 4 - MAILBOX.img.height), building: true });
     if (ARCADE.img) list.push({ y: (ARCADE.ty + 1) * T - 4, x: 0, draw: () => ctx.drawImage(ARCADE.img, (ARCADE.tx + 0.5) * T - ARCADE.img.width / 2, (ARCADE.ty + 1) * T - 4 - ARCADE.img.height), building: true });
-    for (const h of homes) if (h.styleImg) list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx * HS, h.y * T + h.style.dy * HS, h.styleImg.width * HS, h.styleImg.height * HS), building: true });
+    for (const h of homes) if (h.styleImg) {
+      const sc = h.style.native32 ? 1 : HS;
+      list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx * sc, h.y * T + h.style.dy * sc, h.styleImg.width * sc, h.styleImg.height * sc), building: true });
+    }
     for (const h of homes) {
       if (!h.owner) continue;
       const r = restPos(h), sleepers = [];
@@ -689,7 +705,8 @@ const TOWN_SPOT_KO = {
     const toS = (wx, wy) => [(wx - camX) * zoom, (wy - camY) * zoom];
     for (const h of homes) {                       // home name signs
       if (!h.owner) continue;
-      const ly = h.style ? (h.style.labelDy != null ? h.style.labelDy : Math.min(0, h.style.dy)) * HS : 0;   // where the name sign goes
+      const sc = h.style && h.style.native32 ? 1 : HS;
+      const ly = h.style ? (h.style.labelDy != null ? h.style.labelDy : Math.min(0, h.style.dy)) * sc : 0;   // where the name sign goes
       const [sx, sy] = toS((h.x + 1.5) * T, h.y * T - 2 + ly);
       if (sx < -80 || sy < -40 || sx > innerWidth + 80 || sy > innerHeight + 40) continue;
       tag(sx, sy, coupleLabel(h) || (h.style && h.style.label ? pk(h.style.label) : h.owner.game_name), livesHere(h) ? '#ffd166' : '#b4ef8e');
