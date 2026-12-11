@@ -628,27 +628,27 @@ const TOWN_SPOT_KO = {
   // ---------- Imposter Fruckee NPC (local roaming event: 3 variants) ----------
   const IMPOSTER_VARIANTS = [
     {
-      id: 'sunglasses', badge: '🕶️', speedMult: 0.72, useRun: false, animRate: 8,
-      filter: 'hue-rotate(35deg) saturate(1.25)',
+      id: 'trenchcoat', badge: '🎩', speedMult: 0.75, useRun: false, animRate: 8,
+      filter: 'none',
       lines: [
-        'Totally the real Fruckee. Ribbit.',
-        'Too bright out here. Do not check my ID.'
+        'Totally a normal frog in a trench coat.',
+        'Nothing suspicious under this fedora, ribbit.'
       ]
     },
     {
-      id: 'mustache', badge: '🥸', speedMult: 0.72, useRun: false, animRate: 8,
-      filter: 'hue-rotate(-40deg) saturate(1.2)',
-      lines: [
-        'Nothing suspicious in this mustache.',
-        'Yes, I definitely live in that pond.'
-      ]
-    },
-    {
-      id: 'skates', badge: '🛼', speedMult: 0.95, useRun: true, animRate: 13,
+      id: 'purple', badge: '🟣', speedMult: 0.78, useRun: false, animRate: 8,
       filter: 'hue-rotate(155deg) saturate(1.3)',
       lines: [
-        'Just gliding through, ribbit!',
-        'Gotta roll fast! Totally Fruckee!'
+        'What? Fruckee was always purple. Ribbit.',
+        'I just got a tan... a purple tan.'
+      ]
+    },
+    {
+      id: 'finger', badge: '🖕', speedMult: 0.85, useRun: false, animRate: 9,
+      filter: 'none',
+      lines: [
+        'Hey! I am waving at you with my OTHER hand!',
+        'Totally the real Fruckee. Do not look at my hand.'
       ]
     }
   ];
@@ -773,7 +773,7 @@ const TOWN_SPOT_KO = {
       const dx = imposter.tx - imposter.x, dy = imposter.ty - imposter.y, d = Math.hypot(dx, dy);
       if (d < 4 || imposter.stateTimer <= 0) {
         imposter.state = 'pause';
-        imposter.stateTimer = imposter.variant.id === 'skates' ? 0.6 + Math.random() * 1.0 : 1.5 + Math.random() * 2.5;
+        imposter.stateTimer = 1.5 + Math.random() * 2.5;
       } else {
         const baseSpd = imposter.variant.useRun ? RUN_SPEED : WALK_SPEED;
         const spd = baseSpd * imposter.variant.speedMult, vx = (dx / d) * spd * dt, vy = (dy / d) * spd * dt;
@@ -783,7 +783,7 @@ const TOWN_SPOT_KO = {
         imposter.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? DIR.left : DIR.right) : (dy < 0 ? DIR.up : DIR.down);
       }
     } else if (imposter.stateTimer <= 0) {
-      const next = pickWalkableNear(imposter.x, imposter.y, imposter.variant.id === 'skates' ? 7 : 4.5);
+      const next = pickWalkableNear(imposter.x, imposter.y, 4.5);
       imposter.tx = next.x; imposter.ty = next.y;
       imposter.state = 'walk';
       imposter.stateTimer = 3.5 + Math.random() * 2.5;
