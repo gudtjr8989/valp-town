@@ -7,7 +7,7 @@ VALPLang.add({
     'tw.title': 'VALP Tower - 1F Hall of Fame', 'tw.back': '⬅ Back to town', 'tw.feedback': '💬 Feedback',
     'tw.floor': '1F', 'tw.hall': 'HALL OF FAME',
     'tw.help': 'WASD / Arrows: move · E / Space or click: look',
-    'tw.entrance': 'ENTRANCE', 'tw.elevator': '[ ELEVATOR / STAIRS ]', 'tw.info': 'INFO PLAQUE', 'tw.bench': 'HALL BENCH',
+    'tw.entrance': '▼ EXIT TO TOWN', 'tw.elevator': '[ ELEVATOR / STAIRS ]', 'tw.info': 'INFO PLAQUE', 'tw.bench': 'HALL BENCH',
     'tw.inspect': '[E] Look', 'tw.run': 'RUN',
     'tw.memorial': 'VALP HALL OF FAME — MEMORIAL', 'tw.msgFrom': 'MESSAGE FROM US', 'tw.close': 'Close', 'tw.escHint': 'Esc: close',
     'tw.empty': 'Empty slot {id}', 'tw.emptyRole': 'Waiting for an honoree', 'tw.emptyMsg': 'This place is kept for a VALP legend.',
@@ -17,7 +17,7 @@ VALPLang.add({
     'tw.title': 'VALP 타워 - 1층 명예의 전당', 'tw.back': '⬅ 마을로', 'tw.feedback': '💬 의견',
     'tw.floor': '1층', 'tw.hall': '명예의 전당',
     'tw.help': 'WASD / 방향키: 이동 · E / 스페이스 또는 클릭: 보기',
-    'tw.entrance': '입구', 'tw.elevator': '[ 엘리베이터 / 계단 ]', 'tw.info': '안내판', 'tw.bench': '벤치',
+    'tw.entrance': '▼ 마을로 나가기', 'tw.elevator': '[ 엘리베이터 / 계단 ]', 'tw.info': '안내판', 'tw.bench': '벤치',
     'tw.inspect': '[E] 보기', 'tw.run': '달리기',
     'tw.memorial': 'VALP 명예의 전당 — 기념', 'tw.msgFrom': '우리가 전하는 말', 'tw.close': '닫기', 'tw.escHint': 'Esc: 닫기',
     'tw.empty': '빈 자리 {id}', 'tw.emptyRole': '주인공을 기다리고 있어요', 'tw.emptyMsg': 'VALP의 전설을 위해 비워 둔 자리예요.',
@@ -113,8 +113,8 @@ VALPLang.add({
 
   // Player (1x1 tile box, starts at the entrance)
   const player = {
-    x: 11.5 * TILE,
-    y: 15 * TILE,
+    x: 11.5 * TILE,      // the middle of the door
+    y: 15.6 * TILE,      // you arrive just inside the door (walk back down through it to leave)
     size: TILE,
     hitboxPad: 6,
     speed: 210,          // px per second
@@ -236,7 +236,9 @@ VALPLang.add({
   runBtn.addEventListener("contextmenu", e => e.preventDefault());
   const statueTitle = s => isAssigned(s) ? pk(s.member.name) : tr("tw.empty", { id: s.id });
 
+  let leaving = false;
   function updatePlayer(dt) {
+    if (leaving) return;
     if (activeModalStatue) { player.moving = false; return; }
 
     let dx = 0;
@@ -263,6 +265,15 @@ VALPLang.add({
       if (!hitsAnyCollider(getPlayerHitbox(nextX, player.y))) player.x = nextX;
       const nextY = player.y + dy * player.speed * dt;
       if (!hitsAnyCollider(getPlayerHitbox(player.x, nextY))) player.y = nextY;
+    }
+
+    // walking down out of the door at the bottom (6 o'clock) takes you back to town
+    const pcx = player.x + player.size / 2, pcy = player.y + player.size / 2;
+    if (!leaving && pcy > ENTRANCE.row * TILE + 8 &&
+        pcx > ENTRANCE.col * TILE && pcx < (ENTRANCE.col + ENTRANCE.w) * TILE) {
+      leaving = true;
+      location.href = "town.html";
+      return;
     }
 
     nearbyStatue = findNearbyStatue();
