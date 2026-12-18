@@ -26,7 +26,12 @@ VALPLang.add({
     'town.imposterTag': 'Fruckee? 👀', 'town.imposterTitle': '🐸 Fruckee?',
     'town.imposterCallOut': '🔍 Call out the Imposter!',
     'town.imposterCaught': 'Busted! Imposter Fruckee panicked and ran off! (Caught: {n})',
-    'town.tombTitle': '✌️ VALP Monument', 'town.tombBody': 'ADL & ACEV — Pulverized by VALP ✌️'
+    'town.tombTitle': '✌️ VALP Monument', 'town.tombBody': 'ADL & ACEV — Pulverized by VALP ✌️',
+    'town.potMine': '💧 Water my pot', 'town.potWatered': '💧 Watered! Day {n}', 'town.potAlready': 'Already watered today 💧',
+    'town.potNext': 'Next watering: {time} (your time)', 'town.potFail': 'Could not water: {err}',
+    'town.potLine': '{stage} · watered {n} days', 'town.potToday': ' · watered today ✓',
+    'town.potStage0': '🪴 Empty pot', 'town.potStage1': '🌱 Sprout', 'town.potStage2': '🌿 Young plant', 'town.potStage3': '🌷 Flower bud', 'town.potStage4': '🌺 In bloom',
+    'town.potHint': 'Water the pot by your door once a day. Day {n} of 10 until it blooms.', 'town.potBloomed': 'Your flower is in bloom! Keep watering it.'
   },
   ko: {
     'town.loading': 'VALP 타운에 들어가는 중...', 'town.profile': '프로필', 'town.leader': '리더', 'town.feedback': '💬 의견',
@@ -53,7 +58,12 @@ VALPLang.add({
     'town.imposterTag': '프러키? 👀', 'town.imposterTitle': '🐸 프러키?',
     'town.imposterCallOut': '🔍 정체 밝히기!',
     'town.imposterCaught': '딱 걸렸다! 가짜 프러키가 당황해서 도망쳤어요! (적발: {n}회)',
-    'town.tombTitle': '✌️ VALP 기념비', 'town.tombBody': 'ADL & ACEV — VALP에게 완파됨 ✌️'
+    'town.tombTitle': '✌️ VALP 기념비', 'town.tombBody': 'ADL & ACEV — VALP에게 완파됨 ✌️',
+    'town.potMine': '💧 내 화분에 물 주기', 'town.potWatered': '💧 물 줬어요! {n}일째', 'town.potAlready': '오늘은 이미 물을 줬어요 💧',
+    'town.potNext': '다음 물 주기: {time} (내 시간)', 'town.potFail': '물을 주지 못했어요: {err}',
+    'town.potLine': '{stage} · 물 준 날 {n}일', 'town.potToday': ' · 오늘 물 줌 ✓',
+    'town.potStage0': '🪴 빈 화분', 'town.potStage1': '🌱 새싹', 'town.potStage2': '🌿 자라는 중', 'town.potStage3': '🌷 꽃봉오리', 'town.potStage4': '🌺 꽃 핌',
+    'town.potHint': '하루 한 번 집 앞 화분에 물을 주세요. 꽃 피기까지 {n}/10일.', 'town.potBloomed': '꽃이 피었어요! 계속 물을 주며 돌봐 주세요.'
   }
 });
 const TOWN_SPOT_KO = {
@@ -106,6 +116,12 @@ const TOWN_SPOT_KO = {
   ]);
   let residents = [], bios = {};
   try { residents = await rpc('get_residents'); } catch (e) { console.warn(e); }
+  // Daily pots (supabase/pot.sql): lower(name) -> { total, today }. If the SQL is not run yet, pots stay hidden.
+  const pots = {}; let potsOn = false;
+  const potImg = await loadImg('images/town/pot_stages.png?v=20261218a');   // 5 frames of 32x32: empty, sprout, leaves, bud, bloom
+  try { (await rpc('get_pots')).forEach(r => { pots[r.game_name.toLowerCase()] = { total: Number(r.total) || 0, today: !!r.watered_today }; }); potsOn = !!potImg; } catch (e) { console.warn('pots off', e); }
+  const potOf = name => pots[name.toLowerCase()] || { total: 0, today: false };
+  const potStage = n => n >= 10 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
   if (!isGuest) {
     try { (await rpc('get_member_bios')).forEach(b => { bios[b.game_name.toLowerCase()] = b.bio; }); } catch (e) { console.warn(e); }
   }
@@ -196,9 +212,18 @@ const TOWN_SPOT_KO = {
       name: h.owner ? homeLabel(h) : 'Empty lot'
     });
   }
+  // one pot per resident by the door: owner left of the door, partner right of it (feet = bottom of the pot)
+  const potPos = (h, partner) => ({ x: (h.x + (partner ? 2.55 : 0.45)) * T, y: (h.y + 3.45) * T });
+  const potList = [];
+  if (potsOn) for (const h of homes) for (const [res, partner] of [[h.owner, false], [h.partner, true]]) {
+    if (!res) continue;
+    const pp = potPos(h, partner); potList.push({ ...pp, name: res.game_name });
+    if (!isGuest && isMe(res.game_name)) spots.push({ id: 'pot', px: pp.x, py: pp.y + 6, rad: 0.9 * T, name: 'POT' });
+  }
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
   const spotName = s => s.id === 'imposter_fruckee' ? imposterTag()
+    : s.id === 'pot' ? (potOf(me.game_name).today ? tr('town.potAlready') : tr('town.potMine'))
     : s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
     : placeName(s.id) || (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || s.name;
 
@@ -420,6 +445,7 @@ const TOWN_SPOT_KO = {
   function interact(s) {
     if (s.id === 'imposter_fruckee') return openImposterDialog();
     if (s.id === 'home') return openHome(s.home);
+    if (s.id === 'pot') return waterPot(s);
     if (s.id === 'alliance_hall') {
       return openPanel(pk(TXT.spots.alliance_hall.title),
         `<h3>${esc(tr('town.announcements'))}</h3><ul>${TXT.announcements.map(a => `<li>${esc(VALPLang.pick(a))}</li>`).join('')}</ul>
@@ -473,6 +499,33 @@ const TOWN_SPOT_KO = {
     const t = TXT.spots[s.id] || { title: spotName(s), body: tr('town.soon') };
     openPanel(VALPLang.pick(t.title), `<p>${esc(VALPLang.pick(t.body))}</p>`);
   }
+  // Water my pot: once a day (the day changes at 00:00 UTC, on the server). Floating text + drops, no panel.
+  const potFx = [];   // { x, y, text, born }
+  const nextReset = () => { const d = new Date(); d.setUTCHours(24, 0, 0, 0); return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  let potBusy = false;
+  async function waterPot(s) {
+    const mine = potOf(me.game_name);
+    if (mine.today) { potFx.push({ x: s.px, y: s.py - 40, text: tr('town.potNext', { time: nextReset() }), born: t, drops: false }); return; }
+    if (potBusy) return; potBusy = true;
+    try {
+      const r = (await rpc('water_my_pot'))[0];
+      pots[me.game_name.toLowerCase()] = { total: Number(r.total) || 0, today: true };
+      potFx.push({ x: s.px, y: s.py - 40, text: tr('town.potWatered', { n: Number(r.total) || 0 }), born: t, drops: true });
+    } catch (e) {
+      potFx.push({ x: s.px, y: s.py - 40, text: tr('town.potFail', { err: (e && e.message) || e }), born: t, drops: false });
+    }
+    potBusy = false;
+  }
+  const potLine = name => {
+    if (!potsOn) return '';
+    const pt = potOf(name);
+    return `<p class="hint">${esc(tr('town.potLine', { stage: tr('town.potStage' + potStage(pt.total)), n: pt.total }) + (pt.today ? tr('town.potToday') : ''))}</p>`;
+  };
+  const potMyHint = () => {
+    if (!potsOn || isGuest) return '';
+    const n = potOf(me.game_name).total;
+    return `<p class="hint">${esc(n >= 10 ? tr('town.potBloomed') : tr('town.potHint', { n }))}</p>`;
+  };
   function openHome(h) {
     if (!h.owner) return openPanel(tr('town.emptyLot'), `<p>${esc(tr(h.honorary ? 'town.emptyHill' : 'town.emptyRes'))}</p>`);
     const mine = livesHere(h);
@@ -480,10 +533,11 @@ const TOWN_SPOT_KO = {
     const bioLine = isGuest ? '' : `<p class="hint">${bio ? esc(bio) : esc(tr('town.noBio'))}</p>`;
     if (h.partner) {                                  // a married couple: both of them, side by side
       const pr = h.partner, pBio = bios[pr.game_name.toLowerCase()];
-      const who = (r, b) => `<div style="text-align:center">${VALP.sprite(r.sprite_url, 72, r.game_name)}<p><b>${esc(r.game_name)}</b></p>${isGuest ? '' : `<p class="hint">${b ? esc(b) : esc(tr('town.noBio'))}</p>`}</div>`;
+      const who = (r, b) => `<div style="text-align:center">${VALP.sprite(r.sprite_url, 72, r.game_name)}<p><b>${esc(r.game_name)}</b></p>${isGuest ? '' : `<p class="hint">${b ? esc(b) : esc(tr('town.noBio'))}</p>`}${potLine(r.game_name)}</div>`;
       openPanel(homeLabel(h), `
         <div style="display:flex;gap:14px;justify-content:center;align-items:flex-start">${who(pr, pBio)}<div style="font-size:26px;padding-top:24px">💍</div>${who(h.owner, bio)}</div>
         <p class="hint" style="text-align:center">${esc(mine ? tr('town.ourHome') : tr('town.married', { a: pr.game_name, b: h.owner.game_name }))}</p>
+        ${mine ? potMyHint() : ''}
         <div class="btns"><button class="btn gold wide" id="goInside" type="button">${esc(tr('town.goInside'))}</button></div>`);
       $('goInside').onclick = () => enterHome(h);
       return;
@@ -494,6 +548,7 @@ const TOWN_SPOT_KO = {
         <div>
           <p><b>${esc(h.owner.game_name)}</b>${h.pond ? ' · ' + esc(tr('town.livesPond')) : (h.style && h.style.lives ? ' · ' + esc(pk(h.style.lives)) : '')}</p>
           ${bioLine}
+          ${potLine(h.owner.game_name)}${mine ? potMyHint() : ''}
           <p class="hint">${esc(tr(mine ? 'town.decorate' : (h.owner.verified ? 'town.resting' : 'town.notSigned')))}</p>
         </div>
       </div>
@@ -874,6 +929,10 @@ const TOWN_SPOT_KO = {
       const sc = h.style.native32 ? 1 : HS;
       list.push({ y: (h.y + 3) * T, x: 0, draw: () => ctx.drawImage(h.styleImg, h.x * T + h.style.dx * sc, h.y * T + h.style.dy * sc, h.styleImg.width * sc, h.styleImg.height * sc), building: true });
     }
+    if (potsOn) for (const pt of potList) {
+      const st = potStage(potOf(pt.name).total);
+      list.push({ y: pt.y - 6, x: pt.x, draw: () => ctx.drawImage(potImg, st * 32, 0, 32, 32, Math.round(pt.x - 16), Math.round(pt.y - 32), 32, 32), building: true });
+    }
     for (const h of homes) {
       if (!h.owner) continue;
       const r = restPos(h), sleepers = [];
@@ -950,6 +1009,27 @@ const TOWN_SPOT_KO = {
         const b = Math.sin(t * 2) * 3;
         ctx.fillText('z', sx + 10, sy + 6 + b); ctx.fillText('z', sx + 17, sy - 2 + b);
         if (o.heart) { ctx.fillStyle = '#ff6fa8'; ctx.textAlign = 'center'; ctx.fillText('♥', sx - 9 * zoom, sy + 2 - Math.abs(b)); }   // between the two
+      }
+    }
+    if (potsOn) {                                   // 💧 over pots watered today, and the watering pop-up text
+      ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const pt of potList) {
+        if (!potOf(pt.name).today) continue;
+        const [sx, sy] = toS(pt.x + 9, pt.y - 28);
+        if (sx < -20 || sy < -20 || sx > innerWidth + 20 || sy > innerHeight + 20) continue;
+        ctx.fillText('💧', sx, sy + Math.sin(t * 3 + pt.x) * 1.5);
+      }
+      for (let i = potFx.length - 1; i >= 0; i--) {
+        const fx = potFx[i], age = t - fx.born;
+        if (age > 2.6) { potFx.splice(i, 1); continue; }
+        const [sx, sy] = toS(fx.x, fx.y);
+        if (fx.drops && age < 1) {                  // a few falling drops onto the pot
+          ctx.font = '10px sans-serif';
+          for (let k = 0; k < 4; k++) { const dx = (k - 1.5) * 7 * zoom, dy = ((age * 60 + k * 9) % 26) * zoom; ctx.fillText('💧', sx + dx, sy + 14 * zoom + dy); }
+        }
+        ctx.globalAlpha = Math.min(1, (2.6 - age) / 0.6);
+        tag(sx, sy - age * 12, fx.text, '#7ad3ff');
+        ctx.globalAlpha = 1;
       }
     }
     drawGuide(toS);
