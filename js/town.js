@@ -8,10 +8,10 @@ VALPLang.add({
     'town.run': 'RUN', 'town.close': 'Close', 'town.interact': 'Interact',
     'town.chatEmpty': 'No messages in the last 3 days. Say hi!', 'town.delete': 'Delete',
     'town.deleteAsk': 'Delete this message from {name}?\n\n"{msg}"', 'town.notSent': 'Not sent: {err}',
-    'town.hintGuestTouch': 'Drag to walk · hold RUN to run · tap the hand to interact',
-    'town.hintGuestKeys': 'Move: WASD / arrows · Run: Shift · Interact: E or Space',
-    'town.hintTouch': 'Drag to walk · hold RUN to run · tap the hand to interact · 💬 to chat',
-    'town.hintKeys': 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Chat: Enter',
+    'town.hintGuestTouch': 'Drag to walk · hold RUN to run · tap the hand to interact · 😊 emotes',
+    'town.hintGuestKeys': 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Emotes: Q or 1-8',
+    'town.hintTouch': 'Drag to walk · hold RUN to run · tap the hand to interact · 💬 to chat · 😊 emotes',
+    'town.hintKeys': 'Move: WASD / arrows · Run: Shift · Interact: E or Space · Chat: Enter · Emotes: Q or 1-8',
     'town.announcements': 'Announcements', 'town.rules': 'Rules', 'town.soon': 'Coming soon.',
     'town.playVolley': '🏐 Play Zombie Volley', 'town.playRaid': '🧟‍♂️ Frank Boss Raid', 'town.enterLibrary': '📚 Enter the Library',
     'town.enterArena': '⚔️ Enter the Arena', 'town.playScout': '🕹️ Play Scout Survivor', 'town.playPoker': "🃏 Sit at the poker table", 'town.playFruck': '🐸 Play Fruckdoku',
@@ -31,7 +31,9 @@ VALPLang.add({
     'town.potNext': 'Next watering: {time} (your time)', 'town.potFail': 'Could not water: {err}',
     'town.potLine': '{stage} · watered {n} days', 'town.potToday': ' · watered today ✓',
     'town.potStage0': '🪴 Empty pot', 'town.potStage1': '🌱 Sprout', 'town.potStage2': '🌿 Young plant', 'town.potStage3': '🌷 Flower bud', 'town.potStage4': '🌺 In bloom',
-    'town.potHint': 'Water the pot by your door once a day. Day {n} of 10 until it blooms.', 'town.potBloomed': 'Your flower is in bloom! Keep watering it.'
+    'town.potHint': 'Water the pot by your door once a day. Day {n} of 10 until it blooms.', 'town.potBloomed': 'Your flower is in bloom! Keep watering it.',
+    'town.emoBtn': 'Emotes (Q)', 'town.emo0': 'Hi!', 'town.emo1': 'LOL', 'town.emo2': 'Love', 'town.emo3': 'Nice',
+    'town.emo4': 'Wow', 'town.emo5': 'Sad', 'town.emo6': 'Party', 'town.emo7': 'Ribbit'
   },
   ko: {
     'town.loading': 'VALP 타운에 들어가는 중...', 'town.profile': '프로필', 'town.leader': '리더', 'town.feedback': '💬 의견',
@@ -40,10 +42,10 @@ VALPLang.add({
     'town.run': '달리기', 'town.close': '닫기', 'town.interact': '상호작용',
     'town.chatEmpty': '최근 3일 동안 메시지가 없어요. 인사해 보세요!', 'town.delete': '삭제',
     'town.deleteAsk': '{name}님의 이 메시지를 지울까요?\n\n"{msg}"', 'town.notSent': '보내지 못했어요: {err}',
-    'town.hintGuestTouch': '끌어서 걷기 · 달리기 버튼을 누르고 있으면 달리기 · 손 버튼으로 상호작용',
-    'town.hintGuestKeys': '이동: WASD / 방향키 · 달리기: Shift · 상호작용: E 또는 Space',
-    'town.hintTouch': '끌어서 걷기 · 달리기 버튼을 누르고 있으면 달리기 · 손 버튼으로 상호작용 · 💬 채팅',
-    'town.hintKeys': '이동: WASD / 방향키 · 달리기: Shift · 상호작용: E 또는 Space · 채팅: Enter',
+    'town.hintGuestTouch': '끌어서 걷기 · 달리기 버튼을 누르고 있으면 달리기 · 손 버튼으로 상호작용 · 😊 이모트',
+    'town.hintGuestKeys': '이동: WASD / 방향키 · 달리기: Shift · 상호작용: E 또는 Space · 이모트: Q 또는 1-8',
+    'town.hintTouch': '끌어서 걷기 · 달리기 버튼을 누르고 있으면 달리기 · 손 버튼으로 상호작용 · 💬 채팅 · 😊 이모트',
+    'town.hintKeys': '이동: WASD / 방향키 · 달리기: Shift · 상호작용: E 또는 Space · 채팅: Enter · 이모트: Q 또는 1-8',
     'town.announcements': '공지', 'town.rules': '규칙', 'town.soon': '곧 나와요.',
     'town.playVolley': '🏐 좀비 배구 하기', 'town.playRaid': '🧟‍♂️ 프랭크 보스 레이드', 'town.enterLibrary': '📚 도서관 들어가기',
     'town.enterArena': '⚔️ 아레나 들어가기', 'town.playScout': '🕹️ 스카우트 서바이버 하기', 'town.playPoker': '🃏 포커 테이블에 앉기', 'town.playFruck': '🐸 프럭도쿠 하기',
@@ -63,7 +65,9 @@ VALPLang.add({
     'town.potNext': '다음 물 주기: {time} (내 시간)', 'town.potFail': '물을 주지 못했어요: {err}',
     'town.potLine': '{stage} · 물 준 날 {n}일', 'town.potToday': ' · 오늘 물 줌 ✓',
     'town.potStage0': '🪴 빈 화분', 'town.potStage1': '🌱 새싹', 'town.potStage2': '🌿 자라는 중', 'town.potStage3': '🌷 꽃봉오리', 'town.potStage4': '🌺 꽃 핌',
-    'town.potHint': '하루 한 번 집 앞 화분에 물을 주세요. 꽃 피기까지 {n}/10일.', 'town.potBloomed': '꽃이 피었어요! 계속 물을 주며 돌봐 주세요.'
+    'town.potHint': '하루 한 번 집 앞 화분에 물을 주세요. 꽃 피기까지 {n}/10일.', 'town.potBloomed': '꽃이 피었어요! 계속 물을 주며 돌봐 주세요.',
+    'town.emoBtn': '이모트 (Q)', 'town.emo0': '안녕!', 'town.emo1': 'ㅋㅋㅋ', 'town.emo2': '하트', 'town.emo3': '좋아요',
+    'town.emo4': '우와', 'town.emo5': '슬퍼요', 'town.emo6': '축하', 'town.emo7': '개굴'
   }
 });
 const TOWN_SPOT_KO = {
@@ -248,6 +252,9 @@ const TOWN_SPOT_KO = {
     if (fbOpen()) return;                                   // the feedback window handles keys
     if (paused) { if (e.key === 'Escape' || e.key === 'Enter') closePanel(); return; }
     if (e.key === 'Enter' && !isGuest) { e.preventDefault(); openChat(); return; }
+    if (e.key === 'Escape' && emoOpen) { closeEmoWheel(); return; }
+    if ((e.key === 'q' || e.key === 'Q') && !e.repeat) { toggleEmoWheel(); return; }
+    if (/^[1-8]$/.test(e.key) && !e.ctrlKey && !e.altKey && !e.metaKey) { sendEmote(+e.key - 1); return; }
     keys[e.key.toLowerCase()] = true;
     if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
     if ((e.key === 'e' || e.key === 'E' || e.key === ' ') && nearest) interact(nearest);
@@ -288,9 +295,96 @@ const TOWN_SPOT_KO = {
   function say(name, text) {
     bubbles[name.toLowerCase()] = { text, until: t + Math.min(10, 4 + text.length * 0.08) };
   }
+  // ---------- emotes: 8 emoji anyone (guests too) can pop over their head ----------
+  // One tiny 'emo' message per use on 'town-live' ({ n, e } with e = 0..7), at most one every 1.2 s, so it costs far less than walking.
+  const EMOTES = ['👋', '😂', '❤️', '👍', '😮', '😢', '🎉', '🐸'];
+  const EMO_LIFE = 2.6, EMO_GAP = 1.2;
+  const emos = {};                                          // lower-case name -> { i, born }
+  const emoFx = [];                                         // little hearts / confetti: { name, kind, born, dx, vy, c }
+  let emoOpen = false, lastEmoAt = -9;
+  function showEmote(name, i) {
+    const k = name.toLowerCase();
+    emos[k] = { i, born: t };
+    if (i === 2) for (let n = 0; n < 5; n++) emoFx.push({ name: k, kind: 'heart', born: t + n * 0.12, dx: (n % 2 ? 1 : -1) * (22 + Math.random() * 10), vy: 22 + Math.random() * 14 });
+    if (i === 6) for (let n = 0; n < 14; n++) emoFx.push({ name: k, kind: 'bit', born: t, dx: (Math.random() - 0.5) * 2, vy: 50 + Math.random() * 50, c: ['#ffd166', '#ff6fa8', '#7ad3ff', '#b4ef8e'][n % 4] });
+  }
+  function sendEmote(i) {
+    closeEmoWheel();
+    if (!(i >= 0 && i < EMOTES.length) || t - lastEmoAt < EMO_GAP) return;
+    lastEmoAt = t;
+    showEmote(me.game_name, i);
+    if (live && liveReady) live.send({ type: 'broadcast', event: 'emo', payload: { n: me.game_name, e: i } });
+  }
+  // a small hop for the cheerful ones (👋 🎉 🐸) while the emote is fresh
+  function emoHop(name) {
+    const m = emos[name.toLowerCase()];
+    if (!m || (m.i !== 0 && m.i !== 6 && m.i !== 7)) return 0;
+    const a = t - m.born;
+    return a < 0.8 ? Math.abs(Math.sin(a * Math.PI * 2.5)) * 5 : 0;
+  }
+  const emoBtn = $('emoBtn'), emoWheel = $('emoWheel');
+  if (isGuest) emoBtn.classList.add('solo');                // no chat button for guests: take its place
+  EMOTES.forEach((em, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'emo';
+    const ang = -Math.PI / 2 + i * Math.PI * 2 / EMOTES.length;   // clockwise from 12 o'clock
+    b.style.left = `calc(50% + ${Math.cos(ang) * 92}px)`; b.style.top = `calc(50% + ${Math.sin(ang) * 92}px)`;
+    b.innerHTML = `${em}<small>${i + 1}</small>`;
+    b.dataset.i = i;
+    b.addEventListener('click', e => { e.stopPropagation(); sendEmote(i); });
+    emoWheel.appendChild(b);
+  });
+  function labelEmoWheel() {
+    emoWheel.querySelectorAll('.emo').forEach(b => { b.title = tr('town.emo' + b.dataset.i); });
+    emoBtn.title = tr('town.emoBtn');
+  }
+  function openEmoWheel() {
+    if (chatOpen) closeChat();
+    if (paused || HomeRoom.isOpen() || fbOpen()) return;
+    labelEmoWheel(); emoOpen = true; emoWheel.hidden = false;
+  }
+  function closeEmoWheel() { emoOpen = false; emoWheel.hidden = true; }
+  function toggleEmoWheel() { emoOpen ? closeEmoWheel() : openEmoWheel(); }
+  emoBtn.addEventListener('click', e => { e.stopPropagation(); e.currentTarget.blur(); toggleEmoWheel(); });
+  emoWheel.addEventListener('click', e => { if (e.target === emoWheel || e.target.closest('.emoX')) closeEmoWheel(); });
+  // draws the emote over a character; (sx, sy) = the middle of the name tag, in screen pixels
+  function drawEmote(name, sx, sy, sideways) {
+    const k = name.toLowerCase(), m = emos[k];
+    if (m) {
+      const a = t - m.born;
+      if (a > EMO_LIFE) delete emos[k];
+      else {
+        const pop = a < 0.18 ? a / 0.18 * 1.35 : a < 0.3 ? 1.35 - (a - 0.18) / 0.12 * 0.35 : 1;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, (EMO_LIFE - a) / 0.5);
+        const x = Math.round(sideways ? sx + 44 : sx), y = Math.round((sideways ? sy - 6 : sy - 30) - Math.min(a, 1) * 6), r = 19 * pop;
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2;   // a round white badge so it reads on any ground
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = `${Math.round(24 * pop)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000000';
+        ctx.fillText(EMOTES[m.i], x, y + 1);
+        ctx.restore();
+      }
+    }
+    for (let j = emoFx.length - 1; j >= 0; j--) {
+      const f = emoFx[j];
+      if (f.name !== k) continue;
+      const a = t - f.born;
+      if (a > 1.6) { emoFx.splice(j, 1); continue; }
+      if (a < 0) continue;
+      ctx.save(); ctx.globalAlpha = Math.max(0, 1 - a / 1.6);
+      if (f.kind === 'heart') {
+        ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ff6fa8';
+        ctx.fillText('♥', Math.round(sx + f.dx + Math.sin(a * 6 + f.dx) * 4), Math.round(sy - 20 - a * f.vy));
+      } else {                                        // confetti burst that falls back down
+        ctx.fillStyle = f.c;
+        ctx.fillRect(Math.round(sx + f.dx * a * 40), Math.round(sy - 26 - f.vy * a + 70 * a * a), 3, 3);
+      }
+      ctx.restore();
+    }
+  }
+
   function openChat() {
     if (isGuest) return;
-    chatOpen = true; for (const k in keys) keys[k] = false;
+    closeEmoWheel(); chatOpen = true; for (const k in keys) keys[k] = false;
     chatBar.hidden = false; chatInput.focus();
   }
   function closeChat() { chatOpen = false; chatInput.value = ''; chatInput.blur(); chatBar.hidden = true; }
@@ -403,6 +497,13 @@ const TOWN_SPOT_KO = {
         if (r && Number.isFinite(+r.id) && typeof r.message === 'string' && String(r.game_name).toLowerCase() === String(m.n).toLowerCase())
           addRow({ id: +r.id, game_name: String(r.game_name), message: r.message.slice(0, 80), created_at: r.created_at });
       })
+      .on('broadcast', { event: 'emo' }, ({ payload: m }) => {
+        const k = m && m.n && String(m.n).toLowerCase(), i = m && m.e;
+        const o = k && others.get(k);
+        if (!o || !Number.isInteger(i) || i < 0 || i >= EMOTES.length) return;   // only people really in town, only our 8 emoji
+        if (o.lastEmo != null && t - o.lastEmo < 0.8) return;                     // ignore floods
+        o.lastEmo = t; showEmote(o.name, i);
+      })
       .on('broadcast', { event: 'chat_del' }, ({ payload: m }) => {
         if (isGuest) return;
         if (m && Number.isFinite(+m.id)) { chatRows = chatRows.filter(r => r.id !== +m.id); renderLog(); }
@@ -435,6 +536,7 @@ const TOWN_SPOT_KO = {
   // ---------- panels ----------
   function openPanel(title, html) {
     if (chatOpen) closeChat();
+    closeEmoWheel();
     $('panelTitle').textContent = title; $('panelBody').innerHTML = html;
     $('panel').hidden = false; paused = true; for (const k in keys) keys[k] = false; joy.on = false;
   }
@@ -948,7 +1050,7 @@ const TOWN_SPOT_KO = {
     for (const o of others.values()) {
       if (!o.known) continue;
       const f = CYCLE[Math.floor(o.anim) % 4];
-      list.push({ y: o.y, x: o.x, draw: () => drawChar(o.spr, o.x, o.y, o.dir, o.moving ? f : 0), name: o.name, live: true });
+      list.push({ y: o.y, x: o.x, draw: () => drawChar(o.spr, o.x, o.y - emoHop(o.name), o.dir, o.moving ? f : 0), name: o.name, live: true });
     }
     if (imposter.active) {
       const f = CYCLE[Math.floor(imposter.anim) % 4];
@@ -963,7 +1065,7 @@ const TOWN_SPOT_KO = {
         }
       });
     }
-    list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y, p.dir, p.moving ? frame : 0), name: me.game_name, me: true });
+    list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y - emoHop(me.game_name), p.dir, p.moving ? frame : 0), name: me.game_name, me: true });
     list.sort((a, b) => a.y - b.y);
     list.forEach(o => o.draw());
 
@@ -1001,8 +1103,9 @@ const TOWN_SPOT_KO = {
         if (imposter.bubbleUntil > t && imposter.bubbleText) bubble(sx, sy - 13, imposter.bubbleText);
       } else if (o.me || o.live) {
         tag(sx, sy, o.name, o.me ? '#ffd166' : '#7ad3ff');
-        const b = bubbles[o.name.toLowerCase()];
-        if (b && b.until > t) bubble(sx, sy - 13, b.text);
+        const b = bubbles[o.name.toLowerCase()], talking = !!(b && b.until > t);
+        if (talking) bubble(sx, sy - 13, b.text);
+        drawEmote(o.name, sx, sy, talking);           // beside the name while a speech bubble is up, above the head otherwise
       }
       else if (o.resting) {                           // sleepy "z z"
         ctx.font = 'bold 12px Galmuri11, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left';
@@ -1089,6 +1192,7 @@ const TOWN_SPOT_KO = {
     if (isTouch) extra('ctlBtn', () => VALPTouch.openSettings());
     if (VALPTouch.canFull) extra('fsBtn', () => VALPTouch.fullscreen());
     if (!isGuest) $('hud').insertBefore($('chatBtn'), mb);
+    $('hud').insertBefore(emoBtn, mb);
     mb.hidden = false;
     mb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
     menu.addEventListener('click', e => { if (e.target.closest('.btn') && !e.target.closest('[data-lang-btn]')) menu.hidden = true; });

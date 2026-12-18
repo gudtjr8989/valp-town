@@ -31,6 +31,23 @@
   #chatBtn { position: fixed; left: 16px; bottom: 44px; z-index: 6; width: 60px; height: 60px; border-radius: 50%;
              font-size: 26px; background: #ffffff; border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: none; }
   #chatBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+  #emoBtn { position: fixed; left: 86px; bottom: 44px; z-index: 6; width: 60px; height: 60px; border-radius: 50%;
+            font-size: 26px; background: #ffffff; border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); cursor: pointer; touch-action: none; padding: 0; }
+  #emoBtn.solo { left: 16px; }
+  #emoBtn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+  body.compact #emoBtn { position: static; width: auto; height: auto; padding: 4px 8px; font-size: 17px; border-width: 3px; box-shadow: 0 3px 0 var(--line); border-radius: 0; }
+  #emoWheel { position: fixed; inset: 0; z-index: 9; background: rgba(10, 12, 18, .25); }
+  #emoWheel[hidden] { display: none; }
+  #emoWheel .ring { position: absolute; left: 50%; top: 50%; width: 252px; height: 252px; transform: translate(-50%, -50%); border-radius: 50%;
+                    background: rgba(20, 24, 36, .78); border: 4px solid var(--line); pointer-events: none; }
+  #emoWheel .emo { position: absolute; width: 58px; height: 58px; transform: translate(-50%, -50%); border-radius: 50%; padding: 0;
+                   font-size: 30px; line-height: 1; background: #ffffff; border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); cursor: pointer; touch-action: manipulation; }
+  #emoWheel .emo:hover { background: #ffe9a8; }
+  #emoWheel .emo:active { transform: translate(-50%, calc(-50% + 3px)); box-shadow: 0 1px 0 var(--line); }
+  #emoWheel .emo small { position: absolute; right: -2px; bottom: -4px; font-size: 10px; font-weight: bold; color: #1d2340; background: var(--gold); border: 2px solid var(--line); border-radius: 6px; padding: 0 3px; line-height: 1.3; }
+  body.compact #emoWheel .emo small { display: none; }
+  #emoWheel .emoX { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; padding: 0;
+                    font: inherit; font-size: 18px; font-weight: bold; color: #ffffff; background: #e0525c; border: 3px solid var(--line); cursor: pointer; }
   #chatBar { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 8; width: min(480px, 88vw); margin: 0; }
   #chatBar input { width: 100%; box-sizing: border-box; margin: 0; font-size: 16px; padding: 10px 12px; border: 3px solid var(--line); }
   #chatLog { position: fixed; left: 10px; bottom: 116px; z-index: 6; width: min(340px, 64vw); background: rgba(20, 24, 36, .84); border: 3px solid var(--line); font-size: 13px; }
@@ -100,6 +117,8 @@
   <div id="chatList"></div>
 </div>
 <button id="chatBtn" type="button" title="Chat (Enter)" data-t-title="town.chatBtn">💬</button>
+<button id="emoBtn" type="button" title="Emotes (Q)" data-t-title="town.emoBtn">😊</button>
+<div id="emoWheel" hidden><div class="ring"></div><button class="emoX" type="button" aria-label="Close">✕</button></div>
 <form id="chatBar" hidden><input id="chatInput" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Say something... (Enter to send, Esc to cancel)" data-t-ph="town.chatPh"></form>
 
 <button id="runBtn" type="button"><span data-t="town.run">RUN</span><small>Shift</small></button>
@@ -127,6 +146,6 @@
 <script src="js/town_text.js?v=20261209p"></script>
 <script src="js/home_room.js?v=20261208f"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
-<script src="js/town.js?v=20261218a"></script>
+<script src="js/town.js?v=20261218b"></script>
 </body>
 </html>
