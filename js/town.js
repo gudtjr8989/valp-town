@@ -232,7 +232,7 @@ const TOWN_SPOT_KO = {
     : placeName(s.id) || (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || s.name;
 
   // ---------- player ----------
-  const p = { x: D.spawn.x * T, y: D.spawn.y * T, dir: DIR.down, moving: false, running: false, anim: 0 };
+  const p = { x: D.spawn.x * T, y: D.spawn.y * T, vx: 0, vy: 0, dir: DIR.down, moving: false, running: false, anim: 0 };   // vx/vy = real speed this frame (for 'pos')
 
   function solidAt(px, py) {
     const tx = Math.floor(px / T), ty = Math.floor(py / T);
@@ -465,7 +465,7 @@ const TOWN_SPOT_KO = {
 
   // ---------- live: see members who are in town right now ----------
   const others = new Map();                                 // lower-case name -> player we can see
-  let live = null, liveReady = false, lastPosAt = 0, lastPosKey = '';
+  let live = null, liveReady = false, lastPosAt = 0;
   function setupLive() {
     live = sb.channel('town-live', { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
     live
@@ -476,18 +476,19 @@ const TOWN_SPOT_KO = {
           if (!m || !m.name || isMe(m.name)) continue;
           const k = m.name.toLowerCase(); present.add(k);
           if (!others.has(k)) {
-            const o = { name: m.name, x: 0, y: 0, tx: 0, ty: 0, dir: DIR.down, moving: false, running: false, anim: 0, spr: null, known: false };
+            const o = { name: m.name, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, at: 0, dir: DIR.down, moving: false, running: false, anim: 0, spr: null, known: false };
             others.set(k, o);
             getSprite(m.char, m.sprite).then(s => { o.spr = s; });
           }
         }
         for (const k of [...others.keys()]) if (!present.has(k)) others.delete(k);
       })
-      .on('presence', { event: 'join' }, () => sendPos(true))   // let newcomers see me right away
+      .on('presence', { event: 'join' }, () => greetSoon())     // let newcomers see me (one send, even if many join at once)
       .on('broadcast', { event: 'pos' }, ({ payload: m }) => {
         const o = m && m.n && others.get(String(m.n).toLowerCase());
         if (!o) return;
         o.tx = +m.x || 0; o.ty = +m.y || 0; o.dir = (+m.d || 0) & 3; o.moving = !!m.m; o.running = !!m.r;
+        o.vx = o.moving ? clampV(+m.vx) : 0; o.vy = o.moving ? clampV(+m.vy) : 0; o.at = t;   // old clients send no vx/vy: then 0
         if (!o.known) { o.x = o.tx; o.y = o.ty; o.known = true; }
       })
       .on('broadcast', { event: 'chat' }, ({ payload: m }) => {
@@ -515,20 +516,49 @@ const TOWN_SPOT_KO = {
         sendPos(true);
       });
   }
+  // Network diet (2026-12-18). Before: a 'pos' message every 0.1 s while walking and every 3 s standing still.
+  // Now each 'pos' also carries the speed (vx, vy in px/s). Everyone keeps moving a player along that speed
+  // until the next message ("dead reckoning"), so we only send when that guess would go wrong:
+  //   - started / stopped / run changed / stopped facing another way,
+  //   - the guess is now more than POS_ERR px off (turned, hit a wall),
+  //   - 1 s passed while moving (small correction), 20 s while standing (in case a message was lost).
+  // Walking in a straight line is about 1 message a second instead of 10.
+  const POS_MIN_GAP = 150, POS_MOVE_BEAT = 1000, POS_IDLE_BEAT = 20000, POS_ERR = 12, PREDICT_MAX = 1.5;
+  const clampV = v => Number.isFinite(v) ? Math.max(-RUN_SPEED * 1.5, Math.min(RUN_SPEED * 1.5, v)) : 0;
+  let sent = null, greetTimer = 0;
+  function greetSoon() {           // someone joined: answer once, a little later and at a random moment, so 30 people don't all answer together
+    if (greetTimer) return;
+    greetTimer = setTimeout(() => { greetTimer = 0; sendPos(true); }, 300 + Math.random() * 900);
+  }
   function sendPos(force) {
     if (!liveReady) return;
-    const now = performance.now();
-    const key = `${Math.round(p.x)},${Math.round(p.y)},${p.dir},${p.moving ? 1 : 0}`;
-    if (!force && (now - lastPosAt < 100 || (key === lastPosKey && now - lastPosAt < 3000))) return;
-    lastPosAt = now; lastPosKey = key;
-    live.send({ type: 'broadcast', event: 'pos', payload: { n: me.game_name, x: Math.round(p.x), y: Math.round(p.y), d: p.dir, m: p.moving ? 1 : 0, r: p.running ? 1 : 0 } });
+    const now = performance.now(), age = now - lastPosAt;
+    if (!force && sent) {
+      if (age < POS_MIN_GAP) return;
+      const e = Math.min(age / 1000, PREDICT_MAX);                       // where the others think I am now
+      const err = Math.hypot(sent.x + sent.vx * e - p.x, sent.y + sent.vy * e - p.y);
+      const changed = p.moving !== sent.m || (p.moving && p.running !== sent.r) || (!p.moving && p.dir !== sent.d);
+      if (!changed && err <= POS_ERR && age < (p.moving ? POS_MOVE_BEAT : POS_IDLE_BEAT)) return;
+    }
+    const vx = p.moving ? Math.round(p.vx) : 0, vy = p.moving ? Math.round(p.vy) : 0;
+    sent = { x: Math.round(p.x), y: Math.round(p.y), vx, vy, d: p.dir, m: p.moving, r: p.running };
+    lastPosAt = now;
+    live.send({ type: 'broadcast', event: 'pos', payload: { n: me.game_name, x: sent.x, y: sent.y, vx, vy, d: p.dir, m: p.moving ? 1 : 0, r: p.running ? 1 : 0 } });
   }
   function updateOthers(dt) {
     for (const o of others.values()) {
       if (!o.known) continue;
+      if (o.moving && (o.vx || o.vy) && t - o.at < PREDICT_MAX) {      // keep walking along the last speed we heard
+        const sx = o.vx * dt, sy = o.vy * dt;
+        if (!blocked(o.tx + sx, o.ty)) o.tx += sx;
+        if (!blocked(o.tx, o.ty + sy)) o.ty += sy;
+        if (!blocked(o.x + sx, o.y)) o.x += sx;                          // move the drawn body the same way, so it doesn't trail behind
+        if (!blocked(o.x, o.y + sy)) o.y += sy;
+        o.dir = Math.abs(o.vx) > Math.abs(o.vy) ? (o.vx < 0 ? DIR.left : DIR.right) : (o.vy < 0 ? DIR.up : DIR.down);
+      }
       const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
       if (d > 300) { o.x = o.tx; o.y = o.ty; }
-      else { const f = Math.min(1, dt * 10); o.x += dx * f; o.y += dy * f; }
+      else { const f = Math.min(1, dt * 8); o.x += dx * f; o.y += dy * f; }   // then glide away any small correction
       if (o.moving || d > 2) o.anim += dt * (o.running ? 14 : 9);
     }
   }
@@ -978,14 +1008,17 @@ const TOWN_SPOT_KO = {
     }
     let len = Math.hypot(dx, dy);
     p.moving = len > 0.05;
+    if (!p.moving) p.vx = p.vy = 0;
     if (p.moving) {
       if (len > 1) { dx /= len; dy /= len; }
       p.running = !!(keys['shift'] || runHeld);
       const speed = p.running ? RUN_SPEED : WALK_SPEED;
       p.anim += dt * (p.running ? 14 : 9);   // legs move faster when running
       const nx = p.x + dx * speed * dt, ny = p.y + dy * speed * dt;
+      const ox = p.x, oy = p.y;
       if (!blocked(nx, p.y)) p.x = nx;
       if (!blocked(p.x, ny)) p.y = ny;
+      p.vx = dt > 0 ? (p.x - ox) / dt : 0; p.vy = dt > 0 ? (p.y - oy) / dt : 0;   // after walls, so sliding along a wall is reported right
       p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? DIR.left : DIR.right) : (dy < 0 ? DIR.up : DIR.down);
     }
     updateImposter(dt);
@@ -1172,7 +1205,7 @@ const TOWN_SPOT_KO = {
 
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    if (!paused && !chatOpen && !fbOpen()) update(dt); else p.moving = false;
+    if (!paused && !chatOpen && !fbOpen()) update(dt); else { p.moving = false; p.vx = p.vy = 0; }
     if (ghost) ghost.show(!joy.on && !paused && !chatOpen && !fbOpen());
     updateOthers(dt);
     sendPos(false);
