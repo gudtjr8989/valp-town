@@ -570,7 +570,7 @@ const TOWN_SPOT_KO = {
     $('panelTitle').textContent = title; $('panelBody').innerHTML = html;
     $('panel').hidden = false; paused = true; for (const k in keys) keys[k] = false; joy.on = false;
   }
-  function closePanel() { $('panel').hidden = true; paused = false; }
+  function closePanel() { $('panel').hidden = true; $('panelBody').innerHTML = ''; paused = false; }   // emptying it also stops the radio
   $('panelClose').onclick = closePanel;
   $('panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); });
 
@@ -606,6 +606,10 @@ const TOWN_SPOT_KO = {
     if (s.id === 'arcade') {
       return openPanel(pk(TXT.spots.arcade.title), `<p>${esc(spotBody('arcade'))}</p>
         <a class="btn gold wide" href="scout.html">${esc(tr('town.playScout'))}</a>`);
+    }
+    if (s.id === 'radio_station' && window.VALPRadio) {   // 📻 songs play only while this window is open (js/radio.js)
+      openPanel(VALPRadio.title(), VALPRadio.html());
+      return VALPRadio.bind($('panelBody'));
     }
     if (s.id === 'tombstone') {
       return openPanel(tr('town.tombTitle'), `<p style="font-size:15px;font-weight:700;text-align:center">${esc(tr('town.tombBody'))}</p>`);
@@ -724,6 +728,7 @@ const TOWN_SPOT_KO = {
     ['fishing_spot', '🎣', 'Fishing Spot', '낚시터', 'Fishing', '낚시'],
     ['fruckdoku', '🐸', 'Fruckdoku Pond', '프럭도쿠 연못', '500-level puzzle', '퍼즐 500단계'],
     ['library', '📚', 'Library', '도서관', 'Study & quizzes', '공부와 퀴즈'],
+    ['radio_station', '📻', 'Radio Station', '라디오', 'Listen to music', '음악 듣기'],
     ['mailbox', '📮', 'Feedback box', '의견함', "Next to Fruckee's pond", '프러키 집 옆'],
     ['alliance_hall', '📜', 'Alliance Hall', '연맹 회관', 'Announcements & rules', '공지와 규칙'],
     ['city_hall_plaza', '⛲', 'City Hall Plaza', '시청 광장', 'Where everyone arrives', '처음 도착하는 곳'],
