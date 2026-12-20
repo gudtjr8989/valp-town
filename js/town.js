@@ -241,6 +241,9 @@ const TOWN_SPOT_KO = {
   // Weekly treasure hunt (js/town_hunt.js + supabase/hunt.sql): board on City Hall Plaza, 5 clue scrolls + a chest
   const hunt = window.VALPHunt && await VALPHunt.init({ rpc, esc, T, isGuest, loadImg, setSolid, spots, ctx, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t, zoom: () => zoom, player: () => p }) ? VALPHunt : null;
+  // House mailboxes for letters (js/town_letters.js + letters.html + supabase/letters.sql)
+  const letters = window.VALPLetters && await VALPLetters.init({ rpc, esc, T, isGuest, spots, ctx, homes, livesHere, openPanel: (a, b) => openPanel(a, b),
+    tag: (...a) => tag(...a), time: () => t }) ? VALPLetters : null;
   // 👥 who is online and where (js/town_online.js + js/online_here.js): top-bar list, 📍 find a friend, 🤝 join their game
   const whoOn = window.VALPTownOnline && VALPTownOnline.init({ T, esc, me, spots, spotName: s => spotName(s), others: () => others,
     openPanel: (a, b) => openPanel(a, b), setGuide: g => { guide = g; }, getGuide: () => guide, toast: m => sysLine(m) });
@@ -260,6 +263,7 @@ const TOWN_SPOT_KO = {
     : s.id === 'pot' && s.friend ? tr(iWatered(s.friend) ? 'town.potFriendDone' : 'town.potFriend', { name: s.friend })
     : s.xmas ? xmas.spotName(s)
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
+    : s.letters ? (letters ? letters.spotName(s) : s.name)
     : s.npc ? (npc ? npc.spotName(s) : s.name)
     : s.id === 'pot' ? (potOf(me.game_name).today ? tr('town.potAlready') : tr('town.potMine'))
     : s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
@@ -629,6 +633,7 @@ const TOWN_SPOT_KO = {
     if (s.id === 'pot') return waterPot(s);
     if (s.xmas) return xmas.interact(s);
     if (s.hunt && hunt) return hunt.interact(s);
+    if (s.letters && letters) return letters.interact(s);
     if (s.npc && npc) return npc.interact(s);
     if (s.id === 'alliance_hall') {
       return openPanel(pk(TXT.spots.alliance_hall.title),
@@ -1188,6 +1193,7 @@ const TOWN_SPOT_KO = {
     list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y - emoHop(me.game_name), p.dir, p.moving ? frame : 0, wear && wear.mine()), name: me.game_name, me: true });
     if (xmas) xmas.draw(list);
     if (hunt) hunt.draw(list);
+    if (letters) letters.draw(list);
     if (npc) npc.draw(list);
     list.sort((a, b) => a.y - b.y);
     list.forEach(o => o.draw());
@@ -1263,6 +1269,7 @@ const TOWN_SPOT_KO = {
     }
     if (xmas) xmas.drawScreen(toS);
     if (hunt) hunt.drawScreen(toS);
+    if (letters) letters.drawScreen(toS);
     if (friends) friends.drawScreen(toS, list);
     if (npc) npc.drawScreen(toS);
     drawGuide(toS);
