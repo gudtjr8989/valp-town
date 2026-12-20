@@ -7,7 +7,11 @@
 //   ⏱️ Timer     big countdown (full screen for screen sharing), beeps at the end, survives a page reload.
 //   📣 Announce  ready texts in 한국어 / English / Tiếng Việt, filled from the plan, editable before copying.
 //   Keys: localStorage valp_host_plan (the plan), valp_host_timer (the running timer), sessionStorage valp_host_tab.
-//   To add a game: one row in GAMES. code: true only for pages that read ?room= (quiz, bingo, draw).
+//   To add a game: one row in ITEMS. code: true only for pages that read ?room= (quiz, bingo, draw).
+//   🔗 Extras box (Plan tab, 2026-12-21): 🏆 tournament.html (bracket, host's device only), 🏅 Game of the Week
+//                (js/gotw.js, the game of the plan's week; no network used here) and 📰 recap.html?week=now.
+//                Each can be added to the plan as a step and has its own announcement.
+//   🎉 90 min template = the run sheet of the first VALP Night kit (Claude Doc), no date is filled in for you.
 (() => {
   const L = window.VALPLang;
   const T = (k, v) => L.t(k, v);
@@ -21,7 +25,14 @@
       'hk.you': '🕒 You', 'hk.kst': '🇰🇷 KST', 'hk.utc': '🌐 UTC',
       'hk.tPlan': '📋 Plan', 'hk.tLinks': '🔗 Room links', 'hk.tTimer': '⏱️ Timer', 'hk.tAnn': '📣 Announce',
       'hk.planTitle': "Tonight's plan", 'hk.evName': 'Event name', 'hk.start': 'Start (Korea time)', 'hk.startLocal': '= {t} your time',
-      'hk.templates': 'Start from:', 'hk.tplQuick': '⚡ 30 min', 'hk.tplFull': '🌙 60 min', 'hk.tplKids': '🧒 Kids 45 min',
+      'hk.templates': 'Start from:', 'hk.tplQuick': '⚡ 30 min', 'hk.tplFull': '🌙 60 min', 'hk.tplKids': '🧒 Kids 45 min', 'hk.tplNight': '🎉 VALP Night 90 min',
+      'hk.recap': '📰 Recap', 'hk.xTitle': '🔗 Tournament · Game of the Week · Recap',
+      'hk.xHint': 'Extras for the night. ➕ puts the step in the plan (before the winners), 📣 opens a ready text.',
+      'hk.xTour': '🏆 Tournament bracket', 'hk.xTourD': '4 to 32 players, one room link per match (Omok, Frog Four, Kart, Card Clash). Open it on this device and post each match link in the chat. Names must match the town names.',
+      'hk.xGotw': '🏅 Game of the Week', 'hk.xGotwD': 'Now: {g}, ends in {d}. The top 3 on Monday 09:00 KST get a wardrobe medal 🥇🥈🥉.', 'hk.xGotwOn': 'On the event day ({date}) it will be: {g}.',
+      'hk.xRecap': '📰 Weekly recap', 'hk.xRecapD': "This week's town news: game #1s, tree, world boss. Open it after the night, save the image and post it in Discord.",
+      'hk.xAdd': '➕ Add', 'hk.xAdded': 'Added to the plan.', 'hk.xPlay': '↗ Play', 'hk.hostTag': 'host only',
+      'hk.aTour': '🏆 Tournament', 'hk.aGotw': '🏅 Game of the Week', 'hk.aRecap': '📰 Recap',
       'hk.tplAsk': 'Replace the plan with this template?', 'hk.add': '➕ Add', 'hk.addPick': '— add a step —',
       'hk.planHint': 'Times follow each other from the start time. ▲▼ to move, ✕ to remove. Everything is saved on this device only.',
       'hk.total': 'Total {m} min · ends {kst} KST ({loc} your time)', 'hk.empty': 'No steps yet. Pick a template above or add a step.',
@@ -45,7 +56,14 @@
       'hk.you': '🕒 내 시간', 'hk.kst': '🇰🇷 한국', 'hk.utc': '🌐 UTC',
       'hk.tPlan': '📋 순서표', 'hk.tLinks': '🔗 방 링크', 'hk.tTimer': '⏱️ 타이머', 'hk.tAnn': '📣 공지',
       'hk.planTitle': '오늘 순서표', 'hk.evName': '행사 이름', 'hk.start': '시작 (한국 시간)', 'hk.startLocal': '= 내 시간 {t}',
-      'hk.templates': '틀 고르기:', 'hk.tplQuick': '⚡ 30분', 'hk.tplFull': '🌙 60분', 'hk.tplKids': '🧒 어린이 45분',
+      'hk.templates': '틀 고르기:', 'hk.tplQuick': '⚡ 30분', 'hk.tplFull': '🌙 60분', 'hk.tplKids': '🧒 어린이 45분', 'hk.tplNight': '🎉 VALP 나이트 90분',
+      'hk.recap': '📰 주간 소식', 'hk.xTitle': '🔗 토너먼트 · 이번 주 게임 · 주간 소식',
+      'hk.xHint': '행사에 곁들이기 좋은 것들이에요. ➕는 순서표에 넣고(시상 앞), 📣는 공지 문구를 열어요.',
+      'hk.xTour': '🏆 토너먼트 대진표', 'hk.xTourD': '4~32명, 경기마다 방 링크가 나와요 (오목, 개구리 사목, 카트, 카드 대결). 이 기기에서 열고 경기 링크를 채팅에 올려 주세요. 이름은 마을 캐릭터 이름과 같아야 해요.',
+      'hk.xGotw': '🏅 이번 주 게임', 'hk.xGotwD': '지금: {g}, {d} 남음. 월요일 오전 9시(한국)에 1~3위가 옷장 메달 🥇🥈🥉을 받아요.', 'hk.xGotwOn': '행사 날({date})에는 {g} 차례예요.',
+      'hk.xRecap': '📰 주간 소식', 'hk.xRecapD': '이번 주 마을 소식: 게임 1등, 트리, 월드 보스. 행사가 끝나고 열어서 이미지로 저장해 디스코드에 올려 주세요.',
+      'hk.xAdd': '➕ 넣기', 'hk.xAdded': '순서표에 넣었어요.', 'hk.xPlay': '↗ 도전', 'hk.hostTag': '진행자만',
+      'hk.aTour': '🏆 토너먼트', 'hk.aGotw': '🏅 이번 주 게임', 'hk.aRecap': '📰 주간 소식',
       'hk.tplAsk': '지금 순서표를 이 틀로 바꿀까요?', 'hk.add': '➕ 추가', 'hk.addPick': '— 순서 추가 —',
       'hk.planHint': '시간은 시작 시간부터 이어서 계산돼요. ▲▼로 순서 바꾸기, ✕로 지우기. 모두 이 기기에만 저장돼요.',
       'hk.total': '총 {m}분 · {kst} (한국) 끝 · 내 시간 {loc}', 'hk.empty': '아직 순서가 없어요. 위에서 틀을 고르거나 하나씩 추가하세요.',
@@ -69,7 +87,14 @@
       'hk.you': '🕒 Giờ của bạn', 'hk.kst': '🇰🇷 KST', 'hk.utc': '🌐 UTC',
       'hk.tPlan': '📋 Lịch trình', 'hk.tLinks': '🔗 Link phòng', 'hk.tTimer': '⏱️ Đồng hồ', 'hk.tAnn': '📣 Thông báo',
       'hk.planTitle': 'Lịch trình tối nay', 'hk.evName': 'Tên sự kiện', 'hk.start': 'Bắt đầu (giờ Hàn Quốc)', 'hk.startLocal': '= {t} giờ của bạn',
-      'hk.templates': 'Mẫu có sẵn:', 'hk.tplQuick': '⚡ 30 phút', 'hk.tplFull': '🌙 60 phút', 'hk.tplKids': '🧒 Trẻ em 45 phút',
+      'hk.templates': 'Mẫu có sẵn:', 'hk.tplQuick': '⚡ 30 phút', 'hk.tplFull': '🌙 60 phút', 'hk.tplKids': '🧒 Trẻ em 45 phút', 'hk.tplNight': '🎉 VALP Night 90 phút',
+      'hk.recap': '📰 Tin tuần', 'hk.xTitle': '🔗 Giải đấu · Trò của tuần · Tin tuần',
+      'hk.xHint': 'Những thứ thêm cho buổi tối. ➕ đưa vào lịch trình (trước phần trao giải), 📣 mở thông báo soạn sẵn.',
+      'hk.xTour': '🏆 Bảng đấu giải', 'hk.xTourD': '4 đến 32 người, mỗi trận có link phòng (Cờ Omok, Bốn chú ếch, Đua xe, Đấu bài). Mở trên thiết bị này và gửi link từng trận vào chat. Tên phải giống tên trong thị trấn.',
+      'hk.xGotw': '🏅 Trò chơi của tuần', 'hk.xGotwD': 'Bây giờ: {g}, còn {d}. Top 3 lúc 09:00 thứ Hai (giờ Hàn) nhận huy chương tủ đồ 🥇🥈🥉.', 'hk.xGotwOn': 'Vào ngày sự kiện ({date}) sẽ là: {g}.',
+      'hk.xRecap': '📰 Tin tuần', 'hk.xRecapD': 'Tin thị trấn tuần này: hạng 1 các trò, cây thông, boss thế giới. Mở sau buổi tối, lưu ảnh và gửi lên Discord.',
+      'hk.xAdd': '➕ Thêm', 'hk.xAdded': 'Đã thêm vào lịch trình.', 'hk.xPlay': '↗ Chơi', 'hk.hostTag': 'chỉ người dẫn',
+      'hk.aTour': '🏆 Giải đấu', 'hk.aGotw': '🏅 Trò của tuần', 'hk.aRecap': '📰 Tin tuần',
       'hk.tplAsk': 'Thay lịch trình hiện tại bằng mẫu này?', 'hk.add': '➕ Thêm', 'hk.addPick': '— thêm một mục —',
       'hk.planHint': 'Giờ được tính nối tiếp từ giờ bắt đầu. ▲▼ để đổi thứ tự, ✕ để xoá. Mọi thứ chỉ lưu trên thiết bị này.',
       'hk.total': 'Tổng {m} phút · kết thúc {kst} KST ({loc} giờ của bạn)', 'hk.empty': 'Chưa có mục nào. Chọn một mẫu ở trên hoặc thêm từng mục.',
@@ -110,6 +135,9 @@
     ['four', '🔴', 'Frog Four', '개구리 사목', 'Bốn chú ếch', 'four.html', false],
     ['fight', '🥊', 'Arena', '아레나', 'Đấu trường', 'fight.html', false],
     ['tree', '🎄', 'Christmas tree ornaments', '크리스마스 트리 꾸미기', 'Trang trí cây thông', 'town.html', false],
+    ['tour', '🏆', 'Tournament', '토너먼트', 'Giải đấu', 'tournament.html', false],
+    ['gotw', '🏅', 'Game of the Week', '이번 주 게임', 'Trò chơi của tuần', '@gotw', false],
+    ['recap', '📰', 'Weekly recap', '주간 소식', 'Tin tuần', 'recap.html?week=now', false],
     ['photo', '📸', 'Group photo', '단체 사진', 'Chụp ảnh nhóm', 'photo.html', false],
     ['break', '☕', 'Break', '쉬는 시간', 'Giải lao', '', false],
     ['awards', '🏆', 'Winners & prizes', '시상 · 우승자 발표', 'Trao giải', '', false],
@@ -117,12 +145,15 @@
   ];
   const ITEM = {};
   for (const [key, e, en, ko, vi, page, code] of ITEMS) ITEM[key] = { key, e, en, ko, vi, page, code };
-  const isGame = k => !!(ITEM[k] && ITEM[k].page) && !['open', 'photo'].includes(k);
+  const isGame = k => !!(ITEM[k] && ITEM[k].page) && !['open', 'photo', 'recap'].includes(k);
+  const HOST_ONLY = { tour: 1 };   // the bracket lives on the host's device: players get match links from it, not this page
 
   const TEMPLATES = {
     quick: [['open', 5], ['quiz', 10], ['bingo', 10], ['awards', 5]],
     full: [['open', 5], ['quiz', 12], ['draw', 12], ['break', 5], ['bingo', 15], ['photo', 5], ['awards', 6]],
-    kids: [['open', 5], ['redlight', 10], ['snowball', 10], ['cook', 10], ['photo', 5], ['awards', 5]]
+    kids: [['open', 5], ['redlight', 10], ['snowball', 10], ['cook', 10], ['photo', 5], ['awards', 5]],
+    // the 90-minute run sheet of the first VALP Night kit (Claude Doc 'First VALP Night event kit')
+    night: [['open', 8], ['quiz', 15], ['redlight', 12], ['break', 5], ['draw', 15], ['snowball', 12], ['bingo', 15], ['photo', 5], ['awards', 3]]
   };
 
   // ---------- time helpers (KST = UTC+9, no summer time) ----------
@@ -147,7 +178,7 @@
   const uid = () => Math.random().toString(36).slice(2, 9);
   const mkStep = (k, min) => ({ id: uid(), k, min, done: false, code: '', label: '' });
   function defaultPlan() {
-    return { name: '', date: kstToday(), time: '21:00', steps: TEMPLATES.full.map(([k, m]) => mkStep(k, m)) };
+    return { name: '', date: kstToday(), time: '21:00', steps: TEMPLATES.night.map(([k, m]) => mkStep(k, m)) };
   }
   let plan;
   try { plan = JSON.parse(localStorage.getItem(PLAN_KEY) || 'null'); } catch (e) { plan = null; }
@@ -159,15 +190,30 @@
   const nameIn = (s, l) => {
     const it = ITEM[s.k];
     if (s.k === 'free') return s.label || it[l] || it.en;
+    if (s.k === 'gotw') { const g = gotwAt(startMs()); if (g) return (it[l] || it.en) + ': ' + g.emoji + ' ' + (g[l] || g.en); }
     return it[l] || it.en;
   };
+  // Game of the Week of the week that holds time t (same rotation as js/gotw.js; null when gotw.js is missing)
+  function gotwAt(t) {
+    const G = window.VALPGotw;
+    if (!G || !G.weekStart || !G.ROT || !G.POOL) return null;
+    try {
+      const st = G.weekStart(t), i = Math.round((st - G.FIRST) / (7 * 864e5)), id = G.ROT[((i % G.ROT.length) + G.ROT.length) % G.ROT.length], p = G.POOL[id];
+      return p ? { id, page: p[1], emoji: p[2], en: p[3], ko: p[4], vi: p[5], end: st + 7 * 864e5 } : null;
+    } catch (e) { return null; }
+  }
+  function pageOf(s) {
+    const it = ITEM[s.k];
+    if (it.page !== '@gotw') return it.page;
+    const g = gotwAt(startMs()); return g ? g.page : 'arcade.html';
+  }
   const evName = l => plan.name.trim() || ({ ko: 'VALP 나이트', en: 'VALP Night', vi: 'VALP Night' }[l]);
   const BASE = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
   function linkOf(s) {
     const it = ITEM[s.k];
-    if (!it.page) return '';
+    if (!it.page || HOST_ONLY[s.k]) return '';
     const code = (s.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-    return BASE + it.page + (it.code && code ? '?room=' + code : '');
+    return BASE + pageOf(s) + (it.code && code ? '?room=' + code : '');
   }
   function times() {   // start ms of each step
     let t = startMs(); const out = [];
@@ -217,7 +263,7 @@
       const extra = [];
       if (s.k === 'free') extra.push(`<input class="lbl" maxlength="40" placeholder="${esc(T('hk.label'))}" value="${esc(s.label)}">`);
       if (it.code) extra.push(`<input class="code" maxlength="8" placeholder="${esc(T('hk.codePh'))}" value="${esc(s.code)}" autocapitalize="characters" autocomplete="off">`);
-      if (it.page) extra.push(`<a class="btn small ghost" href="${esc(it.page)}" target="_blank" rel="noopener">${esc(T('hk.open'))}</a>`);
+      if (it.page) extra.push(`<a class="btn small ghost" href="${esc(pageOf(s))}" target="_blank" rel="noopener">${esc(T('hk.open'))}</a>`);
       if (extra.length) li.insertAdjacentHTML('beforeend', `<div class="extra">${extra.join('')}</div>`);
       li.querySelector('.chk').onclick = () => { s.done = !s.done; save(); drawAll(); };
       li.querySelector('.ctl input').onchange = e => { s.min = Math.max(1, Math.min(180, Math.round(+e.target.value || 5))); save(); drawAll(); };
@@ -289,7 +335,7 @@
         `<div class="acts"><button class="btn gold" type="button" data-n="next">${esc(T('hk.doneNext'))}</button>` +
         `<button class="btn ghost" type="button" data-n="time">${esc(T('hk.timeIt'))}</button>` +
         `<button class="btn ghost" type="button" data-n="ann">${esc(T('hk.annIt'))}</button>` +
-        (it.page ? `<a class="btn ghost" href="${esc(it.page)}" target="_blank" rel="noopener">${esc(T('hk.open'))}</a>` : '') +
+        (it.page ? `<a class="btn ghost" href="${esc(pageOf(s))}" target="_blank" rel="noopener">${esc(T('hk.open'))}</a>` : '') +
         (ci > 0 ? `<button class="btn ghost" type="button" data-n="undo">${esc(T('hk.undo'))}</button>` : '') + '</div>';
     }
     if (html === nowHtml) return;
@@ -303,7 +349,7 @@
         }
         if (n === 'undo') { const k = (i < 0 ? plan.steps.length : i) - 1; if (k >= 0) { plan.steps[k].done = false; save(); drawAll(); } }
         if (n === 'time' && i >= 0) { timerSet(plan.steps[i].min * 60e3, i, false); showTab('timer'); }
-        if (n === 'ann') { annSel = ITEM[plan.steps[i].k].page && isGame(plan.steps[i].k) ? 'next' : (plan.steps[i].k === 'break' ? 'brk' : 'start'); annGame = plan.steps[i].id; showTab('ann'); }
+        if (n === 'ann') { const k = plan.steps[i].k; annSel = ANN_OF[k] || (ITEM[k].page && isGame(k) ? 'next' : (k === 'break' ? 'brk' : 'start')); annGame = plan.steps[i].id; showTab('ann'); }
         if (n === 'win') { annSel = 'win'; showTab('ann'); }
       };
     });
@@ -316,14 +362,15 @@
     if (!games.length) { ul.innerHTML = `<li class="hint">${esc(T('hk.noLinks'))}</li>`; return; }
     for (const [s, i] of games) {
       const it = ITEM[s.k], li = document.createElement('li');
-      li.innerHTML = `<span class="nm"><b>${hmKst(ts[i])}</b> ${it.e} ${esc(nameIn(s, l))}<span class="tag">${esc(it.code ? T('hk.codeTag') : T('hk.listTag'))}</span></span>` +
+      const tagT = it.code ? T('hk.codeTag') : HOST_ONLY[s.k] ? T('hk.hostTag') : isGame(s.k) ? T('hk.listTag') : '';
+      li.innerHTML = `<span class="nm"><b>${hmKst(ts[i])}</b> ${it.e} ${esc(nameIn(s, l))}${tagT ? `<span class="tag">${esc(tagT)}</span>` : ''}</span>` +
         (it.code ? `<input class="code" maxlength="8" placeholder="${esc(T('hk.codePh'))}" value="${esc(s.code)}" autocapitalize="characters" autocomplete="off">` : '') +
-        `<a class="btn small ghost" href="${esc(it.page)}" target="_blank" rel="noopener">${esc(T('hk.open'))}</a>` +
-        `<button class="btn small gold" type="button">${esc(T('hk.copyLink'))}</button>` +
-        `<span class="url">${esc(linkOf(s))}</span>`;
+        `<a class="btn small ghost" href="${esc(pageOf(s))}" target="_blank" rel="noopener">${esc(T('hk.open'))}</a>` +
+        (HOST_ONLY[s.k] ? '' : `<button class="btn small gold" type="button">${esc(T('hk.copyLink'))}</button>`) +
+        `<span class="url">${esc(HOST_ONLY[s.k] ? T('hk.xTourD') : linkOf(s))}</span>`;
       const code = li.querySelector('.code');
       if (code) code.oninput = () => { s.code = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); code.value = s.code; save(); li.querySelector('.url').textContent = linkOf(s); };
-      li.querySelector('button').onclick = () => copy(linkOf(s));
+      const cb = li.querySelector('button'); if (cb) cb.onclick = () => copy(linkOf(s));
       ul.appendChild(li);
     }
   }
@@ -417,7 +464,9 @@
 
   // ---------- announcements ----------
   let annSel = 'soon', annGame = '', annMins = 10, annWin = '';
-  const ANN = [['soon', 'hk.aSoon'], ['start', 'hk.aStart'], ['next', 'hk.aNext'], ['brk', 'hk.aBreak'], ['win', 'hk.aWin'], ['bye', 'hk.aBye'], ['plan', 'hk.aPlan']];
+  const ANN = [['soon', 'hk.aSoon'], ['start', 'hk.aStart'], ['next', 'hk.aNext'], ['brk', 'hk.aBreak'], ['tour', 'hk.aTour'], ['gotw', 'hk.aGotw'],
+    ['win', 'hk.aWin'], ['bye', 'hk.aBye'], ['recap', 'hk.aRecap'], ['plan', 'hk.aPlan']];
+  const ANN_OF = { tour: 'tour', gotw: 'gotw', recap: 'recap', awards: 'win' };
   function annStep() {
     let s = plan.steps.find(x => x.id === annGame && ITEM[x.k].page);
     if (!s) { const i = curIndex(); s = plan.steps.slice(Math.max(0, i)).find(x => ITEM[x.k].page && isGame(x.k)) || plan.steps.find(x => ITEM[x.k].page); }
@@ -432,7 +481,24 @@
     const medal = ['🥇', '🥈', '🥉'];
     const winLine = wins.length ? wins.slice(0, 3).map((w, i) => medal[i] + ' ' + w).join('  ') : '🥇 ___  🥈 ___  🥉 ___';
     const site = BASE + 'town.html';
+    const gw = gotwAt(Date.now()), gwName = gw ? gw.emoji + ' ' + (gw[l] || gw.en) : '', gwLink = BASE + (gw ? gw.page : 'arcade.html');
+    const recapLink = BASE + 'recap.html?week=now', nl = s ? linkOf(s) : '';
     const X = {
+      tour: {
+        ko: `🏆 ${ev} 토너먼트 시작! 대진표 순서대로 경기해요.\n경기마다 진행자가 방 링크를 채팅에 올려요. 내 차례가 되면 링크를 누르면 돼요 (마을 캐릭터 이름과 같은 이름이어야 자동으로 들어가요).`,
+        en: `🏆 ${ev} tournament starts now! Matches go in bracket order.\nThe host posts a room link for each match: when it is your turn, just tap it (your name must match your town character name).`,
+        vi: `🏆 Giải đấu ${ev} bắt đầu! Các trận đấu theo thứ tự bảng đấu.\nNgười dẫn sẽ gửi link phòng cho từng trận: đến lượt bạn thì bấm link (tên phải giống tên nhân vật trong thị trấn).`
+      },
+      gotw: {
+        ko: `🏅 이번 주 게임은 ${gwName}!\n월요일 오전 9시(한국)까지 1~3위는 마을 옷장 메달 🥇🥈🥉을 받아요. 행사 끝나고 도전해 보세요!\n👉 ${gwLink}`,
+        en: `🏅 This week's game is ${gwName}!\nTop 3 by Monday 00:00 UTC (09:00 KST) win a medal for the town wardrobe 🥇🥈🥉. Give it a go after the event!\n👉 ${gwLink}`,
+        vi: `🏅 Trò chơi của tuần là ${gwName}!\nTop 3 đến 09:00 thứ Hai giờ Hàn (00:00 UTC) nhận huy chương tủ đồ 🥇🥈🥉. Chơi thử sau sự kiện nhé!\n👉 ${gwLink}`
+      },
+      recap: {
+        ko: `📰 이번 주 발프타운 소식! 게임별 1등, 트리, 월드 보스 기록을 한눈에 봐요.\n👉 ${recapLink}\n(새 주간 소식은 월요일 오전 9시에 나와요)`,
+        en: `📰 This week in VALP Town: game #1s, the tree and the world boss at a glance.\n👉 ${recapLink}\n(A fresh recap comes out every Monday 09:00 KST)`,
+        vi: `📰 Tuần này ở VALP Town: hạng 1 các trò, cây thông và boss thế giới.\n👉 ${recapLink}\n(Tin tuần mới ra mỗi thứ Hai 09:00 giờ Hàn)`
+      },
       soon: {
         ko: `⏰ ${ev}, ${annMins}분 뒤에 시작해요! (한국 ${hmKst(st)} · UTC ${hmUtc(st)})\n발프타운에 미리 들어와 주세요 👉 ${site}`,
         en: `⏰ ${ev} starts in ${annMins} minutes! (${hmKst(st)} KST · ${hmUtc(st)} UTC)\nCome into VALP Town now 👉 ${site}`,
@@ -444,9 +510,9 @@
         vi: `🎉 ${ev} bắt đầu rồi! Cảm ơn mọi người đã đến.\nTrò đầu tiên: ${g(first)}${codeBit(first)}${first ? '\n👉 ' + linkOf(first) : ''}`
       },
       next: {
-        ko: `▶ 다음 게임은 ${g(s)}!${codeBit(s)}\n👉 ${s ? linkOf(s) : ''}\n링크를 누르고 방에 들어와 주세요.`,
-        en: `▶ Next game: ${g(s)}!${codeBit(s)}\n👉 ${s ? linkOf(s) : ''}\nTap the link and join the room.`,
-        vi: `▶ Trò tiếp theo: ${g(s)}!${codeBit(s)}\n👉 ${s ? linkOf(s) : ''}\nBấm link và vào phòng nhé.`
+        ko: `▶ 다음 게임은 ${g(s)}!${codeBit(s)}${nl ? '\n👉 ' + nl + '\n링크를 누르고 방에 들어와 주세요.' : ''}`,
+        en: `▶ Next game: ${g(s)}!${codeBit(s)}${nl ? '\n👉 ' + nl + '\nTap the link and join the room.' : ''}`,
+        vi: `▶ Trò tiếp theo: ${g(s)}!${codeBit(s)}${nl ? '\n👉 ' + nl + '\nBấm link và vào phòng nhé.' : ''}`
       },
       brk: {
         ko: `☕ ${annMins}분 쉬어요! 한국 ${back} (UTC ${backU})에 다시 시작해요.`,
@@ -459,9 +525,9 @@
         vi: `🏆 Người thắng ${ev}!\n${winLine}\nChúc mừng! Và một tràng pháo tay cho tất cả mọi người 👏`
       },
       bye: {
-        ko: `👋 오늘 ${ev}에 와 주셔서 정말 고마워요! 사진은 포토부스에, 한마디는 방명록에 남겨 주세요.\n📖 ${BASE}guestbook.html\n다음 행사는 달력에서 확인해요 📅 ${BASE}calendar.html`,
-        en: `👋 Thank you so much for coming to ${ev} tonight! Leave a note in the guestbook.\n📖 ${BASE}guestbook.html\nNext events are on the calendar 📅 ${BASE}calendar.html`,
-        vi: `👋 Cảm ơn mọi người rất nhiều vì đã đến ${ev} tối nay! Hãy để lại lời nhắn trong sổ lưu bút.\n📖 ${BASE}guestbook.html\nSự kiện tiếp theo có trong lịch 📅 ${BASE}calendar.html`
+        ko: `👋 오늘 ${ev}에 와 주셔서 정말 고마워요! 사진은 포토부스에, 한마디는 방명록에 남겨 주세요.\n📖 ${BASE}guestbook.html\n다음 행사는 달력에서 확인해요 📅 ${BASE}calendar.html\n📰 이번 주 소식 ${recapLink}`,
+        en: `👋 Thank you so much for coming to ${ev} tonight! Leave a note in the guestbook.\n📖 ${BASE}guestbook.html\nNext events are on the calendar 📅 ${BASE}calendar.html\n📰 This week in town ${recapLink}`,
+        vi: `👋 Cảm ơn mọi người rất nhiều vì đã đến ${ev} tối nay! Hãy để lại lời nhắn trong sổ lưu bút.\n📖 ${BASE}guestbook.html\nSự kiện tiếp theo có trong lịch 📅 ${BASE}calendar.html\n📰 Tin tuần ${recapLink}`
       }
     };
     if (kind === 'plan') return planText(l);
@@ -501,6 +567,33 @@
     };
   });
 
+  // ---------- extras: tournament, game of the week, recap ----------
+  function addStep(k, min) {
+    const st = mkStep(k, min), a = plan.steps.findIndex(x => x.k === 'awards' && !x.done);
+    if (a >= 0) plan.steps.splice(a, 0, st); else plan.steps.push(st);
+    save(); drawAll(); toast(T('hk.xAdded'));
+  }
+  function drawExtras() {
+    const l = lang(), box = $('extras'); if (!box) return;
+    const now = gotwAt(Date.now()), on = gotwAt(startMs()), G = window.VALPGotw;
+    const nm = g => g ? g.emoji + ' ' + (g[l] || g.en) : '?';
+    let gd = now ? T('hk.xGotwD', { g: nm(now), d: G && G.dur ? G.dur(now.end - Date.now()) : '' }) : '';
+    if (now && on && on.id !== now.id) gd += ' ' + T('hk.xGotwOn', { date: plan.date, g: nm(on) });
+    const row = (k, title, desc, href, openKey, min) =>
+      `<li><span class="nm"><b>${esc(title)}</b></span>` +
+      `<a class="btn small ghost" href="${esc(href)}" target="_blank" rel="noopener">${esc(T(openKey))}</a>` +
+      `<button class="btn small" type="button" data-x-add="${k}" data-min="${min}">${esc(T('hk.xAdd'))}</button>` +
+      `<button class="btn small ghost" type="button" data-x-ann="${k}">📣</button>` +
+      `<span class="url">${esc(desc)}</span></li>`;
+    const html = row('tour', T('hk.xTour'), T('hk.xTourD'), 'tournament.html', 'hk.open', 20) +
+      row('gotw', T('hk.xGotw'), gd, now ? now.page : 'arcade.html', 'hk.xPlay', 5) +
+      row('recap', T('hk.xRecap'), T('hk.xRecapD'), 'recap.html?week=now', 'hk.open', 3);
+    if (box.dataset.h === html) return;
+    box.dataset.h = html; box.innerHTML = html;
+    box.querySelectorAll('[data-x-add]').forEach(b => { b.onclick = () => addStep(b.dataset.xAdd, +b.dataset.min); });
+    box.querySelectorAll('[data-x-ann]').forEach(b => { b.onclick = () => { annSel = b.dataset.xAnn; showTab('ann'); }; });
+  }
+
   // ---------- copy + toast ----------
   let toastT = 0;
   function toast(text) {
@@ -518,6 +611,7 @@
   // ---------- start ----------
   function drawAll() {
     drawPlan();
+    drawExtras();
     if (!$('pane-links').hidden) drawLinks();
     if (!$('pane-ann').hidden) drawAnn(true);
     drawTimer();
@@ -528,6 +622,6 @@
   if (L.onChange) L.onChange(() => { fillAddSel(); drawClocks(); drawAll(); });
   let saved = 'plan'; try { saved = sessionStorage.getItem(TAB_KEY) || 'plan'; } catch (e) { /* ignore */ }
   showTab(['plan', 'links', 'timer', 'ann'].includes(saved) ? saved : 'plan');
-  setInterval(() => { drawClocks(); drawTimer(); if (!$('pane-plan').hidden) drawNow(); }, 250);
+  setInterval(() => { drawClocks(); drawTimer(); if (!$('pane-plan').hidden) { drawNow(); drawExtras(); } }, 250);
   window.addEventListener('storage', e => { if (e.key === TIMER_KEY) { try { tm = JSON.parse(e.newValue) || tm; } catch (er) { /* ignore */ } drawTimer(); } });
 })();
