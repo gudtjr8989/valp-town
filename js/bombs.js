@@ -50,6 +50,9 @@
       'bm.round': 'Round {n}', 'bm.roundWin': '{name} wins the round!', 'bm.youWinRound': 'You win the round! 🎉', 'bm.draw': 'Nobody is left. Draw!',
       'bm.matchWin': '🏆 {name} wins the match!', 'bm.youWin': '🏆 You won the match!', 'bm.out': 'Out!', 'bm.flood': '💧 The pond is flooding!',
       'bm.pepper': 'Hot Pepper!', 'bm.pouch': 'Berry Pouch!', 'bm.shoes': 'Quick Shoes!', 'bm.ko': '{a} caught {b}!', 'bm.self': '{b} got caught in their own blast!',
+      'bm.tip1': '1️⃣ Drop a berry: Space (phone: 💣 button) next to a bush',
+      'bm.tip2': '2️⃣ Red tiles are about to pop! Step around a corner, out of the cross',
+      'bm.tip3': '3️⃣ Nice! Bushes can hide items: 🌶️ bigger blast · 🫐 more berries · 👟 faster',
       'bm.wins': 'wins', 'bm.left': 'left', 'bm.watch': 'You are out. Watch the others!', 'bm.newRec': '🎉 Another match win!', 'bm.cpu': 'CPU'
     },
     ko: {
@@ -75,6 +78,9 @@
       'bm.round': '{n}라운드', 'bm.roundWin': '{name} 라운드 승리!', 'bm.youWinRound': '라운드 승리! 🎉', 'bm.draw': '모두 잡혔어요. 무승부!',
       'bm.matchWin': '🏆 {name} 우승!', 'bm.youWin': '🏆 우승했어요!', 'bm.out': '잡혔다!', 'bm.flood': '💧 연못 물이 차올라요!',
       'bm.pepper': '매운 고추!', 'bm.pouch': '열매 주머니!', 'bm.shoes': '날쌘 신발!', 'bm.ko': '{a}님이 {b}님을 잡았어요!', 'bm.self': '{b}님이 자기 열매에 잡혔어요!',
+      'bm.tip1': '1️⃣ 열매 놓기: 덤불 옆에서 스페이스 (휴대폰: 💣 버튼)',
+      'bm.tip2': '2️⃣ 빨간 칸은 곧 터져요! 십자 밖, 모퉁이 뒤로 피해요',
+      'bm.tip3': '3️⃣ 잘했어요! 덤불 속 아이템: 🌶️ 큰 폭발 · 🫐 열매 추가 · 👟 빨라짐',
       'bm.wins': '승', 'bm.left': '나감', 'bm.watch': '잡혔어요. 다른 사람 구경해요!', 'bm.newRec': '🎉 매치 승리 +1!', 'bm.cpu': '컴'
     }
   });
@@ -157,7 +163,12 @@
     out: () => { tone(500, 90, 0.5, 'sawtooth', 0.08); },
     win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.16, 'square', 0.06, i * 0.11)),
     flood: () => tone(220, 110, 0.6, 'sine', 0.08),
-    tick: () => tone(880, 880, 0.03, 'square', 0.03)
+    tick: () => tone(880, 880, 0.03, 'square', 0.03),
+    chain: n => { for (let k = 1; k < Math.min(n, 5); k++) tone(200 + k * 60, 60, 0.18, 'square', 0.05, k * 0.05); },
+    reveal: () => { tone(1320, 1760, 0.08, 'sine', 0.05); tone(1760, 2350, 0.1, 'sine', 0.04, 0.07); },
+    start: () => [392, 523, 659].forEach((f, i) => tone(f, f * 1.01, 0.12, 'triangle', 0.07, i * 0.09)),
+    step: () => tone(150 + Math.random() * 40, 90, 0.04, 'triangle', 0.025),
+    coach: () => tone(880, 1175, 0.12, 'sine', 0.06)
   };
 
   // ---------- the maze ----------
@@ -223,10 +234,13 @@
     R = {
       seed: m.seed, map, g: B.g, hid: B.hid, floodOrder: B.flood, flooded: 0, items: new Map(), bombs: [], nextBomb: 1,
       fireUntil: new Float32Array(COLS * ROWS), fireBy: new Array(COLS * ROWS).fill(''),
-      players, tm: 0, acc: 0, started: false, over: false, online, endAt: 0, lvl: m.lvl || 'normal',
+      players, itemBorn: new Map(), tm: 0, acc: 0, started: false, over: false, online, endAt: 0, lvl: m.lvl || 'normal',
+      calm: 4, coach: 0, coachT: 0,
       scores: { ...(m.scores || {}) }, round: m.round || 1, winTo: m.winTo || 2, banner: null, floodSaid: false, lastSecs: -1
     };
     for (const p of players) if (R.scores[p.name] == null) R.scores[p.name] = 0;
+    // first time ever: a short guide in round 1, and the CPUs leave you alone a bit longer
+    if (lsGet('valp_bombs_tut') !== '1' && !autoMe && m.seed !== 4242) { R.coach = 1; R.calm = 14; }   // until the guide is finished once
     groundCanvas = null;
     fx.clear();
   }
@@ -274,12 +288,16 @@
   // ---------- input ----------
   const keys = {}, pad = {}, held = [];
   const KEYDIR = { ArrowDown: 0, KeyS: 0, ArrowLeft: 1, KeyA: 1, ArrowRight: 2, KeyD: 2, ArrowUp: 3, KeyW: 3 };
-  let stick = null;
+  let stick = null, stickAxis = null;
   let autoMe = params.get('auto') === '1';
   function myDir() {
     if (stick && stick.on && Math.hypot(stick.x, stick.y) > 0.3) {
-      return Math.abs(stick.x) > Math.abs(stick.y) ? (stick.x < 0 ? 1 : 2) : (stick.y < 0 ? 3 : 0);
+      const ax = Math.abs(stick.x), ay = Math.abs(stick.y);
+      // keep the axis you are on until the other one is clearly stronger (no jitter at a diagonal)
+      if (stickAxis === 'x' ? ay > ax * 1.3 : stickAxis === 'y' ? ax > ay * 1.3 : true) stickAxis = ax > ay ? 'x' : 'y';
+      return stickAxis === 'x' ? (stick.x < 0 ? 1 : 2) : (stick.y < 0 ? 3 : 0);
     }
+    stickAxis = null;
     for (let i = held.length - 1; i >= 0; i--) if (keys[held[i]]) return KEYDIR[held[i]];
     return -1;
   }
@@ -300,8 +318,8 @@
     if (mode === 'guest') {
       if (bombAt(c, r) || R.bombs.filter(b => b.by === m.name).length >= m.cap) return;
       if (net) net.send('bomb', { c, r }, [hostName]);
-      SND.drop();
-    } else placeBomb(m, c, r);
+      SND.drop(); VALPTouch.buzz(12);
+    } else if (placeBomb(m, c, r)) VALPTouch.buzz(12);
   }
 
   // ---------- berries and blasts (the host / solo decides) ----------
@@ -353,6 +371,13 @@
   function applyBoom(ev) {
     if (!R || !Array.isArray(ev.fire)) return;
     const ids = new Set(ev.ids || []);
+    const popped = R.bombs.filter(b => ids.has(b.id));
+    for (const b of popped) {
+      const bx = (b.c + 0.5) * T, by = (b.r + 0.5) * T + HUD;
+      fx.burst(bx, by, popped.length > 1 ? 'heavy' : 'small', '#ffd166');
+      fx.ring(bx, by, { color: '#ff922b', r: 22 + b.rg * 6, life: 0.35, width: 3 });
+    }
+    if (popped.length > 1) SND.chain(popped.length);
     R.bombs = R.bombs.filter(b => !ids.has(b.id));
     const m = mine();
     let near = false;
@@ -370,7 +395,8 @@
       R.g[i] = EMPTY;
       const c = i % COLS, r = Math.floor(i / COLS);
       fx.sparks((c + 0.5) * T, (r + 0.5) * T + HUD, { n: 8, colors: R.map === 'snow' ? ['#ff6b6b', '#63e6be', '#fff'] : ['#5aa64a', '#ff9ec7', '#3d7a34'], speed: 120, life: 0.5 });
-      const it = R.hid.get(i); if (it) R.items.set(i, it);
+      const it = R.hid.get(i);
+      if (it) { R.items.set(i, it); R.itemBorn.set(i, R.tm); fx.sparks((c + 0.5) * T, (r + 0.5) * T + HUD, { n: 10, colors: ['#ffd166', '#fff'], speed: 70, life: 0.6, up: 40 }); if (m && Math.abs(m.x - c - 0.5) + Math.abs(m.y - r - 0.5) < 6) SND.reveal(); }
     }
     SND.boom(near);
     fx.shake(near ? 5 : 2, 0.2);
@@ -378,6 +404,8 @@
   }
   function giveItem(p, i, k) {
     R.items.delete(i);
+    fx.sparks((i % COLS + 0.5) * T, (Math.floor(i / COLS) + 0.5) * T + HUD, { n: 12, colors: ['#ffd166', '#9bd77a', '#fff'], speed: 110, life: 0.5 });
+    if (p.me && R.coach === 3) R.coachT = Math.min(R.coachT, R.tm + 1.5);
     if (k === 'pepper') p.rg = Math.min(MAXRG, p.rg + 1);
     else if (k === 'pouch') p.cap = Math.min(MAXCAP, p.cap + 1);
     else if (k === 'shoes') p.shoe = Math.min(MAXSHOE, p.shoe + 1);
@@ -493,8 +521,9 @@
     // 2. a good spot right here: a bush next to me, or someone in my blast line
     if (canBomb) {
       const bush = DIRS.some(([dc, dr]) => R.g[idx(c + dc, r + dr)] === BLOCK);
-      const foeHit = foes.some(q => inLine(c, r, p.rg, Math.floor(q.x), Math.floor(q.y)));
-      const foeNear = foes.some(q => Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 2.2);
+      const calm = R.tm < R.calm;
+      const foeHit = !calm && foes.some(q => inLine(c, r, p.rg, Math.floor(q.x), Math.floor(q.y)));
+      const foeNear = !calm && foes.some(q => Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 2.2);
       if ((bush || (foeHit && Math.random() < lv.aggro) || (foeNear && Math.random() < lv.aggro * 0.6)) && safeToBomb(p, c, r, lv)) {
         placeBomb(p, c, r); ai.bombCd = 0.5;
         const d2 = dangerMap(null);
@@ -511,7 +540,7 @@
       let s = Infinity;
       if (R.items.has(i) && dist <= lv.items) s = dist - 5;
       else if (dist > 0 && mineCount < p.cap && DIRS.some(([dc, dr]) => R.g[idx(ic + dc, ir + dr)] === BLOCK)) s = dist + (blocksLeft ? 0 : 99);
-      else if (dist > 0 && foes.some(q => inLine(ic, ir, p.rg, Math.floor(q.x), Math.floor(q.y)))) s = dist + (blocksLeft ? 3 : -2) + (1 - lv.aggro) * 4;
+      else if (dist > 0 && R.tm >= R.calm && foes.some(q => inLine(ic, ir, p.rg, Math.floor(q.x), Math.floor(q.y)))) s = dist + (blocksLeft ? 3 : -2) + (1 - lv.aggro) * 4;
       if (s < bestScore) { bestScore = s; best = i; }
       return false;
     }, -1);
@@ -546,9 +575,22 @@
     if (!m || !m.alive) return;
     if (autoMe) { cpuMove(m, dt); return; }
     const d = myDir();
-    if (d < 0) { m.moving = false; return; }
+    if (d < 0) { m.moving = false; m.lastMove = -1; return; }
     m.dir = d; m.moving = true;
-    stepMove(m, DIRS[d][0], DIRS[d][1], speedOf(m) * dt);
+    const dist = speedOf(m) * dt, [dx, dy] = DIRS[d];
+    // turn buffer: pressing a side that is still a wall keeps you walking the way you were going,
+    // and you turn by yourself at the next opening (so you never have to hit the corner exactly)
+    const try1 = { name: m.name, x: m.x, y: m.y };
+    stepMove(try1, dx, dy, dist);
+    const progress = (try1.x - m.x) * dx + (try1.y - m.y) * dy;
+    const lm = m.lastMove;
+    if (progress < 1e-4 && lm >= 0 && (lm === 0 || lm === 3) !== (d === 0 || d === 3)) {
+      const bx = m.x, by = m.y;
+      stepMove(m, DIRS[lm][0], DIRS[lm][1], dist);
+      if (Math.abs(m.x - bx) + Math.abs(m.y - by) > 1e-4) { m.dir = lm; return; }
+    }
+    m.x = try1.x; m.y = try1.y;
+    if (progress >= 1e-4) { m.lastMove = d; m.stepT = (m.stepT || 0) - dt; if (m.stepT <= 0) { m.stepT = 0.3 - m.shoe * 0.03; SND.step(); } }
   }
   function freePasses() {
     for (const b of R.bombs) for (const n of [...b.pass]) { const p = byName(n); if (!p || !p.alive || !overlaps(p, b.c, b.r)) b.pass.delete(n); }
@@ -600,6 +642,8 @@
     if (win && R.scores[win] != null) R.scores[win]++;
     if (mode !== 'guest' && R.online) tellAll({ t: 'round', win, scores: R.scores });
     const m = mine();
+    const wp = win && byName(win);
+    if (wp) fx.sparks(wp.x * T, wp.y * T + HUD - 10, { n: 40, colors: ['#ffd166', '#9bd77a', '#ff7aa2', '#74c0fc', '#fff'], speed: 200, up: 120 });
     if (win && m && win === m.name) { SND.win(); lsSet('valp_bombs_rounds', String((+lsGet('valp_bombs_rounds') || 0) + 1)); }
     const champ = Object.keys(R.scores).find(n => R.scores[n] >= R.winTo);
     R.banner = { text: !win ? t('bm.draw') : m && win === m.name ? t('bm.youWinRound') : t('bm.roundWin', { name: shortName(win) }), at: clock, champ };
@@ -620,6 +664,7 @@
       while (R.acc >= STEP && n < 8) { simStep(); R.acc -= STEP; n++; if (R.over) break; }
       if (n === 8) R.acc = 0;
       netTick();
+      if (R.coach) tickCoach();
       const secs = Math.ceil(FLOOD_AT - R.tm);
       if (secs <= 5 && secs > 0 && secs !== R.lastSecs) { R.lastSecs = secs; SND.tick(); }
     } else R.tm += dt;
@@ -632,6 +677,23 @@
       }
     }
     paintBombNum();
+  }
+
+  function tickCoach() {
+    const m = mine(); if (!m) return;
+    const mineB = R.bombs.some(b => b.by === m.name);
+    if (!m.alive) { R.coach = 0; return; }                       // caught: the guide comes back next round
+    if (R.coach === 3 && R.tm > R.coachT) { R.coach = 0; lsSet('valp_bombs_tut', '1'); return; }
+    if (R.coach === 1 && mineB) { R.coach = 2; SND.coach(); }
+    else if (R.coach === 2 && !mineB) { R.coach = 3; R.coachT = R.tm + 6; SND.coach(); }
+  }
+  function drawCoach() {
+    const text = t('bm.tip' + R.coach);
+    ctx.font = 'bold 13px sans-serif';
+    const w = Math.min(W - 16, ctx.measureText(text).width + 28), y = H - 40 + Math.sin(clock * 5) * 2;
+    ctx.fillStyle = 'rgba(29,35,64,.92)'; ctx.fillRect(W / 2 - w / 2, y, w, 28);
+    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(W / 2 - w / 2, y, w, 28);
+    ctx.fillStyle = '#ffd166'; ctx.fillText(text, W / 2, y + 19, w - 16);
   }
 
   // ---------- drawing ----------
@@ -691,7 +753,8 @@
   }
   function drawBomb(b) {
     const x = (b.c + 0.5) * T, y = (b.r + 0.5) * T + HUD, left = Math.max(0, b.t);
-    const pulse = 1 + Math.sin(clock * (8 + (FUSE - left) * 8)) * 0.07 * (1 + (FUSE - left));
+    const age = R.tm - (b.born || 0), land = age < 0.18 ? 1.35 - age * 2 : 1;
+    const pulse = land * (1 + Math.sin(clock * (8 + (FUSE - left) * 8)) * 0.07 * (1 + (FUSE - left)));
     ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(x, y + 11, 10, 4, 0, 0, 7); ctx.fill();
     ctx.save(); ctx.translate(x, y + 2); ctx.scale(pulse, pulse);
     ctx.fillStyle = left < 0.7 && Math.floor(clock * 12) % 2 ? '#ff6b6b' : '#6b3fa0';
@@ -701,6 +764,20 @@
     ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -10); ctx.quadraticCurveTo(-3, -15, -1, -18); ctx.stroke();
     ctx.fillStyle = Math.floor(clock * 20) % 2 ? '#ffd166' : '#fff'; ctx.beginPath(); ctx.arc(-1, -19, 2.5 + Math.random(), 0, 7); ctx.fill();
     ctx.restore();
+  }
+  // where the berries will pop: faint red tiles that get stronger near the end (helps new players)
+  function drawDanger() {
+    const seen = new Float32Array(COLS * ROWS);
+    for (const b of R.bombs) {
+      const k = clamp(1 - b.t / FUSE, 0, 1);
+      for (const [c, r] of blastCells(b, R.g)) { const i = idx(c, r); seen[i] = Math.max(seen[i], k); }
+    }
+    for (let i = 0; i < seen.length; i++) {
+      if (!seen[i]) continue;
+      const k = seen[i], a = 0.07 + 0.28 * k * k + (k > 0.75 ? 0.08 * Math.sin(clock * 25) : 0);
+      ctx.fillStyle = `rgba(255,70,70,${a.toFixed(3)})`;
+      ctx.fillRect((i % COLS) * T + 2, ((i / COLS) | 0) * T + HUD + 2, T - 4, T - 4);
+    }
   }
   function drawFire(i) {
     const c = i % COLS, r = (i / COLS) | 0, x = c * T, y = r * T + HUD;
@@ -720,11 +797,14 @@
   }
   function drawItem(i, k) {
     const c = i % COLS, r = (i / COLS) | 0, x = (c + 0.5) * T, y = (r + 0.5) * T + HUD + Math.sin(clock * 4 + i) * 2;
+    const born = R.itemBorn.get(i), s = born == null ? 1 : clamp((R.tm - born) / 0.25, 0.2, 1);
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y);
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x, y + 12, 9, 3, 0, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fill(); ctx.stroke();
     ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(ICON[k], x, y + 1);
+    ctx.restore();
   }
   function drawPlayer(p) {
     let alpha = 1, rise = 0;
@@ -783,6 +863,7 @@
       const v = R.g[i]; if (v === BLOCK) drawBlock(i % COLS, (i / COLS) | 0); else if (v === WATER) drawWater(i % COLS, (i / COLS) | 0);
     }
     for (const [i, k] of R.items) drawItem(i, k);
+    drawDanger();
     for (const b of R.bombs) drawBomb(b);
     for (let i = 0; i < COLS * ROWS; i++) if (R.fireUntil[i] > R.tm) drawFire(i);
     R.players.slice().sort((a, b) => a.y - b.y).forEach(drawPlayer);
@@ -801,6 +882,7 @@
       ctx.font = 'bold 13px sans-serif'; ctx.fillStyle = 'rgba(20,24,36,.75)'; ctx.fillRect(W / 2 - 150, H - 30, 300, 22);
       ctx.fillStyle = '#ffd166'; ctx.fillText(t('bm.watch'), W / 2, H - 15);
     }
+    if (R.coach && R.started && !R.over && !R.banner) drawCoach();
     if (R.banner) {
       const s = Math.min(1, (clock - R.banner.at) * 4);
       ctx.fillStyle = `rgba(20,24,36,${0.7 * s})`; ctx.fillRect(0, H / 2 - 40, W, 80);
@@ -868,6 +950,8 @@
     await VALPTouch.countdown(lines, R.round === 1 ? 3 : 2);
     if (R !== r || R.started) return;
     last = performance.now(); R.acc = 0; R.started = true;
+    SND.start();
+    for (const p of R.players) fx.ring(p.x * T, p.y * T + HUD, { color: p.color, r: 24, life: 0.5, width: 3 });
     paintBombNum();
   }
   let soloCs = 1;
