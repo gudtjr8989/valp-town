@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - VALP Quiz</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; min-height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #141824; }
+  body::before { display: none; }
+  .screen { max-width: 760px; margin: 0 auto; padding: 56px 12px calc(20px + env(safe-area-inset-bottom)); }
+  #topbar { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 5; display: flex; gap: 6px; align-items: center; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; }
+  #topbar .grow { flex: 1; }
+  .players { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .players li { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 3px solid var(--line); background: var(--card2); }
+  .players li .sprite { width: 36px; height: 36px; }
+  .rooms { list-style: none; padding: 0; margin: 8px 0 0; }
+  .rooms li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
+  .rooms li span { flex: 1; }
+  .rooms li .sprite { width: 40px; height: 40px; }
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .opts .btn { flex: 1; min-width: 56px; padding: 6px 0; }
+  .opts .btn.on { background: var(--gold); color: #1d2340; }
+  .big { font-size: 22px; text-align: center; margin: 8px 0 14px; }
+  .code { font-size: 30px; color: var(--gold); letter-spacing: 3px; text-align: center; text-shadow: 3px 3px 0 var(--line); }
+
+  /* the question */
+  .qhead { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
+  .tag { background: var(--card2); border: 2px solid var(--line); padding: 1px 8px; color: var(--gold); }
+  .timer { height: 14px; border: 3px solid var(--line); background: var(--card2); margin: 8px 0 12px; }
+  .timer div { height: 100%; width: 100%; background: var(--green); transition: width .25s linear; }
+  .timer.low div { background: var(--red); }
+  .qtext { font-size: clamp(19px, 4.6vw, 28px); line-height: 1.35; text-align: center; margin: 8px 0 18px; min-height: 2.7em;
+           display: flex; align-items: center; justify-content: center; }
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ans { position: relative; font: inherit; font-size: clamp(15px, 3.8vw, 20px); color: #fff; text-align: left; cursor: pointer;
+         border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); padding: 14px 12px 14px 48px; min-height: 72px; overflow: hidden; }
+  .ans:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+  .ans:disabled { cursor: default; }
+  .ans .k { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,.28); border: 2px solid var(--line); font-size: 16px; }
+  .ans .bar { position: absolute; left: 0; bottom: 0; height: 6px; background: rgba(255,255,255,.75); width: 0; transition: width .5s; }
+  .ans .n { position: absolute; right: 8px; bottom: 8px; font-size: 13px; opacity: .9; }
+  .ans.a0 { background: #c0533b; } .ans.a1 { background: #2e78c7; } .ans.a2 { background: #b58a12; } .ans.a3 { background: #3a8f52; }
+  .ans.mine { outline: 4px solid #fff; outline-offset: -9px; }
+  .ans.dim { filter: grayscale(.85) brightness(.55); }
+  .ans.right { filter: none; animation: pop .45s; }
+  .ans.right::after { content: '✔'; position: absolute; right: 10px; top: 6px; font-size: 22px; }
+  @keyframes pop { 50% { transform: scale(1.05); } }
+  .status { text-align: center; margin: 14px 0 6px; font-size: 18px; min-height: 1.4em; }
+  .status.good { color: #7ee08a; } .status.bad { color: #ff8a7a; }
+  .hostbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .hostbar .btn { flex: 1; }
+  .rank { list-style: none; padding: 0; margin: 8px 0 0; counter-reset: r; }
+  .rank li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 2px solid var(--card2); }
+  .rank li::before { counter-increment: r; content: counter(r) '.'; width: 26px; color: var(--muted); }
+  .rank li .sprite { width: 30px; height: 30px; }
+  .rank li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank li b { color: var(--gold); font-family: monospace; font-size: 16px; }
+  .rank li i { color: #7ee08a; font-style: normal; font-size: 12px; min-width: 44px; text-align: right; }
+  .rank li.me { background: rgba(255, 209, 102, .14); }
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 10px 0 6px; }
+  .podium div { text-align: center; width: 110px; }
+  .podium .sprite { margin: 0 auto 4px; }
+  .podium .step { background: var(--card2); border: 3px solid var(--line); color: var(--gold); font-size: 22px; padding-top: 6px; }
+  .podium .p1 .step { height: 96px; } .podium .p2 .step { height: 66px; } .podium .p3 .step { height: 44px; }
+  .podium .nm { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .confetti { position: fixed; top: -20px; font-size: 22px; pointer-events: none; z-index: 20; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+  @media (max-width: 420px) { .answers { grid-template-columns: 1fr; } .ans { min-height: 58px; } }
+  @media (max-height: 480px) and (orientation: landscape) { .screen { padding-top: 44px; } .qtext { margin: 4px 0 8px; min-height: 0; } .ans { min-height: 48px; padding: 8px 10px 8px 46px; } }
+</style>
+</head>
+<body>
+<div id="topbar">
+  <a class="btn red" id="exitBtn" href="town.html" data-t="qz.exit">✕ Town</a>
+  <span class="grow"></span>
+  <button class="btn ghost" id="soundBtn" type="button">🔊</button>
+  <button class="btn ghost" type="button" data-lang-btn>🌐</button>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="screen">
+  <div class="box">
+    <h2 data-t="qz.title">❓ VALP Quiz Night</h2>
+    <p class="hint" data-t-html="qz.intro">A quiz for events! The host (Harry or an R4) opens a quiz and reads the questions; everyone answers on their own phone. Faster right answers score more.</p>
+    <h3 data-t="qz.openTitle">Quizzes open now</h3>
+    <p class="hint" id="lobbyHint" data-t="qz.connecting">Connecting...</p>
+    <ul class="rooms" id="roomList"></ul>
+    <div id="hostBox">
+      <h3 data-t="qz.hostTitle">🎤 Host a quiz</h3>
+      <p class="hint" id="hostNote" data-t="qz.hostNote">For Harry and R4s: open a quiz room, then press Start when everyone is in.</p>
+      <button class="btn gold wide" id="hostBtn" type="button" data-t="qz.hostBtn">🎤 Open a quiz room</button>
+    </div>
+    <h3 data-t="qz.soloTitle">Practice alone</h3>
+    <button class="btn green wide" id="soloBtn" type="button" data-t="qz.soloBtn">▶ Practice (10 questions)</button>
+    <p class="hint" id="bestLine"></p>
+    <div class="btns">
+      <a class="btn ghost" href="town.html" data-t="qz.back">Back to town</a>
+      <button class="btn" type="button" data-feedback="town">💬 Feedback</button>
+    </div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<!-- waiting room (host and players) -->
+<div id="wait" class="screen" hidden>
+  <div class="box">
+    <p class="hint" style="text-align:center;margin:0" id="waitTitle"></p>
+    <div class="code" id="waitHost"></div>
+    <p class="big" id="waitText" data-t="qz.waiting">Waiting for the host to start...</p>
+    <div id="hostOpts" hidden>
+      <p class="hint" style="margin:0" data-t="qz.howMany">How many questions:</p>
+      <div class="opts" id="countOpts"></div>
+      <p class="hint" style="margin:0" data-t="qz.howLong">Seconds per question:</p>
+      <div class="opts" id="timeOpts"></div>
+    </div>
+    <p class="hint" style="margin:6px 0 0" id="playerCount"></p>
+    <ul class="players" id="waitList"></ul>
+    <div class="btns">
+      <button class="btn gold" id="startBtn" type="button" hidden data-t="qz.start">▶ Start the quiz</button>
+      <button class="btn ghost" id="waitCancel" type="button" data-t="qz.leave">Leave</button>
+    </div>
+  </div>
+</div>
+
+<!-- question + reveal -->
+<div id="play" class="screen" hidden>
+  <div class="box">
+    <div class="qhead"><span id="qNum">Q 1/10</span><span class="tag" id="qTag">VALP</span><span id="qScore"></span></div>
+    <div class="timer" id="timer"><div></div></div>
+    <div class="qtext" id="qText"></div>
+    <div class="answers" id="answers"></div>
+    <p class="status" id="status"></p>
+    <div class="hostbar" id="hostBar" hidden>
+      <button class="btn gold" id="revealBtn" type="button" data-t="qz.reveal">Show answer</button>
+      <button class="btn green" id="nextBtn" type="button" hidden data-t="qz.next">Next ▶</button>
+      <button class="btn red" id="endBtn" type="button" data-t="qz.endNow">End quiz</button>
+    </div>
+    <div id="miniRank" hidden>
+      <h3 style="margin:14px 0 0" data-t="qz.top">🏆 Top players</h3>
+      <ol class="rank" id="miniRankList"></ol>
+    </div>
+  </div>
+</div>
+
+<!-- final results -->
+<div id="final" class="screen" hidden>
+  <div class="box">
+    <h2 data-t="qz.finalTitle">🎉 Final results</h2>
+    <div class="podium" id="podium"></div>
+    <p class="big" id="finalMe"></p>
+    <ol class="rank" id="finalList"></ol>
+    <div class="btns">
+      <button class="btn gold" id="againBtn" type="button" data-t="qz.again">Play again</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="qz.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/quiz_questions.js?v=20261220a"></script>
+<script src="js/quiz.js?v=20261220a"></script>
+</body>
+</html>
