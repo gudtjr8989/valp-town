@@ -20,6 +20,12 @@
 // (items from the last 7 days they have not seen yet). They can reread everything on the board on City Hall Plaza.
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_NEWS = [
+  { id: 'snowman', day: '2026-12-21', emoji: '⛄', big: true,
+    title: { en: 'Build snowmen together', ko: '다 같이 눈사람 만들기', vi: 'Cùng làm người tuyết' },
+    body: { en: 'Snow on the west meadow (below the Lumber Yard)! Roll snowballs, stack 3 into a snowman. Friends rolling next to you = much faster. Your names stay on it until 00:00 UTC.',
+            ko: '서쪽 풀밭(목재소 아래)에 눈이 쌓였어요! 눈덩이를 굴려서 3개를 쌓으면 눈사람 완성. 친구랑 같이 굴리면 훨씬 빨라요. 만든 사람 이름이 오전 9시(한국)까지 남아요.',
+            vi: 'Tuyết ở bãi cỏ phía tây (dưới Xưởng gỗ)! Lăn cầu tuyết, chồng 3 quả thành người tuyết. Bạn bè lăn cạnh bạn = nhanh hơn nhiều. Tên bạn ở lại tới 00:00 UTC.' },
+    spot: 'snowman_2' },
   { id: 'recap', day: '2026-12-21', emoji: '🏆', big: true,
     title: { en: 'Weekly town recap', ko: '주간 마을 소식', vi: 'Bản tin tuần của thị trấn' },
     body: { en: "Every Monday: the champion of each game, the stamp king, new residents, the tree and the world boss. Save it as a picture for Discord! Blue board on City Hall Plaza.",

@@ -326,6 +326,10 @@ const TOWN_SPOT_KO = {
     send: pl => { if (live && liveReady) live.send({ type: 'broadcast', event: 'ny', payload: { n: me.game_name, ...pl } }); } }) ? VALPNewYear : null;
   // 🏮 Lunar New Year / Tết festival week (js/town_lunar.js): lanterns, daily 🧧 envelope, yut mat on the tower plaza
   const lunar = window.VALPLunar && VALPLunar.init({ T, ctx, spots, esc, openPanel: (a, b) => openPanel(a, b), tag: (...a) => tag(...a), zoom: () => zoom, player: () => p }) ? VALPLunar : null;
+  // ⛄ Snowmen together Dec-Feb (js/town_snowman.js + optional supabase/snowman.sql): snowy west meadow, 6 snowman spots
+  const snow = window.VALPSnowman && await VALPSnowman.init({ rpc, esc, T, isGuest, me: () => me.game_name, ctx, spots, openPanel: (a, b) => openPanel(a, b),
+    tag: (...a) => tag(...a), zoom: () => zoom, player: () => p, others: () => others,
+    send: pl => { if (live && liveReady) live.send({ type: 'broadcast', event: 'sm', payload: { n: me.game_name, ...pl } }); } }) ? VALPSnowman : null;
   const photo = window.VALPPhoto && VALPPhoto.init({}) ? VALPPhoto : null;   // 📸 photo mode (js/town_photo.js)
   if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
@@ -336,6 +340,7 @@ const TOWN_SPOT_KO = {
     : s.xmas ? xmas.spotName(s)
     : s.newyear ? ny.spotName(s)
     : s.lunar ? lunar.spotName(s)
+    : s.snowman ? (snow ? snow.spotName(s) : s.name)
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
     : s.polls ? (polls ? polls.spotName(s) : s.name)
     : s.news ? (news ? news.spotName(s) : s.name)
@@ -646,6 +651,7 @@ const TOWN_SPOT_KO = {
         o.lastEmo = t; showEmote(o.name, i);
       })
       .on('broadcast', { event: 'ny' }, ({ payload: m }) => { if (ny && m && m.n && others.has(String(m.n).toLowerCase())) ny.recv(m); })
+      .on('broadcast', { event: 'sm' }, ({ payload: m }) => { if (snow && m && m.n && others.has(String(m.n).toLowerCase())) snow.recv(m); })
       .on('broadcast', { event: 'chat_del' }, ({ payload: m }) => {
         if (isGuest || !m || !Number.isFinite(+m.id) || !chatRows.some(r => r.id === +m.id)) return;
         // anyone can send this signal, so do not trust it: ask the server for the real list (once, a moment later)
@@ -724,6 +730,7 @@ const TOWN_SPOT_KO = {
     if (s.xmas) return xmas.interact(s);
     if (s.newyear) return ny.interact(s);
     if (s.lunar && lunar) return lunar.interact(s);
+    if (s.snowman && snow) return snow.interact(s);
     if (s.hunt && hunt) return hunt.interact(s);
     if (s.polls && polls) return polls.interact(s);
     if (s.news && news) return news.interact(s);
@@ -1319,6 +1326,7 @@ const TOWN_SPOT_KO = {
     if (recapB) recapB.draw(list);
     if (ny) ny.draw(list);
     if (lunar) lunar.draw(list);
+    if (snow) snow.draw(list);
     if (letters) letters.draw(list);
     if (houseStyle) houseStyle.draw(list);
     if (garden) garden.draw(list);
@@ -1404,6 +1412,7 @@ const TOWN_SPOT_KO = {
     if (recapB) recapB.drawScreen(toS);
     if (ny) ny.drawScreen(toS);
     if (lunar) lunar.drawScreen(toS);
+    if (snow) snow.drawScreen(toS);
     if (letters) letters.drawScreen(toS);
     if (garden) garden.drawScreen(toS);
     if (houseStyle) houseStyle.drawScreen(toS);
@@ -1441,6 +1450,7 @@ const TOWN_SPOT_KO = {
     ctx.fillStyle = '#e0483e'; ctx.fillRect(mx + MAILBOX.tx * T * s - 1, my + MAILBOX.ty * T * s - 1, 3, 3);   // feedback mailbox
     if (xmas) xmas.minimap(ctx, mx, my, s);
     if (hunt) hunt.minimap(ctx, mx, my, s);
+    if (snow) snow.minimap(ctx, mx, my, s);
     if (polls) polls.minimap(ctx, mx, my, s);
     if (news) news.minimap(ctx, mx, my, s);
     if (recapB) recapB.minimap(ctx, mx, my, s);
@@ -1464,7 +1474,7 @@ const TOWN_SPOT_KO = {
   function loop(now) {
     if (window.VALPPerf && VALPPerf.skip(now)) { requestAnimationFrame(loop); return; }   // light mode: 30 fps
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    if (!paused && !chatOpen && !fbOpen()) { update(dt); if (xmas) xmas.update(p); if (hunt) hunt.update(p); if (npc) npc.update(p); } else { p.moving = false; p.vx = p.vy = 0; }
+    if (!paused && !chatOpen && !fbOpen()) { update(dt); if (xmas) xmas.update(p); if (hunt) hunt.update(p); if (snow) snow.update(p); if (npc) npc.update(p); } else { p.moving = false; p.vx = p.vy = 0; }
     if (whoOn) whoOn.update();
     if (ghost) ghost.show(!joy.on && !paused && !chatOpen && !fbOpen());
     updateOthers(dt);
