@@ -265,6 +265,7 @@ const TOWN_SPOT_KO = {
   // New Year fireworks Dec 31 + Jan 1, each viewer's own midnight (js/town_newyear.js): launcher on the tower plaza
   const ny = window.VALPNewYear && VALPNewYear.init({ T, ctx, spots, setSolid, tag: (...a) => tag(...a), zoom: () => zoom, player: () => p, isGuest,
     send: pl => { if (live && liveReady) live.send({ type: 'broadcast', event: 'ny', payload: { n: me.game_name, ...pl } }); } }) ? VALPNewYear : null;
+  const photo = window.VALPPhoto && VALPPhoto.init({}) ? VALPPhoto : null;   // 📸 photo mode (js/town_photo.js)
   if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
@@ -1224,6 +1225,7 @@ const TOWN_SPOT_KO = {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const toS = (wx, wy) => [(wx - camX) * zoom, (wy - camY) * zoom];
     if (window.VALPSky) VALPSky.draw(ctx, { camX, camY, zoom, t, people: list.filter(o => o.me || o.live) });
+    if (photo) photo.grab(cv, 0);                  // 📸 clean picture (no text)
     for (const h of homes) {                       // home name signs
       if (!h.owner) continue;
       const sc = h.style && h.style.native32 ? 1 : HS;
@@ -1296,6 +1298,7 @@ const TOWN_SPOT_KO = {
     if (friends) friends.drawScreen(toS, list);
     if (npc) npc.drawScreen(toS);
     if (prof) prof.frame(toS, list);   // where people are, for tap -> profile card
+    if (photo) photo.grab(cv, 1);                  // 📸 picture with names (no minimap/joystick)
     drawGuide(toS);
     drawMinimap();
     if (joy.on) {
