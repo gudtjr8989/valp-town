@@ -39,6 +39,15 @@
   .rooms li { display: flex; align-items: center; gap: 10px; background: var(--card2); border: 2px solid var(--line); padding: 6px 8px; }
   .rooms li span { flex: 1; line-height: 1.35; }
   .rooms li .btn { margin: 0; }
+  details.moves { margin: 10px 0 4px; background: var(--card2); border: 2px solid var(--line); padding: 6px 10px; }
+  details.moves summary { cursor: pointer; color: var(--gold); font-weight: bold; }
+  .mv { display: grid; grid-template-columns: 30px 1fr; gap: 4px 8px; margin: 8px 0 2px; font-size: 13px; line-height: 1.45; align-items: start; }
+  .mv i { font-style: normal; font-size: 20px; text-align: center; }
+  .myBest { text-align: center; color: var(--gold); margin: 4px 0 0; font-size: 14px; }
+  .board { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .board td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .board td.r { text-align: right; color: var(--gold); font-weight: bold; white-space: nowrap; }
+  .payline { text-align: center; margin: 6px 0 2px; color: var(--ink); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -58,6 +67,9 @@
     <div class="btns">
       <button class="btn gold wide" id="startSolo" type="button" data-t="solo" style="margin-top:4px"></button>
     </div>
+    <p class="myBest" id="myBest"></p>
+    <details class="moves" id="moves"><summary data-t="moves"></summary><div class="mv" id="movesList"></div></details>
+    <details class="moves" id="boardBox"><summary data-t="board"></summary><div id="boardList" class="hint"></div></details>
     <h3 style="margin:14px 0 4px" data-t="online"></h3>
     <p class="hint" id="roomHint"></p>
     <ul class="rooms" id="roomList"></ul>
@@ -85,6 +97,7 @@
   <div class="box">
     <h2 id="resTitle"></h2>
     <div class="big" id="resBig"></div>
+    <p class="payline" id="payLine"></p>
     <table class="res" id="resTable"></table>
     <div class="btns">
       <button class="btn gold" id="again" type="button" data-t="again"></button>
@@ -97,9 +110,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
-<script src="js/raid_art.js?v=20261208c"></script>
+<script src="js/raid_art.js?v=20261220b"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/raid.js?v=20261220a"></script>
+<script src="js/raid.js?v=20261220b"></script>
 </body>
 </html>

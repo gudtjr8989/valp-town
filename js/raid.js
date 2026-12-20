@@ -28,6 +28,12 @@
     { g: 'C', pct: 25, rw: { gold: 8, wood: 2 } }
   ];
   const RES_ICON = { gold: '🪙', wood: '🪵', metal: '⚙️', power: '🔋', ruby: '💎' };
+  // 2026-12-20 additions
+  const COIL = { first: 22, every: 34, life: 22, r: 24, rate: 0.25, dmg: 0.05, stun: 3 };   // Tesla coil: stand on it to zap Frank
+  const STUN_MUL = 1.4;                                    // dizzy Frank takes 40% more damage
+  const DROP = 0.06;                                       // chance a zombie drops a pickup
+  const POWER_T = 8;                                       // ⚡ power-up: attacks 1.7x faster for this long
+  const DAILY_PAID = 5;                                    // rewards are paid for this many raids a day (server checks)
 
   // ---------- text ----------
   const TEXT = {
@@ -52,7 +58,26 @@
       rewardSoon: 'Rewards go into members\' Bags soon (guests get a grade only).', layer: n => `x${n}`, guardTxt: 'Guard!', protect: '🤝 Protected!',
       rTeam: 'Frank\'s health taken', rMine: 'My damage to Frank',
       rFrank: 'Damage to Frank', rZomb: 'Damage to zombies', rKills: 'Zombies defeated', rTime: 'Time survived', rClass: 'Class', rBonus: 'Mixed squad bonus',
-      soon: 'Leaderboards are coming soon.', revives: n => `Revives left: ${n}`, ready: 'READY'
+      soon: 'Leaderboards are coming soon.', revives: n => `Revives left: ${n}`, ready: 'READY',
+      tips: { stomp: '🔴 Stomp! Get out of the red circle', goo: '🟢 Goo is coming - step away from the marks', slam: '🟥 Slam! Step sideways out of the red strip',
+        charge: '💨 Charge! Dodge sideways next to a wall - he crashes and gets dizzy', zap: '⚡ Lightning follows you - keep moving!',
+        coil: '🔋 Stand on the coil to charge a lightning bolt at Frank (friends make it faster)', stun: '💫 Frank is dizzy! Hit him now: +40% damage',
+        pick: '💚 heals · ⚡ attacks faster - walk over them', brute: '💪 A Brute zombie! Beat it for items', power: '⚡ POWER! Faster attacks for 8 s' },
+      stunned: '💫 DIZZY! +40%', crash: 'CRASH!', coilZap: '⚡ ZAP!', healed: n => `+${n}`, brute: '💪 Brute!',
+      moves: '📖 Frank\'s moves & tips', newBest: '🏅 New best!', best: 'My best', board: '🏆 Raid ranking (best team %)', boardEmpty: 'No raids recorded yet. Be the first!',
+      boardLoading: 'Loading...', boardOff: 'The ranking opens after the next server update.', players: n => n > 1 ? `${n} players` : 'solo',
+      paid: (n, max) => `🎒 Sent to your Bag! (today ${n}/${max})`, capped: max => `Today's ${max} rewarded raids are used up - the ranking still counts.`,
+      guestReward: 'Guests get a grade only - join VALP Town to earn rewards.', paying: 'Sending the reward...', notYet: 'Rewards go into members\' Bags soon.',
+      noGradeNoPay: 'Reach grade C (25%) for a reward.', payFail: 'Could not save this raid. Rewards will come next time.',
+      movesList: [['🔴', '<b>Stomp</b> - a red circle around Frank. Walk out before it fills.'],
+        ['🟥', '<b>Slam / Charge</b> - a red strip toward someone. Step sideways. If he charges into a <b>wall</b> he crashes and gets <b>dizzy</b>.'],
+        ['🟢', '<b>Goo</b> - green blobs land on the marks and leave poison puddles.'],
+        ['⚡', '<b>Lightning</b> (minute 2+) - marks follow you for a few seconds. Keep moving!'],
+        ['🔋', '<b>Tesla coil</b> - stand on the pad to charge it. Full = lightning hits Frank hard and he is dizzy for 3 s. More friends on it = faster.'],
+        ['💫', '<b>Dizzy Frank</b> takes +40% damage. Everyone attack!'],
+        ['💪', '<b>Brute</b> - a big zombie each minute and when Frank\'s bar breaks. It drops 💚 and ⚡.'],
+        ['💚', '<b>Items</b> - 💚 heals 35%, ⚡ makes your attacks much faster for 8 s.'],
+        ['🤝', '<b>Teamwork</b> - revive friends by standing next to them; all 3 classes in a team = +10% damage.']]
     },
     ko: {
       back: '⬅ 마을로', lang: 'English', title: '🧟‍♂️ 프랭크 보스 레이드',
@@ -75,7 +100,26 @@
       rewardSoon: '보상은 곧 멤버의 가방에 들어가요 (손님은 등급만).', layer: n => `x${n}`, guardTxt: 'Guard!', protect: '🤝 보호!',
       rTeam: '깎은 프랭크 체력', rMine: '내가 프랭크에게 준 피해',
       rFrank: '프랭크에게 준 피해', rZomb: '좀비에게 준 피해', rKills: '처치한 좀비', rTime: '버틴 시간', rClass: '직업', rBonus: '혼합 분대 보너스',
-      soon: '리더보드는 곧 나와요.', revives: n => `남은 부활: ${n}`, ready: '준비'
+      soon: '리더보드는 곧 나와요.', revives: n => `남은 부활: ${n}`, ready: '준비',
+      tips: { stomp: '🔴 쿵! 빨간 원 밖으로 피하세요', goo: '🟢 점액이 날아와요 - 표시에서 비켜요', slam: '🟥 내려치기! 빨간 줄에서 옆으로 피하세요',
+        charge: '💨 돌진! 벽 앞에서 옆으로 피하면 프랭크가 벽에 쾅 - 기절해요', zap: '⚡ 번개가 따라와요 - 멈추지 말고 계속 움직여요!',
+        coil: '🔋 발전기 위에 서 있으면 번개가 프랭크를 때려요 (친구랑 같이 서면 더 빨라요)', stun: '💫 프랭크 기절! 지금 때리면 피해 +40%',
+        pick: '💚 회복 · ⚡ 공격 빨라짐 - 밟으면 먹어요', brute: '💪 거대 좀비 등장! 쓰러뜨리면 아이템이 나와요', power: '⚡ 파워! 8초 동안 공격이 빨라져요' },
+      stunned: '💫 기절! +40%', crash: '쾅!', coilZap: '⚡ 번개!', healed: n => `+${n}`, brute: '💪 거대 좀비!',
+      moves: '📖 프랭크의 공격과 꿀팁', newBest: '🏅 최고 기록!', best: '내 최고 기록', board: '🏆 레이드 랭킹 (팀 최고 %)', boardEmpty: '아직 기록이 없어요. 첫 번째가 되어 보세요!',
+      boardLoading: '불러오는 중...', boardOff: '랭킹은 다음 서버 업데이트 뒤에 열려요.', players: n => n > 1 ? `${n}명` : '혼자',
+      paid: (n, max) => `🎒 가방에 보상이 들어갔어요! (오늘 ${n}/${max})`, capped: max => `오늘 보상 ${max}번을 다 받았어요 - 랭킹 기록은 남아요.`,
+      guestReward: '손님은 등급만 받아요 - 발프타운에 가입하면 보상을 받아요.', paying: '보상을 보내는 중...', notYet: '보상은 곧 멤버의 가방에 들어가요.',
+      noGradeNoPay: 'C 등급(25%)부터 보상이 있어요.', payFail: '이번 기록을 저장하지 못했어요. 다음에 다시 받을 수 있어요.',
+      movesList: [['🔴', '<b>쿵 (발구르기)</b> - 프랭크 주위에 빨간 원. 다 차기 전에 밖으로 나가요.'],
+        ['🟥', '<b>내려치기 / 돌진</b> - 누군가를 향한 빨간 줄. 옆으로 피해요. 돌진하다 <b>벽</b>에 부딪히면 프랭크가 <b>기절</b>해요.'],
+        ['🟢', '<b>점액</b> - 표시된 곳에 초록 점액이 떨어지고 독 웅덩이가 남아요.'],
+        ['⚡', '<b>번개</b> (2분부터) - 몇 초 동안 표시가 나를 따라와요. 계속 움직여요!'],
+        ['🔋', '<b>발전기</b> - 판 위에 서 있으면 충전돼요. 가득 차면 번개가 프랭크를 크게 때리고 3초 기절. 친구가 같이 서면 더 빨라요.'],
+        ['💫', '<b>기절한 프랭크</b>는 피해를 40% 더 받아요. 모두 공격!'],
+        ['💪', '<b>거대 좀비</b> - 1분마다, 그리고 프랭크 체력 줄이 깨질 때 나와요. 💚와 ⚡를 떨어뜨려요.'],
+        ['💚', '<b>아이템</b> - 💚 체력 35% 회복, ⚡ 8초 동안 공격이 훨씬 빨라져요.'],
+        ['🤝', '<b>협동</b> - 쓰러진 친구 옆에 서 있으면 살아나요. 세 직업이 다 있으면 피해 +10%.']]
     }
   };
   let lang = (() => { try { const l = localStorage.getItem('valp_lang'); if (TEXT[l]) return l; } catch (e) { /* ignore */ } return /^ko/i.test(navigator.language || '') ? 'ko' : 'en'; })();
@@ -102,7 +146,8 @@
   const ZT = {
     walker:  { hp: 30, speed: 22, dmg: 8, r: 8 },
     runner:  { hp: 20, speed: 62, dmg: 6, r: 8 },
-    spitter: { hp: 24, speed: 19, dmg: 0, r: 8 }
+    spitter: { hp: 24, speed: 19, dmg: 0, r: 8 },
+    brute:   { hp: 200, speed: 17, dmg: 16, r: 12 }        // a big walker (mini-boss) when Frank's bar breaks and each new minute
   };
 
   // ---------- loading ----------
@@ -113,6 +158,13 @@
     frank: 'frank', frankWind: 'frank_windup', frankRage: 'frank_rage', frankRageWind: 'frank_rage_windup',
     walker: 'raid_walker', runner: 'raid_runner', spitter: 'raid_spitter', bike: 'raid_bike'
   }).map(async ([k, f]) => { IMG[k] = await loadImg(`images/raid/${f}.png${V}`); }));
+  // the Brute: the walker picture with a purple-red tint (drawn bigger)
+  IMG.brute = IMG.walker && (() => {
+    const c = document.createElement('canvas'); c.width = IMG.walker.width; c.height = IMG.walker.height;
+    const g = c.getContext('2d'); g.drawImage(IMG.walker, 0, 0);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(150, 40, 120, .38)'; g.fillRect(0, 0, c.width, c.height);
+    return c;
+  })();
 
   let me = null;
   if (!Q.get('demo')) { try { me = await VALP.getPlayer(); } catch (e) { me = null; } }
@@ -180,7 +232,7 @@
       input: { mx: 0, my: 0, skill: false }, atkT: 0.6, skillCd: 0, guard: 0, roll: 0, rvx: 0, rvy: 0, burst: 0, burstT: 0,
       charge: 0, cvx: 0, cvy: 0, chargeHit: new Set(), inv: 0, down: false, out: false, downs: 0, revive: 0,
       dmgFrank: 0, dmgZombie: 0, kills: 0, swing: null, contact: new Map(), kvx: 0, kvy: 0, lastMx: 0, lastMy: -1,
-      aura: 0, blockFx: 0, charging: 0, aim: -Math.PI / 2, protected: false };
+      aura: 0, blockFx: 0, charging: 0, aim: -Math.PI / 2, protected: false, power: 0 };
   }
   function newGame(players, startT = 0) {
     const n = players.length;
@@ -188,7 +240,8 @@
     const classes = new Set(players.map(p => p.cls));
     return {
       t: startT, over: false, endT: 0, reason: '', players,
-      frank: { x: 240, y: 150, hp, maxHp: hp, layer: 1, atk: null, next: 2.5, anim: 0, flash: 0, charge: null, step: 0 },
+      frank: { x: 240, y: 150, hp, maxHp: hp, layer: 1, atk: null, next: 2.5, anim: 0, flash: 0, charge: null, step: 0, stun: 0 },
+      coil: null, coilNext: COIL.first, pickups: [], pid: 0,
       dealt: 0, taken: {}, zombies: [], shots: [], bigs: [], spits: [], blobs: [], puddles: [], fx: [], kills: 0, shake: 0,
       spawn: { walker: 1.5, runner: 3, spitter: 4 }, banner: { text: '', t: 0 }, lastPhase: 0, zid: 0,
       bonus: classes.size === 3 ? 1.1 : 1
@@ -228,18 +281,47 @@
   }
   function hitFrank(p, d) {
     const f = G.frank;
-    d *= G.bonus; f.hp -= d; G.dealt += d; p.dmgFrank += d; f.flash = 0.08;
+    d *= G.bonus * (f.stun > 0 ? STUN_MUL : 1); f.hp -= d; G.dealt += d; p.dmgFrank += d; f.flash = 0.08;
     while (f.hp <= 0) {                            // he never dies: a new bar starts
       f.hp += f.maxHp; f.layer++;
       G.fx.push({ type: 'shock', x: f.x, y: f.y, r: 110, age: 0, dur: 0.8 }); G.shake = 0.3;
       G.banner = { text: `${L().frank} ${L().layer(f.layer)}!`, t: 1.6, rage: false };
+      spawnZombie('brute', true);                  // a Brute comes out, and two heals drop for the team
+      dropPickup('heal', f.x - 40, f.y + 20); dropPickup('heal', f.x + 40, f.y + 20);
     }
     G.fx.push({ type: 'hit', x: f.x + rnd(-14, 14), y: f.y - 46 + rnd(-14, 10), dmg: Math.round(d), crit: d >= 20, age: 0, dur: 0.7 });
   }
   function hitZombie(p, z, d, kx = 0, ky = 0) {
     if (z.hp <= 0) return;
     d *= G.bonus; z.hp -= d; p.dmgZombie += d; z.flash = 0.08; z.kvx += kx; z.kvy += ky;
-    if (z.hp <= 0) { p.kills++; G.kills++; G.fx.push({ type: 'poof', x: z.x, y: z.y - 10, age: 0, dur: 0.45 }); }
+    if (z.hp <= 0) {
+      p.kills++; G.kills++; G.fx.push({ type: 'poof', x: z.x, y: z.y - 10, age: 0, dur: z.kind === 'brute' ? 0.7 : 0.45, big: z.kind === 'brute' ? 1 : 0 });
+      if (z.kind === 'brute') { dropPickup('heal', z.x - 10, z.y); dropPickup('power', z.x + 10, z.y); }
+      else if (Math.random() < DROP) dropPickup(Math.random() < 0.5 ? 'heal' : 'power', z.x, z.y);
+    }
+  }
+  // pickups: walk over them. heal = +35% health, power = faster attacks for a while
+  function dropPickup(kind, x, y) {
+    if (G.pickups.length >= 6) return;
+    G.pickups.push({ id: ++G.pid, kind, x: Math.max(LEFT + 6, Math.min(RIGHT - 6, x)), y: Math.max(TOP + 12, Math.min(BOT - 2, y)), life: 11 });
+  }
+  function updatePickups(dt) {
+    for (const k of G.pickups) {
+      k.life -= dt;
+      for (const p of standing()) {
+        if (k.life <= 0 || dist(p.x, p.y, k.x, k.y) > 15) continue;
+        k.life = 0;
+        if (k.kind === 'heal') {
+          const add = Math.min(p.maxHp - p.hp, Math.round(p.maxHp * 0.35));
+          p.hp += add; G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().healed(Math.round(add)), color: '#6fe36a', age: 0, dur: 0.9 });
+        } else {
+          p.power = POWER_T; G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: '⚡ POWER!', color: '#ffe14a', age: 0, dur: 1 });
+        }
+        G.fx.push({ type: 'pick', x: k.x, y: k.y - 10, kind: k.kind, age: 0, dur: 0.4 });
+        break;
+      }
+    }
+    G.pickups = G.pickups.filter(k => k.life > 0);
   }
   // the nearest thing to attack: { kind:'frank'|'zombie', z, x, y, d }
   function nearestTarget(p, range) {
@@ -266,7 +348,8 @@
     }
     const c = CLASSES[p.cls], inp = p.input;
     p.inv = Math.max(0, p.inv - dt); p.guard = Math.max(0, p.guard - dt); p.skillCd = Math.max(0, p.skillCd - dt);
-    p.aura = Math.max(0, p.aura - dt); p.blockFx = Math.max(0, p.blockFx - dt);
+    p.aura = Math.max(0, p.aura - dt); p.blockFx = Math.max(0, p.blockFx - dt); p.power = Math.max(0, p.power - dt);
+    const pw = p.power > 0;
     let mx = inp.mx, my = inp.my; const ml = Math.hypot(mx, my);
     if (ml > 1) { mx /= ml; my /= ml; }
     if (ml > 0.2) { p.lastMx = mx; p.lastMy = my; }
@@ -323,7 +406,7 @@
         const tg = nearestTarget(p, 36);
         if (tg) {
           const ang = Math.atan2(tg.y + 12 - p.y, tg.x - p.x);
-          p.swing = { ang, age: 0 }; p.atkT = 0.5;
+          p.swing = { ang, age: 0 }; p.atkT = pw ? 0.3 : 0.5;
           for (const z of G.zombies) {
             if (z.hp <= 0) continue;
             const d = dist(p.x, p.y, z.x, z.y), a = Math.atan2(z.y - p.y, z.x - p.x);
@@ -338,17 +421,17 @@
         if (p.burstT <= 0) { p.burst--; p.burstT = 0.08; const tg = nearestTarget(p, 300); if (tg) fire(p, tg, 1); }
       } else if (p.atkT <= 0 && p.charging <= 0) {
         const tg = nearestTarget(p, 270);
-        if (tg) { fire(p, tg, p.shot.n); p.atkT = 0.52; }
+        if (tg) { fire(p, tg, p.shot.n); p.atkT = pw ? 0.31 : 0.52; }
       }
     } else {                                       // rider: the bike's spikes hurt whatever it rides into (more when fast)
       const sp = Math.hypot(vx, vy), now = G.t;
       if (sp > 40) for (const z of G.zombies) {
         if (z.hp <= 0 || dist(p.x, p.y, z.x, z.y) > 21) continue;
         if ((p.contact.get(z) || 0) > now) continue;
-        p.contact.set(z, now + 0.35);
+        p.contact.set(z, now + (pw ? 0.2 : 0.35));
         const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, (5 + sp / 25) * 1.5, Math.cos(a) * 70, Math.sin(a) * 70);
       }
-      if (sp > 40 && dist(p.x, p.y, G.frank.x, G.frank.y) < 44 && (p.contact.get('frank') || 0) <= now) { p.contact.set('frank', now + 0.4); hitFrank(p, 15); }
+      if (sp > 40 && dist(p.x, p.y, G.frank.x, G.frank.y) < 44 && (p.contact.get('frank') || 0) <= now) { p.contact.set('frank', now + (pw ? 0.24 : 0.4)); hitFrank(p, 15); }
     }
   }
   const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
@@ -418,12 +501,15 @@
   }
   function startAttack(phase) {
     const f = G.frank, tg = frankTarget(), rage = phase === 3;
-    const pools = { 1: ['stomp', 'stomp', 'summon'], 2: ['stomp', 'goo', 'slam', 'goo', 'summon'], 3: ['stomp', 'goo', 'slam', 'charge', 'goo', 'charge'] };
+    const pools = { 1: ['stomp', 'stomp', 'summon'], 2: ['stomp', 'goo', 'slam', 'zap', 'charge', 'summon'], 3: ['stomp', 'goo', 'zap', 'slam', 'charge', 'goo', 'charge', 'zap'] };
     let type = pools[phase][Math.floor(Math.random() * pools[phase].length)];
+    if (f.lastType === type && type !== 'goo') type = pools[phase][Math.floor(Math.random() * pools[phase].length)];   // fewer repeats
     if (!tg) type = 'summon';
+    f.lastType = type;
     const a = { type, t: 0, fired: false, rage };
     if (type === 'stomp') Object.assign(a, { warn: rage ? 0.75 : 1.1, after: 0.5, x: f.x, y: f.y, r: 78 });
     else if (type === 'summon') Object.assign(a, { warn: 0.6, after: 0.4 });
+    else if (type === 'zap') Object.assign(a, { warn: 0.8, after: (rage ? 6 : 4) * 0.4 + 0.8, n: rage ? 6 : 4, k: 0, strikes: [] });
     else if (type === 'goo') {
       const spots = [];
       for (const p of standing()) { spots.push({ x: p.x + rnd(-10, 10), y: p.y + rnd(-6, 6) }); if (phase >= 2) spots.push({ x: p.x + rnd(-45, 45), y: p.y + rnd(-25, 25) }); }
@@ -432,7 +518,7 @@
       Object.assign(a, { warn: rage ? 1.1 : 1.4, after: 0.3, spots });
     } else {                                     // slam / charge: a line toward the target
       const ang = Math.atan2(tg.y - f.y, tg.x - f.x);
-      const len = type === 'slam' ? 170 : 230;
+      const len = type === 'slam' ? 170 : 280;
       Object.assign(a, { warn: type === 'slam' ? (rage ? 0.7 : 1.0) : (rage ? 0.7 : 0.9), after: type === 'slam' ? 0.5 : 0.3, ang, len, width: type === 'slam' ? 36 : 40 });
     }
     f.atk = a;
@@ -458,6 +544,21 @@
       a.after = a.len / 330 + 0.3;
     }
   }
+  // Zap: every 0.4 s a lightning mark appears under each standing player; it lands 0.7 s later
+  const ZAP_WARN = 0.7, ZAP_R = 17;
+  function zapTick(a) {
+    const since = a.t - a.warn;
+    while (a.k < a.n && since >= a.k * 0.4) {
+      a.k++;
+      for (const p of standing()) a.strikes.push({ x: Math.max(LEFT, Math.min(RIGHT, p.x + rnd(-5, 5))), y: Math.max(TOP + 4, Math.min(BOT, p.y + rnd(-3, 3))), at: a.t + ZAP_WARN, done: false });
+    }
+    for (const s of a.strikes) {
+      if (s.done || a.t < s.at) continue;
+      s.done = true;
+      for (const p of standing()) if (Math.hypot(p.x - s.x, (p.y - s.y) / 0.6) < ZAP_R) hurt(p, 15, s.x, s.y, 90, 'zap');
+      G.fx.push({ type: 'strike', x: s.x, y: s.y, seed: Math.floor(Math.random() * 999), age: 0, dur: 0.45 });
+    }
+  }
   function inLine(p, x, y, ang, len, width) {
     const dx = p.x - x, dy = p.y - y, along = dx * Math.cos(ang) + dy * Math.sin(ang), across = -dx * Math.sin(ang) + dy * Math.cos(ang);
     return along > 0 && along < len && Math.abs(across) < width / 2;
@@ -468,14 +569,22 @@
     if (f.hp <= 0) return;
     if (f.charge) {
       const c = f.charge; c.t -= dt;
-      f.x = Math.max(LEFT + 20, Math.min(RIGHT - 20, f.x + c.vx * dt)); f.y = Math.max(TOP + 20, Math.min(BOT - 10, f.y + c.vy * dt));
+      const wx = f.x + c.vx * dt, wy = f.y + c.vy * dt;
+      f.x = Math.max(LEFT + 20, Math.min(RIGHT - 20, wx)); f.y = Math.max(TOP + 20, Math.min(BOT - 10, wy));
       for (const p of standing()) if (!c.hit.has(p) && dist(p.x, p.y, f.x, f.y) < 34) { c.hit.add(p); hurt(p, 24, f.x, f.y, 300, 'charge'); }
       for (const z of G.zombies) if (dist(z.x, z.y, f.x, f.y) < 30) { const a = Math.atan2(z.y - f.y, z.x - f.x); z.kvx += Math.cos(a) * 30; z.kvy += Math.sin(a) * 30; }
-      if (c.t <= 0) f.charge = null;
+      if (wx !== f.x || wy !== f.y) {                // he ran into the wall: CRASH, dizzy for a while
+        f.charge = null; f.atk = null; f.stun = 2.6; f.next = 1.2;
+        G.fx.push({ type: 'shock', x: f.x, y: f.y, r: 60, age: 0, dur: 0.5 });
+        G.fx.push({ type: 'num', x: f.x, y: f.y - 100, text: L().crash, color: '#ffd166', age: 0, dur: 1 });
+        G.shake = 0.4;
+      } else if (c.t <= 0) f.charge = null;
     }
+    if (f.stun > 0) { f.stun = Math.max(0, f.stun - dt); return; }
     if (f.atk) {
       const a = f.atk; a.t += dt;
       if (!a.fired && a.t >= a.warn) { a.fired = true; fireAttack(a); }
+      if (a.fired && a.type === 'zap') zapTick(a);
       if (a.fired && a.t >= a.warn + a.after && !f.charge) { f.atk = null; f.next = phase === 1 ? 3.0 : phase === 2 ? 2.3 : 1.6; }
       return;
     }
@@ -490,8 +599,8 @@
   }
 
   // ---------- zombies ----------
-  function spawnZombie(kind) {
-    if (G.zombies.length >= MAX_ZOMBIES) return;
+  function spawnZombie(kind, force = false) {
+    if (G.zombies.length >= MAX_ZOMBIES && !force) return;
     const side = Math.floor(Math.random() * 3);
     const x = side === 0 ? LEFT - 4 : side === 1 ? RIGHT + 4 : rnd(LEFT, RIGHT);
     const y = side === 2 ? BOT + 6 : rnd(TOP + 10, BOT);
@@ -565,15 +674,48 @@
     G.puddles = G.puddles.filter(u => u.life > 0);
   }
 
+  // ---------- the Tesla coil (team objective) ----------
+  // A coil pad appears now and then, away from Frank. Standing on it charges it (faster with more people on it);
+  // when full, lightning hits Frank for a slice of his health and he is dizzy for 3 s (+50% damage).
+  function spawnCoil() {
+    const f = G.frank;
+    let x = 240, y = 200;
+    for (let i = 0; i < 20; i++) { x = rnd(LEFT + 40, RIGHT - 40); y = rnd(TOP + 40, BOT - 20); if (Math.hypot(x - f.x, y - f.y) > 130) break; }
+    G.coil = { x, y, charge: 0, life: COIL.life, on: 0 };
+  }
+  function updateCoil(dt) {
+    if (!G.coil) { G.coilNext -= dt; if (G.coilNext <= 0 && G.t < DUR - 8) spawnCoil(); return; }
+    const c = G.coil, f = G.frank;
+    c.life -= dt;
+    const on = standing().filter(p => Math.hypot(p.x - c.x, (p.y - c.y) / 0.6) < COIL.r);
+    c.on = on.length;
+    if (on.length) c.charge = Math.min(1, c.charge + dt * COIL.rate * on.length);
+    else c.charge = Math.max(0, c.charge - dt * 0.04);
+    if (c.charge >= 1) {                          // ZAP: the people on the pad share the credit
+      const d = f.maxHp * COIL.dmg / G.bonus / on.length;
+      for (const p of on) hitFrank(p, d);
+      f.stun = COIL.stun; f.atk = null; f.charge = null; f.next = 1.2;
+      G.fx.push({ type: 'coilzap', x: c.x, y: c.y - 46, x2: f.x, y2: f.y - 60, seed: Math.floor(Math.random() * 999), age: 0, dur: 0.7 });
+      G.fx.push({ type: 'shock', x: f.x, y: f.y, r: 80, age: 0, dur: 0.6 });
+      G.fx.push({ type: 'num', x: f.x, y: f.y - 104, text: L().coilZap, color: '#ffe14a', age: 0, dur: 1.2 });
+      G.shake = 0.4;
+      G.coil = null; G.coilNext = COIL.every;
+    } else if (c.life <= 0) { G.coil = null; G.coilNext = COIL.every * 0.5; }
+  }
+
   // ---------- the round ----------
   function update(dt) {
     if (G.over) { G.endT += dt; G.fx.forEach(e => { e.age += dt; }); G.fx = G.fx.filter(e => e.age < e.dur); return; }
     G.t += dt;
     const ph = phaseOf(G.t);
-    if (ph !== G.lastPhase) { G.lastPhase = ph; G.banner = { text: [L().m1, L().m2, L().m3][ph - 1], t: 2.2, rage: ph === 3 }; }
+    if (ph !== G.lastPhase) {
+      G.lastPhase = ph; G.banner = { text: [L().m1, L().m2, L().m3][ph - 1], t: 2.2, rage: ph === 3 };
+      if (ph > 1) for (let i = 0; i < (G.players.length > 2 ? 2 : 1); i++) spawnZombie('brute', true);   // each new minute brings a Brute
+    }
     G.banner.t -= dt; G.shake = Math.max(0, G.shake - dt);
     for (const p of G.players) updatePlayer(p, dt);
     updateFrank(dt); spawnWaves(dt); updateZombies(dt); updateShots(dt); updateBigs(dt); updateSpits(dt); updatePuddles(dt);
+    updateCoil(dt); updatePickups(dt);
     G.fx.forEach(e => { e.age += dt; }); G.fx = G.fx.filter(e => e.age < e.dur);
     if (G.t >= DUR) end('time');
     else if (!G.players.some(p => !p.down && !p.out)) {
@@ -653,6 +795,14 @@
     }
     if (p.y > BOT - 10) my = -1; if (p.y < TOP + 10) my = 1; if (p.x < LEFT + 10) mx = 1; if (p.x > RIGHT - 10) mx = -1;
     if (p.cls === 'shooter' && p.charging > 0) { mx = (f.x - p.x) / d; my = (f.y - p.y) / d; }
+    const c = G.coil;                                                        // go stand on the Tesla coil (unless something is about to land)
+    if (c && !(a && !a.fired)) { const dc = dist(p.x, p.y, c.x, c.y); if (dc > 10) { mx = (c.x - p.x) / dc; my = (c.y - p.y) / dc; } else { mx = 0; my = 0; } }
+    if (f.stun > 0 && p.cls === 'fighter') { mx = (f.x - p.x) / d; my = (f.y - p.y) / d; }
+    for (const k of G.pickups) if (dist(p.x, p.y, k.x, k.y) < 60 && (k.kind === 'power' || p.hp < p.maxHp * 0.7)) { const dk = dist(p.x, p.y, k.x, k.y) || 1; mx = (k.x - p.x) / dk; my = (k.y - p.y) / dk; break; }
+    if (a && a.type === 'zap' && a.fired) {                                  // lightning: keep moving, away from the marks
+      let ex = 0, ey = 0; for (const s of a.strikes) if (!s.done && dist(p.x, p.y, s.x, s.y) < 26) { ex += p.x - s.x; ey += p.y - s.y; }
+      if (ex || ey) { const l = Math.hypot(ex, ey); mx = ex / l; my = ey / l; } else if (Math.hypot(mx, my) < 0.3) { mx = Math.cos(G.t * 2); my = Math.sin(G.t * 2); }
+    }
     p.input.mx = mx; p.input.my = my;
     const shooterOk = p.cls !== 'shooter' || (d > 90 && d < 220 && !(a && !a.fired));
     if (p.skillCd <= 0 && shooterOk && (p.cls !== 'fighter' || p.hp < p.maxHp * 0.6)) p.input.skill = true;
@@ -719,20 +869,22 @@
       if (p.guard > 0) RaidArt.shield(ctx, p.x, p.y - 14, t, 19);
       if (p.charging > 0) RaidArt.chargeGlow(ctx, p.x, p.y - 14, 1 - p.charging / BIG.charge, t);
     }
+    if (p.power > 0) RaidArt.powerAura(ctx, p.x, p.y, t);
     if (G.players.length > 1 && !p.down) txt(p.name, p.x, p.y - (p.cls === 'rider' ? 44 : 38), 6, p === myP() ? '#ffd166' : '#b4ef8e');
     if (p.cls !== 'fighter' && guarded(p)) RaidArt.shield(ctx, p.x, p.y - 14, t, p.cls === 'rider' ? 24 : 16);   // safe in a Guard circle
     ctx.globalAlpha = 1;
   }
   function drawZombie(z) {
     const img = IMG[z.kind]; if (!img) return;
-    const s = 0.85, sz = F * s;
-    drawShadow(z.x, z.y, 8);
+    const big = z.kind === 'brute', s = big ? 1.5 : 0.85, sz = F * s;
+    drawShadow(z.x, z.y, big ? 14 : 8);
     const frame = z.kind === 'spitter' && z.spitAnim > 0 ? 2 : [0, 1, 0, 2][Math.floor(z.anim) % 4];
     ctx.save(); ctx.translate(Math.round(z.x), Math.round(z.y)); if (z.face < 0) ctx.scale(-1, 1);
     if (z.flash > 0) ctx.filter = 'brightness(2.2)';
     ctx.drawImage(img, frame * F, 0, F, F, -sz / 2, -sz + 1, sz, sz);
     ctx.restore();
-    if (z.hp < z.maxHp) { ctx.fillStyle = '#10131b'; ctx.fillRect(z.x - 9, z.y - 30, 18, 3); ctx.fillStyle = '#ff6b5e'; ctx.fillRect(z.x - 9, z.y - 30, 18 * Math.max(0, z.hp / z.maxHp), 3); }
+    const bw = big ? 30 : 18, by = big ? z.y - 50 : z.y - 30;
+    if (z.hp < z.maxHp || big) { ctx.fillStyle = '#10131b'; ctx.fillRect(z.x - bw / 2, by, bw, 3); ctx.fillStyle = big ? '#c45cff' : '#ff6b5e'; ctx.fillRect(z.x - bw / 2, by, bw * Math.max(0, z.hp / z.maxHp), 3); }
   }
   function drawFrank(t) {
     const f = G.frank, rage = phaseOf(G.t) === 3;
@@ -745,11 +897,15 @@
     if (f.hp <= 0) { ctx.globalAlpha = Math.max(0, 1 - G.endT); ctx.translate(f.x, f.y); ctx.rotate(Math.min(1.3, G.endT * 2)); ctx.translate(-f.x, -f.y); }
     if (f.flash > 0) ctx.filter = 'brightness(1.45)';
     if (wind && f.atk.t > f.atk.warn - 0.25) ctx.translate(rnd(-1, 1), 0);        // shaking just before it lands
+    if (f.stun > 0) { ctx.translate(f.x, f.y); ctx.rotate(Math.sin(t * 6) * 0.06); ctx.translate(-f.x, -f.y); }
     ctx.drawImage(img, Math.round(f.x - 48), Math.round(f.y - 92 + bob), 96, 96);
     ctx.restore();
+    if (f.stun > 0) RaidArt.dizzy(ctx, f.x, Math.max(74, f.y - 92), t);
+    if (f.atk && f.atk.type === 'zap' && !f.atk.fired) RaidArt.neckSparks(ctx, f.x, f.y - 58, t);
   }
   function drawWarnings(t) {
     const a = G.frank.atk, f = G.frank;
+    if (a && a.type === 'zap' && a.strikes) for (const s of a.strikes) if (!s.done) RaidArt.zapMark(ctx, s.x, s.y, ZAP_R, Math.max(0, Math.min(1, 1 - (s.at - a.t) / ZAP_WARN)), t);
     if (!a || a.fired) return;
     const pr = Math.min(1, a.t / a.warn);
     if (a.type === 'stomp') RaidArt.warnCircle(ctx, a.x, a.y, a.r, pr, t);
@@ -818,10 +974,14 @@
     if (e.type === 'shock') RaidArt.shockwave(ctx, e.x, e.y, e.r * (0.4 + 0.6 * k), k);
     else if (e.type === 'boom') RaidArt.explosion(ctx, e.x, e.y, e.r, k);
     else if (e.type === 'hit') RaidArt.hit(ctx, e.x, e.y, e.dmg, k, e.crit);
+    else if (e.type === 'strike') RaidArt.strike(ctx, e.x, e.y, k, e.seed || 1);
+    else if (e.type === 'coilzap') { if (k < 0.6) RaidArt.boltLine(ctx, e.x, e.y, e.x2, e.y2, (e.seed || 1) + Math.floor(k * 14), 5, 1 - k / 0.6); }
+    else if (e.type === 'pick') { ctx.strokeStyle = e.kind === 'heal' ? `rgba(111,227,106,${1 - k})` : `rgba(255,225,74,${1 - k})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, 6 + k * 16, 0, Math.PI * 2); ctx.stroke(); }
     else if (e.type === 'trail') { ctx.globalAlpha = 1 - k; RaidArt.chargeTrail(ctx, e.x, e.y - 12, e.ang, t); ctx.globalAlpha = 1; }
     else if (e.type === 'poof' || e.type === 'dust') {
       ctx.fillStyle = e.type === 'poof' ? `rgba(160, 200, 140, ${1 - k})` : `rgba(150, 130, 100, ${1 - k})`;
-      for (let i = 0; i < 6; i++) { const a = i * 1.05; ctx.beginPath(); ctx.arc(e.x + Math.cos(a) * (4 + k * 12), e.y + Math.sin(a) * (3 + k * 7) - k * 6, 3 + k * 3, 0, Math.PI * 2); ctx.fill(); }
+      const m = e.big ? 2 : 1;
+      for (let i = 0; i < 6; i++) { const a = i * 1.05; ctx.beginPath(); ctx.arc(e.x + Math.cos(a) * (4 + k * 12) * m, e.y + Math.sin(a) * (3 + k * 7) * m - k * 6, (3 + k * 3) * m, 0, Math.PI * 2); ctx.fill(); }
     } else if (e.type === 'num') {
       ctx.save(); ctx.globalAlpha = 1 - k; ctx.font = 'bold 10px Galmuri11, sans-serif'; ctx.textAlign = 'center';
       ctx.lineWidth = 3; ctx.strokeStyle = '#10131b'; ctx.fillStyle = e.color;
@@ -867,8 +1027,36 @@
     // the team's share of Frank's health so far, and the grade it is worth
     const pct = teamPct(), gr = gradeOf(pct);
     txt(`⚔ ${pct}%${gr ? '  ' + gr.g : ''}`, W - 8, 40, 10, gr ? '#ffd166' : '#fff', 'right');
+    if (f.stun > 0) txt(T.stunned, W / 2 + 34, by + 32, 9, Math.floor(t * 8) % 2 ? '#ffd166' : '#ffffff', 'left');
+    if (p.power > 0) txt(`⚡ ${Math.ceil(p.power)}`, hx + 128, hy - 6, 7, '#ffe14a', 'left');
     // banner
     if (G.banner.t > 0) txt(G.banner.text, W / 2, 110, G.banner.rage ? 20 : 14, G.banner.rage ? '#ff3030' : '#ffd166');
+    // a one-time tip the first time something new shows up (first few raids on this device)
+    if (tip.t > 0) {
+      ctx.font = 'bold 8px Galmuri11, monospace'; const w = Math.min(W - 16, ctx.measureText(tip.text).width + 16);
+      ctx.globalAlpha = Math.min(1, tip.t * 2);
+      ctx.fillStyle = 'rgba(16,19,27,.82)'; ctx.fillRect(W / 2 - w / 2, H - 26, w, 18);
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1; ctx.strokeRect(W / 2 - w / 2 + 0.5, H - 25.5, w - 1, 17);
+      txt(tip.text, W / 2, H - 17, 8, '#fff');
+      ctx.globalAlpha = 1;
+    }
+  }
+  // ---------- tips: shown once per raid page visit, for the first few raids on a device ----------
+  let tip = { text: '', t: 0 }, tipSeen = new Set(), tipQueue = [];
+  const tipsOn = () => { try { return Number(localStorage.getItem('valp_raid_plays') || 0) < 6; } catch (e) { return true; } };
+  function tipCheck(dt) {
+    if (!G || G.over) return;
+    const f = G.frank, a = f.atk, want = k => { if (!tipSeen.has(k)) { tipSeen.add(k); tipQueue.push(k); } };
+    if (tipsOn()) {
+      if (a && a.type !== 'summon') want(a.type);
+      if (G.coil) want('coil');
+      if (f.stun > 0) want('stun');
+      if (G.pickups.length) want('pick');
+      if (G.zombies.some(z => z.kind === 'brute')) want('brute');
+    }
+    const me = myP(); if (me && me.power > POWER_T - 0.2) { tipSeen.delete('power'); want('power'); }
+    tip.t -= dt;
+    if (tip.t <= 0 && tipQueue.length) { const k = tipQueue.shift(); tip = { text: L().tips[k], t: k === 'power' ? 1.6 : 3.2 }; }
   }
   // ---------- game feel (js/juice.js): only drawing, the raid itself is not changed ----------
   // Each effect in G.fx is "felt" once (the host makes them; guests get the same ones in the state messages).
@@ -903,6 +1091,17 @@
         if (mode === 'solo') { juice.hitstop(0.14); juice.slowmo(0.35, 0.9); }
         VALPTouch.buzz(80);
       }
+    } else if (e.type === 'strike') {                        // Frank's lightning lands
+      juice.sparks(e.x, e.y, { n: 6, colors: ['#ffe14a', '#fffbe0', '#7a5cff'], speed: 150, life: 0.3, size: 2 });
+      juice.shake(1.5, 0.1);
+    } else if (e.type === 'coilzap') {                       // the Tesla coil hits Frank
+      juice.flash('#fff6b0', 0.35, 0.4); juice.shake(5, 0.35); juice.zoom(0.05, 0.6, e.x2, e.y2);
+      juice.burst(e.x2, e.y2, 'counter', '#ffe14a');
+      juice.sparks(e.x2, e.y2, { n: 24, colors: ['#ffe14a', '#ffffff', '#7a5cff'], speed: 260, life: 0.6 });
+      if (mode === 'solo') juice.hitstop(0.1);
+      VALPTouch.buzz(60);
+    } else if (e.type === 'pick') {
+      juice.sparks(e.x, e.y, { n: 10, colors: e.kind === 'heal' ? ['#6fe36a', '#ffffff'] : ['#ffe14a', '#ffffff'], speed: 120, life: 0.4, up: true });
     } else if (e.type === 'dust') {                          // Frank's slam
       juice.dust(e.x, e.y, { n: 4, speed: 90 });
     } else if (e.type === 'num' && G) {
@@ -940,6 +1139,8 @@
     if (!G) return;
     feelAll();
     for (const u of G.puddles) RaidArt.puddle(ctx, u.x, u.y, u.r, t, u.life / u.max);
+    if (G.coil) RaidArt.coil(ctx, G.coil.x, G.coil.y, COIL.r, G.coil.charge, t, G.coil.on > 0, G.coil.life < 4);
+    for (const k of G.pickups) RaidArt.pickup(ctx, k.x, k.y, k.kind, t, k.life < 3);
     for (const p of G.players) if (p.aura > 0) RaidArt.guardArea(ctx, p.x, p.y, GUARD_R, p.aura / GUARD_SAFE, t);
     for (const p of G.players) if (p.cls === 'shooter' && !p.down && (p.charging > 0 || p.skillCd <= 0))
       RaidArt.aimLine(ctx, p.x, p.y, p.aim, p.charging > 0 ? aimReach(p) : 50, t, p.charging > 0);
@@ -983,7 +1184,43 @@
     }).join('');
     $('classes').querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { chosen = b.dataset.cls; try { localStorage.setItem('valp_raid_class', chosen); } catch (e) { /* ignore */ } applyText(); });
     skillBtn.textContent = G ? T.classes[myP().cls].skill : '';
+    $('movesList').innerHTML = T.movesList.map(([i, x]) => `<i>${i}</i><span>${x}</span>`).join('');
+    const b = bestPct();
+    $('myBest').textContent = b > 0 ? `${T.best}: ${b}%${gradeOf(b) ? ' (' + gradeOf(b).g + ')' : ''}` : '';
+    if ($('boardBox').open) loadBoard();
     trackLobby();
+  }
+  // ---------- my best, the saved ranking, and rewards (supabase/raid.sql) ----------
+  const isMember = !!(me && !me.is_guest && me.game_name);
+  const bestPct = () => { try { return Number(localStorage.getItem('valp_best_raid')) || 0; } catch (e) { return 0; } };
+  const notSetUp = msg => /function|schema cache|does not exist|not find/i.test(String(msg || ''));
+  async function loadBoard() {
+    const T = L(), el = $('boardList');
+    if (!window.VALP || !VALP.rpc) { el.textContent = T.boardOff; return; }
+    el.textContent = T.boardLoading;
+    try {
+      const rows = await VALP.rpc('raid_top');
+      el.innerHTML = rows && rows.length ? `<table class="board">${rows.map((r, i) => `<tr><td>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</td><td>${esc(r.game_name)}<br><i class="hint">${CLASSES[r.cls] ? CLASSES[r.cls].icon : ''} ${T.players(r.players)} · ${esc(r.grade || '-')}</i></td><td class="r">${r.pct}%</td></tr>`).join('')}</table>` : T.boardEmpty;
+    } catch (e) { el.textContent = notSetUp(e.message) ? T.boardOff : T.boardOff; }
+  }
+  $('boardBox').addEventListener('toggle', () => { if ($('boardBox').open) loadBoard(); });
+  // members: save this raid on the server, which pays the grade's reward (5 raids a day) and keeps the ranking
+  async function claimReward(pct, secs) {
+    const T = L(), line = $('payLine'), g = G;
+    if (!isMember || !window.VALP || !VALP.rpc) { line.textContent = isMember ? T.notYet : T.guestReward; return; }
+    if (secs < 20) { line.textContent = gradeOf(pct) ? '' : T.noGradeNoPay; return; }
+    line.textContent = T.paying;
+    try {
+      const rows = await VALP.rpc('raid_claim', { p_pct: pct, p_secs: secs, p_players: g.players.length, p_cls: myP().cls });
+      const r = rows && rows[0];
+      if (g !== G) return;
+      if (!r) { line.textContent = T.payFail; return; }
+      line.textContent = r.paid ? T.paid(r.today, DAILY_PAID) : r.grade ? T.capped(DAILY_PAID) : T.noGradeNoPay;
+    } catch (e) { if (g === G) line.textContent = notSetUp(e.message) ? T.notYet : T.payFail; }
+  }
+  function countPlay() {
+    if (Q.get('demo') || Q.get('sim')) return;
+    try { localStorage.setItem('valp_raid_plays', String(Number(localStorage.getItem('valp_raid_plays') || 0) + 1)); } catch (e) { /* ignore */ }
   }
   $('langBtn').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; try { localStorage.setItem('valp_lang', lang); } catch (e) { /* ignore */ } applyText(); };
   // every raid starts with "Get ready!" and 3 seconds to get a grip on the controls (nothing moves until GO)
@@ -1001,7 +1238,7 @@
   function startSolo(startT = 0) {
     const p = newPlayer(myName, myChar, chosen, myLook);
     G = newGame([p], startT);
-    state = 'play';
+    state = 'play'; countPlay();
     $('menu').hidden = true; $('result').hidden = true;
     skillBtn.style.display = touch ? 'block' : 'none';
     applyText();
@@ -1017,18 +1254,23 @@
     if (mode !== 'solo') setTimeout(() => leaveRoom(true), 1500);
     const pct = teamPct(), gr = gradeOf(pct);
     $('resTitle').textContent = G.reason === 'host' ? T.hostLeft : G.reason === 'time' ? T.time : T.down;
-    $('resBig').textContent = gr ? `${T.grade} ${gr.g}` : T.noGrade;
     const secs = Math.min(DUR, Math.floor(G.t));
+    const oldBest = bestPct(), isBest = pct > oldBest && pct > 0 && !Q.get('demo') && !Q.get('sim');
+    if (isBest) { try { localStorage.setItem('valp_best_raid', String(pct)); } catch (e) { /* ignore */ } }
+    $('resBig').textContent = (gr ? `${T.grade} ${gr.g}` : T.noGrade) + (isBest ? `  ${T.newBest}` : '');
+    if (isBest) VALPFx && juice.sparks && juice.sparks(W / 2, H / 2, { n: 30, colors: ['#ffd166', '#ffffff'], speed: 220, life: 0.8 });
+    $('payLine').textContent = '';
+    if (!Q.get('demo') && !Q.get('sim')) claimReward(pct, secs);
     const rw = gr ? Object.entries(gr.rw).map(([k, v]) => `${RES_ICON[k]} ${v}`).join(' · ') : '-';
     const rows = [[T.rTeam, `${pct}%`], [T.reward, rw], [T.rMine, Math.round(p.dmgFrank).toLocaleString()], [T.rZomb, Math.round(p.dmgZombie).toLocaleString()], [T.rKills, p.kills],
-      [T.rTime, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`], [T.rClass, `${CLASSES[p.cls].icon} ${T.classes[p.cls].name}`]];
+      [T.rTime, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`], [T.rClass, `${CLASSES[p.cls].icon} ${T.classes[p.cls].name}`], [T.best, `${Math.max(pct, oldBest)}%`]];
     if (G.bonus > 1) rows.push([T.rBonus, '+10%']);
     if (G.players.length > 1) {                     // everyone's damage to Frank, the top one is the MVP
       rows.push([`<b>${T.rTeamDmg}</b>`, '']);
       const best = Math.max(...G.players.map(o => o.dmgFrank));
       [...G.players].sort((a, b) => b.dmgFrank - a.dmgFrank).forEach(o => rows.push([`${CLASSES[o.cls].icon} ${esc(o.name)}${o === p ? T.youTag : ''}${o.dmgFrank === best && best > 0 ? ' ' + T.mvp : ''}`, Math.round(o.dmgFrank).toLocaleString()]));
     }
-    $('resTable').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('') + `<tr><td colspan="2" class="hint">${T.rewardSoon}</td></tr>`;
+    $('resTable').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td class="r">${b}</td></tr>`).join('') + '';
     $('result').hidden = false;
   }
 
@@ -1041,7 +1283,7 @@
   let started = false, joinedAt = 0, sawHost = false, connectTimer = null, startTimer = null, acked = new Set();
   let skSeq = 0, lastSk = {}, sendT = 0, lastInp = '', lastInpAt = 0, lastStateAt = 0;
   const myP = () => G.players[myIdx];
-  const ZK = { w: 'walker', r: 'runner', s: 'spitter' };
+  const ZK = { w: 'walker', r: 'runner', s: 'spitter', b: 'brute' };
   const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
   const charImg = (c, url) => `<img src="${esc(url && /^https:\/\//.test(url) ? url : `images/character/${/^[a-z0-9_]+$/.test(c || '') ? c : 'guest_boy'}_pixel.png`)}" alt="" width="32" height="32" style="image-rendering:pixelated">`;
 
@@ -1172,7 +1414,7 @@
     lastStateAt = performance.now();
   }
   function beginRaid(players) {
-    G = newGame(players, 0); state = 'play'; sendT = 0;
+    G = newGame(players, 0); state = 'play'; sendT = 0; countPlay();
     $('wait').hidden = true; $('menu').hidden = true; $('result').hidden = true;
     skillBtn.style.display = touch ? 'block' : 'none';
     applyText();
@@ -1206,17 +1448,19 @@
     return {
       t: r1(G.t), dl: Math.round(G.dealt), ov: G.over ? G.reason : '', sh: r1(G.shake),
       bn: G.banner.t > 0 ? [G.banner.text, r1(G.banner.t), G.banner.rage ? 1 : 0] : null,
-      f: [r1(f.x), r1(f.y), Math.round(f.hp), f.layer, f.flash > 0 ? 1 : 0, r1(f.step), f.charge ? 1 : 0],
+      f: [r1(f.x), r1(f.y), Math.round(f.hp), f.layer, f.flash > 0 ? 1 : 0, r1(f.step), f.charge ? 1 : 0, r1(f.stun)],
       fa: a ? { ty: a.type, t: r2(a.t), w: a.warn, fd: a.fired ? 1 : 0, x: r1(a.x || 0), y: r1(a.y || 0), r: a.r || 0, an: r2(a.ang || 0), l: a.len || 0, wd: a.width || 0,
-        sp: a.spots ? a.spots.map(o => [r1(o.x), r1(o.y), o.r]) : null } : null,
+        sp: a.spots ? a.spots.map(o => [r1(o.x), r1(o.y), o.r]) : null, zs: a.strikes ? a.strikes.filter(o => !o.done).map(o => [r1(o.x), r1(o.y), r2(o.at)]) : null } : null,
       p: G.players.map(p => [r1(p.x), r1(p.y), p.dir, p.face, r1(p.hp), p.moving ? 1 : 0, p.down ? 1 : 0, p.out ? 1 : 0, p.downs, r2(p.revive),
         r2(p.guard), r2(p.aura), r2(p.charging), r2(p.aim), r1(p.skillCd), p.swing ? r2(p.swing.ang) : null, p.swing ? r2(p.swing.age) : 0,
-        r2(p.blockFx), r2(p.inv), r2(p.charge), Math.round(p.cvx), Math.round(p.cvy), Math.round(p.dmgFrank), Math.round(p.dmgZombie), p.kills, p.left ? 1 : 0]),
+        r2(p.blockFx), r2(p.inv), r2(p.charge), Math.round(p.cvx), Math.round(p.cvy), Math.round(p.dmgFrank), Math.round(p.dmgZombie), p.kills, p.left ? 1 : 0, r1(p.power)]),
       z: G.zombies.map(z => [z.id, z.kind[0], r1(z.x), r1(z.y), Math.round(z.hp), Math.round(z.maxHp), z.face, z.flash > 0 ? 1 : 0, z.spitAnim > 0 ? 1 : 0]),
       s: G.shots.map(o => [o.kind, r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy), o.r]),
       b: G.bigs.map(o => [r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy)]),
       sp: G.spits.map(o => [r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy), r2(o.ang)]),
       pu: G.puddles.map(u => [r1(u.x), r1(u.y), u.r, r1(u.life), u.max]),
+      co: G.coil ? [r1(G.coil.x), r1(G.coil.y), r2(G.coil.charge), r1(G.coil.life), G.coil.on] : null,
+      pk: G.pickups.map(k => [k.id, k.kind === 'heal' ? 0 : 1, r1(k.x), r1(k.y), r1(k.life)]),
       fx
     };
   }
@@ -1227,10 +1471,11 @@
     G.t = s.t; G.dealt = s.dl; G.shake = Math.max(G.shake, s.sh || 0);
     if (s.bn) G.banner = { text: String(s.bn[0]), t: s.bn[1], rage: !!s.bn[2] };
     const f = G.frank;
-    f.tx = s.f[0]; f.ty = s.f[1]; f.hp = s.f[2]; f.layer = s.f[3]; if (s.f[4]) f.flash = 0.08; f.step = s.f[5]; f.charge = s.f[6] ? {} : null;
+    f.tx = s.f[0]; f.ty = s.f[1]; f.hp = s.f[2]; f.layer = s.f[3]; if (s.f[4]) f.flash = 0.08; f.step = s.f[5]; f.charge = s.f[6] ? {} : null; f.stun = s.f[7] || 0;
     const fa = s.fa;
     f.atk = fa ? { type: fa.ty, t: fa.t, warn: fa.w, fired: !!fa.fd, x: fa.x, y: fa.y, r: fa.r, ang: fa.an, len: fa.l, width: fa.wd,
-      spots: Array.isArray(fa.sp) ? fa.sp.map(([x, y, r]) => ({ x, y, r })) : [] } : null;
+      spots: Array.isArray(fa.sp) ? fa.sp.map(([x, y, r]) => ({ x, y, r })) : [],
+      strikes: Array.isArray(fa.zs) ? fa.zs.map(([x, y, at]) => ({ x, y, at, done: false })) : null } : null;
     s.p.forEach((a, i) => {
       const p = G.players[i];
       if (i === myIdx) {                                 // my own character: keep my quick local movement, drift toward the host's copy
@@ -1239,7 +1484,7 @@
       } else { p.tx = a[0]; p.ty = a[1]; p.dir = a[2]; p.face = a[3]; p.moving = !!a[5]; p.aim = a[13]; }
       p.hp = a[4]; p.down = !!a[6]; p.out = !!a[7]; p.downs = a[8]; p.revive = a[9]; p.guard = a[10]; p.aura = a[11]; p.charging = a[12];
       p.skillCd = a[14]; p.swing = a[15] == null ? null : { ang: a[15], age: a[16] }; p.blockFx = a[17]; p.inv = a[18];
-      p.charge = a[19]; p.cvx = a[20]; p.cvy = a[21]; p.dmgFrank = a[22]; p.dmgZombie = a[23]; p.kills = a[24]; p.left = !!a[25];
+      p.charge = a[19]; p.cvx = a[20]; p.cvy = a[21]; p.dmgFrank = a[22]; p.dmgZombie = a[23]; p.kills = a[24]; p.left = !!a[25]; p.power = a[26] || 0;
     });
     const old = new Map(G.zombies.map(z => [z.id, z]));
     G.zombies = (s.z || []).map(([id, k, x, y, hp, maxHp, face, fl, sp]) => {
@@ -1251,6 +1496,8 @@
     G.bigs = (s.b || []).map(([x, y, vx, vy]) => ({ x, y, vx, vy }));
     G.spits = (s.sp || []).map(([x, y, vx, vy, ang]) => ({ x, y, vx, vy, ang }));
     G.puddles = (s.pu || []).map(([x, y, r, life, max]) => ({ x, y, r, life, max }));
+    G.coil = Array.isArray(s.co) ? { x: s.co[0], y: s.co[1], charge: s.co[2], life: s.co[3], on: s.co[4] } : null;
+    G.pickups = (s.pk || []).map(([id, k, x, y, life]) => ({ id, kind: k ? 'power' : 'heal', x, y, life }));
     if (Array.isArray(s.fx)) for (const e of s.fx) if (e && typeof e.type === 'string') G.fx.push(e);
     if (s.ov && !G.over) { G.over = true; G.reason = s.ov; G.endT = 0; setTimeout(showResult, 1400); }
   }
@@ -1262,13 +1509,16 @@
     if (f.tx != null) { f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k; }
     f.anim += dt; f.flash = Math.max(0, f.flash - dt);
     if (f.atk) f.atk.t += dt;
+    f.stun = Math.max(0, f.stun - dt);
+    if (G.coil) G.coil.life -= dt;
+    for (const k of G.pickups) k.life -= dt;
     G.players.forEach((p, i) => {
       if (i !== myIdx) {
         if (p.tx != null) { p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k; }
         if (p.moving) p.anim += dt * 9;
       }
       if (p.swing) { p.swing.age += dt; if (p.swing.age > 0.25) p.swing = null; }
-      for (const key of ['guard', 'aura', 'blockFx', 'inv', 'charge', 'skillCd']) p[key] = Math.max(0, p[key] - dt);
+      for (const key of ['guard', 'aura', 'blockFx', 'inv', 'charge', 'skillCd', 'power']) p[key] = Math.max(0, p[key] - dt);
       if (p.charging > 0) p.charging = Math.max(0.001, p.charging - dt);
     });
     for (const z of G.zombies) {
@@ -1315,6 +1565,7 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
     juice.update(dt);
+    if (G && state === 'play' && !held()) tipCheck(dt);
     if (ghost) ghost.show(state === 'play' && !joy.on && !(G && G.over));
     if (joyRing) { const on = state === 'play' && joy.on; joyRing.show(on); if (on) joyRing.at(joy.bx, joy.by, joy.x, joy.y); }
     if (G && state === 'play' && held()) {

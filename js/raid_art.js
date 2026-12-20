@@ -328,6 +328,115 @@ window.RaidArt = (() => {
     spike(-21, -15, Math.PI + 0.5, 6, 1.8); spike(-17, -16, -Math.PI / 2 - 0.4, 5, 1.6);
   }
 
+  // ---------- 2026-12-20 additions: lightning, the Tesla coil pad, dizzy stars, pickups ----------
+  const ZAP = '#ffe14a', ZAP_L = '#fffbe0', ZAP_D = '#7a5cff';
+  // a jagged lightning line from (x1,y1) to (x2,y2); seed keeps the zigzag still for one frame group
+  function boltLine(ctx, x1, y1, x2, y2, seed, width = 3, alpha = 1) {
+    let s = seed * 9301 + 49297;
+    const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280) - 0.5;
+    const n = Math.max(3, Math.round(Math.hypot(x2 - x1, y2 - y1) / 12)), nx = -(y2 - y1), ny = x2 - x1, nl = Math.hypot(nx, ny) || 1;
+    const pts = [[x1, y1]];
+    for (let i = 1; i < n; i++) { const k = i / n, o = rnd() * 14; pts.push([x1 + (x2 - x1) * k + nx / nl * o, y1 + (y2 - y1) * k + ny / nl * o]); }
+    pts.push([x2, y2]);
+    ctx.save(); ctx.globalAlpha = alpha; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (const [w, c] of [[width + 4, 'rgba(122, 92, 255, .55)'], [width + 1.5, ZAP], [Math.max(1, width - 1.5), ZAP_L]]) {
+      ctx.lineWidth = w; ctx.strokeStyle = c; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+      for (const q of pts) ctx.lineTo(q[0], q[1]); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // a lightning strike mark on the ground (Frank's Zap); progress 0..1, it lands at 1
+  function zapMark(ctx, x, y, r, progress, t) {
+    ctx.save();
+    ctx.fillStyle = `rgba(255, 225, 74, ${0.14 + 0.1 * Math.sin(t * 20)})`;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255, 225, 74, .45)';
+    ctx.beginPath(); ctx.ellipse(x, y, r * progress, r * 0.6 * progress, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = ZAP; ctx.setLineDash([3, 3]); ctx.lineDashOffset = -t * 30;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]); ctx.fillStyle = OUT;                                // a small ⚡ sign in the middle
+    ctx.beginPath(); ctx.moveTo(x + 1, y - 6); ctx.lineTo(x - 4, y + 1); ctx.lineTo(x, y + 1); ctx.lineTo(x - 2, y + 6); ctx.lineTo(x + 4, y - 1); ctx.lineTo(x, y - 1); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // the strike itself: a bolt from the sky; age 0..1
+  function strike(ctx, x, y, age, seed) {
+    const a = 1 - age;
+    if (age < 0.5) boltLine(ctx, x + 6, y - 120, x, y, seed + Math.floor(age * 12), 3, a);
+    ctx.save(); ctx.fillStyle = `rgba(255, 251, 224, ${a * 0.8})`;
+    ctx.beginPath(); ctx.ellipse(x, y, 10 + age * 14, (10 + age * 14) * 0.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  // little sparks around Frank's neck bolts while he charges the Zap
+  function neckSparks(ctx, x, y, t) {
+    for (const sx of [-17, 17]) {
+      const s = Math.floor(t * 18) + (sx > 0 ? 7 : 0);
+      boltLine(ctx, x + sx, y, x + sx * 1.9, y - 10 + ((s * 37) % 20), s, 1.5, 0.9);
+    }
+  }
+  // the Tesla coil pad: stand on it to charge a lightning strike on Frank. charge 0..1, on = people standing on it
+  function coil(ctx, x, y, r, charge, t, on, blink) {
+    ctx.save();
+    if (blink && Math.floor(t * 6) % 2) ctx.globalAlpha = 0.45;
+    // metal floor plate
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.ellipse(x, y, r + 2, (r + 2) * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4b5263'; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#5d6577'; ctx.beginPath(); ctx.ellipse(x, y - 1, r * 0.8, r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+    // charge ring
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(16,19,27,.8)'; ctx.beginPath(); ctx.ellipse(x, y, r - 3, (r - 3) * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    if (charge > 0) { ctx.strokeStyle = on ? ZAP : '#c9a93a'; ctx.beginPath(); ctx.ellipse(x, y, r - 3, (r - 3) * 0.6, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * charge); ctx.stroke(); }
+    // ⚡ painted on the plate
+    ctx.fillStyle = on ? ZAP : '#c9a93a';
+    ctx.beginPath(); ctx.moveTo(x + 2, y - 7); ctx.lineTo(x - 6, y + 1); ctx.lineTo(x - 1, y + 1); ctx.lineTo(x - 3, y + 7); ctx.lineTo(x + 6, y - 1); ctx.lineTo(x + 1, y - 1); ctx.closePath(); ctx.fill();
+    // the coil tower at the back edge of the plate
+    const bx = x - r + 3, by = y - 2;                                         // on the left edge, so a player in the middle is not hidden
+    ctx.fillStyle = OUT; ctx.fillRect(bx - 5, by - 30, 10, 30);
+    ctx.fillStyle = '#8a8f9c'; ctx.fillRect(bx - 4, by - 29, 8, 28);
+    ctx.fillStyle = '#c87533'; for (let i = 0; i < 5; i++) ctx.fillRect(bx - 5, by - 26 + i * 5, 10, 2);     // copper rings
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(bx, by - 33, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = on ? ZAP_L : '#b7bfd0'; ctx.beginPath(); ctx.arc(bx, by - 33, 4.5, 0, Math.PI * 2); ctx.fill();
+    if (on || charge > 0.6) { const s = Math.floor(t * 16); boltLine(ctx, bx, by - 33, bx + ((s * 13) % 24) - 12, by - 48 + ((s * 7) % 8), s, 1.2, 0.85); }
+    ctx.restore();
+  }
+  // dizzy stars over Frank's head
+  function dizzy(ctx, x, y, t) {
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const a = t * 4 + i * Math.PI / 2, sx = x + Math.cos(a) * 20, sy = y + Math.sin(a) * 6;
+      ctx.fillStyle = OUT; star(ctx, sx, sy, 5); ctx.fillStyle = i % 2 ? '#ffd166' : '#ffffff'; star(ctx, sx, sy, 3.6);
+    }
+    ctx.restore();
+  }
+  function star(ctx, x, y, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+    ctx.closePath(); ctx.fill();
+  }
+  // a pickup on the floor: kind 'heal' (green cross) or 'power' (yellow bolt); blink near the end
+  function pickup(ctx, x, y, kind, t, blink) {
+    if (blink && Math.floor(t * 8) % 2) return;
+    const bob = Math.sin(t * 5) * 2;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, 7, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    const cy = y - 10 + bob, glow = kind === 'heal' ? 'rgba(111,227,106,.35)' : 'rgba(255,225,74,.4)';
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, cy, 10 + Math.sin(t * 8), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(x, cy, 7, 0, Math.PI * 2); ctx.fill();
+    if (kind === 'heal') {
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, cy, 5.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3fbf4a'; ctx.fillRect(x - 1.5, cy - 4.5, 3, 9); ctx.fillRect(x - 4.5, cy - 1.5, 9, 3);
+    } else {
+      ctx.fillStyle = '#3a2f7a'; ctx.beginPath(); ctx.arc(x, cy, 5.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ZAP; ctx.beginPath(); ctx.moveTo(x + 1.5, cy - 5); ctx.lineTo(x - 3.5, cy + 0.5); ctx.lineTo(x - 0.5, cy + 0.5); ctx.lineTo(x - 1.5, cy + 5); ctx.lineTo(x + 3.5, cy - 0.5); ctx.lineTo(x + 0.5, cy - 0.5); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // a powered-up player: a flickering yellow outline ring
+  function powerAura(ctx, x, y, t) {
+    ctx.save(); ctx.strokeStyle = `rgba(255, 225, 74, ${0.5 + 0.3 * Math.sin(t * 18)})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(x, y, 13, 5, 0, 0, Math.PI * 2); ctx.stroke();
+    const s = Math.floor(t * 14); boltLine(ctx, x - 9 + (s % 3) * 9, y - 30, x - 6 + (s % 4) * 4, y - 22, s, 1, 0.8);
+    ctx.restore();
+  }
+
   return { EYES, DEFAULT_EYES, downed, drawRevive, warnCircle, warnLine, shockwave, gooBlob, puddle, spit, swing, shield, chargeTrail, hit,
-    sword, buckler, guardArea, aimLine, chargeGlow, bigShot, explosion, bikeSpikes };
+    sword, buckler, guardArea, aimLine, chargeGlow, bigShot, explosion, bikeSpikes,
+    boltLine, zapMark, strike, neckSparks, coil, dizzy, pickup, powerAura };
 })();
