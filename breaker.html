@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Tower Breaker</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #1b1f2a; cursor: none; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; padding: 10px; }
+  .overlay .box { width: min(440px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 46px; }
+  .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; margin: 6px 0 12px; }
+  .chars button { background: var(--card2); border: 3px solid var(--line); padding: 3px; cursor: pointer; min-height: 52px; }
+  .chars button img { width: 40px; height: 40px; image-rendering: pixelated; display: block; margin: 0 auto; }
+  .chars button.on { background: var(--gold); outline: 3px solid #fff; }
+  .best { text-align: center; color: var(--gold); margin: 4px 0 10px; }
+  .items { font-size: 13px; line-height: 1.7; color: var(--muted); margin: 6px 0 0; padding-left: 18px; }
+  #pauseBtn, #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); z-index: 8; width: 40px; height: 40px; padding: 0; margin: 0;
+    font: bold 18px/1 sans-serif; border: 3px solid var(--line); box-shadow: 0 3px 0 var(--line); background: #2c3350; color: #fff; cursor: pointer; }
+  #pauseBtn { left: max(8px, env(safe-area-inset-left)); }
+  #soundBtn { left: calc(max(8px, env(safe-area-inset-left)) + 48px); }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="pauseBtn" type="button" hidden>⏸</button>
+<button id="soundBtn" type="button">🔊</button>
+
+<!-- main menu -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="bk.title">🧱 Tower Breaker</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="bk.intro">The VALP Tower is made of bricks! Bounce the ball and break every brick. Catch the falling items.</p>
+    <h3 data-t="bk.pick">Who rides the board?</h3>
+    <div class="chars" id="chars"></div>
+    <p class="best" id="bestLine"></p>
+    <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="bk.start">▶ Start</button></div>
+    <h3 data-t="bk.controls">Controls</h3>
+    <p class="hint" data-t-html="bk.controlsText">Move: mouse, or ← → / A D · Launch: click or Space<br>Phone: slide your finger anywhere, tap to launch.</p>
+    <ul class="items" id="itemList"></ul>
+    <div class="btns"><a class="btn ghost" id="arcadeLink" hidden data-t="bk.arcade">🕹️ Arcade</a><a class="btn ghost" href="town.html" data-t="bk.back">Back to town</a></div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<!-- pause / level clear / game over -->
+<div id="msg" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="msgTitle"></p>
+    <div id="msgBody" style="text-align:center;margin-bottom:12px"></div>
+    <div class="row" id="msgBtns"></div>
+  </div>
+</div>
+
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209a"></script>
+<script src="js/breaker.js?v=20261220a"></script>
+</body>
+</html>
