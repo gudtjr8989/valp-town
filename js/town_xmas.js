@@ -63,9 +63,11 @@ window.VALPXmas = (() => {
     lastLoad = now();
     try {
       const r = await o.rpc('get_xmas');
+      const before = serverOk ? st.total : null;
       st = { on: !!r.on, total: +r.total || 0, slots: r.slots || [], top: r.top || [], held: +r.held || 0, mine: +r.mine || 0, today: +r.today || 0 };
       serverOk = true;
       if (st.today >= 5) limitHit = true;
+      checkParty(before);
     } catch (e) { console.warn('xmas off', e); }
   }
 
@@ -77,6 +79,11 @@ window.VALPXmas = (() => {
     o.setSolid(Math.floor(TREE.x) - 1, TREE.y - 1, 3);           // the planter and the low branches
     spot = { id: 'xmas_tree', xmas: true, px: TREE.x * T(), py: (TREE.y + 0.6) * T(), rad: 2 * T(), name: 'CHRISTMAS TREE' };
     o.spots.push(spot);
+    santa = await makeSanta();
+    if (santa && santaDay()) {
+      santaSpot = { id: 'xmas_santa', xmas: true, santa: true, px: SANTA.x * T(), py: SANTA.y * T(), rad: 1.4 * T(), name: 'SANTA' };
+      o.spots.push(santaSpot);
+    }
     await load();
     showToast();
     return true;
@@ -137,7 +144,8 @@ window.VALPXmas = (() => {
         const r = await o.rpc('hang_ornaments');
         const n = +r.hung || 0;
         for (let i = 0; i < n; i++) flying.push({ k: (st.total + i) % 6, i: st.total + i, born: now() + i * 0.18 });
-        st.total = +r.total || st.total + n; st.mine = +r.mine || st.mine + n; st.held = 0;
+        const before = st.total;
+        st.total = +r.total || st.total + n; checkParty(before); st.mine = +r.mine || st.mine + n; st.held = 0;
         push(spot.px, spot.py - 70, L(TX.hung).replace('{n}', n).replace('{total}', st.total), '#8dff8d');
         busy = false;
         load();
@@ -175,6 +183,7 @@ window.VALPXmas = (() => {
 
   // ---------- drawing ----------
   function draw(list) {
+    drawSanta(list);
     const ctx = o.ctx, t = now(), Tt = T();
     if (treeImg) {
       const bx = Math.round(TREE.x * Tt - treeImg.width / 2), by = TREE.y * Tt - IMG_FEET;
@@ -213,6 +222,7 @@ window.VALPXmas = (() => {
   }
 
   function drawScreen(toS) {
+    drawParty(toS); drawBursts(toS); drawSantaScreen(toS);
     const ctx = o.ctx, t = now(), z = o.zoom();
     if (items && serverOk) {                                               // sparkles over lying ornaments
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -253,6 +263,7 @@ window.VALPXmas = (() => {
     const x = mx + TREE.x * T() * s, y = my + TREE.y * T() * s;
     ctx.beginPath(); ctx.moveTo(x, y - 7); ctx.lineTo(x + 4, y); ctx.lineTo(x - 4, y); ctx.closePath(); ctx.fill();
     if (st.total >= GOALS[3]) { ctx.fillStyle = '#ffd166'; ctx.fillRect(x - 1, y - 9, 2, 2); }
+    if (santa && santaDay()) { ctx.fillStyle = '#ff4050'; ctx.fillRect(mx + SANTA.x * T() * s - 2, my + SANTA.y * T() * s - 4, 4, 4); }
     if (!serverOk) return;
     ctx.fillStyle = '#ffd166';
     for (const sl of lying()) {
@@ -262,5 +273,286 @@ window.VALPXmas = (() => {
     ctx.globalAlpha = 1;
   }
 
-  return { init, update, spotName, interact, draw, drawScreen, minimap };
+
+  // =====================================================================================================
+  // 🎅 Santa (Dec 24-25, by each viewer's OWN local date) + 🎉 town-wide party when the tree is complete
+  //   Santa stands left of the tree. Talk to him once a day for a gift box -> a wardrobe item (js/town_wear.js
+  //   give()): 🦌 reindeer, ⛄ snowman, 🔔 bell. One more box once the golden star is on (3 boxes = all 3 items).
+  //   Kept on this device only (valp_xmas_gift), no server, no network. Guests get presents too.
+  //   Party: when the tree total reaches the star goal (every town screen polls get_xmas each minute, so everyone
+  //   in town sees it within a minute), or the first time a device sees a finished tree (valp_xmas_party).
+  //   Test: town.html?xmasday=2026-12-24  ·  VALPXmas._test.party() / .total(70) / .resetGifts()
+  // =====================================================================================================
+  const SX = {
+    santa:    { en: 'Santa', ko: '산타 할아버지', vi: 'Ông già Noel' },
+    open:     { en: '🎁 Open a present', ko: '🎁 선물 받기', vi: '🎁 Mở quà' },
+    hoho:     [{ en: 'Ho ho ho!', ko: '호호호!', vi: 'Hô hô hô!' }, { en: 'Merry Christmas!', ko: '메리 크리스마스!', vi: 'Giáng sinh vui vẻ!' },
+               { en: 'A present for you? 🎁', ko: '선물 받아 갈래? 🎁', vi: 'Quà cho cháu nè? 🎁' }, { en: 'Hang an ornament for me!', ko: '트리 장식도 도와주렴!', vi: 'Treo giúp ông một món trang trí nhé!' }],
+    hello:    { en: 'Ho ho ho! Merry Christmas! I brought a present just for you.', ko: '호호호! 메리 크리스마스! 너를 위한 선물을 가져왔단다.', vi: 'Hô hô hô! Giáng sinh vui vẻ! Ông có quà dành riêng cho cháu.' },
+    helloStar:{ en: 'Ho ho ho! You all lit the golden star! Here is one more present, as I promised.', ko: '호호호! 다 같이 황금 별을 켰구나! 약속한 선물 하나 더 주마.', vi: 'Hô hô hô! Mọi người đã thắp ngôi sao vàng! Đây là món quà thêm như ông đã hứa.' },
+    tap:      { en: 'Tap the box to open it!', ko: '상자를 눌러서 열어 보렴!', vi: 'Chạm vào hộp để mở!' },
+    got:      { en: 'You got {e} {name}!', ko: '{e} {name}을(를) 받았어요!', vi: 'Cháu nhận được {e} {name}!' },
+    gotSub:   { en: 'It is in your 👒 wardrobe now. Everyone in town can see it when you wear it.', ko: '👒 옷장에 들어갔어요. 쓰고 다니면 마을 사람 모두가 볼 수 있어요.', vi: 'Món này đã vào 👒 tủ đồ. Khi đội, cả thị trấn đều thấy.' },
+    cookie:   { en: 'You already have all my presents, so here is a warm cookie 🍪. Merry Christmas!', ko: '내 선물은 벌써 다 모았구나! 대신 따끈한 쿠키 🍪를 주마. 메리 크리스마스!', vi: 'Cháu đã có đủ quà rồi, ông tặng cháu bánh quy nóng 🍪 nhé. Giáng sinh vui vẻ!' },
+    wearNow:  { en: 'Wear it now', ko: '지금 써 보기', vi: 'Đội ngay' },
+    later:    { en: 'Later', ko: '나중에', vi: 'Để sau' },
+    tomorrow: { en: 'Ho ho ho! That was today\u2019s present. Come back tomorrow (Dec 25) for another one!', ko: '호호호! 오늘 선물은 받았단다. 내일(25일)에 또 오렴!', vi: 'Hô hô hô! Đó là quà hôm nay. Mai (25/12) quay lại nhận quà nữa nhé!' },
+    needStar: { en: 'Ho ho ho! When the town lights the golden star on the tree (⭐ {left} more ornaments), I will give everyone one more present!', ko: '호호호! 마을 모두가 트리의 황금 별을 켜면 (⭐ 오너먼트 {left}개 남음) 모두에게 선물을 하나 더 줄게!', vi: 'Hô hô hô! Khi cả thị trấn thắp ngôi sao vàng (⭐ còn {left} món), ông sẽ tặng thêm một món quà!' },
+    allDone:  { en: 'Ho ho ho! You have every present I brought this year. Merry Christmas, and see you next year!', ko: '호호호! 올해 선물은 다 받았구나. 메리 크리스마스, 내년에 또 보자!', vi: 'Hô hô hô! Cháu đã nhận hết quà năm nay. Giáng sinh vui vẻ, hẹn năm sau!' },
+    count:    { en: 'Presents opened: {n} / {t}', ko: '받은 선물: {n} / {t}', vi: 'Quà đã mở: {n} / {t}' },
+    party1:   { en: '⭐ The tree is complete! ⭐', ko: '⭐ 트리 완성! ⭐', vi: '⭐ Cây thông đã hoàn thành! ⭐' },
+    party2:   { en: 'Everyone decorated together and the golden star is on. Merry Christmas, VALP!', ko: '다 같이 꾸민 트리에 황금 별이 켜졌어요. 메리 크리스마스, VALP!', vi: 'Mọi người cùng trang trí và ngôi sao vàng đã sáng. Giáng sinh vui vẻ, VALP!' },
+    party3:   { en: '🎅 Santa has one more present for everyone (Dec 24-25)!', ko: '🎅 산타 할아버지가 모두에게 선물을 하나 더 줘요 (12/24-25)!', vi: '🎅 Ông già Noel có thêm quà cho mọi người (24-25/12)!' }
+  };
+  const QS = new URLSearchParams(location.search);
+  const pad = n => String(n).padStart(2, '0');
+  const localDay = () => { const q = QS.get('xmasday'); if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q;
+    const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const santaDay = () => { const md = localDay().slice(5); return md === '12-24' || md === '12-25'; };
+  const SANTA = { x: 42.6, y: 45.75 };            // tiles, left of the tree (free grass)
+  const GIFTS = ['deer', 'snowman', 'bell'];
+  const STAR = () => GOALS[GOALS.length - 1];
+  const GKEY = 'valp_xmas_gift', PKEY = 'valp_xmas_party';
+  const gsave = () => { try { const v = JSON.parse(localStorage.getItem(GKEY) || '{}'); return { days: v.days || {}, star: v.star || '' }; } catch (e) { return { days: {}, star: '' }; } };
+  const gput = v => { try { localStorage.setItem(GKEY, JSON.stringify(v)); } catch (e) { /* private mode */ } };
+  const wearHas = id => !!(window.VALPWear && VALPWear.has && VALPWear.has(id));
+  const itemOf = id => window.VALPWear && VALPWear.ITEMS && VALPWear.ITEMS.find(i => i[0] === id);
+  function giftKind() {                           // 'day' | 'star' | null
+    if (!santaDay()) return null;
+    const g = gsave();
+    if (!g.days[localDay()]) return 'day';
+    if (st.total >= STAR() && !g.star) return 'star';
+    return null;
+  }
+  let santa = null, santaSpot = null;             // { img (40x44 canvas), pic (data url) }
+  let bubble = { text: '', until: 0, next: 4 };
+
+  // Santa = the guest boy sheet's front frame, recoloured (green coat -> red, blue trousers -> dark red,
+  // brown hair -> white) with a hat, beard and belt drawn on top. No new art file needed.
+  async function makeSanta() {
+    const img = await o.loadImg('images/character/guest_boy_walk.png');
+    if (!img) return null;
+    const W = 40, H = 44, ox = 4, oy = 11;        // the 32x32 frame sits at (ox, oy)
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.drawImage(img, 32, 0, 32, 32, ox, oy, 32, 32);
+    try {
+      const d = g.getImageData(0, 0, W, H), a = d.data;
+      for (let i = 0; i < a.length; i += 4) {
+        if (a[i + 3] < 10) continue;
+        const r = a[i], gg = a[i + 1], b = a[i + 2];
+        if (gg > r + 30 && gg > b) { const v = gg / 175; a[i] = Math.min(255, 214 * v); a[i + 1] = 40 * v; a[i + 2] = 48 * v; }      // coat
+        else if (b > r + 40) { const v = b / 154; a[i] = 150 * v; a[i + 1] = 26 * v; a[i + 2] = 36 * v; }                          // trousers
+        else if (r < 170 && r > 80 && r > b + 30) { const v = r / 154; a[i] = a[i + 1] = Math.min(255, 215 * v + 25); a[i + 2] = Math.min(255, 225 * v + 25); }   // hair
+      }
+      g.putImageData(d, 0, 0);
+    } catch (e) { /* tainted canvas (file://): keep the colours */ }
+    const px = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(ox + x, oy + y, w, h); };
+    // beard + moustache (white, outlined)
+    const beard = [[9, 11, 14], [8, 12, 16], [8, 13, 16], [9, 14, 14], [9, 15, 14], [10, 16, 12], [11, 17, 10], [13, 18, 6]];
+    for (const [x, y, w] of beard) px(x - 1, y, w + 2, 1, '#2a2034');
+    for (const [x, y, w] of beard) px(x, y, w, 1, '#f4f4f8');
+    px(12, 11, 3, 1, '#d8d8e4'); px(17, 11, 3, 1, '#d8d8e4');
+    px(15, 12, 2, 1, '#e06070');                  // rosy mouth peeking out
+    // belt + buckle
+    px(8, 21, 16, 2, '#2a2034'); px(14, 21, 4, 2, '#ffd166'); px(15, 21, 2, 2, '#2a2034');
+    // hat: red cone flopping to the right, white brim and pompom
+    const cone = [[9, -7, 12], [10, -8, 10], [11, -9, 9], [13, -10, 8], [15, -11, 7], [18, -12, 5], [21, -12, 3]];
+    for (const [x, y, w] of cone) { px(x - 1, y + 7, w + 2, 1, '#2a2034'); }
+    for (const [x, y, w] of cone) px(x, y + 7, w, 1, '#d42a36');
+    px(10, -2, 6, 1, '#f05a64');
+    px(6, 0, 20, 4, '#2a2034'); px(7, 1, 18, 2, '#f4f4f8'); px(8, 0, 16, 1, '#f4f4f8'); px(8, 3, 16, 1, '#d8d8e4');
+    px(23, -7, 5, 5, '#2a2034'); px(24, -6, 3, 3, '#f4f4f8');
+    return { img: c, pic: c.toDataURL(), W, H, ox, oy };
+  }
+
+  const countLine = n => o.esc(L(SX.count).replace('{n}', n).replace('{t}', GIFTS.length)) + ' · ' + GIFTS.map(id => wearHas(id) ? (itemOf(id) || [, '🎁'])[1] : '▫️').join(' ');
+  function santaPanel() {
+    const kind = giftKind(), esc = o.esc, g = gsave();
+    const opened = Object.keys(g.days).length + (g.star ? 1 : 0);
+    const face = santa ? `<img src="${santa.pic}" alt="" style="width:80px;height:88px;image-rendering:pixelated;flex:none">` : '<span style="font-size:56px">🎅</span>';
+    const say = t => `<div style="display:flex;gap:10px;align-items:center">${face}<div style="background:#fff;color:#2a2034;border:3px solid #2a2034;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.45">${esc(t)}</div></div>`;
+    let html = `<style>
+      @keyframes xgShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
+      @keyframes xgPop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:scale(1)}}
+      @keyframes xgRay{to{transform:rotate(360deg)}}
+      .xgBox{display:block;margin:12px auto 4px;font-size:72px;line-height:1;background:none;border:0;cursor:pointer;animation:xgShake 1.1s infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+      .xgWrap{position:relative;text-align:center;min-height:118px}
+      .xgRay{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:repeating-conic-gradient(rgba(255,209,102,.55) 0 12deg,transparent 12deg 30deg);animation:xgRay 6s linear infinite;pointer-events:none}
+      .xgItem{position:relative;font-size:76px;line-height:118px;animation:xgPop .6s ease-out both}
+      .xgBtns{display:flex;gap:8px;justify-content:center;margin-top:8px}
+    </style>`;
+    if (kind) {
+      html += say(L(kind === 'star' ? SX.helloStar : SX.hello));
+      html += `<div class="xgWrap" id="xgWrap"><button type="button" class="xgBox" id="xgBox" aria-label="${esc(L(SX.open))}">🎁</button>
+        <p class="hint" style="margin:0">${esc(L(SX.tap))}</p></div><div id="xgOut"></div>`;
+    } else {
+      const allOwned = GIFTS.every(wearHas);
+      const t = g.star || (allOwned && opened >= GIFTS.length) ? SX.allDone
+        : (st.total < STAR() && serverOk) ? SX.needStar
+        : (localDay().slice(5) === '12-24') ? SX.tomorrow : SX.allDone;
+      html += say(L(t).replace('{left}', Math.max(0, STAR() - st.total)));
+    }
+    html += `<p class="hint" id="xgCount" style="text-align:center;margin-top:10px">${countLine(opened)}</p>`;
+    o.openPanel('🎅 ' + L(SX.santa), html);
+    const box = document.getElementById('xgBox');
+    if (box) box.onclick = () => openGift(kind);
+  }
+
+  function openGift(kind) {
+    const g = gsave();
+    if (kind === 'day') { if (g.days[localDay()]) return; } else if (g.star) return;
+    const left = GIFTS.filter(id => !wearHas(id));
+    const id = left.length ? left[Math.floor(Math.random() * left.length)] : '';
+    if (kind === 'day') g.days[localDay()] = id || 'cookie'; else g.star = id || 'cookie';
+    gput(g);
+    if (id && window.VALPWear) VALPWear.give(id, false);
+    const it = id && itemOf(id);
+    const wrap = document.getElementById('xgWrap'), out = document.getElementById('xgOut'), esc = o.esc;
+    if (wrap) wrap.innerHTML = `<div class="xgRay"></div><div class="xgItem">${it ? it[1] : '🍪'}</div>`;
+    if (out) out.innerHTML = it
+      ? `<p style="text-align:center;font-size:17px;margin:4px 0"><b>${esc(L(SX.got).replace('{e}', it[1]).replace('{name}', L(it[3])))}</b></p>
+         <p class="hint" style="text-align:center">${esc(L(SX.gotSub))}</p>
+         <div class="xgBtns"><button type="button" class="btn" id="xgWear">${esc(L(SX.wearNow))}</button><button type="button" class="btn ghost" id="xgLater">${esc(L(SX.later))}</button></div>`
+      : `<p style="text-align:center">${esc(L(SX.cookie))}</p>`;
+    const cnt = document.getElementById('xgCount'); if (cnt) cnt.innerHTML = countLine(Object.keys(g.days).length + (g.star ? 1 : 0));
+    const close = () => { const b = document.getElementById('panelClose'); if (b) b.click(); };
+    const w = document.getElementById('xgWear'); if (w) w.onclick = () => { VALPWear.wear(id); close(); };
+    const l = document.getElementById('xgLater'); if (l) l.onclick = close;
+    burst(o.player().x, o.player().y - 30, 40);
+    chime([1047, 1319, 1568, 2093], 0.09);
+  }
+
+  // ---------- party effects ----------
+  let party = -99;                                // time the party started (o.time())
+  const PARTY_LEN = 16;
+  const bursts = [];                              // { x, y (world), born, n, hue }
+  function burst(x, y, n, hue) { bursts.push({ x, y, born: now(), n: n || 28, hue: hue == null ? Math.random() * 360 : hue }); }
+  function celebrate() {
+    party = now();
+    try { localStorage.setItem(PKEY, '1'); } catch (e) { /* ignore */ }
+    const d = document.createElement('div');
+    d.id = 'xmasParty';
+    d.innerHTML = `<div style="font-size:22px;font-weight:bold;color:#ffd166;margin-bottom:4px">${o.esc(L(SX.party1))}</div><div>${o.esc(L(SX.party2))}</div>`
+      + (santaDay() ? `<div style="margin-top:6px;color:#b4ef8e">${o.esc(L(SX.party3))}</div>` : '');
+    d.style.cssText = 'position:fixed;left:50%;top:70px;transform:translateX(-50%);width:min(92vw,520px);z-index:31;'
+      + 'background:linear-gradient(180deg,rgba(120,20,30,.96),rgba(30,70,40,.96));color:#fff;border:3px solid #ffd166;border-radius:12px;padding:12px 14px;'
+      + 'font:14px/1.5 Galmuri11,Trebuchet MS,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5);cursor:pointer;transition:opacity .8s';
+    d.onclick = () => d.remove();
+    const old = document.getElementById('xmasParty'); if (old) old.remove();
+    document.body.appendChild(d);
+    setTimeout(() => { d.style.opacity = '0'; }, 11000);
+    setTimeout(() => d.remove(), 11900);
+    // jingle: "Jingle Bells" refrain opening (traditional, public domain)
+    const E = 659, G = 784, C = 523, D = 587;
+    chime([E, E, E, 0, E, E, E, 0, E, G, C, D, E], 0.17);
+  }
+
+  let ac = null, heard = false;
+  addEventListener('pointerdown', () => { heard = true; }, { once: true, capture: true });
+  addEventListener('keydown', () => { heard = true; }, { once: true, capture: true });
+  function chime(notes, step) {                   // little bell notes made in code; quiet, respects the volume setting
+    try {
+      if (!heard || document.hidden || (window.VALPSound && VALPSound.level && VALPSound.level() === 0)) return;
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const t0 = ac.currentTime + 0.05;
+      notes.forEach((f, i) => {
+        if (!f) return;
+        for (const [mul, vol] of [[1, 0.12], [2.76, 0.03]]) {   // bell = base + a bright overtone
+          const os = ac.createOscillator(), gn = ac.createGain();
+          os.type = 'sine'; os.frequency.value = f * mul;
+          gn.gain.setValueAtTime(0, t0 + i * step); gn.gain.linearRampToValueAtTime(vol, t0 + i * step + 0.01);
+          gn.gain.exponentialRampToValueAtTime(0.0005, t0 + i * step + 0.6);
+          os.connect(gn); gn.connect(ac.destination); os.start(t0 + i * step); os.stop(t0 + i * step + 0.65);
+        }
+      });
+    } catch (e) { /* sound is optional */ }
+  }
+  const hash = n => { let x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+  function drawParty(toS) {                       // screen space, every frame while the party is on
+    const ctx = o.ctx, t = now(), age = t - party;
+    if (age > PARTY_LEN) return;
+    const W = innerWidth, H = innerHeight, fade = Math.min(1, (PARTY_LEN - age) / 2);
+    // fireworks over the tree, one every 0.45 s
+    const k = Math.floor(age / 0.45);
+    if (age < PARTY_LEN - 2 && !bursts.some(b => b.k === k)) {
+      const tx = TREE.x * T() + (hash(k) - 0.5) * 9 * T(), ty = TREE.y * T() - (3 + hash(k + 50) * 5) * T();
+      burst(tx, ty, 30, hash(k + 9) * 360); bursts[bursts.length - 1].k = k;
+    }
+    // glow around the tree
+    const [gx, gy] = toS(TREE.x * T(), TREE.y * T() - 60), z = o.zoom();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+    const grd = ctx.createRadialGradient(gx, gy, 10, gx, gy, 150 * z);
+    grd.addColorStop(0, `rgba(255,230,140,${0.35 * fade * (0.6 + 0.4 * pulse)})`); grd.addColorStop(1, 'rgba(255,200,80,0)');
+    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(gx, gy, 150 * z, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // confetti falling over the whole screen (stateless: position from time + index)
+    const cols = ['#ff5a5a', '#ffd166', '#8dff8d', '#6fc8ff', '#ff8fe0', '#ffffff'];
+    const n = (window.VALPPerf && VALPPerf.low) ? 50 : 120;
+    ctx.save(); ctx.globalAlpha = fade;
+    for (let i = 0; i < n; i++) {
+      const sp = 60 + hash(i) * 90, x = hash(i + 1000) * W + Math.sin(t * (1 + hash(i + 7)) + i) * 18;
+      const y = ((age * sp + hash(i + 2000) * (H + 40)) % (H + 40)) - 20 - (age < 3 ? (1 - age / 3) * H * hash(i + 3000) : 0);
+      const r = t * (2 + hash(i + 5) * 4) + i, w = 4 + hash(i + 9) * 4, h = 2 + hash(i + 11) * 2;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(r); ctx.scale(1, Math.abs(Math.cos(r * 1.3)) + 0.2);
+      ctx.fillStyle = cols[i % cols.length]; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.restore();
+    }
+    ctx.restore();
+  }
+  function drawBursts(toS) {
+    const ctx = o.ctx, t = now(), z = o.zoom();
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i], a = (t - b.born) / 1.3;
+      if (a > 1) { bursts.splice(i, 1); continue; }
+      const [sx, sy] = toS(b.x, b.y), rr = (1 - Math.pow(1 - a, 3)) * 60 * z;
+      for (let j = 0; j < b.n; j++) {
+        const ang = j / b.n * Math.PI * 2, x = sx + Math.cos(ang) * rr, y = sy + Math.sin(ang) * rr + a * a * 20 * z;
+        ctx.globalAlpha = (1 - a) * 0.95; ctx.fillStyle = `hsl(${(b.hue + j * 7) % 360},100%,${65 + 20 * (j % 2)}%)`;
+        ctx.fillRect(x - 1.5 * z, y - 1.5 * z, 3 * z, 3 * z);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Santa in the world (sorted with everything else by his feet)
+  function drawSanta(list) {
+    if (!santa || !santaDay()) return;
+    const ctx = o.ctx, t = now(), x = SANTA.x * T(), y = SANTA.y * T();
+    const bob = Math.round(Math.abs(Math.sin(t * 2.2)) * 1.5);
+    list.push({ y, x, draw: () => {
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y - 1, 12, 4, 0, 0, Math.PI * 2); ctx.fill();
+      // his sack of presents, behind on the left
+      ctx.fillStyle = '#2a2034'; ctx.beginPath(); ctx.ellipse(x - 15, y - 9, 10, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#9a6a3a'; ctx.beginPath(); ctx.ellipse(x - 15, y - 9, 8.5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7a4f28'; ctx.fillRect(x - 18, y - 20, 6, 4);
+      ctx.fillStyle = '#d42a36'; ctx.fillRect(x - 22, y - 23, 6, 5); ctx.fillStyle = '#ffd166'; ctx.fillRect(x - 20, y - 23, 2, 5);
+      ctx.fillStyle = '#3fae5a'; ctx.fillRect(x - 14, y - 25, 6, 6); ctx.fillStyle = '#fff'; ctx.fillRect(x - 12, y - 25, 2, 6);
+      ctx.drawImage(santa.img, Math.round(x - santa.ox - 16), Math.round(y - santa.oy - 31 - bob));
+    }, building: true });
+  }
+  function drawSantaScreen(toS) {
+    if (!santa || !santaDay()) return;
+    const t = now(), pp = o.player(), x = SANTA.x * T(), y = SANTA.y * T();
+    const near = Math.hypot(pp.x - x, pp.y - y) < 8 * T();
+    if (near && t > bubble.next) { const h = SX.hoho[Math.floor(Math.random() * SX.hoho.length)]; bubble = { text: L(h), until: t + 3.2, next: t + 9 + Math.random() * 6 }; }
+    const [sx, sy] = toS(x, y - 52);
+    if (giftKind()) { o.ctx.font = '18px sans-serif'; o.ctx.textAlign = 'center'; o.ctx.textBaseline = 'middle'; o.ctx.fillText('🎁', sx, sy - 6 + Math.sin(t * 4) * 3); }
+    if (t < bubble.until) o.tag(sx, sy - (giftKind() ? 26 : 6), '🎅 ' + bubble.text, '#ffffff');
+  }
+
+  // town.js hands every spot to spotName/interact; ours are the tree and Santa
+  const xmasSpotName = s => s && s.santa ? (giftKind() ? L(SX.open) : '🎅 ' + L(SX.santa)) : spotName();
+  const xmasInteract = s => s && s.santa ? santaPanel() : interact();
+  function checkParty(before) {                   // after every load / hang
+    if (!serverOk || st.total < STAR()) return;
+    let seen = false; try { seen = localStorage.getItem(PKEY) === '1'; } catch (e) { /* ignore */ }
+    if ((before != null && before < STAR()) || !seen) celebrate();
+  }
+
+  const _test = { party: () => celebrate(), total: n => { const b = st.total; st.total = n; serverOk = true; checkParty(b); },
+    resetGifts: () => { try { localStorage.removeItem(GKEY); localStorage.removeItem(PKEY); } catch (e) { /* ignore */ } }, giftKind, santaDay };
+  return { init, update, spotName: xmasSpotName, interact: xmasInteract, draw, drawScreen, minimap, _test };
 })();
