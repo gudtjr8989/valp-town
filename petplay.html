@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>VALP Town - Pet Playground</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #3d7a3a; }
+  body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; touch-action: none; }
+  #topbar { position: fixed; top: 8px; left: max(8px, env(safe-area-inset-left)); z-index: 40; display: flex; gap: 8px; }
+  #topbar .btn { padding: 6px 12px; font-size: 16px; margin: 0; min-height: 42px; min-width: 44px; box-sizing: border-box; }
+  #hud { position: fixed; top: 60px; right: max(8px, env(safe-area-inset-right)); z-index: 40; display: flex; gap: 8px; align-items: center; }
+  #hud .chip { background: rgba(20,24,40,.82); border: 3px solid var(--line); color: #fff; padding: 6px 10px; font-size: 15px; white-space: nowrap; }
+  #hud .btn { margin: 0; min-height: 42px; padding: 6px 10px; font-size: 15px; }
+  #hud[hidden] { display: none; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+             background: rgba(10, 12, 18, .72); padding: 10px; }
+  .overlay .box { width: min(480px, 94vw); max-height: 90vh; overflow: auto; margin: 0; padding: 16px; box-sizing: border-box; }
+  .title { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .title h1 { margin: 0; font-size: 26px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .petCard { display: flex; gap: 12px; align-items: center; background: var(--card2); border: 3px solid var(--line); padding: 10px 12px; margin: 8px 0; }
+  .petCard .face { font-size: 54px; line-height: 1; transform: scaleX(-1); }
+  .petCard .info { flex: 1; font-size: 14px; line-height: 1.55; }
+  .petCard .info b { color: var(--gold); font-size: 17px; }
+  .joy { height: 16px; border: 3px solid var(--line); background: #2a2f45; margin-top: 4px; position: relative; }
+  .joy i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ff7aa8, #ffd25a); transition: width .5s; }
+  .note { background: #4a3a1a; border: 3px solid var(--line); padding: 8px 10px; font-size: 13px; line-height: 1.5; margin: 8px 0; }
+  .note a { color: var(--gold); }
+  .games { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
+  .games .btn { margin: 0; min-height: 96px; padding: 8px 6px; line-height: 1.3; font-size: 17px; }
+  .games .btn big { display: block; font-size: 34px; }
+  .games .btn small { display: block; font-size: 11px; opacity: .9; margin-top: 2px; }
+  .rec { font-size: 13px; color: var(--muted); text-align: center; margin: 6px 0 0; line-height: 1.6; }
+  .rec b { color: var(--gold); }
+  .help { color: #dfe4ff; font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
+  .res-big { text-align: center; font-size: 44px; color: var(--gold); text-shadow: 3px 3px 0 var(--line); margin: 4px 0; }
+  .res-sub { text-align: center; font-size: 16px; line-height: 1.6; }
+  .res-new { text-align: center; color: #7dffa0; font-weight: bold; min-height: 1.3em; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btns .btn { flex: 1; min-height: 46px; margin: 0; padding: 6px 4px; white-space: nowrap; font-size: 15px; }
+  #banner { position: fixed; left: 50%; top: 112px; transform: translateX(-50%); z-index: 35; pointer-events: none;
+            background: rgba(20,24,40,.85); border: 3px solid var(--line); color: #fff; padding: 6px 14px; font-size: 16px;
+            text-align: center; max-width: 92vw; }
+  @media (min-width: 760px) { #hud { top: 8px; } #banner { top: 64px; } }
+  #banner:empty { display: none; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="topbar">
+  <a class="btn ghost" href="town.html" data-t="pp.back">⬅ Town</a>
+  <button class="btn" type="button" id="soundBtn" aria-label="Sound">🔊</button>
+  <button class="btn" type="button" data-lang-btn>🌐 한국어</button>
+</div>
+<div id="hud" hidden>
+  <span class="chip" id="hudLeft"></span>
+  <span class="chip" id="hudScore"></span>
+  <button class="btn" type="button" id="sniffBtn"></button>
+</div>
+<div id="banner"></div>
+
+<div id="menu" class="overlay">
+  <div class="box">
+    <div class="title">
+      <div style="font-size:46px">🐾</div>
+      <div><h1 data-t="pp.title">Pet Playground</h1><p data-t="pp.tagline">Play with your pet and make it happy!</p></div>
+    </div>
+    <div class="petCard">
+      <div class="face" id="petFace">🐕</div>
+      <div class="info"><b id="petName"></b><br><span id="petMood"></span>
+        <div class="joy"><i id="joyBar" style="width:0"></i></div><small id="joyTxt"></small></div>
+    </div>
+    <div class="note" id="noPet" hidden></div>
+    <div class="games">
+      <button class="btn gold" type="button" id="ballBtn"><big>🎾</big><span data-t="pp.ball">Throw the Ball</span><small data-t="pp.ballSub">Pull back and let go!</small></button>
+      <button class="btn gold" type="button" id="treatBtn"><big id="treatIcon">🦴</big><span data-t="pp.treat">Find the Treat</span><small data-t="pp.treatSub">Watch the boxes shuffle</small></button>
+    </div>
+    <div class="rec" id="recTxt"></div>
+    <p class="help" data-t="pp.help">Playing makes your pet happier. Its mood in town goes up for today!</p>
+  </div>
+</div>
+
+<div id="howto" class="overlay" hidden>
+  <div class="box">
+    <h2 id="howTitle"></h2>
+    <p class="help" style="font-size:15px" id="howText"></p>
+    <div class="btns"><button class="btn gold" type="button" id="howOk" data-t="pp.go">▶ Let's play!</button></div>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <h2 id="resTitle"></h2>
+    <div class="res-big" id="resBig"></div>
+    <div class="res-new" id="resNew"></div>
+    <div class="res-sub" id="resSub"></div>
+    <div class="btns">
+      <button class="btn gold" type="button" id="againBtn" data-t="pp.again">↻ Again</button>
+      <button class="btn ghost" type="button" id="menuBtn" data-t="pp.menu">Menu</button>
+      <a class="btn ghost" href="town.html" data-t="pp.back">⬅ Town</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/sound_master.js?v=20261220b"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/ko_josa.js?v=20261221a"></script>
+<script src="js/arcade_kit.js?v=20261220a"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/petplay.js?v=20261221a"></script>
+</body>
+</html>

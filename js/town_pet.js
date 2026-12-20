@@ -57,6 +57,8 @@ window.VALPPet = (() => {
     keep:    { en: 'Your days fed and streak stay the same.', ko: '밥 준 기록은 그대로 남아요.', vi: 'Số ngày cho ăn vẫn được giữ.' },
     save:    { en: 'OK', ko: '확인', vi: 'OK' },
     tip:     { en: '💡 Feed once a day. Your pet never runs away, but it is happiest when fed every day.', ko: '💡 하루에 한 번 밥을 주세요. 펫은 절대 떠나지 않지만, 매일 밥을 주면 제일 행복해요.', vi: '💡 Cho ăn mỗi ngày một lần. Thú cưng không bao giờ bỏ đi, nhưng vui nhất khi được ăn mỗi ngày.' },
+    play:    { en: '🎾 Play together', ko: '🎾 같이 놀기', vi: '🎾 Chơi cùng' },
+    joy:     { en: '❤ Joy today: {n}/100', ko: '❤ 오늘 신남: {n}/100', vi: '❤ Vui hôm nay: {n}/100' },
     newDay:  { en: '🐾 {name} is waiting for breakfast! (🐾 button)', ko: '🐾 {name}(이)가 아침밥을 기다려요! (🐾 버튼)', vi: '🐾 {name} đang chờ bữa sáng! (nút 🐾)' }
   };
 
@@ -82,7 +84,16 @@ window.VALPPet = (() => {
     if (fedToday()) return me.streak >= 3 ? 3 : 2;
     return !me.fed || dayDiff(me.fed, today()) <= 1 ? 1 : 0;   // new pets are just hungry, not sad
   }
-  function save() { store.set(me); }
+  // petplay.html saves play: 'YYYY-MM-DD', joy: 0-100 for today. Played today = one step happier (max 🥰).
+  const joyToday = () => me && me.play === today() ? Math.max(0, Math.min(100, +me.joy || 0)) : 0;
+  const moodNow = () => Math.min(3, mood() + (joyToday() > 0 ? 1 : 0));
+  function syncPlay() {   // petplay.html may have written play/joy in another tab: keep the newest
+    const cur = store.get();
+    if (me && cur && cur.play && (!me.play || cur.play > me.play || (cur.play === me.play && (+cur.joy || 0) > (+me.joy || 0)))) {
+      me.play = cur.play; me.joy = cur.joy; me.plays = cur.plays;
+    }
+  }
+  function save() { syncPlay(); store.set(me); }
 
   // ---------- pictures ----------
   const PX = 16, pics = {}, ART = {};
@@ -261,14 +272,16 @@ window.VALPPet = (() => {
   }
   function open(msg) {
     if (!me) return adopt();
+    syncPlay();
     const fed = fedToday();
     const html = `${css}<div class="petTop"><canvas id="petPrev" width="120" height="120"></canvas>
-      <div class="petStats"><b>${esc(petName())}</b>${me.n ? ` · ${L(kindOf(BY[me.k])[2])}` : ''}<br>${L(TX.mood[mood()])}<br>
+      <div class="petStats"><b>${esc(petName())}</b>${me.n ? ` · ${L(kindOf(BY[me.k])[2])}` : ''}<br>${L(TX.mood[moodNow()])}${joyToday() ? ` · ${L(TX.joy).replace('{n}', joyToday())}` : ''}<br>
       ${L(TX.days).replace('{n}', me.days || 0)} · ${L(TX.streak).replace('{n}', fed ? me.streak || 0 : 0)}<br>
       <small>${L(TX.since).replace('{d}', esc(me.since || today()))}</small></div></div>
       ${msg ? `<p class="petMsg">${msg}</p>` : ''}
       ${me.away ? `<p>${J(L(TX.atHome).replace('{name}', esc(petName())))}</p>` : ''}
       <div class="petRow">${fed ? `<span>${L(TX.fedDone)}</span>` : `<button type="button" class="btn gold big" id="petFeed">${L(TX.feed)}</button>`}</div>
+      <div class="petRow"><a class="btn big" href="petplay.html" id="petPlay">${L(TX.play)}</a></div>
       <div class="petRow"><button type="button" class="btn small" id="petRename">${L(TX.rename)}</button>
       <button type="button" class="btn small" id="petChange">${L(TX.change)}</button>
       <button type="button" class="btn small" id="petAway">${me.away ? L(TX.walk) : L(TX.home)}</button></div>
