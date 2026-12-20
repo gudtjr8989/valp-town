@@ -24,6 +24,16 @@
   table.lb td:first-child { width: 28px; color: var(--gold); font-weight: bold; }
   table.lb td.r { text-align: right; white-space: nowrap; }
   table.lb tr.me td { color: var(--gold); }
+  #dexGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .dexc { background: rgba(255, 255, 255, .06); border: 2px solid rgba(255, 255, 255, .12); padding: 4px; text-align: center; font-size: 12px; }
+  .dexc canvas { width: 96px; height: 56px; image-rendering: pixelated; display: block; margin: 0 auto; }
+  .dexc .nm { font-weight: bold; }
+  .dexc .inf { color: #b8c0d8; font-size: 11px; line-height: 1.35; }
+  .dexc.unk { opacity: .8; }
+  .qrow { display: flex; justify-content: space-between; gap: 10px; padding: 8px 4px; border-bottom: 2px solid rgba(255, 255, 255, .08); font-size: 14px; }
+  .qrow.done span { color: #7ad37a; }
+  .qall { color: var(--gold); font-weight: bold; text-align: center; }
+  @media (max-height: 520px) { #topbar .btn { padding: 3px 7px; font-size: 12px; } #stats { position: fixed; left: 8px; bottom: 4px; font-size: 11px; padding: 2px 8px; } }
 </style>
 </head>
 <body>
@@ -31,7 +41,10 @@
 
 <div id="topbar">
   <a class="btn ghost" href="town.html" data-t="fs.back">⬅ Back to town</a>
-  <button class="btn gold" id="lbBtn" type="button" data-t="fs.lb">🏆 Leaderboard</button>
+  <button class="btn gold" id="dexBtn" type="button" data-t="fs.dexBtn">📖 Fish book</button>
+  <button class="btn" id="questBtn" type="button" data-t="fs.questBtn">📜 Requests</button>
+  <button class="btn" id="lbBtn" type="button" data-t="fs.lb">🏆 Ranking</button>
+  <button class="btn ghost" id="sndBtn" type="button">🔊</button>
   <button class="btn" type="button" data-feedback="fishing" data-t="fs.feedback">💬 Feedback</button>
   <button class="btn ghost" type="button" data-lang-btn>🌐</button>
   <span id="stats">...</span>
@@ -39,7 +52,7 @@
 
 <div id="lb" class="overlay" hidden>
   <div class="box">
-    <div class="btns" style="margin:0;float:right"><button class="btn small ghost" id="lbClose" type="button" data-t="fs.close">Close</button></div>
+    <div class="btns" style="margin:0;float:right"><button class="btn small ghost closeBtn" id="lbClose" type="button" data-t="fs.close">Close</button></div>
     <h2 data-t="fs.lbTitle">🏆 Fishing Leaderboard</h2>
     <div class="tabs">
       <button class="btn on" data-tab="big" type="button" data-t="fs.tabBig">Biggest fish</button>
@@ -49,12 +62,31 @@
   </div>
 </div>
 
+<div id="dex" class="overlay" hidden>
+  <div class="box" style="width:min(640px,94vw)">
+    <div class="btns" style="margin:0;float:right"><button class="btn small ghost closeBtn" type="button" data-t="fs.close">Close</button></div>
+    <h2 data-t="fs.dexTitle">📖 Fish Book</h2>
+    <p class="hint" id="dexCount"></p>
+    <div id="dexGrid"></div>
+  </div>
+</div>
+
+<div id="quest" class="overlay" hidden>
+  <div class="box">
+    <div class="btns" style="margin:0;float:right"><button class="btn small ghost closeBtn" type="button" data-t="fs.close">Close</button></div>
+    <h2 data-t="fs.questTitle">📜 Today's requests</h2>
+    <div id="qList"></div>
+    <p class="hint" data-t="fs.questReset">New requests every day.</p>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
-<script src="js/fishing.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/fishing.js?v=20261220a"></script>
 </body>
 </html>
