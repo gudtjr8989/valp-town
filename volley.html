@@ -34,7 +34,7 @@
 <body>
 <canvas id="game"></canvas>
 
-<div id="topbar" hidden><button class="btn red" id="leaveBtn" type="button" data-t="vb.leave">Leave</button></div>
+<div id="topbar" hidden><button class="btn red" id="leaveBtn" type="button" data-t="vb.leave">Leave</button><button class="btn ghost" id="muteBtn" type="button" title="Sound" aria-label="Sound">🔊</button></div>
 
 <div id="pad" hidden>
   <div><button data-k="l" type="button">◀</button><button data-k="r" type="button">▶</button></div>
@@ -58,6 +58,7 @@
       <button class="btn" data-ai="normal" data-n="4" type="button" data-t="vb.normal">Normal</button>
       <button class="btn red" data-ai="hard" data-n="4" type="button" data-t="vb.hard">Hard</button>
     </div>
+    <p class="hint" id="recLine" style="margin:6px 0 0"></p>
     <h3 data-t="vb.online">vs Members (online)</h3>
     <div class="row" style="margin-top:4px">
       <button class="btn gold" id="createRoom" type="button" data-t="vb.room1">➕ 1:1 room</button>
@@ -70,7 +71,7 @@
     <p class="hint" data-t-html="vb.controlsText">Move: ← → or A D · Jump: ↑ or W · Smash: Space (or Z / Enter) (while jumping, right as you hit the ball)<br>
       On a phone, use the buttons on screen.</p>
     <div class="btns"><a class="btn ghost" href="town.html" data-t="vb.back">Back to town</a><button class="btn" type="button" data-feedback="volley" data-t="vb.feedback">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-08f (direct connection · KR/EN)</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20 (aimed smash · new zombie AI · sound)</p>
   </div>
 </div>
 
@@ -90,7 +91,9 @@
 <div id="result" class="overlay" hidden>
   <div class="box">
     <p class="big" id="resultText"></p>
+    <p class="hint" id="resultStats" style="text-align:center;margin:-6px 0 12px"></p>
     <div class="row">
+      <button class="btn green" id="nextBtn" type="button" hidden>Next ▶</button>
       <button class="btn gold" id="againBtn" type="button" data-t="vb.again">Play again</button>
       <button class="btn ghost" id="menuBtn" type="button" data-t="vb.menu">Menu</button>
     </div>
@@ -105,6 +108,6 @@
 <script src="js/net.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/volley.js?v=20261220a"></script>
+<script src="js/volley.js?v=20261220b"></script>
 </body>
 </html>

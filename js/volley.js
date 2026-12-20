@@ -7,7 +7,7 @@ VALPLang.add({
     'vb.easy': 'Easy', 'vb.normal': 'Normal', 'vb.hard': 'Hard', 'vb.online': 'vs Members (online)',
     'vb.room1': '➕ 1:1 room', 'vb.room4': '➕ 2:2 room', 'vb.seatNote': '2:2: players sit left, right, left, right as they join. Empty seats are played by zombies.',
     'vb.connecting': 'Connecting...', 'vb.controls': 'Controls',
-    'vb.controlsText': 'Move: ← → or A D · Jump: ↑ or W · Smash: Space (or Z / Enter) (while jumping, right as you hit the ball)<br>On a phone, use the buttons on screen.',
+    'vb.controlsText': 'Move: ← → or A D · Jump: ↑ or W · Smash: Space (or Z / Enter). Smash on the ground jumps and gets ready; in the air it hits hard right away.<br>Hold ← → as you hit to aim. The ✕ on the sand shows where the ball will land. On a phone, use the buttons on screen.',
     'vb.back': 'Back to town', 'vb.feedback': '💬 Feedback', 'vb.leave': 'Leave', 'vb.waiting': 'Waiting...', 'vb.start': '▶ Start', 'vb.cancel': 'Cancel',
     'vb.again': 'Play again', 'vb.menu': 'Menu', 'vb.smash': 'SMASH', 'vb.jump': 'JUMP',
     'vb.zombieLvl': 'Zombie ({lvl})', 'vb.zombieA': 'Zombie A', 'vb.zombieB': 'Zombie B', 'vb.buddy': 'Zombie buddy', 'vb.zombie': 'Zombie',
@@ -24,7 +24,10 @@ VALPLang.add({
     'vb.open2': 'Your room is open! Waiting for someone to join...', 'vb.cantConnect': 'Could not connect. Please try again.',
     'vb.cantJoin': 'Could not join that room. It may be closed - try again.', 'vb.full': 'That room is already full.',
     'vb.ownerLeft': 'The room owner left the match.', 'vb.oppLeft': 'Your opponent left the match.', 'vb.lost': 'Lost the connection to the room owner.',
-    'vb.direct': '⚡ Direct', 'vb.server': '🌐 Server'
+    'vb.direct': '⚡ Direct', 'vb.server': '🌐 Server',
+    'vb.rally': 'RALLY {n}', 'vb.matchPoint': 'MATCH POINT', 'vb.nice': 'NICE!',
+    'vb.stats': 'Longest rally: {r} hits · Your smashes: {s}', 'vb.record': '{lvl} zombie: {w} wins · {l} losses · best streak {b}',
+    'vb.records': 'Your wins: Easy {e} · Normal {n} · Hard {h}', 'vb.next': 'Next: {lvl} ▶', 'vb.sound': 'Sound'
   },
   ko: {
     'vb.title': '🏐 좀비 배구', 'vb.intro': '공을 네트 너머로 넘기세요. 공이 내 쪽에 떨어지면 상대가 점수를 얻어요. <b>5</b>점을 먼저 내면 이겨요!',
@@ -32,7 +35,7 @@ VALPLang.add({
     'vb.easy': '쉬움', 'vb.normal': '보통', 'vb.hard': '어려움', 'vb.online': '멤버와 대결 (온라인)',
     'vb.room1': '➕ 1:1 방', 'vb.room4': '➕ 2:2 방', 'vb.seatNote': '2:2: 들어온 순서대로 왼쪽, 오른쪽, 왼쪽, 오른쪽에 앉아요. 빈자리는 좀비가 맡아요.',
     'vb.connecting': '연결 중...', 'vb.controls': '조작',
-    'vb.controlsText': '이동: ← → 또는 A D · 점프: ↑ 또는 W · 스매시: Space (또는 Z / Enter) (점프 중, 공을 칠 때)<br>휴대폰에서는 화면의 버튼을 쓰세요.',
+    'vb.controlsText': '이동: ← → 또는 A D · 점프: ↑ 또는 W · 스매시: Space (또는 Z / Enter). 땅에서 누르면 점프하면서 스매시 준비, 공중에서 누르면 바로 세게 쳐요.<br>공을 칠 때 ← → 를 누르고 있으면 방향을 정할 수 있어요. 모래 위 ✕ 표시가 공이 떨어질 곳이에요. 휴대폰에서는 화면의 버튼을 쓰세요.',
     'vb.back': '마을로 돌아가기', 'vb.feedback': '💬 의견', 'vb.leave': '나가기', 'vb.waiting': '기다리는 중...', 'vb.start': '▶ 시작', 'vb.cancel': '취소',
     'vb.again': '다시 하기', 'vb.menu': '메뉴', 'vb.smash': '스매시', 'vb.jump': '점프',
     'vb.zombieLvl': '좀비 ({lvl})', 'vb.zombieA': '좀비 A', 'vb.zombieB': '좀비 B', 'vb.buddy': '좀비 친구', 'vb.zombie': '좀비',
@@ -49,7 +52,10 @@ VALPLang.add({
     'vb.open2': '방이 열렸어요! 누군가 들어오기를 기다리는 중...', 'vb.cantConnect': '연결하지 못했어요. 다시 시도해 주세요.',
     'vb.cantJoin': '그 방에 들어가지 못했어요. 닫혔을 수도 있어요 - 다시 시도해 주세요.', 'vb.full': '그 방은 이미 꽉 찼어요.',
     'vb.ownerLeft': '방장이 경기를 나갔어요.', 'vb.oppLeft': '상대가 경기를 나갔어요.', 'vb.lost': '방장과의 연결이 끊겼어요.',
-    'vb.direct': '⚡ 직접 연결', 'vb.server': '🌐 서버 경유'
+    'vb.direct': '⚡ 직접 연결', 'vb.server': '🌐 서버 경유',
+    'vb.rally': '랠리 {n}', 'vb.matchPoint': '매치 포인트', 'vb.nice': '나이스!',
+    'vb.stats': '최장 랠리: {r}번 · 내 스매시: {s}번', 'vb.record': '{lvl} 좀비 전적: {w}승 {l}패 · 최고 연승 {b}',
+    'vb.records': '내 승리: 쉬움 {e} · 보통 {n} · 어려움 {h}', 'vb.next': '다음: {lvl} ▶', 'vb.sound': '소리'
   }
 });
 (async () => {
@@ -101,10 +107,12 @@ VALPLang.add({
     p.x += p.vx;
     p.x = p.side === 0 ? clamp(p.x, 20, NET_X - NET_HW - 20) : clamp(p.x, NET_X + NET_HW + 20, W - 20);
     const onGround = p.y >= GROUND;
-    if (inp.j && onGround) p.vy = JUMP;
+    const smashPress = inp.s && !p.prevS;
+    if ((inp.j || smashPress) && onGround) p.vy = JUMP;
     p.vy += G_PLAYER; p.y += p.vy;
     if (p.y >= GROUND) { p.y = GROUND; p.vy = 0; }
-    if (inp.s && !p.prevS && p.y < GROUND - 2) p.smashT = 14;
+    // SMASH: in the air it hits hard; on the ground it jumps and stays ready for most of the jump
+    if (smashPress) p.smashT = onGround ? 30 : 16;
     p.prevS = !!inp.s;
     if (p.smashT > 0) p.smashT--;
     if (p.hitCD > 0) p.hitCD--;
@@ -116,6 +124,30 @@ VALPLang.add({
     if (b.x < BR) { b.x = BR; b.vx = Math.abs(b.vx) * 0.9; }
     if (b.x > W - BR) { b.x = W - BR; b.vx = -Math.abs(b.vx) * 0.9; }
     if (b.y < CEILING) { b.y = CEILING; b.vy = Math.abs(b.vy) * 0.5; }
+  }
+
+  // A smash flies fast and low into the other half. Try the fastest shot first and slow down until one clears
+  // the net and lands on the other side (a smash from deep in your own court becomes a fast drive).
+  // Holding ◀ ▶ while smashing picks a short (toward the net) or deep landing spot.
+  function aimSmash(x, y, toward, pvx) {
+    const reach = toward * pvx > 0.5 ? 175 : toward * pvx < -0.5 ? 70 : 120;    // how far past the net it should land
+    const tx = NET_X + toward * reach;
+    for (const v of [13, 11.5, 10, 8.5, 7]) {
+      const vx = toward * v * BALL_SPEED, t = Math.abs(tx - x) / Math.abs(vx);
+      if (t < 4) continue;
+      const vy = (GROUND - BR - y - 0.5 * G_BALL * t * t) / t;
+      if (vy < -9 * BALL_SPEED) continue;
+      const s = { x, y, vx, vy, spin: 0 };
+      let ok = false;
+      for (let i = 0; i < 200; i++) {
+        const before = s.x;
+        moveBallFree(s);
+        if ((before - NET_X) * (s.x - NET_X) <= 0 && s.y > NET_TOP - BR - 3) break;     // would hit the net
+        if (s.y + BR >= GROUND) { ok = (s.x - NET_X) * toward > NET_HW + BR; break; }
+      }
+      if (ok) return [vx, vy];
+    }
+    return null;
   }
 
   function stepBall(g) {
@@ -139,10 +171,14 @@ VALPLang.add({
         const nx = dd ? ddx / dd : 0, ny = dd ? ddy / dd : -1;
         b.x = pcx + nx * (BR + PR); b.y = pcy + ny * (BR + PR);
         const toward = p.side === 0 ? 1 : -1;
-        if (p.smashT > 0 && p.y < GROUND - 2) {         // SMASH!
-          b.vx = toward * 13 * BALL_SPEED; b.vy = 5 * BALL_SPEED; g.flash = 10; p.smashT = 0;
+        const sm = p.smashT > 0 && p.y < GROUND - 2 && b.y < NET_TOP + 20 ? aimSmash(b.x, b.y, toward, p.vx) : null;
+        if (sm) {                                        // SMASH! (aimed so it always clears the net)
+          b.vx = sm[0]; b.vy = sm[1]; g.flash = 10; p.smashT = 0;
         } else {
-          b.vx = (nx * 5 + p.vx * 0.5) * BALL_SPEED;
+          b.vx = (nx * 5 + p.vx * 0.6) * BALL_SPEED;       // hold ◀ ▶ while hitting to aim
+          // a bump always goes a little toward the net (unless you hold away from it), so the ball never
+          // gets stuck bouncing between you and the back wall
+          if (toward * p.vx >= 0 && toward * b.vx < 1.6 * BALL_SPEED) b.vx = toward * (1.6 + Math.random() * 0.8) * BALL_SPEED;
           b.vy = Math.min(ny * 9 + p.vy * 0.3, -7.5) * BALL_SPEED;
           // never hit it higher than the top of the screen
           const maxUp = -Math.sqrt(2 * G_BALL * Math.max(0, b.y - CEILING - 6));
@@ -179,9 +215,9 @@ VALPLang.add({
 
   // ---------- zombie AI ----------
   const LEVELS = {
-    easy:   { react: 14, err: 34, off: 6,  jump: 0.03, smash: 0.03, spd: 0.72 },
-    normal: { react: 7,  err: 16, off: 10, jump: 0.08, smash: 0.12, spd: 0.9 },
-    hard:   { react: 2,  err: 5,  off: 12, jump: 0.16, smash: 0.35, spd: 1 }
+    easy:   { react: 14, err: 22, miss: 0.22, off: 14, jump: 0.03, smash: 0.03, spd: 0.72, push: 0.3 },
+    normal: { react: 7,  err: 12, miss: 0.14, off: 15, jump: 0.08, smash: 0.1,  spd: 0.9,  push: 0.6 },
+    hard:   { react: 2,  err: 5,  miss: 0.07, off: 16, jump: 0.2,  smash: 0.35, spd: 1,    push: 0.9 }
   };
   function predictX(b, hitY) {
     const s = { ...b };
@@ -193,14 +229,23 @@ VALPLang.add({
   function resetAI() { for (const k in aiMem) delete aiMem[k]; }
   function aiInput(g, i, L) {
     const p = g.p[i], side = p.side, b = g.ball, inp = { l: 0, r: 0, j: 0, s: 0 };
-    const ai = aiMem[i] || (aiMem[i] = { t: 0, target: p.home, noise: 0, rally: -1, chase: true });
+    const ai = aiMem[i] || (aiMem[i] = { t: 0, target: p.home, noise: 0, rally: -1, chase: true, incoming: false });
     const mine = x => (side ? x > NET_X : x < NET_X);
     const back = side ? 1 : -1;
     const hold = g.n === 2 ? (side ? W - 110 : 110) : p.home;
     const rallyKey = g.score[0] + g.score[1];
     // two zombies per side cover the court too well, so in 2:2 they aim worse and react slower
     const crowd = g.n === 4 ? 1.8 : 1;
-    if (ai.rally !== rallyKey) { ai.rally = rallyKey; ai.noise = (Math.random() * 2 - 1) * L.err * crowd; }
+    if (ai.rally !== rallyKey) { ai.rally = rallyKey; ai.noise = 0; }
+    // every time the ball comes over to this side the zombie reads it again: a little error, and now and then
+    // a real misread (it runs to the wrong spot), so even a long rally can end and the easy zombie can be beaten
+    const incoming = mine(b.x);
+    if (incoming && !ai.incoming) {
+      ai.noise = (Math.random() * 2 - 1) * L.err * crowd;
+      ai.lean = Math.random() < L.push;
+      if (g.phase === 'play' && Math.random() < L.miss * crowd) ai.noise = (Math.random() < 0.5 ? -1 : 1) * (PR + BR + 12 + Math.random() * 20);
+    }
+    ai.incoming = incoming;
     if (--ai.t <= 0) {
       ai.t = Math.round(L.react * crowd) + (g.n === 4 ? 2 : 0);
       let target = hold;
@@ -218,9 +263,13 @@ VALPLang.add({
     }
     if (ai.target > p.x + 3) inp.r = 1; else if (ai.target < p.x - 3) inp.l = 1;
     const dx = b.x - p.x;
+    // about to touch the ball: better zombies lean toward the net so the ball goes over faster
+    if (ai.lean && g.phase === 'play' && mine(b.x) && b.vy > 0 && Math.abs(dx) < 30 && b.y > p.y - PCY - 70) {
+      inp.l = side ? 1 : 0; inp.r = side ? 0 : 1;
+    }
     if (g.phase === 'play' && ai.chase && p.y >= GROUND && mine(b.x) && Math.abs(dx) < 34 &&
         b.y < GROUND - 95 && b.y > GROUND - 200 && b.vy > -2 && Math.random() < L.jump) inp.j = 1;
-    if (p.y < GROUND - 20 && b.y < p.y - PCY && Math.hypot(dx, b.y - (p.y - PCY)) < 62 && Math.random() < L.smash) inp.s = 1;
+    if (p.y < GROUND - 20 && b.y < p.y - PCY + 6 && mine(b.x) && Math.hypot(dx, b.y - (p.y - PCY)) < 62 && Math.random() < L.smash) inp.s = 1;
     return inp;
   }
 
@@ -315,14 +364,7 @@ VALPLang.add({
     for (let i = 0; i < 40; i++) b.fillRect((i * 53) % W, 120 + ((i * 37) % 70), 2, 2);           // lit windows
     // stands with fans
     b.fillStyle = '#2b3042'; b.fillRect(0, 168, W, 72);
-    for (let r = 0; r < 4; r++) {
-      b.fillStyle = r % 2 ? '#353b52' : '#2f3449'; b.fillRect(0, 172 + r * 16, W, 14);
-      for (let x = 4 + (r % 2) * 6; x < W; x += 12) {
-        const c = ['#ffd166', '#7ad3ff', '#ff8fa3', '#b4ef8e', '#ffffff', '#c39bff'][(x * 7 + r * 3) % 6];
-        b.fillStyle = c; b.fillRect(x, 174 + r * 16, 6, 5);
-        b.fillStyle = '#e8c39e'; b.fillRect(x + 1, 170 + r * 16, 4, 4);
-      }
-    }
+    for (let r = 0; r < 4; r++) { b.fillStyle = r % 2 ? '#353b52' : '#2f3449'; b.fillRect(0, 172 + r * 16, W, 14); }   // fans: drawFans()
     b.fillStyle = '#10131b'; b.fillRect(0, 238, W, 4);
     // banner
     b.fillStyle = '#1d2340'; b.fillRect(150, 150, 180, 16); b.fillStyle = '#ffd166';
@@ -333,12 +375,19 @@ VALPLang.add({
     for (let i = 0; i < 260; i++) b.fillRect((i * 97) % W, 244 + ((i * 31) % (H - 246)), 2, 1);
     b.fillStyle = '#f4ecd8'; b.fillRect(10, GROUND, W - 20, 2);
     b.fillStyle = '#b8935a'; b.fillRect(0, GROUND + 2, W, H - GROUND - 2);
-    // net post
-    b.fillStyle = '#10131b'; b.fillRect(NET_X - NET_HW - 1, NET_TOP - 1, NET_HW * 2 + 2, GROUND - NET_TOP + 2);
-    b.fillStyle = '#9aa3b5'; b.fillRect(NET_X - NET_HW, NET_TOP, NET_HW * 2, GROUND - NET_TOP);
-    b.fillStyle = '#c7cedb'; b.fillRect(NET_X - NET_HW, NET_TOP, 2, GROUND - NET_TOP);
-    b.fillStyle = '#ffd166'; b.fillRect(NET_X - NET_HW - 2, NET_TOP - 4, NET_HW * 2 + 4, 6);
-    b.fillStyle = '#10131b'; b.fillRect(NET_X - NET_HW - 2, NET_TOP + 2, NET_HW * 2 + 4, 1);
+    // net: a pole with a mesh net hanging from a white top band (the ball bounces off the whole thing)
+    b.fillStyle = 'rgba(0,0,0,.22)'; b.fillRect(NET_X - 2, GROUND, 26, 3);                         // shadow
+    b.fillStyle = '#10131b'; b.fillRect(NET_X - 3, NET_TOP - 8, 6, GROUND - NET_TOP + 10);        // pole
+    b.fillStyle = '#6f7891'; b.fillRect(NET_X - 2, NET_TOP - 7, 4, GROUND - NET_TOP + 8);
+    b.fillStyle = '#a9b2c6'; b.fillRect(NET_X - 2, NET_TOP - 7, 1, GROUND - NET_TOP + 8);
+    const NB = NET_TOP + 58;                                                                        // bottom of the mesh
+    b.strokeStyle = 'rgba(240,244,250,.75)'; b.lineWidth = 1;
+    for (let y = NET_TOP + 4; y <= NB; y += 6) { b.beginPath(); b.moveTo(NET_X - NET_HW - 2, y + .5); b.lineTo(NET_X + NET_HW + 2, y + .5); b.stroke(); }
+    for (let x = NET_X - NET_HW - 2; x <= NET_X + NET_HW + 2; x += 4) { b.beginPath(); b.moveTo(x + .5, NET_TOP + 2); b.lineTo(x + .5, NB); b.stroke(); }
+    b.fillStyle = '#10131b'; b.fillRect(NET_X - NET_HW - 3, NET_TOP - 3, NET_HW * 2 + 6, 7);      // top band
+    b.fillStyle = '#ffffff'; b.fillRect(NET_X - NET_HW - 2, NET_TOP - 2, NET_HW * 2 + 4, 5);
+    b.fillStyle = '#f4f4f4'; b.fillRect(NET_X - NET_HW - 2, NB, NET_HW * 2 + 4, 2);
+    b.fillStyle = '#ffd166'; b.fillRect(NET_X - 3, NET_TOP - 10, 6, 3);                              // pole cap
   })();
 
   function drawChar(spr, p, faceRight, label, labelColor) {
@@ -366,7 +415,46 @@ VALPLang.add({
       ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2;
       for (let i = 0; i < 3; i++) { const sx = x + (faceRight ? -30 : 30); ctx.beginPath(); ctx.moveTo(sx, y - 50 + i * 12); ctx.lineTo(sx + (faceRight ? -14 : 14), y - 44 + i * 12); ctx.stroke(); }
     }
-    if (label) tag(x, y - 72, label, labelColor);
+    if (label) tag(p.x + p.ox, GROUND + 18, label, labelColor);    // under the feet, so it never hides the ball
+  }
+  // the crowd: they sway a little, and jump and wave when a point is scored (cheer[side] = seconds left)
+  const FAN_COLORS = ['#ffd166', '#7ad3ff', '#ff8fa3', '#b4ef8e', '#ffffff', '#c39bff'];
+  const cheer = [0, 0];
+  function drawFans(t) {
+    for (let r = 0; r < 4; r++) for (let x = 4 + (r % 2) * 6; x < W; x += 12) {
+      const side = x < NET_X ? 0 : 1, c = cheer[side] > 0;
+      const bob = c ? Math.round(Math.abs(Math.sin(t * 14 + x * 0.7 + r)) * -4) : Math.round(Math.sin(t * 1.6 + x * 0.31 + r * 2) * 0.6);
+      const y = 170 + r * 16 + bob;
+      ctx.fillStyle = FAN_COLORS[(x * 7 + r * 3) % 6]; ctx.fillRect(x, y + 4, 6, 5);
+      ctx.fillStyle = '#e8c39e'; ctx.fillRect(x + 1, y, 4, 4);
+      if (c && (x + r) % 3 === 0) { ctx.fillRect(x - 1, y - 3 + (Math.sin(t * 14 + x) > 0 ? -2 : 0), 2, 4); ctx.fillRect(x + 5, y - 3 + (Math.sin(t * 14 + x) > 0 ? 0 : -2), 2, 4); }
+    }
+  }
+  // where the ball will come down: a ✕ on the sand (red on your side, so you know to run there)
+  function drawLanding(g) {
+    if (g.phase !== 'play') return;
+    const b = g.ball, s = { ...b };
+    for (let i = 0; i < 240 && s.y + BR < GROUND; i++) moveBallFree(s);
+    const x = Math.round(clamp(s.x, BR, W - BR)), mineSide = (x < NET_X ? 0 : 1) === mySide % 2;
+    const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 90);
+    ctx.globalAlpha = mineSide ? 0.55 + 0.4 * pulse : 0.35;
+    ctx.strokeStyle = mineSide ? '#ff4d4d' : '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x - 5, GROUND - 3); ctx.lineTo(x + 5, GROUND + 3); ctx.moveTo(x + 5, GROUND - 3); ctx.lineTo(x - 5, GROUND + 3); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, GROUND, 9 + pulse * 2, 3.5, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  // a fading tail behind a fast ball
+  const trail = [];
+  function drawTrail(b) {
+    const sp = Math.hypot(b.vx, b.vy);
+    trail.push({ x: b.x + b.ox, y: b.y + b.oy, fast: sp > 7.5 });
+    if (trail.length > 7) trail.shift();
+    trail.forEach((q, i) => {
+      if (!q.fast) return;
+      ctx.globalAlpha = (i / trail.length) * 0.35;
+      ctx.fillStyle = '#ffe6a0'; ctx.beginPath(); ctx.arc(q.x, q.y, BR * (0.5 + 0.5 * i / trail.length), 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
   }
   function tag(x, y, text, color) {
     ctx.font = 'bold 10px Galmuri11, monospace';
@@ -413,10 +501,57 @@ VALPLang.add({
   // and never changes the game itself, so online matches stay in sync.
   const juice = VALPFx.create();
   let seen = null;
+
+  // ---------- sound (made in the browser with Web Audio: no sound files) ----------
+  let ac = null, muted = localStorage.getItem('valp_volley_mute') === '1';
+  function audio() {
+    if (muted) return null;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+    return ac;
+  }
+  function tone(f, dur, type = 'square', vol = 0.05, slide = 0, delay = 0) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), gn = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + dur);
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn).connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noise(dur, vol = 0.08, freq = 1200, q = 0.8, delay = 0, swell = false) {
+    const a = audio(); if (!a) return;
+    const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), gn = a.createGain(), t = a.currentTime + delay;
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    if (swell) { gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35); }
+    else gn.gain.setValueAtTime(vol, t);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(gn).connect(a.destination); src.start(t);
+  }
+  const sfx = {
+    hit: n => { tone(420 + Math.min(n, 14) * 22, 0.07, 'triangle', 0.09, -120); noise(0.04, 0.05, 2400, 1.2); },
+    smash: () => { noise(0.25, 0.16, 900, 0.6); tone(150, 0.22, 'sawtooth', 0.07, -90); tone(980, 0.08, 'square', 0.03, -500); },
+    net: () => { tone(110, 0.12, 'triangle', 0.08, -40); noise(0.08, 0.04, 500, 1); },
+    whistle: () => { tone(2100, 0.09, 'sine', 0.05); tone(2350, 0.22, 'sine', 0.05, 0, 0.1); },
+    thud: () => { tone(90, 0.16, 'sine', 0.12, -40); noise(0.14, 0.06, 300, 0.7); },
+    cheer: () => { noise(1.1, 0.07, 1500, 0.4, 0.05, true); [523, 659, 784].forEach((f, i) => tone(f, 0.12, 'square', 0.035, 0, 0.1 + i * 0.08)); },
+    aww: () => { tone(330, 0.35, 'triangle', 0.05, -150, 0.05); },
+    win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.45 : 0.13, 'square', 0.045, 0, 0.15 + i * 0.12)),
+    lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, 0, 0.15 + i * 0.18))
+  };
+  function setMute(m) {
+    muted = m; localStorage.setItem('valp_volley_mute', m ? '1' : '0');
+    $('muteBtn').textContent = m ? '🔇' : '🔊';
+  }
+  $('muteBtn').onclick = () => { setMute(!muted); if (!muted) sfx.hit(0); };
+  setMute(muted);
+
+  // this match's numbers, for the result screen: hits in the current rally, the longest rally, my smashes
+  let rally = 0, bestRally = 0, mySmashes = 0;
   function feel(g) {
     const b = g.ball;
     if (!seen || seen.g !== g) {
-      juice.clear();
+      juice.clear(); rally = 0; bestRally = 0; mySmashes = 0; cheer[0] = cheer[1] = 0; trail.length = 0;
       seen = { g, vx: b.vx, vy: b.vy, flash: g.flash, phase: g.phase, score: [...g.score], ys: g.p.map(p => p.y) };
       return;
     }
@@ -428,13 +563,17 @@ VALPLang.add({
       juice.shake(5, 0.25); juice.zoom(0.05, 0.35, b.x, b.y);
       if (mode === 'ai') juice.hitstop(0.08);
       VALPTouch.buzz(mine ? 35 : 15);
+      sfx.smash(); rally++; if (mine) mySmashes++;
     } else if (g.phase === 'play' && b.vy - seen.vy < -4 && near.d < BR + PR + 10) {   // a normal hit
       const cx = (b.x + near.p.x) / 2, cy = (b.y + near.p.y - PCY) / 2;
       juice.burst(cx, cy, 'small', '#fff3b0');
       juice.sparks(cx, cy, { n: 6, colors: ['#ffffff', '#ffd166'], speed: 130, life: 0.25, size: 2 });
       if (mine) VALPTouch.buzz(12);
+      rally++; sfx.hit(rally);
+      if (rally === 10 || rally === 20 || rally === 30) juice.text(W / 2, 70, tr('vb.nice'), { color: '#b4ef8e', size: 16, life: 0.9 });
     } else if (g.phase === 'play' && Math.sign(b.vx) !== Math.sign(seen.vx) && seen.vx && Math.abs(b.x - NET_X) < BR + NET_HW + 6 && b.y > NET_TOP - BR - 6) {
       juice.sparks(b.x, b.y, { n: 6, colors: ['#ffffff', '#c9d4ea'], speed: 110, life: 0.25, size: 2 });   // off the net
+      sfx.net();
     }
     // a point: the ball hits the sand
     const scorer = g.score[0] > seen.score[0] ? 0 : g.score[1] > seen.score[1] ? 1 : -1;
@@ -444,6 +583,9 @@ VALPLang.add({
       juice.ring(gx, gy - 4, { color: '#ffd166', r: 46, life: 0.35 });
       juice.shake(4, 0.3);
       const ours = scorer === mySide % 2;
+      bestRally = Math.max(bestRally, rally); rally = 0;
+      cheer[scorer] = 1.6;
+      sfx.thud(); sfx.whistle(); if (ours) sfx.cheer(); else sfx.aww();
       juice.text(gx, gy - 40, '+1', { color: ours ? '#ffd166' : '#ff8fa3', size: 20, life: 0.9, drift: 0 });
       if (ours) juice.sparks(gx, gy - 10, { n: 14, colors: ['#ffd166', '#b4ef8e', '#ffffff'], speed: 220, life: 0.6, up: true });
       else juice.flash('#ff3b3b', 0.15, 0.15);
@@ -452,10 +594,14 @@ VALPLang.add({
         juice.burst(gx, gy - 20, 'counter');
         if (mode === 'ai') { juice.hitstop(0.12); juice.slowmo(0.35, 0.9); }
         VALPTouch.buzz(80);
+        cheer[scorer] = 4;
+        setTimeout(() => (ours ? sfx.win : sfx.lose)(), 500);
       }
     }
     // landing after a jump: a puff of sand
     g.p.forEach((p, i) => { if (seen.ys[i] < GROUND - 8 && p.y >= GROUND) juice.dust(p.x, GROUND, { n: 6, speed: 60 }); });
+    if (seen.phase !== 'play' && g.phase === 'play') { rally = 0; sfx.whistle(); }        // the serve
+    cheer[0] = Math.max(0, cheer[0] - 1 / 60); cheer[1] = Math.max(0, cheer[1] - 1 / 60);
     seen.vx = b.vx; seen.vy = b.vy; seen.flash = g.flash; seen.phase = g.phase; seen.score = [...g.score]; seen.ys = g.p.map(p => p.y);
   }
 
@@ -464,8 +610,10 @@ VALPLang.add({
     ctx.imageSmoothingEnabled = false;
     juice.camera(ctx, W, H);
     ctx.drawImage(bg, 0, 0);
+    drawFans(performance.now() / 1000);
     if (!game) return;
     feel(game);
+    drawLanding(game);
     if (game.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${game.flash * 0.03})`; ctx.fillRect(0, 0, W, H); }
     game.p.forEach((p, i) => {
       const s = sides[i] || { name: '...', spr: null };
@@ -481,7 +629,20 @@ VALPLang.add({
     ctx.font = 'bold 9px Galmuri11, monospace';
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'right'; ctx.fillText(teamName(0), W / 2 - 76, 16);
     ctx.textAlign = 'left'; ctx.fillText(teamName(1), W / 2 + 76, 16);
-    if (game.phase !== 'point' || (game.timer % 20) < 14) drawBall(game.ball);   // ball on top of the scoreboard
+    if (game.phase === 'play') drawTrail(game.ball); else trail.length = 0;
+    if (game.phase === 'serve') {                       // the ball floats above the server, bobbing
+      const b = game.ball, bob = Math.sin(performance.now() / 160) * 3;
+      b.oy += bob; drawBall(b); b.oy -= bob;
+    } else if (game.phase !== 'point' || (game.timer % 20) < 14) drawBall(game.ball);   // ball on top of the scoreboard
+    if (game.phase === 'play' && rally >= 3) {
+      ctx.font = 'bold 11px Galmuri11, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = rally >= 10 ? '#ff8a5c' : '#ffd166'; ctx.fillText('🔥 ' + tr('vb.rally', { n: rally }), W / 2, 50);
+    }
+    if (game.phase === 'serve' && Math.max(...game.score) === WIN - 1 && (performance.now() / 300 | 0) % 2 === 0) {
+      ctx.font = 'bold 16px Galmuri11, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#10131b'; ctx.fillText(tr('vb.matchPoint'), W / 2 + 1, 71);
+      ctx.fillStyle = '#ff8a5c'; ctx.fillText(tr('vb.matchPoint'), W / 2, 70);
+    }
     if (game.phase === 'point') {
       ctx.font = 'bold 26px Galmuri11, monospace'; ctx.textAlign = 'center';
       ctx.fillStyle = '#10131b'; ctx.fillText(tr('vb.point'), W / 2 + 2, 92);
@@ -527,7 +688,7 @@ VALPLang.add({
     if (mode === 'host' || mode === 'guest') leaveRoom(true);
     mode = 'menu'; game = null; started = false; myRoomId = null; VALPTouch.stopCountdown();
     show('menu'); $('topbar').hidden = true; $('pad').hidden = true;
-    trackLobby(); renderLobby();
+    trackLobby(); renderLobby(); showRecords();
   }
   $('leaveBtn').onclick = toMenu;
   // ✕ in the corner of every screen: back to town (asks first during a match)
@@ -537,6 +698,7 @@ VALPLang.add({
   });
   $('menuBtn').onclick = toMenu;
   $('againBtn').onclick = () => { if (mode === 'ai') startAI(level, game ? game.n : 2); else toMenu(); };
+  $('nextBtn').onclick = () => { if (mode === 'ai' && nextLvl) startAI(nextLvl, game ? game.n : 2); };
 
   // ---------- vs zombies (1:1, or 2:2 = you + a zombie buddy vs two zombies) ----------
   function startAI(lvl, n = 2) {
@@ -551,10 +713,38 @@ VALPLang.add({
   }
   document.querySelectorAll('[data-ai]').forEach(b => b.onclick = () => startAI(b.dataset.ai, +(b.dataset.n || 2)));
 
+  // records against the zombies, kept on this device: { easy: { w, l, st (streak now), b (best streak) }, ... }
+  const LV = ['easy', 'normal', 'hard'];
+  function loadRec() { try { return JSON.parse(localStorage.getItem('valp_volley_rec')) || {}; } catch { return {}; } }
+  function saveResult(lvl, won) {
+    const rec = loadRec(), r = rec[lvl] || { w: 0, l: 0, st: 0, b: 0 };
+    if (won) { r.w++; r.st++; r.b = Math.max(r.b, r.st); } else { r.l++; r.st = 0; }
+    rec[lvl] = r;
+    try {
+      localStorage.setItem('valp_volley_rec', JSON.stringify(rec));
+      localStorage.setItem('valp_best_volley', '🏆 ' + LV.reduce((a, k) => a + ((rec[k] && rec[k].w) || 0), 0));   // shown on the arcade card
+    } catch (e) { /* private mode */ }
+    return r;
+  }
+  function showRecords() {
+    const rec = loadRec(), w = k => (rec[k] && rec[k].w) || 0;
+    $('recLine').textContent = LV.some(k => rec[k]) ? tr('vb.records', { e: w('easy'), n: w('normal'), h: w('hard') }) : '';
+  }
+  let nextLvl = null;
   function finishCheck() {
     if (game && game.phase === 'over' && $('result').hidden) {
       const team = mySide % 2, won = game.winner === team;
       $('resultText').textContent = tr(won ? 'vb.win' : 'vb.lose') + game.score[team] + ' : ' + game.score[1 - team];
+      const lines = [tr('vb.stats', { r: Math.max(bestRally, rally), s: mySmashes })];
+      nextLvl = null;
+      if (mode === 'ai') {
+        const r = saveResult(level, won);
+        lines.push(tr('vb.record', { lvl: tr('vb.' + level), w: r.w, l: r.l, b: r.b }));
+        if (won && level !== 'hard') nextLvl = LV[LV.indexOf(level) + 1];
+      }
+      $('resultStats').innerHTML = lines.map(x => esc(x)).join('<br>');
+      $('nextBtn').hidden = !nextLvl;
+      if (nextLvl) $('nextBtn').textContent = tr('vb.next', { lvl: tr('vb.' + nextLvl) });
       $('againBtn').hidden = mode !== 'ai';
       show('result');
       if (mode === 'host' || mode === 'guest') setTimeout(() => leaveRoom(false), 1500);
@@ -800,6 +990,7 @@ VALPLang.add({
     for (const o of [g.ball, ...g.p]) { o.ox *= 0.7; o.oy *= 0.7; if (Math.abs(o.ox) < 0.1) o.ox = 0; if (Math.abs(o.oy) < 0.1) o.oy = 0; }
   }
 
+  if (/[?&]test=1/.test(location.search)) window.__volleyTest = { set: (a, b, phase = 'over') => { game.score = [a, b]; game.phase = phase; game.winner = a > b ? 0 : 1; game.timer = 60; } };   // tests only
   window.__volleyDbg = () => ({ mode, started, gotState, score: game && game.score, xs: game && game.p.map(q => Math.round(q.x)), net: net && net.status() });   // for tests
   addEventListener('beforeunload', () => { if (room) room.send({ type: 'broadcast', event: 'bye', payload: { n: me.game_name } }); });
 
@@ -836,7 +1027,8 @@ VALPLang.add({
     finishCheck();
     requestAnimationFrame(frame);
   }
-  VALPLang.onChange(() => { if (mode === 'menu') renderLobby(); });
+  VALPLang.onChange(() => { if (mode === 'menu') { renderLobby(); showRecords(); } });
+  showRecords();
   setupLobby();
   requestAnimationFrame(frame);
 })();
