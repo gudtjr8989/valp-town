@@ -72,6 +72,7 @@ VALPLang.add({
     ['match', 'match.html', '🍬', 'VALP Match 3', '발프 3매치', 'Swap and match three', '바꿔서 3개 맞추기', 'solo', 'solo', 20261220],
     ['redlight', 'redlight.html', '🚦', 'Red Light, Green Light', '무궁화 꽃이 피었습니다', 'Run, then freeze!', '달리다가 멈춰!', 'online', 'online', 20261220],
     ['defense', 'defense.html', '🛡️', 'VALP Defense', '발프 디펜스', 'Stop Frank\'s zombie army', 'Frank 좀비 군단을 막아요', 'solo', 'solo', 20261220],
+    ['escape', 'escape.html', '🗝️', 'Escape Room', '탈출방', 'Talk with a friend, solve puzzles, get out', '친구와 말로 협력해서 퍼즐 풀고 탈출', 'online', 'coop', 20261220],
     ['cook', 'cook.html', '🍳', 'VALP Diner', '발프 식당', 'Cook together, serve the orders', '다 같이 요리해서 주문 맞추기', 'online', 'coop', 20261220],
     ['worldboss', 'worldboss.html', '👹', 'Weekend World Boss', '주말 월드보스', 'Everyone vs one Giant Frank (weekends)', '모두 함께 거대 프랭크 잡기 (주말)', 'online', 'coop', 20261220],
     ['jump', 'jump.html', '🐸', 'Fruckee Jump', '프럭키 점프', 'Hop higher and higher', '높이높이 뛰어올라요', 'solo', 'solo', 0],
@@ -111,7 +112,7 @@ VALPLang.add({
   ].map(([id, page, ic, en, ko, dEn, dKo, group, kind, added]) => ({ id, page, ic, en, ko, dEn, dKo, group, kind, added }));
   // Tiếng Việt names and lines: [name, line]. A game missing here shows its English name.
   const VI = {
-    platform: ['Cuộc phiêu lưu của Fruckee', 'Phiêu lưu màn ngang, hạ Frank'], run: ['VALP Chạy Nhanh', 'Chạy 3 làn: nhảy, trượt, nhặt xu'], poker: ["VALP Hold'em", 'Poker với bạn bè và máy'], cook: ['Quán ăn VALP', 'Cùng nấu ăn, giao món'], blocks: ['Khối VALP', 'Lấp đầy hàng, nổ tung!'],
+    platform: ['Cuộc phiêu lưu của Fruckee', 'Phiêu lưu màn ngang, hạ Frank'], run: ['VALP Chạy Nhanh', 'Chạy 3 làn: nhảy, trượt, nhặt xu'], poker: ["VALP Hold'em", 'Poker với bạn bè và máy'], cook: ['Quán ăn VALP', 'Cùng nấu ăn, giao món'], escape: ['Phòng Thoát Hiểm', 'Cùng bạn nói chuyện, giải đố, thoát ra'], blocks: ['Khối VALP', 'Lấp đầy hàng, nổ tung!'],
     hop: ['Nhảy qua đường', 'Băng qua đường và sông'], ski: ['Dốc tuyết', 'Trượt tuyết qua cờ, nhào lộn'], match: ['VALP Ghép 3', 'Đổi chỗ để ghép ba'],
     defense: ['Phòng thủ VALP', 'Chặn đội quân zombie của Frank'], redlight: ['Đèn đỏ, đèn xanh', 'Chạy, rồi đứng im!'], jump: ['Fruckee Nhảy', 'Nhảy cao, cao nữa'],
     memory: ['Lật hình tìm cặp', 'Tìm cặp nhân vật VALP'], flies: ['Bắt ruồi', 'Dùng lưỡi bắt ruồi'],
