@@ -316,7 +316,9 @@ const TOWN_SPOT_KO = {
     spriteOf: n => isMe(n) ? mySprite : (others.get(n.toLowerCase()) || {}).spr || ((h => h && (h.owner.game_name.toLowerCase() === n.toLowerCase() ? h.sprite : h.partnerSprite))(byName(n))),
     zoom: () => zoom, paused: () => paused, openPanel: (a, b) => openPanel(a, b), closePanel: () => closePanel(), emote: i => sendEmote(i),
     retrack: () => live && liveReady && live.track(liveMeta()),
-    visitHome: n => { const h = byName(n); if (h) enterHome(h); return !!h; }, hasHome: n => !!byName(n) }) ? VALPProfile : null;
+    visitHome: n => { const h = byName(n); if (h) enterHome(h); return !!h; }, hasHome: n => !!byName(n),
+    chatOf: n => chatRows.filter(r => !r.sys && r.game_name.toLowerCase() === n.toLowerCase()).map(r => r.message),   // 🚩 report context
+    onMute: (k, on) => { if (on) { delete bubbles[k]; delete emos[k]; } renderLog(); } }) ? VALPProfile : null;   // 🔇 hide
   // New Year fireworks Dec 31 + Jan 1, each viewer's own midnight (js/town_newyear.js): launcher on the tower plaza
   const ny = window.VALPNewYear && VALPNewYear.init({ T, ctx, spots, setSolid, tag: (...a) => tag(...a), zoom: () => zoom, player: () => p, isGuest,
     send: pl => { if (live && liveReady) live.send({ type: 'broadcast', event: 'ny', payload: { n: me.game_name, ...pl } }); } }) ? VALPNewYear : null;
@@ -411,6 +413,7 @@ const TOWN_SPOT_KO = {
   const bubbles = {};                                       // lower-case name -> { text, until }
   let lastChatAt = 0;
   function say(name, text) {
+    if (prof && prof.muted(name)) return;                   // 🔇 hidden on my screen (town_profile.js)
     bubbles[name.toLowerCase()] = { text, until: t + Math.min(10, 4 + text.length * 0.08) };
   }
   // ---------- emotes: 8 emoji anyone (guests too) can pop over their head ----------
@@ -421,6 +424,7 @@ const TOWN_SPOT_KO = {
   const emoFx = [];                                         // little hearts / confetti: { name, kind, born, dx, vy, c }
   let emoOpen = false, lastEmoAt = -9;
   function showEmote(name, i) {
+    if (prof && prof.muted(name)) return;
     const k = name.toLowerCase();
     emos[k] = { i, born: t };
     if (i === 2) for (let n = 0; n < 5; n++) emoFx.push({ name: k, kind: 'heart', born: t + n * 0.12, dx: (n % 2 ? 1 : -1) * (22 + Math.random() * 10), vy: 22 + Math.random() * 14 });
@@ -523,7 +527,8 @@ const TOWN_SPOT_KO = {
   }
   function renderLog() {
     const atBottom = chatList.scrollHeight - chatList.scrollTop - chatList.clientHeight < 30;
-    chatList.innerHTML = chatRows.length ? chatRows.map(r => r.sys
+    const rows = prof ? chatRows.filter(r => r.sys || !prof.muted(r.game_name)) : chatRows;   // 🔇 hidden people's lines
+    chatList.innerHTML = rows.length ? rows.map(r => r.sys
       ? `<div class="cl sys">${esc(r.message)}</div>`
       : `<div class="cl"><span class="tm">${esc(fmtTime(r.created_at))}</span><b class="${isMe(r.game_name) ? 'mine' : ''}">${esc(r.game_name)}</b>: ${esc(r.message)}${isLeader ? ` <button class="del" type="button" data-id="${r.id}" title="${esc(tr('town.delete'))}">🗑</button>` : ''}</div>`
     ).join('') : `<div class="cl empty">${esc(tr('town.chatEmpty'))}</div>`;
@@ -536,7 +541,7 @@ const TOWN_SPOT_KO = {
     if (!r || chatRows.some(x => x.id === r.id)) return;
     chatRows.push(r); chatRows.sort((a, b) => a.id - b.id);
     if (chatRows.length > 100) chatRows = chatRows.slice(-100);
-    if (logSmall && !isMe(r.game_name)) unread++;
+    if (logSmall && !isMe(r.game_name) && !(prof && prof.muted(r.game_name))) unread++;
     renderLog();
   }
   function sysLine(text) { chatRows.push({ id: Infinity, sys: true, message: text }); renderLog(); chatRows = chatRows.filter(r => !r.sys); }

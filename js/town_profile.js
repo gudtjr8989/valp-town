@@ -7,7 +7,11 @@
 //     - their short bio (members only, the same text as on their house)
 //     - 👋 wave at them, ✉️ write a letter (letters.html?to=Name, members only), 🏠 at home / in town
 //     - the friendship heart between you and them: only on YOUR card view (js/town_friends.js, never sent anywhere)
-//   Tap yourself to pick your featured badge and favorite game.
+//   Tap yourself to pick your featured badge and favorite game (and see / undo the people you hid).
+//   🔇 Hide (2026-12-21): their speech bubbles, emotes and chat-log lines vanish on MY screen only. Saved on this device
+//     (valp_muted = [names], at most 200). They are not told. town.js asks VALPProfile.muted(name) in say()/showEmote()/the chat log.
+//   🚩 Report: sends a short note to the leaders through the 💬 feedback inbox (rpc submit_feedback, place 'town'),
+//     with the reason, an optional note and their last 3 chat lines on my screen. One report per person per 10 minutes on this device.
 //   Tap a townsfolk NPC to talk (close) or get a wave (far); tap your pet for its window, someone's pet for its owner's card.
 //
 //   No private data: only the game name, character, chosen badge id and chosen game id are shared.
@@ -51,7 +55,38 @@ window.VALPProfile = (() => {
     meHint:   { en: 'Tap other people in town to see their cards. Only your game name, character, badge and game are shown.',
                 ko: '마을에서 다른 사람을 누르면 카드를 볼 수 있어요. 게임 이름, 캐릭터, 배지, 게임만 보여요.',
                 vi: 'Chạm vào người khác trong làng để xem thẻ. Chỉ hiện tên game, nhân vật, huy hiệu và trò chơi.' },
-    heartMine:{ en: 'Only you can see this heart.', ko: '이 하트는 나만 볼 수 있어요.', vi: 'Chỉ bạn thấy trái tim này.' }
+    heartMine:{ en: 'Only you can see this heart.', ko: '이 하트는 나만 볼 수 있어요.', vi: 'Chỉ bạn thấy trái tim này.' },
+    // 🔇 hide + 🚩 report
+    mute:     { en: '🔇 Hide', ko: '🔇 숨기기', vi: '🔇 Ẩn' },
+    unmute:   { en: '🔊 Show again', ko: '🔊 다시 보기', vi: '🔊 Hiện lại' },
+    mutedNow: { en: '🔇 Hidden: their chat bubbles, emotes and chat lines no longer show on your screen. They are not told.',
+                ko: '🔇 숨김: 이 사람의 말풍선, 이모트, 채팅 줄이 내 화면에서 안 보여요. 상대방은 몰라요.',
+                vi: '🔇 Đã ẩn: bong bóng chat, biểu cảm và dòng chat của họ không hiện trên màn hình bạn. Họ không được báo.' },
+    report:   { en: '🚩 Report', ko: '🚩 신고', vi: '🚩 Báo cáo' },
+    repTitle: { en: '🚩 Report {name}', ko: '🚩 {name} 신고하기', vi: '🚩 Báo cáo {name}' },
+    repWhy:   { en: 'What happened?', ko: '무슨 일이 있었나요?', vi: 'Chuyện gì đã xảy ra?' },
+    repNote:  { en: 'More details (optional, 300 characters at most)', ko: '자세한 내용 (선택, 최대 300자)', vi: 'Chi tiết (không bắt buộc, tối đa 300 ký tự)' },
+    repAlso:  { en: 'Also hide them on my screen', ko: '내 화면에서 이 사람 숨기기도 하기', vi: 'Ẩn họ trên màn hình của tôi luôn' },
+    repInfo:  { en: 'Only VALP leaders read reports. Your name is sent with it. Their last chat lines on your screen are added so leaders can check.',
+                ko: '신고는 발프 운영진(리더)만 읽어요. 내 이름이 함께 가요. 리더가 확인할 수 있게 이 사람의 최근 채팅 몇 줄이 같이 가요.',
+                vi: 'Chỉ ban quản lý VALP đọc báo cáo. Tên bạn được gửi kèm. Vài dòng chat gần nhất của họ trên màn hình bạn cũng được gửi để kiểm tra.' },
+    repSend:  { en: 'Send report', ko: '신고 보내기', vi: 'Gửi báo cáo' },
+    repBack:  { en: '← Back', ko: '← 돌아가기', vi: '← Quay lại' },
+    repPick:  { en: 'Pick a reason first.', ko: '먼저 이유를 골라 주세요.', vi: 'Hãy chọn lý do trước.' },
+    repSending:{ en: 'Sending...', ko: '보내는 중...', vi: 'Đang gửi...' },
+    repDone:  { en: '✅ Sent to the leaders. Thank you for keeping the town friendly!', ko: '✅ 운영진에게 보냈어요. 마을을 지켜줘서 고마워요!', vi: '✅ Đã gửi cho ban quản lý. Cảm ơn bạn đã giữ làng thân thiện!' },
+    repWait:  { en: 'You already reported them a moment ago. The leaders have it.', ko: '조금 전에 이미 신고했어요. 운영진이 받았어요.', vi: 'Bạn vừa báo cáo họ rồi. Ban quản lý đã nhận.' },
+    repFail:  { en: 'Could not send: ', ko: '보내지 못했어요: ', vi: 'Không gửi được: ' },
+    hiddenList:{ en: '🔇 People I hid', ko: '🔇 내가 숨긴 사람', vi: '🔇 Người tôi đã ẩn' },
+    hiddenNone:{ en: 'Nobody. Tap someone and press 🔇 Hide to stop seeing their bubbles and emotes.', ko: '없어요. 누군가를 누르고 🔇 숨기기를 누르면 그 사람의 말풍선과 이모트가 안 보여요.', vi: 'Chưa có ai. Chạm vào ai đó rồi bấm 🔇 Ẩn để không thấy bong bóng và biểu cảm của họ.' }
+  };
+  // report reasons: id -> text (the id in English goes to the leaders too, so they can sort)
+  const REASONS = {
+    rude:  { en: '😠 Rude or mean words', ko: '😠 욕설이나 못된 말', vi: '😠 Lời lẽ thô lỗ' },
+    spam:  { en: '🔁 Spamming chat or emotes', ko: '🔁 채팅이나 이모트 도배', vi: '🔁 Spam chat hoặc biểu cảm' },
+    name:  { en: '🏷 Bad name or picture', ko: '🏷 나쁜 이름이나 그림', vi: '🏷 Tên hoặc hình ảnh xấu' },
+    follow:{ en: '👣 Keeps following or bothering me', ko: '👣 계속 따라오거나 괴롭혀요', vi: '👣 Cứ đi theo hoặc làm phiền tôi' },
+    other: { en: '❓ Something else', ko: '❓ 기타', vi: '❓ Khác' }
   };
   // Badges from js/me.js (id -> emoji, tier 1-3, ko, en, vi). A badge added to me.js must be added here too, else it is ignored.
   const BADGES = {
@@ -81,6 +116,27 @@ window.VALPProfile = (() => {
   const lower = s => String(s || '').toLowerCase();
   const lang = () => VALPLang.get();
   const json = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+
+  // ---------- 🔇 hidden people (this device only) ----------
+  const MUTE_KEY = 'valp_muted', REP_KEY = 'valp_reported';
+  let muteMap = null;              // lower name -> name as written
+  function mutes() {
+    if (!muteMap) {
+      const a = json(MUTE_KEY, []);
+      muteMap = new Map((Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && x.length <= 40).slice(-200).map(x => [lower(x), x]));
+    }
+    return muteMap;
+  }
+  const muted = name => !!name && mutes().has(lower(name)) && !(o && o.isMe(name));
+  function setMuted(name, on) {
+    const m = mutes(), k = lower(name);
+    const shown = m.get(k) || name;
+    m.delete(k);
+    if (on) m.set(k, shown);
+    while (m.size > 200) m.delete(m.keys().next().value);
+    try { localStorage.setItem(MUTE_KEY, JSON.stringify([...m.values()])); } catch (e) { /* private mode: only this visit */ }
+    if (o && o.onMute) o.onMute(k, on);
+  }
 
   const badgeOk = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(BADGES, id);
   const gameInfo = id => (typeof id === 'string' && /^[a-z0-9_]{1,20}$/.test(id) && !NOT_GAMES.test(id) && window.VALPOnline && VALPOnline.game) ? VALPOnline.game(id) : null;
@@ -224,6 +280,12 @@ window.VALPProfile = (() => {
     if (!guest && o.hasHome && o.hasHome(name)) btns.push(`<button class="btn" type="button" id="pcHome">${o.esc(L(TX.visit))}</button>`);
     html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${btns.join('')}</div>`;
     if (!guest && o.isGuest) html += `<p class="hint">${o.esc(L(TX.guestNoLetter))}</p>`;
+    // 🔇 hide / 🚩 report: a quieter row at the bottom
+    const mu = muted(name);
+    if (mu) html += `<p class="hint" style="margin:10px 0 0">${o.esc(L(TX.mutedNow))}</p>`;
+    html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)">
+      <button class="btn ghost small" type="button" id="pcMute">${o.esc(L(mu ? TX.unmute : TX.mute))}</button>
+      <button class="btn ghost small" type="button" id="pcReport">${o.esc(L(TX.report))}</button></div>`;
     o.openPanel(fill(L(TX.card), { name }), html);
     const w = document.getElementById('pcWave');
     if (w) w.onclick = () => { o.closePanel(); o.emote(0); };
@@ -231,6 +293,77 @@ window.VALPProfile = (() => {
     if (hv) hv.onclick = () => { o.closePanel(); o.visitHome(name); };
     const fd = document.getElementById('pcFind');
     if (fd) fd.onclick = () => { o.closePanel(); VALPTownOnline.find(name); };
+    document.getElementById('pcMute').onclick = () => { setMuted(name, !muted(name)); open(name, where); };
+    document.getElementById('pcReport').onclick = () => openReport(name);
+  }
+
+  // ---------- 🚩 report -> leaders' 💬 feedback inbox ----------
+  function guestToken() {   // the same token js/feedback.js keeps, so a guest's reports and feedback stay together
+    let tk = null;
+    try { tk = localStorage.getItem('valp_fb_token'); } catch (e) { /* ignore */ }
+    if (!tk || !/^[0-9a-f-]{36}$/.test(tk)) {
+      tk = crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (crypto.getRandomValues(new Uint8Array(1))[0] & 15).toString(16));
+      try { localStorage.setItem('valp_fb_token', tk); } catch (e) { /* ignore */ }
+    }
+    return tk;
+  }
+  const recentReport = name => { const r = json(REP_KEY, {}) || {}; return Date.now() - (+r[lower(name)] || 0) < 10 * 60e3; };
+  function markReported(name) {
+    const r = json(REP_KEY, {}) || {}, now = Date.now();
+    for (const k of Object.keys(r)) if (now - (+r[k] || 0) > 86400e3) delete r[k];   // keep only the last day
+    r[lower(name)] = now;
+    try { localStorage.setItem(REP_KEY, JSON.stringify(r)); } catch (e) { /* ignore */ }
+  }
+  // the text the leaders read (kept short: feedback allows 500 characters)
+  function reportBody(name, reason, note) {
+    const lines = (o.chatOf ? o.chatOf(name) : []).slice(-3).map(m => '  · ' + String(m).slice(0, 60));
+    let b = `🚩 REPORT / 신고: ${name}\nReason: ${reason} (${REASONS[reason].ko})`;
+    if (note) b += `\nNote: ${note}`;
+    if (lines.length) b += `\nTheir recent chat:\n${lines.join('\n')}`;
+    return b.slice(0, 500);
+  }
+  function openReport(name) {
+    if (recentReport(name)) { o.openPanel(fill(L(TX.repTitle), { name }), `<p>${o.esc(L(TX.repWait))}</p><button class="btn ghost" type="button" id="rpBack">${o.esc(L(TX.repBack))}</button>`);
+      document.getElementById('rpBack').onclick = () => open(name); return; }
+    let reason = '';
+    const html = `<p style="margin:0 0 6px"><b>${o.esc(L(TX.repWhy))}</b></p>
+      <div style="display:flex;flex-direction:column;gap:6px">${Object.keys(REASONS).map(id =>
+        `<button class="btn ghost" type="button" data-rr="${id}" style="text-align:left">${o.esc(L(REASONS[id]))}</button>`).join('')}</div>
+      <textarea id="rpNote" maxlength="300" rows="3" placeholder="${o.esc(L(TX.repNote))}" style="width:100%;box-sizing:border-box;margin-top:10px;font:inherit;font-size:16px;padding:8px;border-radius:8px"></textarea>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer"><input type="checkbox" id="rpMute" style="width:20px;height:20px;flex:none;margin:0"${muted(name) ? ' checked disabled' : ' checked'}><span style="flex:1;text-align:left">${o.esc(L(TX.repAlso))}</span></label>
+      <p class="hint" style="margin:8px 0 0">${o.esc(L(TX.repInfo))}</p>
+      <p class="hint" id="rpMsg" style="min-height:1.2em;margin:6px 0 0"></p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+        <button class="btn ghost" type="button" id="rpBack">${o.esc(L(TX.repBack))}</button>
+        <button class="btn" type="button" id="rpSend">${o.esc(L(TX.repSend))}</button></div>`;
+    o.openPanel(fill(L(TX.repTitle), { name }), html);
+    const body = document.getElementById('panelBody'), msg = document.getElementById('rpMsg'), note = document.getElementById('rpNote');
+    note.addEventListener('keydown', e => e.stopPropagation());   // typing here never walks the character or closes the window
+    note.addEventListener('keyup', e => e.stopPropagation());
+    body.querySelectorAll('[data-rr]').forEach(b => { b.onclick = () => {
+      reason = b.dataset.rr;
+      body.querySelectorAll('[data-rr]').forEach(x => x.classList.toggle('ghost', x !== b));
+      msg.textContent = '';
+    }; });
+    document.getElementById('rpBack').onclick = () => open(name);
+    const send = document.getElementById('rpSend');
+    send.onclick = async () => {
+      if (!reason) { msg.textContent = L(TX.repPick); return; }
+      send.disabled = true; msg.textContent = L(TX.repSending);
+      const text = reportBody(name, reason, note.value.replace(/\s+/g, ' ').trim().slice(0, 300));
+      try {
+        await window.VALP.rpc('submit_feedback', o.isGuest
+          ? { p_source: 'town', p_body: text, p_guest_name: o.myName(), p_guest_token: guestToken() }
+          : { p_source: 'town', p_body: text });
+        markReported(name);
+        if (document.getElementById('rpMute').checked && !muted(name)) setMuted(name, true);
+        o.openPanel(fill(L(TX.repTitle), { name }), `<p>${o.esc(L(TX.repDone))}</p>${muted(name) ? `<p class="hint">${o.esc(L(TX.mutedNow))}</p>` : ''}
+          <button class="btn ghost" type="button" id="rpBack">${o.esc(L(TX.repBack))}</button>`);
+        document.getElementById('rpBack').onclick = () => open(name);
+      } catch (e) {
+        send.disabled = false; msg.textContent = L(TX.repFail) + (e && e.message || e);
+      }
+    };
   }
 
   function openMine() {
@@ -251,8 +384,15 @@ window.VALPProfile = (() => {
       </select>
       <p class="hint" id="pcSaved" style="min-height:1.2em"></p>
       <p class="hint" style="margin:0">${o.esc(L(TX.meHint))}</p>`;
+    const hid = [...mutes().entries()].reverse();
+    html += `<p style="margin:14px 0 4px"><b>${o.esc(L(TX.hiddenList))}</b></p>` + (hid.length
+      ? `<div style="display:flex;flex-direction:column;gap:4px">${hid.map(([k, nm]) => {
+          return `<div style="display:flex;align-items:center;gap:8px"><span style="flex:1;word-break:break-all">${o.esc(nm)}</span>
+          <button class="btn ghost small" type="button" data-um="${o.esc(k)}">${o.esc(L(TX.unmute))}</button></div>`; }).join('')}</div>`
+      : `<p class="hint" style="margin:0">${o.esc(L(TX.hiddenNone))}</p>`);
     o.openPanel(L(TX.me), html);
     const body = document.getElementById('panelBody');
+    body.querySelectorAll('[data-um]').forEach(b => { b.onclick = () => { setMuted(b.dataset.um, false); openMine(); }; });
     body.querySelectorAll('[data-pb]').forEach(b => { b.onclick = () => save({ b: b.dataset.pb }); });
     const sel = document.getElementById('pcGame');
     if (sel) sel.onchange = () => save({ g: sel.value });
@@ -275,6 +415,6 @@ window.VALPProfile = (() => {
     o.cv.addEventListener('pointercancel', () => { down = null; });
     return true;
   }
-  const _debug = () => ({ people: people.map(p => ({ name: p.name, npc: p.npc, pet: p.pet, z: p.z, sx: Math.round(p.sx), sy: Math.round(p.sy), me: p.me, live: p.live, resting: p.resting })), shared: [...shared.entries()], mine: mine() });
-  return { init, meta, seen, frame, open: n => open(n), openMine: () => openMine(), pick, _debug };
+  const _debug = () => ({ people: people.map(p => ({ name: p.name, npc: p.npc, pet: p.pet, z: p.z, sx: Math.round(p.sx), sy: Math.round(p.sy), me: p.me, live: p.live, resting: p.resting })), shared: [...shared.entries()], mine: mine(), muted: [...mutes().values()] });
+  return { init, meta, seen, frame, open: n => open(n), openMine: () => openMine(), pick, muted, setMuted, openReport: n => openReport(n), _debug };
 })();
