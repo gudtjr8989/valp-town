@@ -17,7 +17,10 @@
       'cal.copied': 'Copied! Paste it in the chat.', 'cal.copyFail': 'Could not copy.',
       'cal.shareText': '{emoji} {title} — {local} (your time) / {kst} KST / {utc} UTC',
       'cal.foot': 'Times are shown in your device\'s time zone. Leaders edit the list in js/events_list.js.',
-      'cal.dows': 'Sun,Mon,Tue,Wed,Thu,Fri,Sat'
+      'cal.dows': 'Sun,Mon,Tue,Wed,Thu,Fri,Sat',
+      'cal.next': '⏳ Next event', 'cal.liveNow': '🟢 Happening now · ends in', 'cal.share': '📤 Share',
+      'cal.emptyHelp': 'Leaders add alliance events here. Meanwhile, play something in the Arcade!',
+      'cal.toArcade': '🕹️ Arcade', 'cal.toTown': '⬅ Town', 'cal.dayHead': '📅 {d}'
     },
     ko: {
       'cal.back': '⬅ 마을', 'cal.arcade': '🕹️ 오락실', 'cal.title': '행사 달력', 'cal.tagline': '언제 무슨 행사? 내 시간으로 보여줘요',
@@ -30,7 +33,10 @@
       'cal.copied': '복사했어요! 채팅에 붙여넣기 하세요.', 'cal.copyFail': '복사하지 못했어요.',
       'cal.shareText': '{emoji} {title} — 내 시간 {local} / 한국 {kst} / UTC {utc}',
       'cal.foot': '시간은 이 기기의 시간대로 보여요. 행사 목록은 운영진이 js/events_list.js에서 고쳐요.',
-      'cal.dows': '일,월,화,수,목,금,토'
+      'cal.dows': '일,월,화,수,목,금,토',
+      'cal.next': '⏳ 다음 행사까지', 'cal.liveNow': '🟢 지금 진행 중 · 끝나기까지', 'cal.share': '📤 공유',
+      'cal.emptyHelp': '운영진이 연맹 행사를 여기에 올려요. 그동안 오락실에서 놀아요!',
+      'cal.toArcade': '🕹️ 오락실', 'cal.toTown': '⬅ 마을로', 'cal.dayHead': '📅 {d}'
     }
   });
 
@@ -101,14 +107,14 @@
     const note = ev.note ? esc(P(ev.note)) : '';
     const weekly = ev.repeat === 'weekly' ? ` <span class="where">${esc(T('cal.weekly'))}</span>` : '';
     const link = ev.link && /^[\w\-./?=&#]+$/.test(ev.link) && !/^\/\//.test(ev.link) ? `<a class="btn gold" href="${esc(ev.link)}">${esc(T('cal.open'))}</a>` : '';
-    return `<div class="ev${live ? ' live' : ''}${past ? ' past' : ''}">
+    return `<div class="ev${live ? ' live' : ''}${past ? ' past' : ''}" data-occ="${o.idx}:${o.start}">
       <div class="emo">${esc(ev.emoji || '📌')}</div>
       <h3>${esc(P(ev.title))}<span class="badge">${esc(badge)}</span></h3>
       <div class="local">${localLine}${weekly}</div>
       <div class="other"><span>🇰🇷 KST ${esc(fmtKst(o.start))}</span><span>🌐 UTC ${esc(fmtUtc(o.start))}</span></div>
       ${where || note ? `<div class="info">${where}${note}</div>` : ''}
       ${past ? '' : `<div class="acts">${link}<button class="btn" type="button" data-ics="${o.idx}:${o.start}">${esc(T('cal.ics'))}</button>
-        <button class="btn ghost" type="button" data-copy="${o.idx}:${o.start}">${esc(T('cal.copy'))}</button></div>`}
+        <button class="btn ghost" type="button" data-copy="${o.idx}:${o.start}">${esc(T(navigator.share ? 'cal.share' : 'cal.copy'))}</button></div>`}
     </div>`;
   }
 
@@ -131,7 +137,9 @@
     const now = Date.now();
     const up = all.filter(o => o.end > now);
     const past = all.filter(o => o.end <= now).reverse().slice(0, 30);
-    $('upcoming').innerHTML = up.length ? up.slice(0, 12).map(o => card(o, now)).join('') : `<div class="empty">${esc(T('cal.none'))}</div>`;
+    $('upcoming').innerHTML = up.length ? up.slice(0, 12).map(o => card(o, now)).join('')
+      : `<div class="emptybox"><div class="big">📭</div><b>${esc(T('cal.none'))}</b><p>${esc(T('cal.emptyHelp'))}</p>
+         <a class="btn gold" href="arcade.html">${esc(T('cal.toArcade'))}</a><a class="btn ghost" href="town.html">${esc(T('cal.toTown'))}</a></div>`;
     $('past').innerHTML = past.map(o => card(o, now)).join('');
     $('pastBox').hidden = !past.length;
     $('pastBox').querySelector('summary').textContent = T('cal.past', { n: past.length });
@@ -158,10 +166,39 @@
     }
     $('grid').innerHTML = html;
     const sel = selDay && byDay[selDay];
-    $('daylist').innerHTML = selDay ? (sel ? sel.map(o => card(o, now)).join('') : `<div class="empty">${esc(T('cal.noneDay'))}</div>`) : '';
+    let head = '';
+    if (selDay) { const [y, m, d] = selDay.split('-').map(Number); head = `<div class="dayhead">${esc(T('cal.dayHead', { d: new Intl.DateTimeFormat(locale(), { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date(y, m, d)) }))}</div>`; }
+    $('daylist').innerHTML = selDay ? head + (sel ? sel.map(o => card(o, now)).join('') : `<div class="empty">${esc(T('cal.noneDay'))}</div>`) : '';
   }
 
-  function renderAll() { renderTz(); renderLists(); renderMonth(); }
+  // ---------- next event countdown (ticks every second) ----------
+  const clock = ms => {
+    const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400);
+    const hms = [Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map(v => String(v).padStart(2, '0')).join(':');
+    return d ? `${T('cal.d', { n: d })} ${hms}` : hms;
+  };
+  let heroOcc = null;
+  function renderHero() {
+    const now = Date.now(), h = $('hero');
+    const o = all.find(x => x.end > now);
+    heroOcc = o || null;
+    if (!o) { h.hidden = true; return; }
+    const live = now >= o.start;
+    h.hidden = false; h.classList.toggle('live', live);
+    h.innerHTML = `<div class="hemo">${esc(o.ev.emoji || '📌')}</div><div><div class="hlab">${esc(T(live ? 'cal.liveNow' : 'cal.next'))}</div>
+      <div class="htitle">${esc(P(o.ev.title))}</div><div class="hcount">${esc(clock((live ? o.end : o.start) - now))}</div></div>`;
+  }
+  function goHero() {
+    if (!heroOcc) return;
+    const el = $('upcoming').querySelector(`[data-occ="${heroOcc.idx}:${heroOcc.start}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('flashme'); setTimeout(() => el.classList.remove('flashme'), 1400);
+  }
+  $('hero').addEventListener('click', goHero);
+  $('hero').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goHero(); } });
+
+  function renderAll() { renderTz(); renderHero(); renderLists(); renderMonth(); }
 
   // ---------- actions ----------
   const findOcc = key => { const [i, s] = String(key).split(':').map(Number); return all.find(o => o.idx === i && o.start === s); };
@@ -186,6 +223,10 @@
   function toast(s) { const m = $('msg'); m.textContent = s; m.hidden = false; clearTimeout(msgTimer); msgTimer = setTimeout(() => { m.hidden = true; }, 2500); }
   async function copy(o) {
     const text = T('cal.shareText', { emoji: o.ev.emoji || '📌', title: P(o.ev.title), local: fmtLocal(o.start), kst: fmtKst(o.start), utc: fmtUtc(o.start) });
+    if (navigator.share) {   // phones: the share sheet (KakaoTalk, Discord, ...)
+      try { await navigator.share({ title: P(o.ev.title), text, url: location.href.split('?')[0].split('#')[0] }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
     try { await navigator.clipboard.writeText(text); toast(T('cal.copied')); }
     catch (e) { toast(T('cal.copyFail') + ' ' + text); }
   }
@@ -195,12 +236,16 @@
     if (!t) return;
     if (t.dataset.ics) { const o = findOcc(t.dataset.ics); if (o) downloadIcs(o); }
     else if (t.dataset.copy) { const o = findOcc(t.dataset.copy); if (o) copy(o); }
-    else if (t.dataset.day) { selDay = selDay === t.dataset.day ? null : t.dataset.day; renderMonth(); }
+    else if (t.dataset.day) {
+      selDay = selDay === t.dataset.day ? null : t.dataset.day; renderMonth();
+      if (selDay) $('daylist').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   });
   $('prevM').addEventListener('click', () => { view = view.m ? { y: view.y, m: view.m - 1 } : { y: view.y - 1, m: 11 }; selDay = null; renderMonth(); });
   $('nextM').addEventListener('click', () => { view = view.m < 11 ? { y: view.y, m: view.m + 1 } : { y: view.y + 1, m: 0 }; selDay = null; renderMonth(); });
   VALPLang.onChange(renderAll);
   setInterval(() => { renderTz(); renderLists(); }, 30000);
+  setInterval(() => { if (!document.hidden) renderHero(); }, 1000);
   renderAll();
 
   // for tests

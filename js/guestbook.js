@@ -20,7 +20,10 @@
       'gb.notReady': '<b>📖 The guestbook is almost ready.</b> You can look around, but writing opens after a leader finishes the server setup.',
       'gb.offline': '<b>Cannot reach the server.</b> Check your internet connection and reload.',
       'gb.now': 'just now', 'gb.min': '{n} min ago', 'gb.hour': '{n} h ago', 'gb.day': '{n} d ago',
-      'gb.foot': 'Be kind. Notes are public. Leaders can remove notes, and you can delete your own.'
+      'gb.foot': 'Be kind. Notes are public. Leaders can remove notes, and you can delete your own.',
+      'gb.emptyTitle': 'The guestbook is empty!', 'gb.firstBtn': '✍️ Write the first note', 'gb.retry': '🔄 Try again',
+      'gb.sampleHead': 'This is how notes will look:', 'gb.sample': 'example',
+      'gb.s1': 'Hello VALP! I am new here. See you at the pond 🐸', 'gb.s2': 'Merry Christmas everyone! 🎄'
     },
     ko: {
       'gb.back': '⬅ 마을', 'gb.arcade': '🕹️ 오락실', 'gb.title': '방명록', 'gb.tagline': '발프타운에 한마디 남겨 주세요',
@@ -35,7 +38,10 @@
       'gb.notReady': '<b>📖 방명록 준비 중이에요.</b> 구경은 할 수 있고, 운영진이 서버 설정을 마치면 글쓰기가 열려요.',
       'gb.offline': '<b>서버에 연결할 수 없어요.</b> 인터넷 연결을 확인하고 새로고침해 주세요.',
       'gb.now': '방금', 'gb.min': '{n}분 전', 'gb.hour': '{n}시간 전', 'gb.day': '{n}일 전',
-      'gb.foot': '서로 친절하게! 글은 모두에게 보여요. 운영진은 글을 지울 수 있고, 내 글은 내가 지울 수 있어요.'
+      'gb.foot': '서로 친절하게! 글은 모두에게 보여요. 운영진은 글을 지울 수 있고, 내 글은 내가 지울 수 있어요.',
+      'gb.emptyTitle': '방명록이 비어 있어요!', 'gb.firstBtn': '✍️ 첫 글 남기기', 'gb.retry': '🔄 다시 연결하기',
+      'gb.sampleHead': '글은 이렇게 보여요:', 'gb.sample': '예시',
+      'gb.s1': '안녕 발프! 처음 왔어요. 연못에서 만나요 🐸', 'gb.s2': '모두 메리 크리스마스! 🎄'
     }
   });
 
@@ -88,7 +94,11 @@
   function drawNotice() {
     const n = $('notice');
     if (state === 'notReady') { n.innerHTML = T('gb.notReady'); n.hidden = false; }
-    else if (state === 'offline') { n.innerHTML = T('gb.offline'); n.hidden = false; }
+    else if (state === 'offline') {
+      n.innerHTML = T('gb.offline') + '<br><button class="btn gold" type="button" id="retryBtn">' + esc(T('gb.retry')) + '</button>';
+      n.hidden = false;
+      $('retryBtn').onclick = () => { state = 'loading'; drawAll(); load(false); };
+    }
     else n.hidden = true;
   }
 
@@ -132,13 +142,41 @@
   function drawNotes() {
     const box = $('notes');
     if (state === 'loading') box.innerHTML = '<div class="loading">' + esc(T('gb.loading')) + '</div>';
-    else if (!notes.length) box.innerHTML = state === 'ready' ? '<div class="empty">' + esc(T('gb.empty')) + '</div>' : '';
+    else if (!notes.length && state === 'ready') {
+      box.innerHTML = '<div class="emptybox"><div class="big">📖</div><b>' + esc(T('gb.emptyTitle')) + '</b><p>' + esc(T('gb.empty')) + '</p>' +
+        '<button class="btn gold" type="button" id="firstBtn">' + esc(T('gb.firstBtn')) + '</button></div>';
+      $('firstBtn').onclick = () => { $('write').scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(() => $('body').focus(), 300); };
+    }
+    else if (!notes.length && state === 'notReady') {   // show what notes will look like, clearly marked as examples
+      const ago2 = new Date(Date.now() - 4 * 60000).toISOString(), ago3 = new Date(Date.now() - 3 * 3600000).toISOString();
+      const samples = [
+        { id: -1, name: 'Fruckee', sprite_url: 'images/character/fruckee_pixel.png', sticker: '🐸', body: T('gb.s1'), created_at: ago2 },
+        { id: -2, name: 'VALP 🎅', is_guest: true, sticker: '🎄', body: T('gb.s2'), created_at: ago3 }
+      ];
+      box.innerHTML = '<div class="samplehead">' + esc(T('gb.sampleHead')) + '</div>' +
+        samples.map(n => noteHtml(n).replace('<div class="note', '<div data-label="' + esc(T('gb.sample')) + '" class="sample note')).join('');
+    }
+    else if (!notes.length) box.innerHTML = '';
     else box.innerHTML = notes.map(noteHtml).join('');
     newId = null;
     $('more').hidden = !hasMore;
   }
 
   function drawAll() { drawNotice(); drawWriter(); drawNotes(); }
+
+  // stickers pop out of the button when a note is sent
+  function burst(el, emo) {
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 12; i++) {
+      const b = document.createElement('div'), a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 90;
+      b.className = 'burst'; b.textContent = i % 3 ? emo : '✨';
+      b.style.left = cx - 12 + 'px'; b.style.top = cy - 12 + 'px';
+      b.style.setProperty('--dx', Math.cos(a) * d + 'px'); b.style.setProperty('--dy', Math.sin(a) * d - 30 + 'px');
+      b.style.setProperty('--r', (Math.random() * 120 - 60) + 'deg');
+      document.body.appendChild(b); setTimeout(() => b.remove(), 950);
+    }
+    if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) { /* not allowed */ }
+  }
 
   // ---------- server ----------
   async function load(more) {
@@ -184,7 +222,8 @@
     busy = true; drawWriter();
     try {
       newId = await window.VALP.rpc('guestbook_write', args);
-      $('body').value = '';
+      $('body').value = ''; store.set('valp_gb_draft', '');
+      burst($('send'), sticker);
       toast(T('gb.sent'));
       await load(false);
       window.scrollTo({ top: $('notes').offsetTop - 10, behavior: 'smooth' });
@@ -220,7 +259,11 @@
     const b = e.target.closest('button[data-s]'); if (!b) return;
     sticker = b.dataset.s; store.set('valp_gb_sticker', sticker); drawWriter();
   });
-  $('body').addEventListener('input', count);
+  $('body').value = store.get('valp_gb_draft') || '';
+  $('body').addEventListener('input', () => { count(); store.set('valp_gb_draft', $('body').value); });
+  $('body').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('write').requestSubmit ? $('write').requestSubmit() : send(e); }
+  });
   $('write').addEventListener('submit', send);
   $('more').addEventListener('click', () => load(true));
   $('notes').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) del(+b.dataset.del); });

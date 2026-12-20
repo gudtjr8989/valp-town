@@ -26,7 +26,10 @@
       'ph.stFace': 'Faces', 'ph.stLove': 'Love', 'ph.stParty': 'Party', 'ph.stWinter': 'Winter', 'ph.stFun': 'Fun',
       'bg.tower': 'VALP Tower', 'bg.beach': 'Beach', 'bg.stadium': 'Stadium', 'bg.forest': 'Blossom forest', 'bg.fountain': 'Fountain',
       'bg.homes': 'Houses', 'bg.picnic': 'Picnic', 'bg.sunset': 'Sunset', 'bg.xmas': 'Christmas night', 'bg.studio': 'Studio',
-      'bg.party': 'Party', 'bg.night': 'Starry night'
+      'bg.party': 'Party', 'bg.night': 'Starry night',
+      'ph.copyImg': '📋 Copy picture', 'ph.copiedImg': 'Copied! Paste it into a chat (Ctrl+V).', 'ph.copyImgFail': 'Could not copy here. Use Download instead.',
+      'ph.cleared': 'Cleared.', 'ph.undo': '↩ Undo', 'ph.emptyHint': '👇 Tap a friend below to add them!',
+      'ph.joined': '{name} joined the photo!'
     },
     ko: {
       'ph.back': '⬅ 마을', 'ph.title': '포토부스', 'ph.clear': '🧹 지우기', 'ph.save': '💾 사진 저장',
@@ -45,7 +48,10 @@
       'ph.stFace': '얼굴', 'ph.stLove': '사랑', 'ph.stParty': '파티', 'ph.stWinter': '겨울', 'ph.stFun': '재미',
       'bg.tower': '발프 타워', 'bg.beach': '바닷가', 'bg.stadium': '경기장', 'bg.forest': '벚꽃 숲', 'bg.fountain': '분수',
       'bg.homes': '주민 마을', 'bg.picnic': '소풍', 'bg.sunset': '노을', 'bg.xmas': '크리스마스 밤', 'bg.studio': '사진관',
-      'bg.party': '파티', 'bg.night': '별밤'
+      'bg.party': '파티', 'bg.night': '별밤',
+      'ph.copyImg': '📋 그림 복사', 'ph.copiedImg': '복사했어요! 채팅창에 붙여넣기(Ctrl+V) 하세요.', 'ph.copyImgFail': '여기서는 복사가 안 돼요. 내려받기를 써 주세요.',
+      'ph.cleared': '다 지웠어요.', 'ph.undo': '↩ 되돌리기', 'ph.emptyHint': '👇 아래에서 친구를 눌러 사진에 넣어요!',
+      'ph.joined': '{name}님이 사진에 들어왔어요!'
     }
   });
 
@@ -322,7 +328,16 @@
     }
     c.restore();
 
-    // 4) selection box (not in the saved picture)
+    // 4) empty photo: a friendly hint (not in the saved picture)
+    if (!forSave && !st.items.length) {
+      const msg = T('ph.emptyHint');
+      c.font = `26px ${TEXT_FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const w = Math.min(W - 40, c.measureText(msg).width + 40);
+      c.fillStyle = 'rgba(16,19,27,.8)'; c.fillRect((W - w) / 2, W / 2 - 34, w, 68);
+      c.fillStyle = '#ffd166'; c.fillText(msg, W / 2, W / 2, W - 60);
+    }
+
+    // 5) selection box (not in the saved picture)
     if (!forSave && st.items[sel]) {
       const it = st.items[sel], b = it.type === 'char' ? charBox(it) : emoBox(it);
       c.save(); c.setLineDash([8, 6]); c.lineWidth = 3; c.strokeStyle = '#ffd166';
@@ -420,8 +435,8 @@
     render(); renderSelBar(); saveDraft();
   }
   let flashT = null;
-  function flash(msg) {
-    const bar = $('selBar'); bar.innerHTML = `<div class="hint" style="color:#ffb3b3">${esc(msg)}</div>`;
+  function flash(msg, color = '#ffb3b3') {
+    const bar = $('selBar'); bar.innerHTML = `<div class="hint" style="color:${color}">${esc(msg)}</div>`;
     clearTimeout(flashT); flashT = setTimeout(renderSelBar, 1800);
   }
 
@@ -476,17 +491,49 @@
     document.querySelectorAll('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== b.dataset.tab; });
   }));
 
+  // clear right away, with an undo button for a few seconds (no blocking pop-up)
+  let undoState = null, undoT = null;
   $('clearBtn').addEventListener('click', () => {
-    if (!confirm(T('ph.clearAsk'))) return;
+    if (!st.items.length && !st.cap) return;
+    undoState = JSON.stringify(st);
     st.items = []; st.cap = ''; sel = -1;
-    if (meChar) addChar(meChar); else { render(); renderSelBar(); saveDraft(); }
-    buildWords();
+    render(); saveDraft(); buildWords();
+    $('selBar').innerHTML = `<div class="hint">${esc(T('ph.cleared'))}</div><button class="btn undo" type="button" id="undoBtn">${esc(T('ph.undo'))}</button>`;
+    clearTimeout(undoT); undoT = setTimeout(() => { undoState = null; renderSelBar(); }, 6000);
+  });
+  $('selBar').addEventListener('click', e => {
+    if (!e.target.closest('#undoBtn') || !undoState) return;
+    st = JSON.parse(undoState); undoState = null; clearTimeout(undoT);
+    sel = -1; render(); renderSelBar(); saveDraft(); buildWords();
   });
 
   // ---------- saving ----------
   let lastUrl = null, lastFile = null;
   const stampName = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `valp_photo_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.png`; };
+  let audio = null;
+  function shutterSound() {   // a tiny "click-chk" made with Web Audio (no sound file)
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const a = audio, now = a.currentTime;
+      [0, 0.07].forEach((t, i) => {
+        const len = Math.floor(a.sampleRate * 0.05), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+        for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 3);
+        const src = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
+        f.type = 'bandpass'; f.frequency.value = i ? 2400 : 1500; g.gain.value = 0.35;
+        src.buffer = buf; src.connect(f); f.connect(g); g.connect(a.destination); src.start(now + t);
+      });
+    } catch (e) { /* no sound: fine */ }
+  }
+  function shutter() {
+    const fl = $('flash'), wr = $('shotWrap');
+    fl.classList.remove('go'); wr.classList.remove('snap'); void fl.offsetWidth;
+    fl.classList.add('go'); wr.classList.add('snap');
+    shutterSound();
+    if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) { /* not allowed */ }
+  }
+  let lastBlob = null;
   $('saveBtn').addEventListener('click', () => {
+    shutter();
     render(true);
     cv.toBlob(blob => {
       render(false);
@@ -495,12 +542,15 @@
       lastUrl = URL.createObjectURL(blob);
       const name = stampName();
       lastFile = new File([blob], name, { type: 'image/png' });
+      lastBlob = blob;
+      $('copyImgBtn').hidden = !(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
+      $('copyImgMsg').textContent = '';
       $('savedImg').src = lastUrl;
       const a = $('dlLink'); a.href = lastUrl; a.download = name;
       let canShare = false;
       try { canShare = !!(navigator.canShare && navigator.canShare({ files: [lastFile] })); } catch (e) { canShare = false; }
       $('shareBtn').hidden = !canShare;
-      $('saved').hidden = false;
+      setTimeout(() => { $('saved').hidden = false; }, 380);   // let the flash play first
       a.click();   // start the download right away (the window stays for phones where that does not work)
     }, 'image/png');
   });
@@ -508,7 +558,13 @@
     if (!lastFile) return;
     try { await navigator.share({ files: [lastFile], title: 'VALP Town 📸' }); } catch (e) { /* cancelled */ }
   });
+  $('copyImgBtn').addEventListener('click', async () => {
+    if (!lastBlob) return;
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': lastBlob })]); $('copyImgMsg').textContent = T('ph.copiedImg'); }
+    catch (e) { $('copyImgMsg').textContent = T('ph.copyImgFail'); }
+  });
   $('closeSaved').addEventListener('click', () => { $('saved').hidden = true; });
+  $('saved').addEventListener('click', e => { if (e.target === $('saved')) $('saved').hidden = true; });
 
   VALPLang.onChange(() => { buildCharGrid(); buildBgGrid(); buildStickers(); buildWords(); renderSelBar(); render(); });
 
@@ -532,12 +588,30 @@
       buildCharGrid();
       st.items.forEach(it => { if (it.type === 'char' && names[it.id] && it.name === pretty(it.id)) it.name = names[it.id]; });
     }
+    let withId = null;
+    try { withId = new URLSearchParams(location.search).get('with'); } catch (e) { withId = null; }
+    if (withId && !/^[a-z0-9_]{1,40}$/.test(withId)) withId = null;
     if (!hadDraft && !st.items.length) {
       await addChar(meChar || 'fruckee');
       if (!meChar) { st.items[0].name = nameFor('fruckee'); }
       sel = -1;
     }
-    renderSelBar(); render();
+    if (withId) {
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* fine */ }
+      if (await getSheet(withId)) {
+        const there = st.items.find(it => it.type === 'char' && it.id === withId);
+        if (there) sel = st.items.indexOf(there);
+        else {
+          if (charCount() >= MAX_CHARS) { const k = st.items.findIndex(it => it.type === 'char' && it.id !== meChar); if (k >= 0) st.items.splice(k, 1); }
+          await addChar(withId);
+        }
+        renderSelBar(); render();
+        flash(T('ph.joined', { name: nameFor(withId) }), '#9dffb0');
+        withId = 'joined';
+      }
+    }
+    if (withId !== 'joined') renderSelBar();
+    render();
     // the pixel font may arrive late: draw again when it is ready
     if (document.fonts && document.fonts.load) document.fonts.load(`20px "Galmuri11"`).then(() => render()).catch(() => {});
   }

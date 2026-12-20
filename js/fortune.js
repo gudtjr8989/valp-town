@@ -27,7 +27,10 @@
       'fc.how2': 'You get <b>one cookie a day</b>. A new one comes every day at <b>9 AM (Korea)</b>.',
       'fc.how3': 'There are <b>100 different fortunes</b>. You will not see the same one twice until you have read them all. Collect them in 📜!',
       'fc.how4': 'You also get a lucky number, a lucky color and a lucky VALP friend. Open a cookie every day to grow your 🔥 streak!',
-      'fc.how5': 'Fortunes are just for fun. Your record stays on this device.'
+      'fc.how5': 'Fortunes are just for fun. Your record stays on this device.',
+      'fc.card': '🖼 Picture', 'fc.cardTitle': 'My fortune card', 'fc.dl': '⬇ Download', 'fc.shareImg': '📤 Share',
+      'fc.cardHelp': 'If the download does not start (KakaoTalk or Discord browser), press and hold the picture and choose "Save image".',
+      'fc.shareBtn': '📤 Share', 'fc.cardHead': "Today's Fortune", 'fc.streakShort': '🔥 {s} day streak'
     },
     ko: {
       'fc.back': '⬅ 마을', 'fc.title': '🥠 오늘의 운세',
@@ -47,7 +50,10 @@
       'fc.how2': '쿠키는 <b>하루에 하나</b>예요. 새 쿠키는 매일 <b>오전 9시(한국)</b>에 나와요.',
       'fc.how3': '운세는 모두 <b>100가지</b>예요. 다 볼 때까지 같은 운세는 다시 안 나와요. 📜에서 모아 보세요!',
       'fc.how4': '행운의 숫자, 행운의 색, 행운의 발프 친구도 알려 줘요. 매일 열어서 🔥 연속 기록을 키워요!',
-      'fc.how5': '운세는 재미로 보는 거예요. 기록은 이 기기에 저장돼요.'
+      'fc.how5': '운세는 재미로 보는 거예요. 기록은 이 기기에 저장돼요.',
+      'fc.card': '🖼 그림', 'fc.cardTitle': '내 운세 카드', 'fc.dl': '⬇ 내려받기', 'fc.shareImg': '📤 공유',
+      'fc.cardHelp': '내려받기가 안 되면 (카카오톡·디스코드 안의 브라우저) 그림을 꾹 눌러서 "이미지 저장"을 고르세요.',
+      'fc.shareBtn': '📤 공유', 'fc.cardHead': '오늘의 운세', 'fc.streakShort': '🔥 {s}일 연속'
     }
   });
 
@@ -147,6 +153,18 @@
     }
   }
 
+  function crumbs(n) {   // little cookie bits fly off when you tap
+    const r = $('stage').getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * 0.45;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('div'), a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, d = 40 + Math.random() * 70;
+      c.className = 'crumb';
+      c.style.left = cx - 4 + (Math.random() - 0.5) * 30 + 'px'; c.style.top = cy + 'px';
+      c.style.setProperty('--dx', Math.cos(a) * d + 'px'); c.style.setProperty('--dy', Math.sin(a) * d + 60 + 'px');
+      c.style.setProperty('--r', Math.random() * 400 + 'deg');
+      document.body.appendChild(c); setTimeout(() => c.remove(), 850);
+    }
+  }
+
   function showOpen(animated) {
     const st = $('stage');
     st.className = 'open';
@@ -162,6 +180,7 @@
     taps++;
     const st = $('stage');
     buzz(taps === 3 ? 40 : 15);
+    crumbs(taps === 3 ? 14 : 6);
     if (taps < 3) {
       st.className = `c${taps} tap${taps}`;
       busy = true; setTimeout(() => { busy = false; st.classList.remove('tap1', 'tap2'); }, 380);
@@ -197,11 +216,104 @@
   $('shareBtn').onclick = async () => {
     if (!S.today) return;
     const text = shareText();
+    if (navigator.share) {
+      try { await navigator.share({ title: T('fc.shareHead'), text }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
     try { await navigator.clipboard.writeText(text); $('copyMsg').textContent = T('fc.copied'); }
     catch (e) { $('copyMsg').textContent = T('fc.copyFail', { text }); }
   };
 
-  function closeAll() { $('help').hidden = true; $('collWin').hidden = true; }
+  // ---------- picture card (PNG to save or share) ----------
+  const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+  function wrapLines(c, text, maxW) {
+    const words = /\s/.test(text) ? text.split(/(\s+)/) : [...text];
+    const lines = []; let line = '';
+    for (const w of words) {
+      const t = line + w;
+      if (c.measureText(t).width > maxW && line.trim()) { lines.push(line.trim()); line = w.trimStart(); } else line = t;
+    }
+    if (line.trim()) lines.push(line.trim());
+    return lines;
+  }
+  let cardUrl = null, cardFile = null;
+  async function makeCard() {
+    const t = S.today; if (!t) return;
+    const f = F.LIST[t.idx], col = F.COLORS[t.color], fr = F.FRIENDS[t.friend];
+    const W = 600, H = 1000, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const FONT = '"Galmuri11","Trebuchet MS",system-ui,sans-serif', EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    if (document.fonts && document.fonts.load) { try { await document.fonts.load(`20px "Galmuri11"`); } catch (e) { /* fine */ } }
+    const g = c.createRadialGradient(W / 2, 260, 40, W / 2, 300, 620); g.addColorStop(0, '#5b3a72'); g.addColorStop(1, '#1d1529');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    // little stars
+    let seed = t.idx * 97 + t.day; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    c.fillStyle = '#ffe8a3'; for (let i = 0; i < 40; i++) { const s = rnd() < 0.2 ? 4 : 2; c.fillRect(rnd() * W, rnd() * H, s, s); }
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `64px ${EMO}`; c.fillStyle = '#000'; c.fillText('🥠', W / 2, 74);
+    c.font = `bold 40px ${FONT}`; c.fillStyle = '#1b1f2a'; c.fillText(T('fc.cardHead'), W / 2 + 3, 145);
+    c.fillStyle = '#ffd166'; c.fillText(T('fc.cardHead'), W / 2, 142);
+    const d = new Date();
+    c.font = `18px ${FONT}`; c.fillStyle = '#e8d9ff';
+    c.fillText(new Intl.DateTimeFormat(ko() ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(d), W / 2, 182);
+    // paper slip
+    c.font = `bold 28px ${FONT}`;
+    const main = wrapLines(c, ko() ? f[0] : f[1], 460);
+    c.font = `18px ${FONT}`;
+    const other = wrapLines(c, ko() ? f[1] : f[0], 460);
+    const ph = 60 + main.length * 40 + other.length * 26, py = 214;
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(46, py + 8, 516, ph);
+    c.fillStyle = '#fffdf4'; c.fillRect(40, py, 516, ph);
+    c.fillStyle = '#efe8d2'; for (let y = py + 28; y < py + ph; y += 28) c.fillRect(40, y, 516, 1);
+    c.strokeStyle = '#1b1f2a'; c.lineWidth = 4; c.strokeRect(40, py, 516, ph);
+    c.font = `12px ${FONT}`; c.fillStyle = '#b0956a'; c.textAlign = 'right'; c.fillText(`#${t.idx + 1}`, 546, py + 14);
+    c.textAlign = 'center';
+    c.font = `bold 28px ${FONT}`; c.fillStyle = '#3a2a1a';
+    main.forEach((l, i) => c.fillText(l, W / 2 - 2, py + 40 + i * 40));
+    c.font = `18px ${FONT}`; c.fillStyle = '#8a7556';
+    other.forEach((l, i) => c.fillText(l, W / 2 - 2, py + 30 + main.length * 40 + 12 + i * 26));
+    // three lucky boxes
+    const by = py + ph + 34, bw = 160, gap = 18, bx0 = (W - bw * 3 - gap * 2) / 2, bh = 170;
+    const box = (i, label) => {
+      const x = bx0 + i * (bw + gap);
+      c.fillStyle = '#1b1f2a'; c.fillRect(x + 5, by + 5, bw, bh);
+      c.fillStyle = '#2a3045'; c.fillRect(x, by, bw, bh); c.strokeStyle = '#1b1f2a'; c.strokeRect(x, by, bw, bh);
+      c.font = `16px ${FONT}`; c.fillStyle = '#aab0c4'; c.fillText(label, x + bw / 2, by + 24);
+      return x + bw / 2;
+    };
+    let x = box(0, T('fc.num'));
+    c.font = `bold 64px ${FONT}`; c.fillStyle = '#1b1f2a'; c.fillText(String(t.num), x + 3, by + 98); c.fillStyle = '#ffd166'; c.fillText(String(t.num), x, by + 95);
+    x = box(1, T('fc.color'));
+    c.beginPath(); c.arc(x, by + 88, 34, 0, Math.PI * 2); c.fillStyle = col[0]; c.fill(); c.lineWidth = 4; c.strokeStyle = '#1b1f2a'; c.stroke();
+    c.font = `16px ${FONT}`; c.fillStyle = '#fff'; c.fillText(ko() ? col[2] : col[1], x, by + 148, bw - 12);
+    x = box(2, T('fc.friend'));
+    const pic = await loadImg(`images/character/${fr[0]}_pixel.png`);
+    c.imageSmoothingEnabled = false;
+    if (pic) { const s = 80; c.drawImage(pic, x - s / 2, by + 44, s, s * pic.height / pic.width); }
+    c.font = `16px ${FONT}`; c.fillStyle = '#fff'; c.fillText(ko() ? fr[2] : fr[1], x, by + 148, bw - 12);
+    // footer
+    const fy = by + bh + 46, endH = fy + 64;
+    c.font = `20px ${FONT}`; c.fillStyle = '#ffe8a3';
+    c.fillText(`${T('fc.streakShort', { s: streakNow() })}  ·  📜 ${S.seen.length}/${TOTAL}`, W / 2, fy);
+    c.font = `15px ${FONT}`; c.fillStyle = '#aab0c4'; c.fillText('VALP TOWN · gudtjr8989.github.io/valp-town', W / 2, endH - 22);
+    const out = document.createElement('canvas'); out.width = W; out.height = endH;   // trim the empty bottom
+    out.getContext('2d').drawImage(cv, 0, 0);
+    const blob = await new Promise(res => out.toBlob(res, 'image/png'));
+    if (!blob) return;
+    if (cardUrl) URL.revokeObjectURL(cardUrl);
+    cardUrl = URL.createObjectURL(blob);
+    const name = `valp_fortune_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.png`;
+    cardFile = new File([blob], name, { type: 'image/png' });
+    $('cardImg').src = cardUrl;
+    const a = $('cardDl'); a.href = cardUrl; a.download = name;
+    let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [cardFile] })); } catch (e) { can = false; }
+    $('cardShare').hidden = !can;
+    $('cardWin').hidden = false;
+  }
+  $('cardBtn').onclick = () => { makeCard(); };
+  $('cardShare').onclick = async () => { if (cardFile) try { await navigator.share({ files: [cardFile], title: T('fc.shareHead') }); } catch (e) { /* cancelled */ } };
+
+  function closeAll() { $('help').hidden = true; $('collWin').hidden = true; $('cardWin').hidden = true; }
   document.querySelectorAll('[data-close]').forEach(b => { b.onclick = closeAll; });
   document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) closeAll(); }));
   function openHelp() {
@@ -221,7 +333,10 @@
   $('collBtn').onclick = openColl;
   $('collBtn2').onclick = openColl;
 
+  const shareLabel = () => { if (navigator.share) $('shareBtn').textContent = T('fc.shareBtn'); };
+  shareLabel();
   VALPLang.onChange(() => {
+    shareLabel();
     paintTop(); if (!$('result').hidden) paintResult();
     if (!$('help').hidden) openHelp(); if (!$('collWin').hidden) openColl();
   });

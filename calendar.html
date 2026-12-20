@@ -55,6 +55,33 @@
   .foot { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 18px; }
   #msg { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--card2); border: 3px solid var(--line); padding: 6px 12px; font-size: 13px; z-index: 50; }
   #msg[hidden] { display: none; }
+
+  /* 2026-12-20 polish: next-event countdown, live glow, empty box */
+  .hero { background: linear-gradient(135deg, #3a2f6b, #23304f); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line);
+          padding: 12px 14px; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .hero[hidden] { display: none; }
+  .hero .hemo { font-size: 44px; line-height: 1; animation: heroBob 2.4s ease-in-out infinite; }
+  @keyframes heroBob { 50% { transform: translateY(-4px) rotate(-4deg); } }
+  .hero .hlab { font-size: 12px; color: var(--muted); }
+  .hero .htitle { font-size: 16px; color: #fff; margin: 1px 0 3px; }
+  .hero .hcount { font-size: 26px; color: var(--gold); font-variant-numeric: tabular-nums; letter-spacing: 1px; text-shadow: 2px 2px 0 var(--line); }
+  .hero.live { background: linear-gradient(135deg, #1f6b3d, #23304f); animation: liveGlow 1.6s ease-in-out infinite; }
+  .hero.live .hcount { color: #9dffb0; }
+  @keyframes liveGlow { 50% { box-shadow: 0 4px 0 var(--line), 0 0 18px #7dffa088; } }
+  .ev.live { animation: liveGlow 1.6s ease-in-out infinite; }
+  .ev.flashme { outline: 3px solid var(--gold); }
+  .emptybox { text-align: center; background: var(--card); border: 3px dashed var(--line); padding: 22px 12px; }
+  .emptybox .big { font-size: 44px; }
+  .emptybox p { color: var(--muted); font-size: 14px; margin: 8px 0 12px; line-height: 1.5; }
+  .emptybox .btn { margin: 0 4px; }
+  .dayhead { font-size: 14px; color: var(--gold); margin: 4px 0 8px; }
+  @media (max-width: 420px) {
+    .title h1 { font-size: 24px; } .title .ico { font-size: 40px; }
+    .tz { font-size: 12px; padding: 6px 10px; } .tz .clocks { gap: 2px 12px; }
+    .grid .d { min-height: 40px; font-size: 11px; padding: 1px 2px; } .grid .d .e { font-size: 13px; }
+    .hero .hcount { font-size: 22px; } .hero .hemo { font-size: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hero, .hero .hemo, .ev.live { animation: none; } }
 </style>
 </head>
 <body>
@@ -71,6 +98,8 @@
   </div>
 
   <div class="tz" id="tz"></div>
+
+  <div class="hero" id="hero" hidden role="button" tabindex="0"></div>
 
   <h2 class="sec" data-t="cal.upcoming">Coming up</h2>
   <div id="upcoming"></div>
@@ -97,6 +126,6 @@
 
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/events_list.js?v=20261220a"></script>
-<script src="js/calendar.js?v=20261220a"></script>
+<script src="js/calendar.js?v=20261220b"></script>
 </body>
 </html>

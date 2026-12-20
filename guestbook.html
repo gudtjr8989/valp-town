@@ -53,6 +53,28 @@
   .foot { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 18px; }
   #msg { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--card2); border: 3px solid var(--line);
          padding: 6px 12px; font-size: 13px; z-index: 50; max-width: 92vw; text-align: center; }
+
+  /* 2026-12-20 polish */
+  .stickers { display: grid; grid-template-columns: repeat(8, minmax(0, 44px)); gap: 5px; }
+  .stickers button { width: 100%; height: auto; aspect-ratio: 1; min-height: 36px; font-size: clamp(17px, 5vw, 22px); transition: transform .12s; }
+  .stickers button.on { transform: translateY(-3px); }
+  .emptybox { text-align: center; background: var(--card); border: 3px dashed var(--line); padding: 22px 12px; }
+  .emptybox .big { font-size: 46px; line-height: 1.1; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+  .emptybox p { color: var(--muted); font-size: 14px; margin: 8px 0 12px; line-height: 1.5; }
+  .sample { opacity: .55; position: relative; }
+  .sample::after { content: attr(data-label); position: absolute; top: 6px; right: 8px; font-size: 11px; padding: 0 6px; border: 2px solid var(--line); background: var(--card2); color: var(--gold); }
+  .samplehead { color: var(--muted); font-size: 13px; text-align: center; margin: 4px 0 10px; }
+  .notice .btn { margin: 6px 0 0; padding: 4px 10px; font-size: 13px; }
+  .burst { position: fixed; pointer-events: none; z-index: 60; font-size: 24px; animation: burst .9s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(var(--r)); opacity: 0; } }
+  .hintkey { font-size: 11px; color: #8b7556; }
+  @media (max-width: 420px) {
+    .title h1 { font-size: 24px; } .title .ico { font-size: 40px; }
+    .write { padding: 10px; }
+    .hintkey { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .emptybox .big, .burst { animation: none; } }
 </style>
 </head>
 <body>
@@ -81,7 +103,7 @@
     <label for="body" data-t="gb.bodyLabel">Message</label>
     <textarea id="body" maxlength="200" data-t-ph="gb.bodyPh" placeholder="Hello VALP! ..."></textarea>
     <div class="row">
-      <span class="count" id="count">0 / 200</span>
+      <span class="count"><span id="count">0 / 200</span> <span class="hintkey">· Ctrl+Enter</span></span>
       <button class="btn gold" type="submit" id="send" data-t="gb.send">✍️ Write</button>
     </div>
   </form>
@@ -97,6 +119,6 @@
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/lang.js?v=20261208a"></script>
-<script src="js/guestbook.js?v=20261220a"></script>
+<script src="js/guestbook.js?v=20261220b"></script>
 </body>
 </html>

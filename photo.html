@@ -68,6 +68,42 @@
     #panel .box { max-height: none; }
     .pane { max-height: none; overflow: visible; }
   }
+
+  /* 2026-12-20 polish */
+  #shotWrap { position: relative; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #flash.go { animation: flash .55s ease-out; }
+  @keyframes flash { 0% { opacity: .95; } 100% { opacity: 0; } }
+  #shotWrap.snap #shot { animation: snap .35s ease-out; }
+  @keyframes snap { 40% { transform: scale(.97); } }
+  #selBar .btn.undo { background: var(--gold); color: #1d2340; }
+  .overlay:not([hidden]) .box { animation: boxIn .3s ease-out; }
+  @keyframes boxIn { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+  .overlay .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  #copyImgMsg { min-height: 1.2em; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  /* phone held upright: photo on top, the picker fills the rest and scrolls by itself (no hunting for the photo) */
+  @media (orientation: portrait) and (max-width: 820px) {
+    #app { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; gap: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    #shotCol { width: 100%; gap: 6px; flex: none; }
+    #shot { width: min(94vw, calc(100dvh - 390px)); min-width: 220px; }
+    #selBar { min-height: 36px; }
+    #selBar .btn { padding: 4px 9px; }
+    #selBar .hint { font-size: 11px; }
+    #saveRow .btn { min-height: 42px; font-size: 15px; }
+    #panel { flex: 1 1 auto; min-height: 0; }
+    #panel .box { min-height: 0; padding: 8px; }
+    .ptabs { margin-bottom: 6px; }
+    .pane { overflow: auto; -webkit-overflow-scrolling: touch; }
+    .pane > p.muted { display: none; }   /* the hint under the photo says the same */
+  }
+  /* phone on its side: both columns fit the screen, the picker scrolls */
+  @media (orientation: landscape) and (max-height: 500px) {
+    #app { height: 100vh; height: 100dvh; min-height: 0; padding-top: 44px; padding-bottom: 6px; overflow: hidden; }
+    #shot { width: calc(100dvh - 140px); }
+    #selBar { min-height: 34px; }
+    #saveRow .btn { min-height: 38px; font-size: 14px; }
+    #panel .box { min-height: 0; overflow: hidden; }
+  }
 </style>
 </head>
 <body>
@@ -79,7 +115,7 @@
 
 <div id="app">
   <div id="shotCol">
-    <canvas id="shot" width="720" height="720" aria-label="photo"></canvas>
+    <div id="shotWrap"><canvas id="shot" width="720" height="720" aria-label="photo"></canvas><div id="flash"></div></div>
     <div id="selBar"></div>
     <div id="saveRow">
       <button class="btn ghost" type="button" id="clearBtn" data-t="ph.clear">🧹 Clear</button>
@@ -134,8 +170,10 @@
     <div class="btns">
       <a class="btn gold" id="dlLink" download="valp_photo.png" data-t="ph.download">⬇ Download</a>
       <button class="btn" type="button" id="shareBtn" data-t="ph.share" hidden>📤 Share</button>
+      <button class="btn" type="button" id="copyImgBtn" data-t="ph.copyImg" hidden>📋 Copy picture</button>
       <button class="btn ghost" type="button" id="closeSaved" data-t="ph.close">Close</button>
     </div>
+    <div id="copyImgMsg"></div>
   </div>
 </div>
 
@@ -143,6 +181,6 @@
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/lang.js?v=20261208a"></script>
-<script src="js/photo.js?v=20261220a"></script>
+<script src="js/photo.js?v=20261220b"></script>
 </body>
 </html>

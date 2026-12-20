@@ -15,7 +15,12 @@
       'gal.hill': '🏠 Lives on Honorary Hill', 'gal.bio': '💬 About me', 'gal.noBio': 'No "about me" note yet.',
       'gal.bioLogin': 'Log in as a VALP member to read "about me" notes.',
       'gal.tip': 'Tap a resident to say hi! Visit their home in town.',
-      'gal.down': '⬇', 'gal.left': '⬅', 'gal.right': '➡', 'gal.up': '⬆'
+      'gal.down': '⬇', 'gal.left': '⬅', 'gal.right': '➡', 'gal.up': '⬆',
+      'gal.hi': '👋 Say hi', 'gal.photo': '📸 Take a photo', 'gal.retry': '🔄 Try again', 'gal.clearSearch': '✖ Clear search',
+      'gal.noneHelp': 'No resident has "{q}" in their name. Check the spelling, or look in another tab.',
+      'gal.emptyTitle': 'The town is still quiet...', 'gal.emptyHelp': 'Nobody has moved in yet. Sign up and be the first resident!',
+      'gal.failHelp': 'The town server did not answer. Check your internet and try again.',
+      'gal.toTown': '⬅ Back to town', 'gal.photoNote': 'Opens the Photo Booth with {name} already in the picture.'
     },
     ko: {
       'gal.back': '⬅ 마을', 'gal.arcade': '🕹️ 오락실', 'gal.title': '주민 도감', 'gal.tagline': 'VALP 타운에 사는 모든 주민',
@@ -27,7 +32,12 @@
       'gal.hill': '🏠 명예 언덕에 살아요', 'gal.bio': '💬 자기소개', 'gal.noBio': '아직 자기소개가 없어요.',
       'gal.bioLogin': 'VALP 멤버로 로그인하면 자기소개를 볼 수 있어요.',
       'gal.tip': '주민을 눌러 인사해 보세요! 마을에서 집에도 놀러 갈 수 있어요.',
-      'gal.down': '⬇', 'gal.left': '⬅', 'gal.right': '➡', 'gal.up': '⬆'
+      'gal.down': '⬇', 'gal.left': '⬅', 'gal.right': '➡', 'gal.up': '⬆',
+      'gal.hi': '👋 인사하기', 'gal.photo': '📸 같이 찍기', 'gal.retry': '🔄 다시 불러오기', 'gal.clearSearch': '✖ 검색 지우기',
+      'gal.noneHelp': '이름에 "{q}"가 들어간 주민이 없어요. 철자를 확인하거나 다른 탭에서 찾아보세요.',
+      'gal.emptyTitle': '마을이 아직 조용해요...', 'gal.emptyHelp': '아직 이사 온 주민이 없어요. 가입해서 첫 주민이 되어 보세요!',
+      'gal.failHelp': '마을 서버가 대답하지 않았어요. 인터넷을 확인하고 다시 해 보세요.',
+      'gal.toTown': '⬅ 마을로', 'gal.photoNote': '{name}님이 들어간 포토부스가 열려요.'
     }
   });
   const T = (k, v) => VALPLang.t(k, v), pk = v => VALPLang.pick(v);
@@ -81,7 +91,14 @@
   // ---------- data ----------
   let residents = [], bios = {};
   try { residents = (await VALP.rpc('get_residents')) || []; }
-  catch (e) { console.warn(e); $('msg').textContent = T('gal.fail'); $('msg').removeAttribute('data-t'); return; }
+  catch (e) {
+    console.warn(e);
+    const msg = $('msg'); msg.removeAttribute('data-t');
+    msg.innerHTML = `<div class="empty-box"><div class="big">📡</div><b>${esc(T('gal.fail'))}</b><p>${esc(T('gal.failHelp'))}</p>
+      <button class="btn gold" type="button" id="retryBtn">${esc(T('gal.retry'))}</button></div>`;
+    $('retryBtn').onclick = () => location.reload();
+    return;
+  }
   if (isMember) {
     try { ((await VALP.rpc('get_member_bios')) || []).forEach(b => { bios[lower(b.game_name)] = b.bio || ''; }); } catch (e) { console.warn(e); }
   }
@@ -105,23 +122,36 @@
     if (sp) return '🏠 ' + pk(sp);
     return short ? '' : T(r.honorary ? 'gal.hill' : 'gal.ownHome');
   }
-  function render() {
+  const cardScale = () => (innerWidth <= 480 ? 2.5 : 3);
+  let lastScale = cardScale();
+  addEventListener('resize', () => { if (cardScale() !== lastScale) { lastScale = cardScale(); render(false); } });
+  function render(animate = true) {
     const grid = $('grid'); grid.innerHTML = '';
     const list = residents.filter(r => (filter === 'all' || (filter === 'hon') === !!r.honorary) &&
                                        (!query || lower(r.game_name).includes(query)));
-    for (const r of list) {
+    list.forEach((r, i) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'card' + (r.honorary ? ' hon' : '') + (isMe(r) ? ' me' : '');
+      b.type = 'button'; b.className = 'card' + (r.honorary ? ' hon' : '') + (isMe(r) ? ' me' : '') + (animate ? ' in' : '');
+      if (animate) b.style.setProperty('--d', Math.min(i, 24) * 0.025 + 's');
       b.innerHTML = `<span class="no">#${r.no}</span><span class="tag">${r.honorary ? '🌟' : '🐸'}</span>`;
-      b.appendChild(walker(r.sp, 3));
+      b.appendChild(walker(r.sp, cardScale()));
       b.insertAdjacentHTML('beforeend', `<div class="name">${esc(r.game_name)}</div><div class="sub">${esc(isMe(r) ? T('gal.you') : homeLine(r, true))}</div>`);
       b.onclick = () => openDetail(r);
       grid.appendChild(b);
-    }
+    });
     $('count').textContent = list.length === residents.length ? T('gal.count', { n: residents.length }) : T('gal.countOf', { n: list.length, total: residents.length });
     const msg = $('msg');
     msg.removeAttribute('data-t');
-    msg.textContent = list.length ? T('gal.tip') : T('gal.none');
+    if (list.length) msg.textContent = T('gal.tip');
+    else if (!residents.length) {
+      msg.innerHTML = `<div class="empty-box"><div class="big">🏡</div><b>${esc(T('gal.emptyTitle'))}</b><p>${esc(T('gal.emptyHelp'))}</p>
+        <a class="btn gold" href="town.html">${esc(T('gal.toTown'))}</a></div>`;
+    } else {
+      msg.innerHTML = `<div class="empty-box"><div class="big">🔍</div><b>${esc(T('gal.none'))}</b>` +
+        (query ? `<p>${esc(T('gal.noneHelp', { q: query }))}</p><button class="btn gold" type="button" id="clearQ">${esc(T('gal.clearSearch'))}</button>` : '') + '</div>';
+      const c = $('clearQ');
+      if (c) c.onclick = () => { $('search').value = ''; query = ''; render(); $('search').focus(); };
+    }
   }
   $('tabs').onclick = e => {
     const b = e.target.closest('[data-f]'); if (!b) return;
@@ -129,7 +159,7 @@
     $('tabs').querySelectorAll('.btn').forEach(x => x.classList.toggle('on', x === b));
     render();
   };
-  $('search').oninput = e => { query = lower(e.target.value.trim()); render(); };
+  $('search').oninput = e => { query = lower(e.target.value.trim()); render(false); };
 
   // ---------- one resident ----------
   let open = null, turnTimer = null;
@@ -150,6 +180,9 @@
     }
     $('dFacts').innerHTML = facts.join('');
     $('dNote').textContent = isMember ? '' : T('gal.bioLogin');
+    const pb = $('photoBtn');
+    pb.hidden = !r.sp.sheet;
+    if (r.sp.sheet) { pb.href = 'photo.html?with=' + encodeURIComponent(r.character_id); pb.title = T('gal.photoNote', { name: r.game_name }); }
     $('dirs').innerHTML = '';
     if (r.sp.sheet) ['gal.down', 'gal.left', 'gal.right', 'gal.up'].forEach((k, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = T(k);
@@ -163,10 +196,28 @@
   }
   function closeDetail() { $('detail').hidden = true; clearInterval(turnTimer); open = null; }
   $('closeBtn').onclick = closeDetail;
+  // 👋 say hi: the resident hops and hearts float up
+  $('hiBtn').onclick = () => {
+    if (!open) return;
+    const pic = $('bigPic');
+    pic.classList.remove('hop'); void pic.offsetWidth; pic.classList.add('hop');
+    clearInterval(turnTimer); showDir(0);
+    const rc = pic.getBoundingClientRect(), em = ['💚', '👋', '💛', '✨', '😊', '💕'];
+    for (let i = 0; i < 9; i++) {
+      const f = document.createElement('div');
+      f.className = 'fly'; f.textContent = em[i % em.length];
+      f.style.left = rc.left + rc.width / 2 - 13 + (Math.random() - 0.5) * rc.width * 0.6 + 'px';
+      f.style.top = rc.top + rc.height * 0.3 + 'px';
+      f.style.setProperty('--dx', (Math.random() - 0.5) * 120 + 'px');
+      f.style.animationDelay = i * 0.06 + 's';
+      document.body.appendChild(f); setTimeout(() => f.remove(), 1700);
+    }
+    if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) { /* not allowed */ }
+  };
   $('detail').onclick = e => { if (e.target === $('detail')) closeDetail(); };
   addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
 
-  VALPLang.onChange(() => { render(); if (open) openDetail(open); });
+  VALPLang.onChange(() => { render(false); if (open) openDetail(open); });
   VALPLang.apply();
   render();
 })();

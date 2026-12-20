@@ -86,6 +86,30 @@
   .coll li .n { color: var(--muted); font-size: 12px; min-width: 28px; }
   .coll li.no { color: #5d6275; }
   .help p { margin: 6px 0; line-height: 1.55; font-size: 14px; }
+
+  /* 2026-12-20 polish: crumbs, shake, picture card window */
+  .crumb { position: fixed; pointer-events: none; z-index: 40; width: 8px; height: 8px; background: #e0a44a; border: 2px solid #8a5a1c;
+           animation: crumb .8s cubic-bezier(.2,.6,.4,1) forwards; }
+  @keyframes crumb { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+  #stage.shake { animation: shake .3s; }
+  @keyframes shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+  .glow { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%);
+          background: radial-gradient(#fff6c2, #ffd16600 70%); opacity: 0; pointer-events: none; }
+  #stage.open .glow { animation: glow 1s ease-out; }
+  @keyframes glow { 0% { opacity: 1; width: 10px; height: 10px; } 100% { opacity: 0; width: 360px; height: 360px; } }
+  .overlay:not([hidden]) .box { animation: boxIn .3s ease-out; }
+  @keyframes boxIn { from { opacity: 0; transform: translateY(16px) scale(.94); } to { opacity: 1; transform: none; } }
+  #cardWin .box { text-align: center; }
+  #cardImg { width: 100%; max-width: 360px; display: block; margin: 0 auto 8px; border: 3px solid var(--line);
+             -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }
+  .cbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cbtns .btn, .cbtns a.btn { flex: 1; margin: 0; min-height: 44px; text-decoration: none; text-align: center; white-space: nowrap; }
+  #cardHelp { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0 0 8px; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #stage { height: 120px; width: 240px; } .half { font-size: 104px; }
+    header p { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #stage.idle .half, #stage.shake, .crumb { animation: none; } }
 </style>
 </head>
 <body>
@@ -105,6 +129,7 @@
   <div id="stage" role="button" tabindex="0" aria-label="Fortune cookie">
     <div class="half l">🥠</div><div class="half r">🥠</div>
     <div class="crack"></div>
+    <div class="glow"></div>
     <div id="slip">✦ ✦ ✦</div>
   </div>
   <div id="tapHint"></div>
@@ -119,6 +144,7 @@
     <div class="next" id="nextLine"></div>
     <div class="btns">
       <button class="btn gold" type="button" id="shareBtn" data-t="fc.share">📋 Copy</button>
+      <button class="btn" type="button" id="cardBtn" data-t="fc.card">🖼 Picture</button>
       <button class="btn" type="button" id="collBtn2" data-t="fc.coll">📜 Collection</button>
     </div>
     <div id="copyMsg"></div>
@@ -132,6 +158,18 @@
     <div id="helpBody"></div>
   </div>
 </div>
+<div id="cardWin" class="overlay" hidden>
+  <div class="box">
+    <button class="btn ghost close" type="button" data-close>✕</button>
+    <h2 data-t="fc.cardTitle">My fortune card</h2>
+    <img id="cardImg" alt="">
+    <p id="cardHelp" data-t="fc.cardHelp">If the download does not start, press and hold the picture and choose "Save image".</p>
+    <div class="cbtns">
+      <a class="btn gold" id="cardDl" download="valp_fortune.png" data-t="fc.dl">⬇ Download</a>
+      <button class="btn" type="button" id="cardShare" data-t="fc.shareImg" hidden>📤 Share</button>
+    </div>
+  </div>
+</div>
 <div id="collWin" class="overlay" hidden>
   <div class="box">
     <button class="btn ghost close" type="button" data-close>✕</button>
@@ -143,6 +181,6 @@
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/fortune_list.js?v=20261220a"></script>
-<script src="js/fortune.js?v=20261220a"></script>
+<script src="js/fortune.js?v=20261220b"></script>
 </body>
 </html>
