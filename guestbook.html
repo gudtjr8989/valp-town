@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VALP Town - Guestbook</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  .gb { max-width: 640px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 10px 40px; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  .title { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .title .ico { font-size: 48px; line-height: 1; }
+  .title h1 { margin: 0; font-size: 30px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+
+  .notice { background: #4a3a1c; border: 3px solid var(--line); padding: 8px 12px; margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+  .notice b { color: var(--gold); }
+
+  .write { background: #f6ecd2; color: #3b2a14; border: 4px solid var(--line); box-shadow: 0 6px 0 var(--line); padding: 12px 14px; margin-bottom: 18px; }
+  .write .who { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 36px; }
+  .write .who img.sprite { width: 32px; height: 32px; }
+  .write .who b { color: #7a3f12; }
+  .write label { color: #6b5536; margin: 8px 0 4px; }
+  .write input, .write textarea { background: #fffaf0; color: #3b2a14; border-color: #3b2a14; width: 100%; font-family: inherit; font-size: 16px; }
+  .write textarea { min-height: 86px; resize: vertical; line-height: 1.5; }
+  .stickers { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+  .stickers button { font-size: 22px; width: 44px; height: 44px; padding: 0; border: 3px solid #3b2a14; background: #fffaf0; cursor: pointer; }
+  .stickers button.on { background: #ffd166; box-shadow: inset 0 -4px 0 #c99a2e; }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .row .count { flex: 1; font-size: 12px; color: #6b5536; }
+  .row .count.over { color: #b3261e; font-weight: bold; }
+  .row .btn { margin: 0; min-height: 44px; }
+  .write.locked textarea, .write.locked input { opacity: .6; }
+
+  .notes { display: flex; flex-direction: column; gap: 12px; }
+  .note { background: var(--card); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 10px 12px;
+          display: grid; grid-template-columns: 44px 1fr auto; gap: 2px 10px; align-items: start; }
+  .note.new { animation: pop .5s ease-out; }
+  @keyframes pop { from { transform: scale(.96); background: #4b5a7a; } to { transform: none; } }
+  .note .pic { grid-row: span 2; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .note .pic img.sprite { width: 44px; height: 44px; }
+  .note .head { font-size: 14px; line-height: 1.4; }
+  .note .head b { color: var(--gold); }
+  .note .head .badge { display: inline-block; font-size: 11px; padding: 0 5px; margin-left: 4px; border: 2px solid var(--line); background: var(--card2); color: var(--muted); vertical-align: 1px; }
+  .note .head .when { color: var(--muted); font-size: 12px; margin-left: 6px; white-space: nowrap; }
+  .note .stk { font-size: 20px; margin-left: 4px; }
+  .note .body { grid-column: 2 / 4; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; }
+  .note .del { grid-column: 3; grid-row: 1; background: none; border: 2px solid var(--line); color: var(--muted); font-size: 12px; padding: 4px 8px; cursor: pointer; min-height: 32px; }
+  .note .del:hover { color: #ff8a80; }
+  .empty, .loading { color: var(--muted); font-size: 14px; padding: 14px 0; text-align: center; }
+  #more { display: block; margin: 16px auto 0; }
+  .foot { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 18px; }
+  #msg { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--card2); border: 3px solid var(--line);
+         padding: 6px 12px; font-size: 13px; z-index: 50; max-width: 92vw; text-align: center; }
+</style>
+</head>
+<body>
+<div class="gb">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="gb.back">⬅ Town</a>
+    <a class="btn ghost" href="arcade.html" data-t="gb.arcade">🕹️ Arcade</a>
+    <button class="btn" type="button" data-lang-btn>🌐 한국어</button>
+  </div>
+
+  <div class="title">
+    <div class="ico">📖</div>
+    <div><h1 data-t="gb.title">Guestbook</h1><p data-t="gb.tagline">Leave a short hello for everyone in VALP Town</p></div>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <form class="write" id="write" autocomplete="off">
+    <div class="who" id="who"></div>
+    <div id="nickBox" hidden>
+      <label for="nick" data-t="gb.nickLabel">Your nickname (2-16 letters)</label>
+      <input id="nick" maxlength="16" data-t-ph="gb.nickPh" placeholder="e.g. Frog from #512">
+    </div>
+    <label data-t="gb.stickerLabel">Sticker</label>
+    <div class="stickers" id="stickers"></div>
+    <label for="body" data-t="gb.bodyLabel">Message</label>
+    <textarea id="body" maxlength="200" data-t-ph="gb.bodyPh" placeholder="Hello VALP! ..."></textarea>
+    <div class="row">
+      <span class="count" id="count">0 / 200</span>
+      <button class="btn gold" type="submit" id="send" data-t="gb.send">✍️ Write</button>
+    </div>
+  </form>
+
+  <div class="notes" id="notes"><div class="loading" data-t="gb.loading">Loading…</div></div>
+  <button class="btn ghost" type="button" id="more" hidden data-t="gb.more">More ▼</button>
+
+  <p class="foot" data-t="gb.foot">Be kind. Notes are public. Leaders can remove notes, and you can delete your own.</p>
+</div>
+<div id="msg" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/guestbook.js?v=20261220a"></script>
+</body>
+</html>
