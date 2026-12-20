@@ -4,7 +4,7 @@
 VALPLang.add({
   en: {
     'town.loading': 'Entering VALP Town...', 'town.profile': 'Profile', 'town.leader': 'Leader', 'town.feedback': '💬 Feedback',
-    'town.logout': 'Log out', 'town.changeGuest': 'Change guest', 'town.leaveGuest': 'Leave guest visit',
+    'town.logout': 'Log out', 'town.changeGuest': '👕 Change my look', 'town.leaveGuest': 'Leave guest visit',
     'town.chatTitle': '💬 Town chat', 'town.chatPh': 'Say something... (Enter to send, Esc to cancel)', 'town.chatBtn': 'Chat (Enter)',
     'town.run': 'RUN', 'town.close': 'Close', 'town.interact': 'Interact',
     'town.chatEmpty': 'No messages in the last 3 days. Say hi!', 'town.delete': 'Delete',
@@ -42,7 +42,7 @@ VALPLang.add({
   },
   ko: {
     'town.loading': 'VALP 타운에 들어가는 중...', 'town.profile': '프로필', 'town.leader': '리더', 'town.feedback': '💬 의견',
-    'town.logout': '로그아웃', 'town.changeGuest': '손님 바꾸기', 'town.leaveGuest': '손님 방문 끝내기',
+    'town.logout': '로그아웃', 'town.changeGuest': '👕 내 모습 바꾸기', 'town.leaveGuest': '손님 방문 끝내기',
     'town.chatTitle': '💬 마을 채팅', 'town.chatPh': '말해 보세요... (Enter 보내기, Esc 취소)', 'town.chatBtn': '채팅 (Enter)',
     'town.run': '달리기', 'town.close': '닫기', 'town.interact': '상호작용',
     'town.chatEmpty': '최근 3일 동안 메시지가 없어요. 인사해 보세요!', 'town.delete': '삭제',
@@ -229,7 +229,7 @@ const TOWN_SPOT_KO = {
   const coupleLabel = h => h.partner ? tr('town.coupleHome', { a: h.partner.game_name, b: h.owner.game_name }) : null;
   const livesHere = h => !!h.owner && (isMe(h.owner.game_name) || !!(h.partner && isMe(h.partner.game_name)));
   const homeLabel = h => coupleLabel(h) || (h.style && pk(h.style.label)) || (isMe(h.owner.game_name) ? tr('town.myHome') : tr('town.homeOf', { name: h.owner.game_name }));
-  const mySprite = await getSprite(me.character_id, me.sprite_url);
+  let mySprite = await getSprite(me.character_id, me.sprite_url);   // let: a guest can change their look (js/guest_look.js)
   const myHome = homes.find(livesHere);
 
   // Small things added here, not by the map builder (32px-tile map). They keep their size next to the characters.
@@ -594,10 +594,10 @@ const TOWN_SPOT_KO = {
           if (!m || !m.name || isMe(m.name)) continue;
           const k = m.name.toLowerCase(); present.add(k);
           if (prof) prof.seen(m);   // profile card: their badge + game ids
-          if (others.has(k)) others.get(k).w = wear && wear.valid(m.w) ? m.w : '';
+          if (others.has(k)) { const o = others.get(k); o.w = wear && wear.valid(m.w) ? m.w : ''; if (o.char !== m.char) { o.char = m.char; getSprite(m.char, m.sprite).then(s => { o.spr = s; }); } }   // guest changed look
           if (!others.has(k)) {
             const o = { name: m.name, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, at: 0, dir: DIR.down, moving: false, running: false, anim: 0, spr: null, known: false };
-            others.set(k, o); o.w = wear && wear.valid(m.w) ? m.w : '';
+            others.set(k, o); o.w = wear && wear.valid(m.w) ? m.w : ''; o.char = m.char;
             getSprite(m.char, m.sprite).then(s => { o.spr = s; });
           }
         }
@@ -1539,8 +1539,19 @@ const TOWN_SPOT_KO = {
   if (me.role === 'leader' && window.VALPFeedback) {   // Fruckee sees how many new notes are waiting
     VALPFeedback.unread().then(n => { fbUnread = n || 0; hudText(); });
   }
+  // 👕 guests pick / change their look (character + colour) right here; others see it through presence 'char'
+  async function pickLook() {
+    if (!window.VALPGuestLook) return;
+    const id = await VALPGuestLook.open({ current: me.character_id });
+    if (!id) VALPGuestLook.markSeen();   // closed: keep this look, don't ask again
+    if (!id || id === me.character_id) return;
+    me.character_id = id;
+    mySprite = await getSprite(id, null);
+    if (live && liveReady) live.track(liveMeta());
+  }
   if (isGuest) {
     $('profileLink').href = 'login.html?guest=1';
+    if (window.VALPGuestLook) $('profileLink').onclick = e => { e.preventDefault(); pickLook(); };
     $('logoutBtn').onclick = () => { VALP.clearGuestProfile(); location.replace('login.html'); };
   } else {
     $('logoutBtn').onclick = async () => { await sb.auth.signOut(); location.replace('login.html'); };
@@ -1559,9 +1570,12 @@ const TOWN_SPOT_KO = {
     setTimeout(() => { hint.hidden = true; }, compact ? 9000 : 7000);
   }
   // first-visit tour (js/town_tutorial.js): point(id, name) aims the Guide arrow at 'arcade' / 'home', null = off
-  if (window.VALPTutorial) VALPTutorial.init({ T, isGuest, isTouch, hasHome: !!myHome, hasPot: potsOn && !isGuest && !!myHome, player: () => p, closePanel,
+  // a guest who never picked a look on this device picks one first, then the tour starts
+  const firstLook = isGuest && window.VALPGuestLook && VALPGuestLook.needsPick() ? pickLook() : null;
+  const startTour = () => { if (window.VALPTutorial) VALPTutorial.init({ T, isGuest, isTouch, hasHome: !!myHome, hasPot: potsOn && !isGuest && !!myHome, player: () => p, closePanel,
     point: (id, name) => { const sp = id === 'home' ? myHome && { px: (myHome.x + 1.5) * T, py: (myHome.y + 3.5) * T, rad: 1.5 * T } : id && spotById(id);
-      guide = sp ? { px: sp.px, py: sp.py, rad: sp.rad * 0.95, name, spot: id === 'home' ? spots.find(s => s.id === 'home' && s.home === myHome) : sp } : null; } });
+      guide = sp ? { px: sp.px, py: sp.py, rad: sp.rad * 0.95, name, spot: id === 'home' ? spots.find(s => s.id === 'home' && s.home === myHome) : sp } : null; } }); };
+  if (firstLook) firstLook.then(startTour); else startTour();
   // walk-to-place + big Enter button (js/town_goto.js) and the 📋 Today list under the top bar (js/town_today.js)
   if (window.VALPGoto) walker = VALPGoto.init({ T, D, blocked, player: () => p, spots, interact: s => interact(s), spotName: s => spotName(s) }) ? VALPGoto : null;
   if (news) news.start({ panelOpen: () => !$('panel').hidden, goTo: (id, check) => {   // check = only ask "does this place exist here?"

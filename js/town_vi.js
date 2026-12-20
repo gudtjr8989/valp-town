@@ -3,7 +3,7 @@
 VALPLang.add({
   vi: {
     'town.loading': 'Đang vào VALP Town...', 'town.profile': 'Hồ sơ', 'town.leader': 'Thủ lĩnh', 'town.feedback': '💬 Góp ý',
-    'town.logout': 'Đăng xuất', 'town.changeGuest': 'Đổi khách', 'town.leaveGuest': 'Kết thúc lượt thăm',
+    'town.logout': 'Đăng xuất', 'town.changeGuest': '👕 Đổi diện mạo', 'town.leaveGuest': 'Kết thúc lượt thăm',
     'town.chatTitle': '💬 Trò chuyện', 'town.chatPh': 'Nói gì đó... (Enter để gửi, Esc để hủy)', 'town.chatBtn': 'Trò chuyện (Enter)',
     'town.run': 'CHẠY', 'town.close': 'Đóng', 'town.interact': 'Tương tác',
     'town.chatEmpty': 'Không có tin nhắn nào trong 3 ngày qua. Chào mọi người đi!', 'town.delete': 'Xóa',

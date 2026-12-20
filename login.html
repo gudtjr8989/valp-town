@@ -419,6 +419,7 @@
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/lang.js?v=20261220v"></script>
 <script src="js/valp.js?v=20261220v"></script>
+<script src="js/guest_look.js?v=20261220a"></script>
 <script>
 VALPLang.add({
   en: {
@@ -523,11 +524,15 @@ document.addEventListener('keydown', e => {
 });
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+// Guest tab: the boy/girl buttons open the look picker (character + colour, js/guest_look.js) with that character chosen
 document.querySelectorAll('[data-guest-character]').forEach(button => {
-  button.addEventListener('click', () => {
+  button.addEventListener('click', async () => {
+    const base = button.dataset.guestCharacter, saved = VALP.savedGuestLook();
+    const id = await VALPGuestLook.open({ current: saved && VALP.guestBase(saved) === base ? saved : base });
+    if (!id) return;
     try {
-      VALP.createGuestProfile(button.dataset.guestCharacter);
-      rememberLook(button.dataset.guestCharacter);
+      const me = VALP.getGuestProfile();
+      if (me) VALP.setGuestLook(id); else VALP.createGuestProfile(id);   // a guest already visiting keeps their name
       location.href = 'town.html?guest=1';
     } catch (err) {
       setMsg(err.message || tr('login.guestFail'));
@@ -535,13 +540,11 @@ document.querySelectorAll('[data-guest-character]').forEach(button => {
   });
 });
 // ---- welcome card: language chips, one-tap guest, game previews ----
-const GUEST_LOOK_KEY = 'valp_guest_look';   // the guest look picked last time on this device
+// the guest look picked last time on this device (js/valp.js valp_guest_look), else a random character
 function guestLook() {
-  let look = null;
-  try { look = localStorage.getItem(GUEST_LOOK_KEY); } catch (e) { /* private mode */ }
-  return look === 'guest_boy' || look === 'guest_girl' ? look : (Math.random() < 0.5 ? 'guest_boy' : 'guest_girl');
+  const c = VALP.GUEST_CHARS[Math.floor(Math.random() * VALP.GUEST_CHARS.length)];
+  return VALP.savedGuestLook() || c.id;
 }
-function rememberLook(id) { try { localStorage.setItem(GUEST_LOOK_KEY, id); } catch (e) { /* private mode */ } }
 function markLangChips() {
   const cur = VALPLang.get();
   document.querySelectorAll('[data-wl-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wlLang === cur)));
@@ -553,7 +556,13 @@ markLangChips();
 async function enterAs(page) {
   let me = null;
   try { me = await VALP.getPlayer(); } catch (e) { me = null; }
-  try { if (!me) VALP.createGuestProfile(guestLook()); }
+  // first guest visit on this device: pick a look first (✕ = stay here)
+  let look = null;
+  if (!me) {
+    if (VALPGuestLook.needsPick()) { look = await VALPGuestLook.open({ current: VALP.savedGuestLook() }); if (!look) return; }
+    else look = guestLook();
+  }
+  try { if (!me) VALP.createGuestProfile(look); }
   catch (err) { setMsg(err.message || tr('login.guestFail')); return; }
   location.href = page;
 }

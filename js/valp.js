@@ -2,7 +2,55 @@
 window.VALP = (() => {
   const cfg = window.VALP_CONFIG;
   const GUEST_PROFILE_KEY = 'valpGuestProfile';
-  const guestCharacterIds = new Set(['guest_boy', 'guest_girl']);
+  // Guest looks (2026-12-20): a guest character + a shirt colour. The colour is part of the character id
+  // (guest_boy_red, guest_girl_sky ...) so every page that loads images/character/<id>_walk.png / _pixel.png
+  // or images/fight/<id>_fight.png shows it, and others see it through presence 'char' with no new messages.
+  // A character's own colour keeps the plain id. Pictures: backup tools/guest_looks.py (recolours, no new art).
+  // To add a character: put its sprites in images/character/, run guest_looks.py for it, add a row here.
+  const GUEST_CHARS = [
+    { id: 'guest_boy', own: 'green', name: { en: 'Boy', ko: '소년', vi: 'Bé trai' } },
+    { id: 'guest_girl', own: 'pink', name: { en: 'Girl', ko: '소녀', vi: 'Bé gái' } }
+  ];
+  const GUEST_COLORS = [
+    { id: 'red', hex: '#d9534f' }, { id: 'orange', hex: '#f0913a' }, { id: 'yellow', hex: '#f2d43d' }, { id: 'green', hex: '#3fae6a' },
+    { id: 'sky', hex: '#5ab8e6' }, { id: 'blue', hex: '#4a62d8' }, { id: 'purple', hex: '#9b59d0' }, { id: 'pink', hex: '#ef7fb0' }
+  ];
+  const guestCharacterIds = new Set();
+  for (const c of GUEST_CHARS) for (const k of GUEST_COLORS) guestCharacterIds.add(k.id === c.own ? c.id : `${c.id}_${k.id}`);
+  const GUEST_LOOK_KEY = 'valp_guest_look';            // the look picked on this device (kept between visits)
+  const isGuestCharacter = id => guestCharacterIds.has(id);
+  // guest_boy_red -> guest_boy (for pages that keep per-character settings, e.g. Arena moves, Raid shots)
+  function guestBase(id) {
+    if (!isGuestCharacter(id)) return id;
+    const c = GUEST_CHARS.find(g => id === g.id || id.startsWith(g.id + '_'));
+    return c ? c.id : id;
+  }
+  function guestLookOf(id) {                          // -> { char, color } or null
+    if (!isGuestCharacter(id)) return null;
+    const c = GUEST_CHARS.find(g => g.id === guestBase(id));
+    return { char: c.id, color: id === c.id ? c.own : id.slice(c.id.length + 1) };
+  }
+  function guestLookId(char, color) {
+    const c = GUEST_CHARS.find(g => g.id === char) || GUEST_CHARS[0];
+    const k = GUEST_COLORS.some(x => x.id === color) ? color : c.own;
+    return k === c.own ? c.id : `${c.id}_${k}`;
+  }
+  function savedGuestLook() {                          // the look this device picked before, or null
+    let v = null;
+    try { v = localStorage.getItem(GUEST_LOOK_KEY); } catch (e) { /* private mode */ }
+    return isGuestCharacter(v) ? v : null;
+  }
+  // remember the look on this device and put it on this tab's guest (if there is one)
+  function setGuestLook(id) {
+    if (!isGuestCharacter(id)) throw new Error('Choose a guest character.');
+    try { localStorage.setItem(GUEST_LOOK_KEY, id); } catch (e) { /* private mode */ }
+    const raw = sessionStorage.getItem(GUEST_PROFILE_KEY);
+    if (raw) {
+      try { const p = JSON.parse(raw); if (p && typeof p === 'object') { p.character_id = id; sessionStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(p)); } }
+      catch (e) { /* broken profile: getGuestProfile cleans it */ }
+    }
+    return id;
+  }
   // If the server library could not load (blocked network, ad blocker, CDN down), use a stand-in that answers
   // "offline", so solo and vs-computer games still work instead of the whole page stopping.
   function offlineClient() {
@@ -181,7 +229,8 @@ window.VALP = (() => {
     });
   }
 
-  return { cfg, sb, esc, sprite, rpc, getProfile, getPlayer, getGuestProfile, createGuestProfile, clearGuestProfile, cleanError, randomLoginEmail, reportError };
+  return { cfg, sb, esc, sprite, rpc, getProfile, getPlayer, getGuestProfile, createGuestProfile, clearGuestProfile, cleanError, randomLoginEmail, reportError,
+    GUEST_CHARS, GUEST_COLORS, isGuestCharacter, guestBase, guestLookOf, guestLookId, savedGuestLook, setGuestLook };
 })();
 
 // "Who is online and where" (js/online_here.js): every page says which page it is on, for the town's 👥 list.

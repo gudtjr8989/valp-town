@@ -356,7 +356,7 @@
 
   function newPlayer(name, charId, cls, look) {
     const c = CLASSES[cls];
-    return { name, charId, cls, look, shot: SHOT_OF[charId] || SHOT_OF.default,
+    return { name, charId, cls, look, shot: SHOT_OF[(window.VALP && VALP.guestBase ? VALP.guestBase(charId) : charId)] || SHOT_OF.default,   /* guest colours share their character's shot */
       x: 240, y: 250, dir: DIR.up, face: 1, hp: c.hp, maxHp: c.hp, moving: false, anim: 0,
       input: { mx: 0, my: 0, skill: false }, atkT: 0.6, skillCd: 0, guard: 0, roll: 0, rvx: 0, rvy: 0, burst: 0, burstT: 0,
       charge: 0, cvx: 0, cvy: 0, chargeHit: new Set(), inv: 0, down: false, out: false, downs: 0, revive: 0,

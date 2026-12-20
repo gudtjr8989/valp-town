@@ -154,13 +154,25 @@
     guest_boy:   { name: 'Guest Boy',  nameKo: '게스트 남', special: 'ball',   sheet: 'images/fight/guest_boy_fight.png?v=20261207a', guest: true, power: 1.08 },
     guest_girl:  { name: 'Guest Girl', nameKo: '게스트 여', special: 'hearts', sheet: 'images/fight/guest_girl_fight.png?v=20261207a', guest: true }
   };
+  // guest colours (js/valp.js guest looks, e.g. guest_boy_red): same moves as their character, recoloured sheet, loaded when needed
+  if (window.VALP && VALP.GUEST_CHARS) for (const c of VALP.GUEST_CHARS) for (const k of VALP.GUEST_COLORS) {
+    const id = VALP.guestLookId(c.id, k.id);
+    if (!FIGHTERS[id] && FIGHTERS[c.id]) Object.defineProperty(FIGHTERS, id, {   // not enumerable: fighter lists, the challenge ladder and stats stay the same
+      value: { ...FIGHTERS[c.id], sheet: `images/fight/${id}_fight.png`, guest: false, tint: c.id }, enumerable: false });
+  }
   const fname = id => (lang === 'ko' && FIGHTERS[id].nameKo) || FIGHTERS[id].name;
   const loadImg = src => new Promise(res => {
     const i = new Image(); const t = setTimeout(() => res(null), 6000);
     i.onload = () => { clearTimeout(t); res(i); }; i.onerror = () => { clearTimeout(t); res(null); }; i.src = src;
   });
   const sheets = {};
-  await Promise.all(Object.keys(FIGHTERS).map(async id => { sheets[id] = await loadImg(FIGHTERS[id].sheet); }));
+  await Promise.all(Object.keys(FIGHTERS).filter(id => !FIGHTERS[id].tint).map(async id => { sheets[id] = await loadImg(FIGHTERS[id].sheet); }));
+  const sheetOf = id => {             // a guest colour sheet loads the first time it is needed; until then the plain one shows
+    const f = FIGHTERS[id];
+    if (f && f.tint && !(id in sheets)) { sheets[id] = null; loadImg(f.sheet).then(im => { sheets[id] = im; }); }
+    return sheets[id] || (f && f.tint ? sheets[f.tint] : null);
+  };
+  if (me && FIGHTERS[me.character_id] && FIGHTERS[me.character_id].tint) { sheets[me.character_id] = await loadImg(FIGHTERS[me.character_id].sheet); }
 
   // My fighter: my own character if it has an Arena sheet (guests have theirs).
   // A member whose character is not drawn yet picks the guest boy or girl.
@@ -173,7 +185,7 @@
 
   function drawCard(cv, id) {
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, 64, 64);
-    if (sheets[id]) c.drawImage(sheets[id], FI.idle1 * 64, 0, 64, 64, 0, 0, 64, 64);
+    const sh = sheetOf(id); if (sh) c.drawImage(sh, FI.idle1 * 64, 0, 64, 64, 0, 0, 64, 64);
   }
   function showMyFighter() {
     $('myName').textContent = `${myName} · ${fname(myFighter)}`;
@@ -670,7 +682,7 @@
     const h = GROUND - f.y;
     ctx.fillStyle = 'rgba(0,0,0,.28)';
     ctx.beginPath(); ctx.ellipse(x, GROUND + 1, Math.max(14, 30 - h * 0.08), 5, 0, 0, Math.PI * 2); ctx.fill();
-    const img = sheets[f.id];
+    const img = sheetOf(f.id);
     const fr = FI[frameOf(f, g)];
     ctx.save();
     ctx.translate(x, y);
@@ -920,7 +932,7 @@
   let game = null, mode = 'menu', mySide = 0, names = ['', ''], ais = [null, null], level = 'normal';
   function startCpu(lv, pickId) {
     level = lv;
-    const others = Object.keys(FIGHTERS).filter(id => id !== myFighter);
+    const others = Object.keys(FIGHTERS).filter(id => id !== (FIGHTERS[myFighter].tint || myFighter));
     const cpuId = pickId || (others.length ? others[Math.floor(Math.random() * others.length)] : myFighter);
     if (!pickId) ladder = null;
     mySide = 0;
@@ -934,7 +946,7 @@
   // ?demo=watch : two CPUs fight each other (for testing)
   function startWatch() {
     const q = new URLSearchParams(location.search);        // ?a=&b= pick the two fighters (testing)
-    const all = Object.keys(FIGHTERS), a = FIGHTERS[q.get('a')] ? q.get('a') : all[Math.floor(Math.random() * all.length)];
+    const all = Object.keys(FIGHTERS).filter(id => !FIGHTERS[id].tint), a = FIGHTERS[q.get('a')] ? q.get('a') : all[Math.floor(Math.random() * all.length)];
     const rest = all.filter(id => id !== a), b = FIGHTERS[q.get('b')] ? q.get('b') : rest[Math.floor(Math.random() * rest.length)];
     names = [`${fname(a)} (${T('cpu')})`, `${fname(b)} (${T('cpu')})`];
     game = newGame([a, b]); ais = [newAI('hard'), newAI('hard')]; mySide = -1; mode = 'watch';
@@ -963,7 +975,7 @@
   const readNum = key => { try { return +localStorage.getItem(key) || 0; } catch (e) { return 0; } };
   const readWins = () => { try { return Object.assign({ easy: 0, normal: 0, hard: 0 }, JSON.parse(localStorage.getItem(WINS_KEY) || '{}')); } catch (e) { return { easy: 0, normal: 0, hard: 0 }; } };
   function startLadder() {
-    const others = Object.keys(FIGHTERS).filter(id => id !== myFighter);
+    const others = Object.keys(FIGHTERS).filter(id => id !== (FIGHTERS[myFighter].tint || myFighter));
     for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
     ladder = { order: others, stage: 0 };
     ladderFight();

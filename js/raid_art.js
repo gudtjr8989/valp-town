@@ -45,7 +45,7 @@ window.RaidArt = (() => {
     f.imageSmoothingEnabled = false;
     f.drawImage(img, 0, 0, 32, 32, 0, 0, 32, 32);
     const data = f.getImageData(0, 0, 32, 32).data;
-    for (const [x, y, s] of EYES[charId] || DEFAULT_EYES) {
+    for (const [x, y, s] of EYES[(window.VALP && VALP.guestBase ? VALP.guestBase(charId) : charId)] || DEFAULT_EYES) {
       const r = Math.floor(s / 2);
       const col = faceColor(data, x, y, r + (s % 2 ? 0 : 0));
       const x0 = x - r, y0 = y - r, n = s % 2 ? s : s;
