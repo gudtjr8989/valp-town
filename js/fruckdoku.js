@@ -36,7 +36,8 @@
         'Frogs <b>never touch</b>, not even diagonally.',
         'Tap a cell: empty → ✕ (no frog here) → frog. Drag to mark many cells with ✕.',
         'A wrong frog costs a <b>heart</b>. You have 3. Every level has exactly one answer, so no guessing is needed.',
-        'Score: 100 + level number, +50 per heart left, + up to 150 for speed. Your best score on each level counts.'
+        'Score: 100 + level number, +50 per heart left, + up to 150 for speed. Your best score on each level counts.',
+        'Stuck? <b>💡 Hint</b> lights up the next step and explains why. Each hint adds 20 seconds to your time.'
       ],
       tricksTitle: 'Tricks you have learned',
       newTrick: t => `New trick! (${t}/5)`, gotIt: 'Got it!', ok: 'OK',
@@ -49,7 +50,24 @@
       lbTitle: '🏆 Fruckdoku Leaderboard', tabLevel: 'Furthest level', tabScore: 'Total score',
       lbNote: 'Ties: whoever got there first ranks higher.', empty: 'No one yet. Be the first!', loadFail: 'Could not load: ',
       lvShort: 'Lv', pts: 'pts',
-      pick: 'Your frog:', pieceNames: ['Fruckee', 'Blushy', 'Derpy']
+      pick: 'Your frog:', pieceNames: ['Fruckee', 'Blushy', 'Derpy'],
+      sound: on => on ? '🔊 Sound' : '🔈 Muted', frogs: n => `🐸 ${n}/10`,
+      doIt: '✓ Do it', hintOk: 'OK', hintPen: s => `+${s}s`, hintsUsed: (n, s) => `💡 Hints used: ${n} (+${s}s each)`,
+      help2: 'Keyboard: arrows move · X or Space = ✕ · F or Enter = frog · Z = undo · H = hint',
+      colors: ['green', 'pink', 'yellow', 'blue', 'purple', 'orange', 'cream', 'mint', 'brown', 'grey'],
+      unit: u => u.t === 'row' ? `row ${u.n + 1}` : (u.t === 'col' ? `column ${u.n + 1}` : `the ${TEXT.en.colors[u.n]} patch`),
+      units: us => us.length < 3 ? us.join(' and ') : us.slice(0, -1).join(', ') + ' and ' + us[us.length - 1],
+      why: {
+        wrong: () => 'One of your ✕ marks is hiding a frog (the glowing cell). Clear it and look again.',
+        near: () => 'The glowing cells share a row, column or patch with a frog, or touch one. No frog fits there: they are all ✕.',
+        t1: U => `${cap(U[0])} has only <b>one free cell</b> left, so its frog goes there.`,
+        t2: U => `All free cells of ${U[0]} are in ${U[1]}. So ${U[1]}'s frog belongs to ${U[0]}, and the <b>other cells of ${U[1]}</b> are ✕.`,
+        t3: U => `Imagine a frog on the red cell: ${U[0]} would have <b>no free cell left</b>. So the red cell is ✕.`,
+        t4: (A, B) => `All free cells of ${A} lie inside ${B}. So the frogs of ${B} all belong to ${A}, and the <b>red cells</b> are ✕.`,
+        t5: U => U[0] ? `Try a frog on the red cell and follow the easy tricks: ${U[0]} <b>runs out of room</b>. So the red cell is ✕.`
+                      : 'Try a frog on the red cell and follow the easy tricks: something <b>runs out of room</b>. So the red cell is ✕.'
+      },
+      reveal: 'No easy step found, so here is a frog (costs a heart).'
     },
     ko: {
       back: '⬅ 마을로 돌아가기', lb: '🏆 순위표', lang: 'English', close: '닫기',
@@ -68,7 +86,8 @@
         '개구리끼리는 <b>절대 닿으면 안 돼요</b>. 대각선도 안 돼요.',
         '칸을 탭: 빈칸 → ✕ (여기는 개구리 없음) → 개구리. 드래그하면 여러 칸에 ✕.',
         '틀린 곳에 개구리를 놓으면 <b>하트</b>가 하나 줄어요. 하트는 3개. 모든 레벨은 답이 딱 하나라서 찍을 필요가 없어요.',
-        '점수: 100 + 레벨 번호, 남은 하트마다 +50, 빠르면 최대 +150. 레벨마다 최고 점수가 기록돼요.'
+        '점수: 100 + 레벨 번호, 남은 하트마다 +50, 빠르면 최대 +150. 레벨마다 최고 점수가 기록돼요.',
+        '막히면 <b>💡 힌트</b>: 다음 단계를 빛내 주고 이유를 알려 줘요. 힌트 한 번에 시간 +20초.'
       ],
       tricksTitle: '배운 기술',
       newTrick: t => `새 기술! (${t}/5)`, gotIt: '알겠어요!', ok: '확인',
@@ -81,7 +100,24 @@
       lbTitle: '🏆 프럭도쿠 순위표', tabLevel: '최고 레벨', tabScore: '총점',
       lbNote: '같으면 먼저 도달한 사람이 위예요.', empty: '아직 아무도 없어요. 첫 번째가 되어 보세요!', loadFail: '불러오지 못했어요: ',
       lvShort: 'Lv', pts: '점',
-      pick: '내 개구리:', pieceNames: ['프러키', '부끄 프러키', '멍 프러키']
+      pick: '내 개구리:', pieceNames: ['프러키', '부끄 프러키', '멍 프러키'],
+      sound: on => on ? '🔊 소리' : '🔈 꺼짐', frogs: n => `🐸 ${n}/10`,
+      doIt: '✓ 해 줘', hintOk: '확인', hintPen: s => `+${s}초`, hintsUsed: (n, s) => `💡 힌트 ${n}번 (한 번에 +${s}초)`,
+      help2: '키보드: 화살표 이동 · X 또는 스페이스 = ✕ · F 또는 엔터 = 개구리 · Z = 되돌리기 · H = 힌트',
+      colors: ['초록', '분홍', '노랑', '하늘', '보라', '주황', '크림', '민트', '갈색', '회색'],
+      unit: u => u.t === 'row' ? `${u.n + 1}번째 가로줄` : (u.t === 'col' ? `${u.n + 1}번째 세로줄` : `${TEXT.ko.colors[u.n]} 구역`),
+      units: us => us.join(', '),
+      why: {
+        wrong: () => '내가 친 ✕ 하나 밑에 개구리가 숨어 있어요 (빛나는 칸). 지우고 다시 생각해 보세요.',
+        near: () => '빛나는 칸들은 개구리와 같은 줄이나 구역에 있거나 개구리와 닿아 있어요. 개구리가 못 가니까 모두 ✕예요.',
+        t1: U => `${U[0]}에 <b>빈칸이 하나만</b> 남았어요. 그래서 개구리는 거기예요.`,
+        t2: U => `${U[0]}의 빈칸이 모두 ${U[1]}에 있어요. 그러니 ${U[1]}의 개구리는 ${U[0]} 거예요. <b>${U[1]}의 나머지 칸</b>은 ✕예요.`,
+        t3: U => `빨간 칸에 개구리가 있다고 상상해 보세요. 그러면 ${U[0]}에 <b>빈칸이 하나도 안 남아요</b>. 그래서 빨간 칸은 ✕예요.`,
+        t4: (A, B) => `${A}의 빈칸은 모두 ${B} 안에만 있어요. 그러니 ${B}의 개구리는 모두 ${A} 차지예요. 그래서 <b>빨간 칸</b>은 ✕예요.`,
+        t5: U => U[0] ? `빨간 칸에 개구리를 놓아 보고 쉬운 기술을 따라가 보세요. ${U[0]}에 <b>자리가 없어져요</b>. 그래서 빨간 칸은 ✕예요.`
+                      : '빨간 칸에 개구리를 놓아 보고 쉬운 기술을 따라가 보세요. 어딘가 <b>자리가 없어져요</b>. 그래서 빨간 칸은 ✕예요.'
+      },
+      reveal: '쉬운 다음 단계를 못 찾아서 개구리 하나를 알려 줄게요 (하트 1개).'
     }
   };
   // the five tricks: [name, how it works]
@@ -101,6 +137,7 @@
       ['개구리 놓아보기', '한 칸을 골라 개구리가 있다고 상상하고 쉬운 기술을 따라가 보세요. 어딘가 <b>자리가 없어지면</b> 그 칸에는 개구리가 못 가요. ✕ 하세요.']
     ]
   };
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   const LANG_KEY = 'valp_lang';
   let lang = 'en';
   try { lang = localStorage.getItem(LANG_KEY) || (/^ko/i.test(navigator.language || '') ? 'ko' : 'en'); } catch (e) { /* private mode */ }
@@ -122,7 +159,35 @@
   const total = () => Object.values(prog.best).reduce((a, b) => a + (+b || 0), 0);
   let autoX = true;
   try { autoX = localStorage.getItem('valp_fruck_autox') !== '0'; } catch (e) { /* ignore */ }
-  let statsOk = isGuest ? true : null;   // null = loading, false = failed
+  let statsOk = isGuest ? true : null;
+  const HINT_SECS = 20;
+
+  // ---------- little sounds (Web Audio, no files) ----------
+  let soundOn = true;
+  try { soundOn = localStorage.getItem('valp_fruck_sound') !== '0'; } catch (e) { /* ignore */ }
+  let actx = null;
+  function tone(f, t0, dur, type = 'sine', vol = 0.15, f2) {
+    const o = actx.createOscillator(), v = actx.createGain(), t = actx.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(v); v.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfx(name, n = 0) {
+    if (!soundOn) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      if (name === 'x') tone(900, 0, 0.05, 'triangle', 0.06, 600);
+      else if (name === 'clear') tone(500, 0, 0.05, 'triangle', 0.05, 700);
+      else if (name === 'frog') { const b = 330 * Math.pow(2, n / 12); tone(b * 0.6, 0, 0.08, 'sine', 0.2, b * 1.4); tone(b * 1.5, 0.07, 0.12, 'triangle', 0.08); }
+      else if (name === 'bad') { tone(160, 0, 0.25, 'sawtooth', 0.08, 90); tone(120, 0.05, 0.25, 'square', 0.04, 70); }
+      else if (name === 'hint') { [880, 1175, 1568].forEach((f, k) => tone(f, k * 0.06, 0.18, 'sine', 0.06)); }
+      else if (name === 'win') { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => tone(f, k * 0.09, k > 4 ? 0.35 : 0.14, 'triangle', 0.1)); }
+      else if (name === 'lose') { [392, 330, 262, 196].forEach((f, k) => tone(f, k * 0.14, 0.2, 'triangle', 0.09)); }
+    } catch (e) { /* no sound on this device */ }
+  }   // null = loading, false = failed
 
   const score = (lv, secs, hearts) => 100 + lv + 50 * hearts + Math.max(0, 150 - Math.floor(secs / 2));
   const trickOf = lv => +TRICK[lv - 1];
@@ -138,7 +203,7 @@
   let screen = 'menu', page = 0, g = null;
 
   function showMenu() {
-    screen = 'menu'; stopClock();
+    screen = 'menu'; stopClock(); document.body.classList.remove('playing'); cursor = -1;
     const T = L(), nextLv = Math.min(prog.max + 1, COUNT);
     const a = page * PAGE + 1, b = Math.min(COUNT, a + PAGE - 1);
     let grid = '';
@@ -209,7 +274,7 @@
     const s = LV[lv - 1];
     g = {
       lv, reg: [...s.slice(0, 100)].map(Number), sol: [...s.slice(100)].map(Number),
-      cells: Array(100).fill(0), hearts: MAX_HEARTS, undo: [], secs: 0, done: false
+      cells: Array(100).fill(0), hearts: MAX_HEARTS, undo: [], secs: 0, done: false, hints: 0
     };
     page = Math.floor((lv - 1) / PAGE);
     screen = 'play';
@@ -226,6 +291,7 @@
 
   function buildBoard() {
     const T = L(), r = g.reg;
+    shown = null;
     let cells = '';
     for (let i = 0; i < 100; i++) {
       const y = Math.floor(i / N), x = i % N, cls = ['c'];
@@ -235,19 +301,23 @@
       if (x === N - 1 || r[i + 1] !== r[i]) cls.push('br');
       cells += `<div class="${cls.join(' ')}" data-i="${i}" style="--c:${COLORS[r[i]]}"></div>`;
     }
+    document.body.classList.add('playing');
     $('view').innerHTML = `
       <div class="bar"><h2>${esc(T.level(g.lv))}<small>${esc(T.chap(trickOf(g.lv)))}</small></h2>
-        <span class="hearts" id="hearts"></span><span class="clock" id="clock">0:00</span></div>
-      <div class="board" id="board">${cells}</div>
+        <span class="count" id="count"></span>
+        <span class="hearts" id="hearts"></span><span class="clock" id="clock">${fmt(g.secs)}</span></div>
+      <div class="boardwrap"><div class="board" id="board">${cells}</div><div class="fx" id="fx"></div></div>
+      <div class="hintbox" id="hintBox" hidden></div>
       <div class="tools">
         <button class="btn ghost" id="undoBtn" type="button">${esc(T.undo)}</button>
-        <button class="btn ghost" id="restartBtn" type="button">${esc(T.restart)}</button>
-        <button class="btn ghost" id="hintBtn" type="button">${esc(T.hint)}</button>
+        <button class="btn gold" id="hintBtn" type="button">${esc(T.hint)}</button>
         <button class="btn ghost ${autoX ? 'on' : ''}" id="autoBtn" type="button" aria-pressed="${autoX}">${esc(T.autoX)}</button>
-        <button class="btn ghost" id="menuBtn" type="button" style="grid-column: span 2">${esc(T.levels)}</button>
-        <button class="btn ghost" id="rules2Btn" type="button" style="grid-column: span 2">${esc(T.rules)}</button>
+        <button class="btn ghost" id="soundBtn" type="button" aria-pressed="${soundOn}">${esc(T.sound(soundOn))}</button>
+        <button class="btn ghost w4" id="restartBtn" type="button">${esc(T.restart)}</button>
+        <button class="btn ghost w4" id="menuBtn" type="button">${esc(T.levels)}</button>
+        <button class="btn ghost w4" id="rules2Btn" type="button">${esc(T.rules)}</button>
       </div>
-      <p class="help">${esc(T.help)}</p>`;
+      <p class="help">${esc(T.help)}<span class="kb"><br>${esc(T.help2)}</span></p>`;
     $('undoBtn').onclick = undo;
     $('restartBtn').onclick = () => startLevel(g.lv);
     $('hintBtn').onclick = hint;
@@ -255,6 +325,12 @@
       autoX = !autoX;
       try { localStorage.setItem('valp_fruck_autox', autoX ? '1' : '0'); } catch (e) { /* ignore */ }
       $('autoBtn').classList.toggle('on', autoX); $('autoBtn').setAttribute('aria-pressed', autoX);
+    };
+    $('soundBtn').onclick = () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem('valp_fruck_sound', soundOn ? '1' : '0'); } catch (e) { /* ignore */ }
+      $('soundBtn').textContent = L().sound(soundOn); $('soundBtn').setAttribute('aria-pressed', soundOn);
+      sfx('x');
     };
     $('menuBtn').onclick = showMenu;
     $('rules2Btn').onclick = showRules;
@@ -268,12 +344,48 @@
       const v = g.cells[i], el = els[i];
       el.classList.toggle('x', v === 1);
       el.classList.toggle('ax', v === 2);
+      el.classList.toggle('cur', cursor === i);
       const hasFrog = !!el.firstChild;
       if (v === 3 && !hasFrog) el.innerHTML = `<img src="${pieceSrc(piece)}" alt="frog">`;
       if (v !== 3 && hasFrog) el.innerHTML = '';
     }
+    const frogs = g.cells.filter(v => v === 3).length;
+    $('count').textContent = L().frogs(frogs);
     $('hearts').innerHTML = '♥'.repeat(g.hearts) + `<i>${'♥'.repeat(MAX_HEARTS - g.hearts)}</i>`;
-    $('hintBtn').disabled = g.done || g.hearts < 2;
+    $('hintBtn').disabled = g.done;
+  }
+
+  // ---------- little effects ----------
+  function popFrog(i) {
+    const el = $('board').children[i];
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    const ring = document.createElement('span'); ring.className = 'rip'; el.appendChild(ring);
+    setTimeout(() => ring.remove(), 650);
+    // a wave runs along the frog's row, column and patch
+    const y = Math.floor(i / N), x = i % N, els = $('board').children;
+    for (let k = 0; k < 100; k++) {
+      const ky = Math.floor(k / N), kx = k % N;
+      if (k === i || !(ky === y || kx === x || g.reg[k] === g.reg[i])) continue;
+      const e = els[k];
+      e.style.setProperty('--d', (Math.max(Math.abs(ky - y), Math.abs(kx - x)) * 35) + 'ms');
+      e.classList.remove('wave'); void e.offsetWidth; e.classList.add('wave');
+    }
+  }
+  function floatText(txt, cls) {
+    const f = document.createElement('div'); f.className = 'float ' + (cls || ''); f.textContent = txt;
+    $('fx').appendChild(f); setTimeout(() => f.remove(), 1200);
+  }
+  function confetti() {
+    const box = $('fx'), bits = ['🐸', '✨', '🌸', '💧', '⭐', '🍀'];
+    for (let k = 0; k < 28; k++) {
+      const b = document.createElement('span'); b.className = 'conf';
+      b.textContent = bits[k % bits.length];
+      b.style.left = (Math.random() * 100) + '%';
+      b.style.setProperty('--dx', ((Math.random() - 0.5) * 120) + 'px');
+      b.style.animationDelay = (Math.random() * 0.5) + 's';
+      b.style.fontSize = (14 + Math.random() * 14) + 'px';
+      box.appendChild(b); setTimeout(() => b.remove(), 2600);
+    }
   }
 
   // ---------- tapping and dragging ----------
@@ -284,6 +396,7 @@
       if (g.done || drag) return;
       const i = cellAt(e.clientX, e.clientY); if (i < 0) return;
       e.preventDefault();
+      if (e.pointerType !== 'mouse') cursor = -1;
       drag = { id: e.pointerId, start: i, last: i, mode: null };
       try { board.setPointerCapture(e.pointerId); } catch (err) { /* moves still reach the board */ }
     });
@@ -298,7 +411,8 @@
         paint(drag.start, drag.mode);
       }
       drag.last = i;
-      paint(i, drag.mode);
+      if (paint(i, drag.mode)) sfx(drag.mode === 'mark' ? 'x' : 'clear');
+      clearHint();
       render();
     });
     const end = e => {
@@ -311,18 +425,20 @@
     board.addEventListener('contextmenu', e => e.preventDefault());
   }
   function paint(i, mode) {
-    if (mode === 'mark' && g.cells[i] === 0) g.cells[i] = 1;
-    else if (mode === 'clear' && (g.cells[i] === 1 || g.cells[i] === 2)) g.cells[i] = 0;
+    if (mode === 'mark' && g.cells[i] === 0) { g.cells[i] = 1; return true; }
+    if (mode === 'clear' && (g.cells[i] === 1 || g.cells[i] === 2)) { g.cells[i] = 0; return true; }
+    return false;
   }
   function pushUndo() { g.undo.push(g.cells.slice()); if (g.undo.length > 300) g.undo.shift(); }
-  function undo() { if (g.done || !g.undo.length) return; g.cells = g.undo.pop(); render(); }
+  function undo() { if (g.done || !g.undo.length) return; g.cells = g.undo.pop(); clearHint(); sfx('clear'); render(); }
 
   function tap(i) {
     if (g.done) return;
     const v = g.cells[i];
     if (v === 3 || v === 2) return;            // a frog is right for sure; an auto ✕ is wrong for sure
+    clearHint();
     pushUndo();
-    if (v === 0) g.cells[i] = 1;
+    if (v === 0) { g.cells[i] = 1; sfx('x'); }
     else placeFrog(i);
     render();
   }
@@ -332,8 +448,11 @@
     if (g.sol[y] !== x) {
       g.hearts--;
       g.cells[i] = 1;
+      sfx('bad');
       const el = $('board').children[i];
       el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad');
+      const hb = $('hearts'); hb.classList.remove('hurt'); void hb.offsetWidth; hb.classList.add('hurt');
+      if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) { /* ignore */ }
       if (g.hearts <= 0) { g.done = true; render(); setTimeout(lose, 450); }
       return;
     }
@@ -345,12 +464,77 @@
         if (ky === y || kx === x || g.reg[k] === g.reg[i] || (Math.abs(ky - y) <= 1 && Math.abs(kx - x) <= 1)) g.cells[k] = 2;
       }
     }
-    if (g.cells.filter(v => v === 3).length === N) { g.done = true; render(); setTimeout(win, 300); }
+    const n = g.cells.filter(v => v === 3).length;
+    render();
+    popFrog(i);
+    sfx('frog', n);
+    if (n === N) {
+      g.done = true; clearHint(); render();
+      // celebrate on the board first, then the score window
+      setTimeout(() => {
+        if (!$('board')) return;
+        [...$('board').children].forEach((el, k) => el.style.setProperty('--d', ((k % N) * 60) + 'ms'));
+        $('board').classList.add('won'); sfx('win'); confetti();
+      }, 250);
+      setTimeout(win, 1500);
+    }
   }
 
-  // a hint places the frog of the patch with the fewest open cells (costs a heart)
+  // ---------- hints: light up the next logical step and say why (each hint adds HINT_SECS to the clock) ----------
+  let shown = null;   // the step on screen
+  function clearHint() {
+    shown = null;
+    if (!$('board')) return;
+    [...$('board').children].forEach(el => el.classList.remove('hu', 'hf', 'hx'));
+    if ($('hintBox')) $('hintBox').hidden = true;
+  }
   function hint() {
     if (g.done) return;
+    clearHint();
+    let step = null;
+    try { step = window.FruckHint ? FruckHint.next(g.reg, g.sol, g.cells) : null; } catch (e) { console.warn(e); }
+    if (!step) return revealFrog();
+    const T = L(), els = $('board').children;
+    g.hints = (g.hints || 0) + 1;
+    g.secs += HINT_SECS; tick();
+    floatText(T.hintPen(HINT_SECS), 'pen');
+    sfx('hint');
+    step.units.forEach(u => u.cells.forEach(k => els[k].classList.add('hu')));
+    if (step.kind === 'wrong' || step.kind === 'near') step.focus.forEach(k => els[k].classList.add('hu'));
+    if (step.frog >= 0) els[step.frog].classList.add('hf');
+    if (step.kind === 'wrong') els[step.cell].classList.add('hf');
+    step.xs.forEach(k => els[k].classList.add('hx'));
+    const U = step.units.map(T.unit);
+    let why;
+    if (step.kind === 't4') {
+      const half = step.units.length / 2;
+      why = T.why.t4(T.units(U.slice(0, half)), T.units(U.slice(half)));
+    } else why = T.why[step.kind](U);
+    shown = step;
+    const box = $('hintBox');
+    const tag = step.trick ? `<span class="tag">${esc(T.chap(step.trick))}</span>` : '';
+    box.innerHTML = `${tag}<p>${why}</p><div class="hbtns">
+      <button class="btn ghost" type="button" id="hClose">${esc(T.hintOk)}</button>
+      <button class="btn gold" type="button" id="hDo">${esc(T.doIt)}</button></div>`;
+    box.hidden = false;
+    $('hClose').onclick = clearHint;
+    $('hDo').onclick = applyHint;
+  }
+  function applyHint() {
+    const s = shown;
+    if (!s || g.done) return clearHint();
+    clearHint();
+    pushUndo();
+    if (s.kind === 'wrong') { g.cells[s.cell] = 0; sfx('clear'); }
+    else {
+      s.xs.forEach(k => { if (g.cells[k] === 0) g.cells[k] = s.kind === 'near' ? 2 : 1; });
+      if (s.xs.length) sfx('x');
+      if (s.frog >= 0 && g.cells[s.frog] === 0) placeFrog(s.frog, true);
+    }
+    render();
+  }
+  // no logical step found (should not happen): the old hint, one frog for a heart
+  function revealFrog() {
     if (g.hearts < 2) return modal(`<p>${esc(L().hintNo)}</p><div class="btns"><button class="btn" type="button" data-close>${esc(L().ok)}</button></div>`);
     let bestRow = -1, bestOpen = 1e9;
     for (let y = 0; y < N; y++) {
@@ -361,13 +545,43 @@
       if (open < bestOpen) { bestOpen = open; bestRow = y; }
     }
     if (bestRow < 0) return;
+    floatText(L().reveal, 'pen');
     pushUndo();
     g.hearts--;
     const i = bestRow * N + g.sol[bestRow];
+    if (g.cells[i] !== 0) g.cells[i] = 0;
     placeFrog(i, true);
     render();
-    const el = $('board').children[i]; el.classList.add('hint'); setTimeout(() => el.classList.remove('hint'), 2100);
   }
+
+  // ---------- keyboard (desktop): arrows, X/Space, F/Enter, Z, H ----------
+  let cursor = -1;
+  addEventListener('keydown', e => {
+    if (screen !== 'play' || !g || !$('modal').hidden || !$('lb').hidden) return;
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    const k = e.key, dirs = { ArrowUp: -N, ArrowDown: N, ArrowLeft: -1, ArrowRight: 1 };
+    if (k in dirs) {
+      e.preventDefault();
+      if (cursor < 0) cursor = 44;
+      else {
+        const nx = cursor % N + (k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0);
+        const ny = Math.floor(cursor / N) + (k === 'ArrowUp' ? -1 : k === 'ArrowDown' ? 1 : 0);
+        if (nx >= 0 && nx < N && ny >= 0 && ny < N) cursor = ny * N + nx;
+      }
+      return render();
+    }
+    if (g.done) return;
+    const lk = k.toLowerCase();
+    if ((lk === 'x' || k === ' ') && cursor >= 0) {
+      e.preventDefault();
+      const v = g.cells[cursor];
+      if (v === 0 || v === 1 || v === 2) { clearHint(); pushUndo(); g.cells[cursor] = v === 0 ? 1 : 0; sfx(v === 0 ? 'x' : 'clear'); render(); }
+    } else if ((lk === 'f' || k === 'Enter') && cursor >= 0) {
+      e.preventDefault();
+      if (g.cells[cursor] === 0 || g.cells[cursor] === 1) { clearHint(); pushUndo(); placeFrog(cursor); render(); }
+    } else if (lk === 'z') { e.preventDefault(); undo(); }
+    else if (lk === 'h') { e.preventDefault(); hint(); }
+  });
 
   // ---------- clock (counts only while the page is visible and no pop-up is open) ----------
   let clockOn = false, clockPaused = false, lastTick = 0, timer = null;
@@ -386,7 +600,6 @@
   // ---------- win / lose ----------
   function win() {
     stopClock();
-    $('board').classList.add('won');
     const T = L(), lv = g.lv, secs = Math.max(1, Math.round(g.secs * 10) / 10), h = g.hearts;
     const sc = score(lv, secs, h), speed = Math.max(0, 150 - Math.floor(secs / 2));
     const oldBest = prog.best[lv];
@@ -403,6 +616,7 @@
         <tr class="tot"><td>${esc(T.total)}</td><td></td><td class="r">${sc}</td></tr>
       </table>
       ${oldBest != null && sc > oldBest ? `<p style="color:var(--gold)">${esc(T.newBest)}</p>` : ''}
+      ${g.hints ? `<p class="hint">${esc(T.hintsUsed(g.hints, HINT_SECS))}</p>` : ''}
       <p id="saveMsg" class="hint">${esc(isGuest ? T.guestNote : T.saving)}</p>
       <div class="btns">
         <button class="btn ghost" type="button" id="wMenu">${esc(T.toMenu)}</button>
@@ -432,7 +646,7 @@
   }
 
   function lose() {
-    stopClock();
+    stopClock(); sfx('lose');
     const T = L();
     modal(`<h2>💔 ${esc(T.lost)}</h2><p>${esc(T.lostBody)}</p>
       <div class="btns"><button class="btn ghost" type="button" id="lMenu">${esc(T.toMenu)}</button>
