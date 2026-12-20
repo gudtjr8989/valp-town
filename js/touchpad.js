@@ -11,7 +11,8 @@
 //   VALPTouch.preferLandscape()             on a phone held upright: "turn your phone" screen (Android: fullscreen + lock)
 //   VALPTouch.countdown(lines)              "Get ready" message + 3, 2, 1, GO! (a Promise; 3 seconds)
 //   VALPTouch.exitButton(opt)               an ✕ in the top right corner of every screen: back to town
-//   VALPTouch.openSettings()                the ⚙️ controls window (button size, see-through, left hand, vibration)
+//   VALPTouch.openSettings()                the ⚙️ settings window (sound + volume + vibration for every page, and on phones
+//                                           button size, see-through, left hand). Sound lives in js/sound_master.js (VALPSound).
 //
 // Buttons on the pages read the CSS variables --pad-scale and --pad-alpha, and the class body.pad-left (left-hand mode).
 window.VALPTouch = (() => {
@@ -28,16 +29,16 @@ window.VALPTouch = (() => {
   };
   const TX = {
     en: { rotate: 'Turn your phone sideways', rotateSub: 'This game is easier to play in landscape.', full: '⛶ Fullscreen + landscape',
-      stay: 'Keep playing upright', ready: 'Get ready!', go: 'GO!', exitAsk: 'Leave the game and go back to town?', settings: '⚙️ Controls',
+      stay: 'Keep playing upright', ready: 'Get ready!', go: 'GO!', exitAsk: 'Leave the game and go back to town?', settings: '⚙️ Settings',
       size: 'Button size', alpha: 'See-through', left: 'Left-hand mode (swap sides)', vib: 'Vibration', fullscreen: '⛶ Fullscreen',
       reset: 'Reset', close: 'Close', drag: 'Drag to move', exit: 'Back to town' },
     ko: { rotate: '휴대폰을 가로로 돌려주세요', rotateSub: '이 게임은 가로 화면이 더 편해요.', full: '⛶ 전체화면 + 가로로',
-      stay: '세로로 그냥 할게요', ready: '준비하세요!', go: '시작!', exitAsk: '게임을 끝내고 마을로 돌아갈까요?', settings: '⚙️ 조작 설정',
+      stay: '세로로 그냥 할게요', ready: '준비하세요!', go: '시작!', exitAsk: '게임을 끝내고 마을로 돌아갈까요?', settings: '⚙️ 설정',
       size: '버튼 크기', alpha: '불투명도', left: '왼손 모드 (좌우 바꾸기)', vib: '진동', fullscreen: '⛶ 전체화면',
       reset: '처음대로', close: '닫기', drag: '끌어서 이동', exit: '마을로' }
   };
   TX.vi = { rotate: 'Xoay ngang điện thoại', rotateSub: 'Trò này chơi màn hình ngang dễ hơn.', full: '⛶ Toàn màn hình + xoay ngang',
-    stay: 'Cứ chơi màn hình dọc', ready: 'Chuẩn bị!', go: 'BẮT ĐẦU!', exitAsk: 'Rời trò chơi và về thị trấn?', settings: '⚙️ Điều khiển',
+    stay: 'Cứ chơi màn hình dọc', ready: 'Chuẩn bị!', go: 'BẮT ĐẦU!', exitAsk: 'Rời trò chơi và về thị trấn?', settings: '⚙️ Cài đặt',
     size: 'Cỡ nút', alpha: 'Độ trong suốt', left: 'Chế độ tay trái (đổi bên)', vib: 'Rung', fullscreen: '⛶ Toàn màn hình',
     reset: 'Đặt lại', close: 'Đóng', drag: 'Kéo để di chuyển', exit: 'Về thị trấn' };
   const tx = k => (TX[lang()] || TX.en)[k];
@@ -95,7 +96,8 @@ window.VALPTouch = (() => {
   const onChange = fn => { if (typeof fn === 'function') listeners.push(fn); };
   if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
 
-  function buzz(ms = 12) { if (S.vib && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ignore */ } } }
+  const vibOn = () => window.VALPSound ? VALPSound.get().vib : S.vib;
+  function buzz(ms = 12) { if (vibOn() && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* ignore */ } } }
 
   // ---------- fullscreen + landscape ----------
   const canFull = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
@@ -177,7 +179,7 @@ window.VALPTouch = (() => {
     };
     document.body.appendChild(b);
     document.body.classList.add('has-vt-exit');
-    if (isTouch && opt.gear !== false) {
+    if (opt.gear !== false && (isTouch || window.VALPSound)) {
       const g = document.createElement('button'); g.id = 'vtGear'; g.type = 'button'; g.textContent = '⚙️'; g.title = tx('settings');
       g.onclick = openSettings; document.body.appendChild(g);
       document.body.classList.add('has-vt-gear');
@@ -192,24 +194,28 @@ window.VALPTouch = (() => {
     el = document.createElement('div'); el.id = 'vtSet';
     el.innerHTML = `<div class="box">
       <h2 style="margin-top:0">${tx('settings')}</h2>
+      <div id="vtSnd"></div>
+      <div id="vtPadRows"${isTouch ? '' : ' hidden'}>
       <label>${tx('size')} <b id="vtSz"></b><input type="range" id="vtSize" min="0.7" max="1.5" step="0.05"></label>
       <label>${tx('alpha')} <b id="vtAl"></b><input type="range" id="vtAlpha" min="0.3" max="1" step="0.05"></label>
       <div class="ck"><input type="checkbox" id="vtLeft"><label for="vtLeft" style="margin:0">${tx('left')}</label></div>
-      <div class="ck"><input type="checkbox" id="vtVib"><label for="vtVib" style="margin:0">${tx('vib')}</label></div>
+      ${window.VALPSound ? '' : `<div class="ck"><input type="checkbox" id="vtVib"><label for="vtVib" style="margin:0">${tx('vib')}</label></div>`}
+      </div>
       <div class="btns">${canFull ? `<button class="btn" type="button" id="vtFs">${tx('fullscreen')}</button>` : ''}
-        <button class="btn ghost" type="button" id="vtReset">${tx('reset')}</button><button class="btn gold" type="button" id="vtClose">${tx('close')}</button></div></div>`;
+        <button class="btn ghost" type="button" id="vtReset"${isTouch ? '' : ' hidden'}>${tx('reset')}</button><button class="btn gold" type="button" id="vtClose">${tx('close')}</button></div></div>`;
     document.body.appendChild(el);
     const $ = id => el.querySelector('#' + id);
     const paint = () => {
-      $('vtSize').value = S.size; $('vtAlpha').value = S.alpha; $('vtLeft').checked = !!S.left; $('vtVib').checked = !!S.vib;
+      $('vtSize').value = S.size; $('vtAlpha').value = S.alpha; $('vtLeft').checked = !!S.left; if ($('vtVib')) $('vtVib').checked = !!S.vib;
       $('vtSz').textContent = Math.round(S.size * 100) + '%'; $('vtAl').textContent = Math.round(S.alpha * 100) + '%';
     };
     paint();
     $('vtSize').oninput = e => { S.size = +e.target.value; save(); paint(); };
     $('vtAlpha').oninput = e => { S.alpha = +e.target.value; save(); paint(); };
     $('vtLeft').onchange = e => { S.left = e.target.checked; save(); };
-    $('vtVib').onchange = e => { S.vib = e.target.checked; save(); buzz(40); };
-    $('vtReset').onclick = () => { S = { ...DEF }; save(); paint(); };
+    if ($('vtVib')) $('vtVib').onchange = e => { S.vib = e.target.checked; save(); buzz(40); };
+    if (window.VALPSound) { VALPSound.style(); VALPSound.rows($('vtSnd')); if (isTouch) $('vtSnd').insertAdjacentHTML('beforeend', '<hr style="opacity:.3">'); }
+    $('vtReset').onclick = () => { S = { ...DEF, vib: S.vib }; save(); paint(); };
     if ($('vtFs')) $('vtFs').onclick = () => fullscreen();
     $('vtClose').onclick = () => el.remove();
     el.addEventListener('click', e => { if (e.target === el) el.remove(); });

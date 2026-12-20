@@ -281,7 +281,7 @@
       Y.p = new YT.Player('ytPlayer', {
         host: 'https://www.youtube-nocookie.com', videoId, width: '100%', height: '100%',
         playerVars: { playsinline: 1, rel: 0, controls: 1, disablekb: 1, fs: 0, iv_load_policy: 3 },
-        events: { onReady: () => { Y.ready = true; res(Y.p); }, onStateChange: e => ytState(e.data) }
+        events: { onReady: () => { Y.ready = true; if (window.VALPSound) VALPSound.youtube(Y.p); res(Y.p); }, onStateChange: e => ytState(e.data) }
       });
     }));
   }
