@@ -41,6 +41,21 @@ VALPLang.add({
     'room.slot.4': '침대 위 벽', 'room.slot.5': '창문 옆 벽', 'room.slot.6': '바닥 (왼쪽)', 'room.slot.7': '바닥 (오른쪽)', 'room.slot.8': '러그'
   }
 });
+// free placement (drag furniture anywhere; needs supabase/home_items.sql)
+VALPLang.add({
+  en: { 'room.freeHint': 'Pick something below to add it, then drag it where you like.', 'room.flip': '↔ Flip', 'room.remove': '🗑 Remove',
+    'room.count': '{n}/{max} things', 'room.full': 'Your room is full ({max} things). Remove something first.',
+    'room.tab.all': 'All', 'room.tab.floor': 'Furniture', 'room.tab.small': 'Small things', 'room.tab.wall': 'Wall', 'room.tab.rug': 'Rugs',
+    'room.updated': '{name} just redecorated!' },
+  ko: { 'room.freeHint': '아래에서 물건을 고르면 방에 나와요. 끌어서 원하는 곳에 놓아요.', 'room.flip': '↔ 뒤집기', 'room.remove': '🗑 치우기',
+    'room.count': '{n}/{max}개', 'room.full': '방이 꽉 찼어요 ({max}개). 하나를 먼저 치워 주세요.',
+    'room.tab.all': '전체', 'room.tab.floor': '가구', 'room.tab.small': '소품', 'room.tab.wall': '벽', 'room.tab.rug': '러그',
+    'room.updated': '{name}님이 방을 새로 꾸몄어요!' },
+  vi: { 'room.freeHint': 'Chọn một món bên dưới để thêm vào, rồi kéo nó đến chỗ bạn thích.', 'room.flip': '↔ Lật', 'room.remove': '🗑 Cất đi',
+    'room.count': '{n}/{max} món', 'room.full': 'Phòng đã đầy ({max} món). Hãy cất bớt một món trước.',
+    'room.tab.all': 'Tất cả', 'room.tab.floor': 'Nội thất', 'room.tab.small': 'Đồ nhỏ', 'room.tab.wall': 'Tường', 'room.tab.rug': 'Thảm',
+    'room.updated': '{name} vừa trang trí lại phòng!' }
+});
 window.HomeRoom = (() => {
   const W = 200, H = 140, F = 32;                 // room size in pixels (scaled up), sprite frame size
   const { esc, rpc } = VALP;
@@ -105,6 +120,76 @@ window.HomeRoom = (() => {
       const rows = [16, 22, 24, 24, 24, 22, 16];
       rows.forEach((hw, i) => { R(x - hw, y - 7 + i * 2, hw * 2, 2, '#c9a0ff'); R(x - hw + 4, y - 7 + i * 2, hw * 2 - 8, 2, i % 2 ? '#e2ccff' : '#c9a0ff'); }); } }
   };
+  // furniture pictures made with PixelLab (images/home/<id>.png). x,y of an item = bottom centre (floor/small) or centre (wall/rug).
+  //   { id, kind: 'floor' | 'small' | 'wall' | 'rug', w, h (size in room pixels), en, ko, vi }
+  const ART = window.HOME_ART || [];
+  for (const a of ART) {
+    const img = new Image(); img.src = 'images/home/' + a.id + '.png';
+    ITEMS[a.id] = { name: a.en, kinds: [a.kind], img, w: a.w, h: a.h, art: a, draw(R, x, y) {
+      if (!img.complete || !img.naturalWidth) return;
+      const top = a.kind === 'wall' || a.kind === 'rug' ? y - a.h / 2 : y - a.h;
+      ctx.drawImage(img, Math.round(x - a.w / 2), Math.round(top), a.w, a.h);
+    } };
+  }
+  const itemName = id => { const a = ITEMS[id] && ITEMS[id].art; return a ? VALPLang.pick({ en: a.en, ko: a.ko, vi: a.vi }) : tr('room.item.' + id); };
+  // ---------- free placement ----------
+  const MAX_THINGS = 40;
+  // how an item behaves: rug (flat, under everything), wall (hangs), floor (big furniture you bump into), small (sits anywhere, also on the desk, bed or shelf)
+  const kindOf = id => { const k = ITEMS[id].kinds; return k.includes('rug') ? 'rug' : k.includes('wall') ? 'wall' : (k.includes('floor') && !k.includes('small')) ? 'floor' : 'small'; };
+  const boxes = {};
+  function itemBox(id) {                           // [x1, y1, x2, y2] around the item, relative to its x,y
+    if (boxes[id]) return boxes[id];
+    const it = ITEMS[id];
+    if (it.art) { const w = it.w / 2, k = kindOf(id); return (boxes[id] = k === 'wall' || k === 'rug' ? [-w, -it.h / 2, w, it.h / 2] : [-w, -it.h, w, 0]); }
+    const b = [1e9, 1e9, -1e9, -1e9];
+    it.draw((x, y, w, h) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x + w); b[3] = Math.max(b[3], y + h); }, 0, 0);
+    return (boxes[id] = b);
+  }
+  // things a small item can stand on: drawn just after that furniture
+  const SURFACES = [
+    { x1: 136, x2: 192, y1: 24, y2: 38, snap: 31, z: -1 },        // wall shelf (drawn with the wall)
+    { x1: 134, x2: 194, y1: 64, y2: 78, snap: 70, z: 102.5 },     // desk
+    { x1: 10, x2: 60, y1: 62, y2: 104, snap: null, z: 111.5 }     // bed
+  ];
+  const surfaceAt = (x, y) => SURFACES.find(s => x >= s.x1 && x <= s.x2 && y >= s.y1 && y <= s.y2);
+  const DOOR_BOX = [80, 118, 120, 141];
+  // keep a thing inside the part of the room it belongs to (and big furniture off the door mat)
+  function placeThing(t) {
+    const k = kindOf(t.i), b = itemBox(t.i);
+    t.x = Math.round(Math.max(2 - b[0], Math.min(W - 2 - b[2], t.x)));
+    if (k === 'wall') t.y = Math.max(2 - b[1], Math.min(57 - b[3], t.y));
+    else if (k === 'rug') t.y = Math.max(66 - b[1], Math.min(H - 2 - b[3], t.y));
+    else {
+      const s = k === 'small' && surfaceAt(t.x, t.y);
+      if (s && s.snap != null) t.y = s.snap;
+      else if (!s) t.y = Math.max(68, Math.min(H - 3, t.y));
+      if (k === 'floor' && t.x + b[2] > DOOR_BOX[0] && t.x + b[0] < DOOR_BOX[2] && t.y > DOOR_BOX[1]) t.y = DOOR_BOX[1];
+    }
+    t.y = Math.round(t.y);
+    return t;
+  }
+  function cleanLayout(list) {
+    const out = [];
+    for (const t of Array.isArray(list) ? list : []) {
+      if (!t || !ITEMS[t.i] || !Number.isFinite(+t.x) || !Number.isFinite(+t.y) || out.length >= MAX_THINGS) continue;
+      out.push(placeThing({ i: t.i, x: +t.x, y: +t.y, f: t.f ? 1 : 0 }));
+    }
+    return out;
+  }
+  // an old slot-decorated home (before free placement) turned into free things
+  const fromSlots = items => Object.keys(items).map(k => ({ i: items[k], x: SLOTS[k].x, y: SLOTS[k].y, f: 0 }));
+  function drawThing(t) {
+    const it = ITEMS[t.i]; if (!it) return;
+    if (!t.f) return it.draw(R, t.x, t.y);
+    ctx.save(); ctx.translate(t.x * 2, 0); ctx.scale(-1, 1); it.draw(R, t.x, t.y); ctx.restore();
+  }
+  // depth used to sort: things further down the floor are drawn later (in front)
+  function thingZ(t) {
+    const k = kindOf(t.i);
+    if (k === 'small') { const s = surfaceAt(t.x, t.y); if (s) return s.z; }
+    return t.y;
+  }
+
   // places in the room (index = slot number saved in the database)
   const SLOTS = [
     { x: 150, y: 70, kind: 'small', name: 'Desk (left)' }, { x: 176, y: 70, kind: 'small', name: 'Desk (right)' },
@@ -132,7 +217,10 @@ window.HomeRoom = (() => {
     #roomSide .pick { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; font-size: 12px; }
     #roomSide .pick canvas { width: 48px; height: 48px; image-rendering: pixelated; }
     #roomSide .pick.on { outline: 3px solid var(--gold); }
-    #roomMsg { min-height: 1.2em; text-align: center; }`;
+    #roomMsg { min-height: 1.2em; text-align: center; }
+    #roomCv.edit { touch-action: none; }
+    #roomSide .selbar, #roomSide .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: center; margin-bottom: 6px; }
+    #roomSide .picks { max-height: 34vh; overflow-y: auto; }`;
   document.head.appendChild(css);
   const wrap = document.createElement('div');
   wrap.id = 'room'; wrap.className = 'overlay'; wrap.hidden = true;
@@ -227,22 +315,33 @@ window.HomeRoom = (() => {
     ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, W, H);
     drawRoom();
+    const things = st.free ? st.layout.map((t, n) => ({ t, n, k: kindOf(t.i), z: thingZ(t) })) : [];
+    for (const f of things) if (f.k === 'rug') drawThing(f.t);
+    for (const f of things) if (f.k === 'wall' || (f.k === 'small' && f.z < 0)) drawThing(f.t);
+    if (!st.free) {
     if (st.items[8]) drawItemAt(st.items[8], SLOTS[8]);
     for (let i = 2; i < 6; i++) if (st.items[i]) drawItemAt(st.items[i], SLOTS[i]);      // shelf + wall
+    }
     // everything standing on the floor, back to front
     const list = [
       { y: 111, draw: () => drawBed(st.sleepers, (st.opt.residents || []).length > 1) },
-      { y: 102, draw: () => { drawDesk(); for (const i of [0, 1]) if (st.items[i]) drawItemAt(st.items[i], SLOTS[i]); } },
+      { y: 102, draw: () => { drawDesk(); if (!st.free) for (const i of [0, 1]) if (st.items[i]) drawItemAt(st.items[i], SLOTS[i]); } },
       { y: 106, draw: drawChair }
     ];
-    for (const i of [6, 7]) if (st.items[i]) list.push({ y: SLOTS[i].y, draw: () => drawItemAt(st.items[i], SLOTS[i]) });
+    if (!st.free) { for (const i of [6, 7]) if (st.items[i]) list.push({ y: SLOTS[i].y, draw: () => drawItemAt(st.items[i], SLOTS[i]) }); }
+    for (const f of things) if ((f.k === 'floor' || f.k === 'small') && f.z >= 0) list.push({ y: f.z + f.n * 0.001, draw: () => drawThing(f.t) });
     const people = [];
     if (st.ready) people.push({ p: st.me, spr: st.opt.mySprite, name: st.opt.myName, color: '#ffd166' });
     for (const o of st.others.values()) people.push({ p: o, spr: o.spr, name: o.name, color: '#7ad3ff' });
     for (const q of people) list.push({ y: q.p.y, draw: () => drawPerson(q.spr, q.p.x, q.p.y, q.p.dir, frameOf(q.p)) });
     list.sort((a, b) => a.y - b.y).forEach(d => d.draw());
     if (st.target && st.ready) { R(st.target.x - 2, st.target.y, 5, 1, '#ffd166'); R(st.target.x, st.target.y - 2, 1, 5, '#ffd166'); }
-    if (st.edit) SLOTS.forEach((s, i) => {
+    if (st.edit && st.free) st.layout.forEach((t, n) => {     // dotted corners around every thing, pink box around the chosen one
+      const b = itemBox(t.i), x = t.x + (t.f ? -b[2] : b[0]), y = t.y + b[1], w = b[2] - b[0], h = b[3] - b[1];
+      if (n === st.sel) { const c = '#ff4fa3'; R(x - 1, y - 1, w + 2, 1, c); R(x - 1, y + h, w + 2, 1, c); R(x - 1, y - 1, 1, h + 2, c); R(x + w, y - 1, 1, h + 2, c); }
+      else { const c = 'rgba(255,209,102,.8)'; R(x - 1, y - 1, 3, 1, c); R(x - 1, y - 1, 1, 3, c); R(x + w - 2, y + h, 3, 1, c); R(x + w, y + h - 2, 1, 3, c); }
+    });
+    if (st.edit && !st.free) SLOTS.forEach((s, i) => {
       const [x, y, w, h] = slotBox(s), c = i === st.pick ? '#ff4fa3' : '#ffd166';
       R(x, y, w, 1, c); R(x, y + h - 1, w, 1, c); R(x, y, 1, h, c); R(x + w - 1, y, 1, h, c);
       if (!st.items[i]) { R(x + w / 2 - 2, y + h / 2, 5, 1, c); R(x + w / 2, y + h / 2 - 2, 1, 5, c); }
@@ -253,7 +352,8 @@ window.HomeRoom = (() => {
   function fitCanvas() {
     scale = Math.max(2, Math.floor(Math.min((innerWidth - 60) / W, (innerHeight - 260) / H)));
     cv.width = W * scale; cv.height = H * scale;
-    cv.style.width = W * scale + 'px'; cv.style.height = H * scale + 'px';
+    const cssW = Math.min(W * scale, innerWidth - 44);            // small phones: shrink to fit instead of running off the side
+    cv.style.width = cssW + 'px'; cv.style.height = Math.round(cssW * H / W) + 'px';
     draw();
   }
 
@@ -262,13 +362,20 @@ window.HomeRoom = (() => {
   // furniture you cannot walk through (feet position): [x1, y1, x2, y2]
   function blockers() {
     const b = [[0, 0, W, 70], [3, 58, 68, 114], [131, 66, 197, 104], [143, 76, 167, 108]];
-    for (const i of [6, 7]) if (st.items[i]) { const s = SLOTS[i]; b.push([s.x - 10, s.y - 9, s.x + 10, s.y + 2]); }
+    if (!st.free) for (const i of [6, 7]) if (st.items[i]) { const s = SLOTS[i]; b.push([s.x - 10, s.y - 9, s.x + 10, s.y + 2]); }
     return b;
   }
-  function free(x, y) {
+  function thingBlockers() {                       // big furniture placed freely: its bottom strip
+    if (!st.free) return [];
+    return st.layout.filter(t => kindOf(t.i) === 'floor').map(t => {
+      const b = itemBox(t.i), x1 = t.x + (t.f ? -b[2] : b[0]), x2 = t.x + (t.f ? -b[0] : b[2]);
+      return [x1 + 3, t.y - 7, x2 - 3, t.y];
+    });
+  }
+  function free(x, y, skipThings) {
     const door = x >= DOOR[0] && x <= DOOR[1];
     if (x < 7 || x > W - 7 || y > (door ? H + 4 : H - 6)) return false;
-    return !blockers().some(([x1, y1, x2, y2]) => x > x1 - 5 && x < x2 + 5 && y > y1 - 2 && y < y2 + 2);
+    return !blockers().concat(skipThings ? [] : thingBlockers()).some(([x1, y1, x2, y2]) => x > x1 - 5 && x < x2 + 5 && y > y1 - 2 && y < y2 + 2);
   }
   const keys = {};
   function update(dt) {
@@ -287,8 +394,9 @@ window.HomeRoom = (() => {
       p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
       const nx = p.x + dx * SPEED * dt, ny = p.y + dy * SPEED * dt;
       let moved = false;
-      if (free(nx, p.y)) { p.x = nx; moved = true; }
-      if (free(p.x, ny)) { p.y = ny; moved = true; }
+      const stuck = !free(p.x, p.y);                // furniture was put on top of me: let me walk out
+      if (free(nx, p.y, stuck)) { p.x = nx; moved = true; }
+      if (free(p.x, ny, stuck)) { p.y = ny; moved = true; }
       if (!moved) st.target = null;
       p.anim += dt;
       if (p.y > H + 1) { close(); return; }        // walked out of the door
@@ -342,6 +450,15 @@ window.HomeRoom = (() => {
         room.sleepers = sleepersNow(room);
         sendPos(true);                                                   // so newcomers see where I am
       })
+      .on('broadcast', { event: 'deco' }, async ({ payload: m }) => {   // the owner moved things: load the new room
+        if (st !== room || !room.free || (room.data && room.data.owner)) return;
+        try {
+          const d = await rpc('get_home', { p_owner: o.owner });
+          if (st !== room || !d || !Array.isArray(d.layout)) return;
+          room.layout = cleanLayout(d.layout);
+          if (m && m.n) msg(tr('room.updated', { name: String(m.n).slice(0, 24) }));
+        } catch (e) { /* keep the old room */ }
+      })
       .on('broadcast', { event: 'pos' }, ({ payload: m }) => {
         if (st !== room || !m || !m.n) return;
         const other = room.others.get(String(m.n).toLowerCase());
@@ -358,6 +475,12 @@ window.HomeRoom = (() => {
   function itemIcon(id) {                          // a small picture of an item for the picker
     const c = document.createElement('canvas'); c.width = 32; c.height = 32;
     const g = c.getContext('2d'), it = ITEMS[id];
+    if (it.art) {                                   // a PixelLab picture: fit it into the icon
+      g.imageSmoothingEnabled = false;
+      const put = () => { const k = Math.min(32 / it.w, 32 / it.h), w = it.w * k, h = it.h * k; g.clearRect(0, 0, 32, 32); g.drawImage(it.img, (32 - w) / 2, (32 - h) / 2, w, h); };
+      if (it.img.complete && it.img.naturalWidth) put(); else it.img.addEventListener('load', put, { once: true });
+      return c;
+    }
     const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), w, h); };
     if (it.kinds.includes('rug')) { g.scale(0.62, 0.62); it.draw(r, 26, 26); }
     else if (it.kinds.includes('wall')) it.draw(r, 16, 16);
@@ -373,8 +496,9 @@ window.HomeRoom = (() => {
     tools.innerHTML = `
       <button class="btn ${st.edit ? 'gold' : 'green'}" id="roomEdit" type="button">${esc(tr(st.edit ? 'room.doneDeco' : 'room.deco'))}</button>
       <button class="btn ghost" id="roomAccess" type="button">${esc(tr('room.access'))}</button>`;
-    $('roomEdit').onclick = () => { st.edit = !st.edit; st.pick = null; $('roomSide').innerHTML = ''; cv.classList.toggle('edit', st.edit);
-      msg(st.edit ? tr('room.tapBox') : ''); renderTools(); draw(); };
+    $('roomEdit').onclick = () => { st.edit = !st.edit; st.pick = null; st.sel = null; $('roomSide').innerHTML = ''; cv.classList.toggle('edit', st.edit);
+      if (st.free && !st.edit) saveNow();
+      msg(st.edit ? tr(st.free ? 'room.freeHint' : 'room.tapBox') : ''); renderTools(); if (st.edit && st.free) renderCatalog(); draw(); };
     $('roomAccess').onclick = renderAccess;
   }
   function renderPicker(i) {
@@ -401,8 +525,98 @@ window.HomeRoom = (() => {
     try { await rpc('save_my_home_items', { p_items: list }); msg(tr('room.saved'), 'ok'); }
     catch (e) { st.items = before; draw(); renderPicker(i); msg(tr('room.cantSave', { err: e.message || e }), 'err'); }
   }
+  // ---------- free placement: catalog, choose, drag, flip, remove ----------
+  let tab = 'all';
+  function renderCatalog() {
+    const side = $('roomSide');
+    const tabs = ['all', 'floor', 'small', 'wall', 'rug'];
+    side.innerHTML = `
+      <div class="selbar"><span class="hint" id="roomCount"></span>
+        <button class="btn small ghost" id="roomFlip" type="button">${esc(tr('room.flip'))}</button>
+        <button class="btn small ghost" id="roomDel" type="button">${esc(tr('room.remove'))}</button></div>
+      <div class="tabs">${tabs.map(k => `<button class="btn small ${k === tab ? 'gold' : 'ghost'}" data-tab="${k}" type="button">${esc(tr('room.tab.' + k))}</button>`).join('')}</div>
+      <div class="picks"></div>`;
+    side.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; renderCatalog(); }; });
+    $('roomFlip').onclick = () => { const t = st.layout[st.sel]; if (!t) return; t.f = t.f ? 0 : 1; placeThing(t); changed(); };
+    $('roomDel').onclick = () => { if (st.sel == null) return; st.layout.splice(st.sel, 1); st.sel = null; changed(); };
+    const grid = side.querySelector('.picks');
+    for (const id of Object.keys(ITEMS)) {
+      if (tab !== 'all' && kindOf(id) !== tab) continue;
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn ghost pick';
+      b.appendChild(itemIcon(id));
+      b.insertAdjacentHTML('beforeend', `<span>${esc(itemName(id))}</span>`);
+      b.onclick = () => addThing(id);
+      grid.appendChild(b);
+    }
+    updateSelBar();
+  }
+  function updateSelBar() {                        // only the count and the flip/remove buttons change (the list keeps its scroll)
+    if (!$('roomCount')) return;
+    const has = !!(st && st.sel != null && st.layout[st.sel]);
+    $('roomCount').textContent = tr('room.count', { n: st.layout.length, max: MAX_THINGS });
+    $('roomFlip').disabled = !has; $('roomDel').disabled = !has;
+  }
+  const START = { wall: [40, 22], rug: [100, 112], floor: [100, 100], small: [100, 96] };
+  function addThing(id) {
+    if (st.layout.length >= MAX_THINGS) { msg(tr('room.full', { max: MAX_THINGS }), 'err'); return; }
+    const [x, y] = START[kindOf(id)];
+    // a little offset when the same spot is taken, so new things don't hide each other
+    const k = st.layout.filter(t => Math.abs(t.x - x) < 6 && Math.abs(t.y - y) < 6).length;
+    st.layout.push(placeThing({ i: id, x: x + (k % 5) * 12, y: y + (kindOf(id) === 'wall' ? 0 : (k % 3) * 4), f: 0 }));
+    st.sel = st.layout.length - 1;
+    changed();
+  }
+  // the thing under a point: the one drawn last (in front) wins
+  function thingAt(x, y) {
+    let best = null, bestZ = -1e9;
+    st.layout.forEach((t, n) => {
+      const b = itemBox(t.i), x1 = t.x + (t.f ? -b[2] : b[0]), x2 = t.x + (t.f ? -b[0] : b[2]);
+      if (x < x1 - 2 || x > x2 + 2 || y < t.y + b[1] - 2 || y > t.y + b[3] + 2) return;
+      const k = kindOf(t.i), z = (k === 'rug' ? -2000 : k === 'wall' ? -1000 : thingZ(t)) + n * 0.001;
+      if (z > bestZ) { bestZ = z; best = n; }
+    });
+    return best;
+  }
+  let saveTimer = 0, dirty = false;
+  function changed() { dirty = true; updateSelBar(); draw(); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 900); }
+  async function saveNow() {
+    clearTimeout(saveTimer);
+    if (!st || !st.free || !dirty) return;
+    const room = st, layout = st.layout.map(t => ({ i: t.i, x: t.x, y: t.y, f: t.f }));
+    dirty = false; msg(tr('room.saving'));
+    try {
+      await rpc('save_my_home_layout', { p_layout: layout });
+      if (st === room) msg(tr('room.saved'), 'ok');
+      if (room.live && room.joined) room.live.send({ type: 'broadcast', event: 'deco', payload: { n: room.opt.myName } });
+    } catch (e) { if (st === room) { dirty = true; msg(tr('room.cantSave', { err: e.message || e }), 'err'); } }
+  }
+  let drag = null;
+  const roomXY = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+  cv.addEventListener('pointerdown', e => {
+    if (!st || !st.ready || !st.free || !st.edit) return;
+    const [x, y] = roomXY(e), n = thingAt(x, y);
+    st.sel = n; drag = null;
+    if (n != null) {
+      const t = st.layout[n];
+      drag = { n, dx: t.x - x, dy: t.y - y, moved: false };
+      cv.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    }
+    updateSelBar(); draw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag || !st || !st.layout[drag.n]) return;
+    const [x, y] = roomXY(e), t = st.layout[drag.n];
+    t.x = x + drag.dx; t.y = y + drag.dy; placeThing(t); drag.moved = true; draw();
+  });
+  const endDrag = () => { if (drag && drag.moved) changed(); drag = null; };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
   function renderAccess() {
-    st.edit = false; st.pick = null; cv.classList.remove('edit'); renderTools(); draw(); msg('');
+    if (st.free) saveNow();
+    st.edit = false; st.pick = null; st.sel = null; cv.classList.remove('edit'); renderTools(); draw(); msg('');
     const d = st.data, list = (d.allowed_names || []).join('\n');
     $('roomSide').innerHTML = `
       <h3 style="margin:0 0 6px">${esc(tr('room.whoTitle'))}</h3>
@@ -424,6 +638,7 @@ window.HomeRoom = (() => {
     if (!st || !st.ready) return;
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
     if (!st.edit) { st.target = { x: Math.max(8, Math.min(W - 8, x)), y: Math.max(72, Math.min(H - 4, y)) }; return; }   // walk there
+    if (st.free) return;                            // free placement uses the pointer handlers above
     // smaller boxes win when they overlap (e.g. desk items over the rug)
     const hit = SLOTS.map((s, i) => [i, slotBox(s)]).filter(([, b]) => x >= b[0] && x < b[0] + b[2] && y >= b[1] && y < b[1] + b[3])
       .sort((a, b) => a[1][2] * a[1][3] - b[1][2] * b[1][3])[0];
@@ -434,6 +649,7 @@ window.HomeRoom = (() => {
   // ---------- open / close ----------
   function close() {
     if (!st) return;
+    if (st.free) saveNow();
     const done = st.opt.onClose, live = st.live;
     st = null; wrap.hidden = true;
     for (const k in keys) keys[k] = false;
@@ -451,7 +667,8 @@ window.HomeRoom = (() => {
 
   async function open(opt) {
     const isOwner = !!opt.isOwner;
-    st = { opt, data: null, items: {}, edit: false, pick: null, ready: false, target: null, sleepers: [],
+    drag = null; dirty = false; clearTimeout(saveTimer);
+    st = { opt, data: null, items: {}, free: false, layout: [], sel: null, edit: false, pick: null, ready: false, target: null, sleepers: [],
            me: { x: 100, y: 128, dir: 3, moving: false, anim: 0 }, others: new Map(), live: null, joined: false };
     st.sleepers = sleepersNow(st);
     const room = st; last = 0; requestAnimationFrame(t => loop(t, room));
@@ -470,6 +687,8 @@ window.HomeRoom = (() => {
     }
     st.data = data;
     for (const it of data.items || []) if (ITEMS[it.item] && SLOTS[it.slot]) st.items[it.slot] = it.item;
+    // free placement once supabase/home_items.sql has run (get_home then returns a layout); a home still decorated the old way starts from its slots
+    if (Array.isArray(data.layout)) { st.free = true; st.layout = cleanLayout(data.layout.length ? data.layout : fromSlots(st.items)); }
     // names partner first, like the house name ("Jummy & Fruckee")
     const asleep = (opt.residents || [{ name: opt.owner }]).filter((r, i) => st.sleepers[i]).map(r => r.name).reverse();
     const hosts = (opt.residents || [{ name: opt.owner }]).map(r => r.name).reverse().join(' & ');
