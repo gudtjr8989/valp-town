@@ -80,6 +80,35 @@
       'ck.waitHost': '방장이 한 판 더 시작하기를 기다리는 중...', 'ck.mvp': '⭐ MVP',
       'ck.guideOn': '🧭 화살표: 켜짐', 'ck.guideOff': '🧭 화살표: 꺼짐', 'ck.ready': '요리 완성! ✨', 'ck.last10': '10초 남았어요!',
       'ck.s0': '잘했어요! 다시 요리해 봐요!', 'ck.s1': '맛있게 잘 만들었어요!', 'ck.s2': '멋진 팀이에요!', 'ck.s3': '최고의 요리사들! 👑'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'ck.title': '🍳 Quán ăn VALP', 'ck.leave': 'Rời đi', 'ck.actBtn': 'DÙNG', 'ck.intro': 'Khách đói đang xếp hàng! Cùng nấu ăn và phục vụ các món trước khi hết giờ.',
+      'ck.steps': '📦 Lấy nguyên liệu từ thùng → 🔪 thái trên thớt → 🔥 nấu trên bếp → 🍽️ cho vào đĩa → 🛎️ mang ra cửa sổ phục vụ',
+      'ck.solo': 'Chơi ngay', 'ck.helpers': 'Đầu bếp ếch giúp sức:', 'ck.level': 'Thực đơn:', 'ck.kitchen': 'Bếp:', 'ck.playNow': '▶ Chơi ngay',
+      'ck.online': 'Cùng chơi online (2-4 người)', 'ck.createRoom': '➕ Tạo phòng', 'ck.roomNote': 'Càng nhiều đầu bếp = càng nhiều khách. Chuyền đồ ăn cho nhau qua quầy nhé!',
+      'ck.connecting': 'Đang kết nối...', 'ck.controls': 'Điều khiển', 'ck.controlsText': 'Di chuyển: phím mũi tên hoặc WASD. Space (hoặc E): nhặt / đặt xuống / thái / phục vụ.<br>Chuột: bấm vào thùng, thớt hoặc bếp là bạn sẽ đi tới và dùng nó. Điện thoại: cần điều khiển + nút 🖐️ (hoặc chạm vào một chỗ).',
+      'ck.back': 'Về thị trấn', 'ck.feedback': '💬 Góp ý', 'ck.waiting': 'Đang chờ...', 'ck.start': '▶ Bắt đầu', 'ck.cancel': 'Hủy',
+      'ck.again': 'Chơi lại', 'ck.menu': 'Menu', 'ck.easy': 'Dễ', 'ck.normal': 'Thường', 'ck.hard': 'Đông khách', 'ck.open': 'Mở',
+      'ck.split': 'Chia đôi', 'ck.you': ' (bạn)', 'ck.host': 'chủ phòng', 'ck.bot': 'đầu bếp ếch', 'ck.you2': 'BẠN', 'ck.opened': 'Phòng của bạn đã mở! Đang chờ bạn bè...',
+      'ck.joining': 'Đang vào phòng của {name}...', 'ck.inRoom': 'Đang ở phòng của {name}. Chủ phòng sẽ bắt đầu.', 'ck.roomOf': 'Phòng của {name}',
+      'ck.seatsNote': '{n}/4 người', 'ck.join': 'Vào', 'ck.looking': 'đang dạo quanh', 'ck.playing': 'đang chơi', 'ck.openRooms': 'Phòng đang mở:',
+      'ck.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!', 'ck.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc chơi ngay.',
+      'ck.offline': 'Hiện chưa thể chơi online.', 'ck.cantConnect': 'Không kết nối được với phòng.', 'ck.cantJoin': 'Không vào được (có thể phòng đã đóng).',
+      'ck.closed': 'Chủ phòng đã đóng phòng.', 'ck.full': 'Phòng đã đủ người.', 'ck.hostLeft': 'Chủ phòng đã rời đi nên trò chơi kết thúc.',
+      'ck.lost': 'Mất kết nối với chủ phòng.', 'ck.direct': '⚡ trực tiếp', 'ck.server': '🌐 máy chủ', 'ck.ready1': 'Mũi tên / WASD để đi · Space = dùng',
+      'ck.ready1t': 'Cần điều khiển để đi · 🖐️ = dùng', 'ck.ready2': 'Làm các món trên phiếu gọi món ở phía trên!', 'ck.r.salad': 'Salad',
+      'ck.r.burger': 'Burger', 'ck.r.cheese': 'Burger phô mai', 'ck.r.sushi': 'Sushi', 'ck.r.big': 'Burger lớn', 'ck.h.none': 'Đi tới thùng 📦 và bấm {k} để lấy nguyên liệu',
+      'ck.h.chop': 'Đặt lên thớt 🔪 và đứng đó để thái', 'ck.h.cook': 'Đặt lên bếp 🔥', 'ck.h.plate': 'Cho vào đĩa 🍽️ (lấy đĩa từ chồng đĩa)',
+      'ck.h.more': 'Thêm phần còn lại của món vào đĩa này', 'ck.h.serve': 'Mang ra cửa sổ phục vụ 🛎️!', 'ck.h.burnt': 'Cháy rồi! Bỏ vào thùng rác 🗑️',
+      'ck.needPlate': 'Cho vào đĩa trước đã 🍽️', 'ck.noChop': 'Món này không cần thái', 'ck.noCook': 'Món này chưa thể cho lên bếp',
+      'ck.noFit': 'Cái đó không thuộc món này', 'ck.bad': 'Không ai gọi món đó!', 'ck.miss': 'Một vị khách đã bỏ đi 😢 -5',
+      'ck.burnt': 'Cháy rồi! 💨', 'ck.cooked': 'Chín rồi!', 'ck.new': 'Có món mới!', 'ck.end': 'Hết giờ!', 'ck.coins': '{n} xu',
+      'ck.served': 'Đã phục vụ {n} món', 'ck.missed': '{n} khách bỏ đi', 'ck.servedBy': '{n} món', 'ck.best': 'Kỷ lục của bạn: {n} xu.',
+      'ck.newBest': '🏆 Kỷ lục mới: {n} xu!', 'ck.next': 'Sao tiếp theo ở mức {n} xu', 'ck.waitHost': 'Đang chờ chủ phòng bắt đầu trận mới...',
+      'ck.mvp': '⭐ MVP', 'ck.s0': 'Cố gắng tốt lắm! Nấu lại nào!', 'ck.s1': 'Nấu ngon đấy!', 'ck.s2': 'Đội tuyệt vời!',
+      'ck.s3': 'Siêu đầu bếp! 👑', 'ck.guideOn': '🧭 Mũi tên: bật', 'ck.guideOff': '🧭 Mũi tên: tắt', 'ck.ready': 'Món đã xong! ✨',
+      'ck.last10': 'Còn 10 giây!'
     }
   });
 })();

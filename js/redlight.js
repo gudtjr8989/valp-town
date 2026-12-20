@@ -46,6 +46,23 @@
       'rl.hold': '꾹 눌러서 달리기', 'rl.freeze': '멈춰!', 'rl.out': '탈락!', 'rl.goal': '도착!', 'rl.time': '시간', 'rl.youOut': '움직였어요! 탈락...',
       'rl.watching': '👀 보는 중...', 'rl.win': '🏆 1등!', 'rl.place': '{n}등 했어요', 'rl.lost': '이번엔 탈락...', 'rl.timeUp': '시간 끝!',
       'rl.newBest': '🎉 가장 빠른 기록!', 'rl.left': '나감', 'rl.runOn': '노래할 때 달려요!'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'rl.title': '🚦 Đèn đỏ, Đèn xanh', 'rl.back': 'Về thị trấn', 'rl.feedback': '💬 Góp ý', 'rl.intro': 'Fruckee quay lưng lại và hát <b>"무궁화 꽃이 피었습니다"</b>. <b>Giữ</b> màn hình (hoặc Space) để chạy khi cậu ấy hát. Khi bài hát kết thúc cậu ấy quay lại: <b>thả tay ra và đứng im!</b> Ai còn cử động sẽ bị loại. Ai về đích trước sẽ thắng!',
+      'rl.tip': 'Để ý thanh bài hát: có lúc hát nhanh, có lúc hát chậm, có lúc dừng giữa chừng!', 'rl.cpus': 'Bạn máy',
+      'rl.solo': '▶ Chơi với bạn máy', 'rl.online': '🌐 Chơi với thành viên', 'rl.make': '➕ Tạo phòng', 'rl.connecting': 'Đang kết nối...',
+      'rl.offline': 'Hiện chưa thể chơi phòng online. Vẫn chơi với bạn máy được!', 'rl.openRooms': 'Phòng đang mở:', 'rl.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!',
+      'rl.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc chơi với bạn máy.', 'rl.roomOf': 'Sân của {name}',
+      'rl.roomNote': '{n} người chờ', 'rl.playing': 'đang chơi', 'rl.looking': 'đang dạo quanh', 'rl.join': 'Vào', 'rl.bestT': 'Về đích nhanh nhất',
+      'rl.wins': 'Số lần thắng', 'rl.fill': 'Thêm bạn máy vào làn trống (tối đa 6 người chạy)', 'rl.start': '▶ Bắt đầu',
+      'rl.leave': 'Rời đi', 'rl.open': 'Phòng của bạn đã mở! Bấm Bắt đầu khi mọi người đã đến.', 'rl.joining': 'Đang vào phòng của {name}...',
+      'rl.inRoom': 'Đang chờ {name} bắt đầu...', 'rl.you': ' (bạn)', 'rl.host': '👑 chủ phòng', 'rl.hostLeft': 'Chủ phòng đã rời phòng.',
+      'rl.cantJoin': 'Không vào được phòng đó. Thử lại nhé.', 'rl.again': 'Chơi lại', 'rl.menu': 'Menu', 'rl.backRoom': '▶ Quay lại phòng',
+      'rl.hold': 'GIỮ để chạy', 'rl.freeze': 'ĐỨNG IM!', 'rl.out': 'LOẠI!', 'rl.goal': 'VỀ ĐÍCH!', 'rl.time': 'THỜI GIAN',
+      'rl.youOut': 'Bạn đã cử động! Bị loại...', 'rl.watching': '👀 đang xem...', 'rl.win': '🏆 Bạn thắng!', 'rl.place': 'Bạn về hạng {n}',
+      'rl.lost': 'Lần này bị loại rồi...', 'rl.timeUp': 'Hết giờ!', 'rl.newBest': '🎉 Về đích nhanh nhất từ trước đến nay!',
+      'rl.left': 'đã rời', 'rl.runOn': 'Chạy khi cậu ấy đang hát!'
     }
   });
   const t = (k, v) => L.t(k, v);

@@ -69,6 +69,34 @@ VALPLang.add({
     'yt.rb': '표시된 윷 하나만 엎어짐: <b>1칸 뒤로</b>',
     'cpu.fruckee': '프럭키', 'cpu.blue_rabbit': '파란토끼', 'cpu.hohoia': '호호이아', 'cpu.gaebulbul': '개불불',
     'yt.me': '나', 'yt.start1': '출발'
+  },
+  // Tiếng Việt (no vi text = English)
+  vi: {
+    'yt.title': '🎲 Yut-nori', 'yt.intro': 'Tung bốn <b>que yut</b>, đi quân quanh bàn và đưa <b>tất cả quân về nhà trước</b>. Bắt quân của người khác để đẩy họ về lại vạch xuất phát!',
+    'yt.optPlayers': 'Số người chơi', 'yt.optPieces': 'Số quân mỗi người', 'yt.optBackdo': 'Back-do (lùi)', 'yt.on': 'Bật',
+    'yt.off': 'Tắt', 'yt.vsCpu': 'Đấu với máy', 'yt.playCpu': '▶ Chơi ngay', 'yt.online': 'Chơi online với thành viên',
+    'yt.createRoom': '➕ Tạo phòng', 'yt.seatNote': 'Tối đa 4 người. Ghế trống sẽ do máy chơi.', 'yt.connecting': 'Đang kết nối...',
+    'yt.rulesBtn': '📖 Luật chơi', 'yt.back': 'Về thị trấn', 'yt.feedback': '💬 Góp ý', 'yt.leave': 'Rời phòng', 'yt.waiting': 'Đang chờ...',
+    'yt.start': '▶ Bắt đầu', 'yt.cancel': 'Hủy', 'yt.again': 'Chơi lại', 'yt.menu': 'Menu', 'yt.close': 'OK!', 'yt.throw': '🎲 Tung!',
+    'yt.newPiece': '🐾 Ra quân mới', 'yt.rulesTitle': '📖 Cách chơi', 'yt.wins': '🏆 Bạn đã thắng {n} lần', 'yt.wins0': '🏆 Chưa thắng lần nào',
+    'r.-1': 'Back-do', 'r.1': 'Do', 'r.2': 'Gae', 'r.3': 'Geol', 'r.4': 'Yut', 'r.5': 'Mo', 'yt.yourTurn': '<b>Đến lượt bạn!</b> Tung que đi.',
+    'yt.pickPiece': '<b>{roll}</b>: chạm vào quân đang sáng để đi {n} bước.', 'yt.pickBack': '<b>Back-do</b>: chạm vào một quân để lùi 1 bước.',
+    'yt.theirTurn': '<b>{name}</b> đang chơi...', 'yt.again1': '{roll}! <b>Tung thêm lần nữa!</b>', 'yt.caught': 'Bắt được rồi! <b>Tung thêm lần nữa!</b>',
+    'yt.stuck': 'Không quân nào đi được. Đến người tiếp theo!', 'yt.home': 'Về nhà! 🏠', 'yt.stack': 'Cõng nhau! {n} quân đi cùng',
+    'yt.won': '🎉 {name} thắng!', 'yt.youWon': '🎉 Bạn thắng!', 'yt.you': ' (bạn)', 'yt.host': 'Chủ phòng', 'yt.homeN': '{n}/{t} về nhà',
+    'yt.cpu': 'Máy', 'yt.away': 'đã rời - máy chơi thay', 'yt.open': 'Phòng của bạn đã mở. Chờ thành viên, hoặc bấm Bắt đầu (máy sẽ chơi ở ghế trống).',
+    'yt.joining': 'Đang vào phòng của {name}...', 'yt.inRoom': 'Đang ở phòng của {name}. Chờ bắt đầu...', 'yt.roomOf': 'Phòng của {name}',
+    'yt.seats': '{n}/{size} người', 'yt.join': 'Vào', 'yt.playing': 'đang chơi', 'yt.looking': 'ở sảnh chờ', 'yt.openRooms': 'Phòng đang mở:',
+    'yt.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!', 'yt.nobody': 'Hiện không có ai ở đây. Tạo phòng rồi chờ, hoặc chơi với máy.',
+    'yt.offline': 'Hiện chưa thể chơi online.', 'yt.cantJoin': 'Không vào được phòng đó.', 'yt.cantConnect': 'Không kết nối được.',
+    'yt.closed': 'Phòng đã đóng.', 'yt.full': 'Phòng đó đã đủ người.', 'yt.hostLeft': 'Chủ phòng đã rời đi. Ván chơi kết thúc.',
+    'yt.loginOnline': 'Đăng nhập (hoặc vào với tư cách khách) để chơi online.', 'yt.optsNote': '{pieces} quân mỗi người · back-do {bd}',
+    'yt.direct': '⚡ trực tiếp', 'yt.server': '🌐 qua máy chủ', 'yt.hurry': 'còn {s}s', 'yt.auto': 'Chỉ có một đường đi: đang di chuyển...',
+    'yt.rule1': 'Nếu dừng ở <b>góc</b> hoặc <b>chính giữa</b>, lần sau bạn đi <b>đường tắt</b> (đường chéo).', 'yt.rule2': 'Dừng lên quân của người khác = <b>bắt</b> quân đó! Quân đó về lại vạch xuất phát và bạn được <b>tung thêm</b>.',
+    'yt.rule3': 'Dừng lên quân của mình = <b>cõng nhau</b>: từ giờ chúng đi cùng nhau.', 'yt.rule4': 'Yut và Mo cho bạn <b>thêm một lần tung</b>. Dùng các lần tung theo thứ tự nào cũng được.',
+    'yt.rule5': 'Đưa <b>tất cả</b> quân vượt qua góc xuất phát (출발) để thắng!', 'yt.rb': 'chỉ que có đánh dấu: <b>lùi</b> 1 bước',
+    'cpu.fruckee': 'Fruckee', 'cpu.blue_rabbit': 'Blue Rabbit', 'cpu.hohoia': 'Hohoia', 'cpu.gaebulbul': 'Gaebulbul',
+    'yt.me': 'Tôi', 'yt.start1': 'START'
   }
 });
 
@@ -160,8 +188,8 @@ VALPLang.add({
   // ---------- rules window ----------
   function openRules() {
     $('rulesTable').innerHTML = [1, 2, 3, 4, 5, -1].map(v => {
-      const extra = v === 4 || v === 5 ? (VALPLang.get() === 'ko' ? ' + 한 번 더!' : ' + throw again!') : '';
-      const desc = v < 0 ? tr('yt.rb') : (VALPLang.get() === 'ko' ? `${v}칸${extra}` : `${v} step${v > 1 ? 's' : ''}${extra}`);
+      const extra = v === 4 || v === 5 ? VALPLang.pick({ en: ' + throw again!', ko: ' + 한 번 더!', vi: ' + tung thêm lần nữa!' }) : '';
+      const desc = v < 0 ? tr('yt.rb') : VALPLang.pick({ en: `${v} step${v > 1 ? 's' : ''}${extra}`, ko: `${v}칸${extra}`, vi: `${v} bước${extra}` });
       return `<tr><td>${EMO[v]}</td><td><b>${esc(rollName(v))}</b></td><td>${desc}</td></tr>`;
     }).join('');
     $('rulesList').innerHTML = [1, 2, 3, 4, 5].map(k => `<li>${tr('yt.rule' + k)}</li>`).join('');
@@ -278,7 +306,7 @@ VALPLang.add({
     if (ev.caught && ev.caught.length) {
       SND.catch(); fx.burst(x, y, 'heavy', '#ffd166'); fx.shake(7, 0.3); fx.zoom(0.05, 0.3, x, y);
       fx.sparks(x, y, { n: 30, colors: ['#ff6b6b', '#ffd166', '#fff'], speed: 300 });
-      banner = { text: VALPLang.get() === 'ko' ? '잡았다!' : 'Caught!', t0: performance.now(), color: '#ff6b6b' };
+      banner = { text: VALPLang.pick({ en: 'Caught!', ko: '잡았다!', vi: 'Bắt được rồi!' }), t0: performance.now(), color: '#ff6b6b' };
       VALPTouch.buzz && VALPTouch.buzz(40);
     } else if (ev.home) {
       SND.home(); fx.sparks(x, y, { n: 24, colors: ['#69db7c', '#ffd166', '#fff'], speed: 220 }); fx.text(x, y - 20, tr('yt.home'), { color: '#ffd166', size: 18 });

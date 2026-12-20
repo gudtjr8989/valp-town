@@ -56,6 +56,25 @@ VALPLang.add({
     'qz.newBest': '🎉 최고 기록!', 'qz.again': '다시 하기', 'qz.menu': '메뉴',
     'qz.hostLeft': '방장이 나가서 퀴즈가 끝났어요.', 'qz.ended': '퀴즈가 끝났어요.', 'qz.full': '그 퀴즈에 들어갈 수 없어요.',
     'qz.p1': '1등', 'qz.p2': '2등', 'qz.p3': '3등', 'qz.pn': '{n}등', 'qz.you': ' (나)', 'qz.lateJoin': '중간에 들어왔어요. 0점부터 시작해요.'
+  },
+  // Tiếng Việt (no vi text = English)
+  vi: {
+    'qz.exit': '✕ Thị trấn', 'qz.title': '❓ Đêm đố vui VALP', 'qz.intro': 'Trò đố vui cho sự kiện! <b>Người dẫn</b> (Harry hoặc R4) mở phòng đố vui và đọc câu hỏi; mọi người trả lời trên điện thoại của mình. <b>Trả lời đúng càng nhanh càng nhiều điểm.</b>',
+    'qz.openTitle': 'Đố vui đang mở', 'qz.connecting': 'Đang kết nối...', 'qz.noRooms': 'Hiện chưa có đố vui nào mở. Khi người dẫn mở phòng, nó sẽ hiện ở đây.',
+    'qz.offline': 'Không kết nối được máy chủ. Bạn vẫn có thể luyện tập một mình.', 'qz.hostTitle': '🎤 Dẫn đố vui',
+    'qz.hostNote': 'Dành cho Harry và R4: mở phòng đố vui, rồi bấm Bắt đầu khi mọi người đã vào.', 'qz.hostGuest': 'Khách có thể tham gia đố vui. Đăng nhập thành viên để làm người dẫn.',
+    'qz.hostBtn': '🎤 Mở phòng đố vui', 'qz.soloTitle': 'Luyện tập một mình', 'qz.soloBtn': '▶ Luyện tập (10 câu)', 'qz.best': 'Điểm luyện tập cao nhất: {n}',
+    'qz.back': 'Về thị trấn', 'qz.quizOf': 'Đố vui của {name}', 'qz.roomInfo': '{n} người · {state}', 'qz.stWait': 'đang chờ',
+    'qz.stPlay': 'đang chơi', 'qz.join': 'Vào', 'qz.waiting': 'Đang chờ người dẫn bắt đầu...', 'qz.hostWait': 'Mọi người đang vào phòng. Bắt đầu khi đủ người nhé!',
+    'qz.howMany': 'Số câu hỏi:', 'qz.howLong': 'Số giây mỗi câu:', 'qz.all': 'Tất cả ({n})', 'qz.players': 'Người trong phòng: {n}',
+    'qz.start': '▶ Bắt đầu đố vui', 'qz.leave': 'Rời đi', 'qz.host': '🎤 Người dẫn', 'qz.qnum': 'Câu {i}/{n}', 'qz.score': '⭐ {n}',
+    'qz.reveal': 'Hiện đáp án', 'qz.next': 'Tiếp ▶', 'qz.lastNext': 'Xem kết quả 🏆', 'qz.endNow': 'Kết thúc', 'qz.top': '🏆 Người dẫn đầu',
+    'qz.answered': 'Đã trả lời: {a} / {n}', 'qz.locked': 'Đã gửi đáp án! Đang chờ mọi người...', 'qz.pick': 'Chọn đáp án! (phím 1-4)',
+    'qz.right': '⭕ Đúng rồi! +{n}', 'qz.wrong': '❌ Lần này chưa đúng', 'qz.late': '⏰ Hết giờ', 'qz.watch': 'Đọc to câu hỏi lên! Mọi người trả lời trên điện thoại.',
+    'qz.finalTitle': '🎉 Kết quả cuối cùng', 'qz.finalMe': 'Bạn: hạng {place} · {n} điểm', 'qz.finalSolo': 'Điểm của bạn: {n} điểm (đúng {r}/{q})',
+    'qz.newBest': '🎉 Kỷ lục mới!', 'qz.again': 'Chơi lại', 'qz.menu': 'Menu', 'qz.hostLeft': 'Người dẫn đã rời đi nên đố vui kết thúc.',
+    'qz.ended': 'Đố vui đã kết thúc.', 'qz.full': 'Không vào được đố vui đó.', 'qz.p1': '1', 'qz.p2': '2', 'qz.p3': '3',
+    'qz.pn': '{n}', 'qz.you': ' (bạn)', 'qz.lateJoin': 'Bạn vào giữa chừng: bắt đầu từ 0 điểm.'
   }
 });
 

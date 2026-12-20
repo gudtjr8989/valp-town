@@ -52,6 +52,25 @@
       'ph.copyImg': '📋 그림 복사', 'ph.copiedImg': '복사했어요! 채팅창에 붙여넣기(Ctrl+V) 하세요.', 'ph.copyImgFail': '여기서는 복사가 안 돼요. 내려받기를 써 주세요.',
       'ph.cleared': '다 지웠어요.', 'ph.undo': '↩ 되돌리기', 'ph.emptyHint': '👇 아래에서 친구를 눌러 사진에 넣어요!',
       'ph.joined': '{name}님이 사진에 들어왔어요!'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'ph.back': '⬅ Thị trấn', 'ph.title': 'Quầy chụp ảnh', 'ph.clear': '🧹 Xóa', 'ph.save': '💾 Lưu ảnh', 'ph.tChars': '🧍 Bạn bè',
+      'ph.tBgs': '🖼 Địa điểm', 'ph.tStk': '😀 Nhãn dán', 'ph.tTxt': '✏️ Chữ', 'ph.charHelp': 'Chạm vào một cư dân để thêm vào ảnh (tối đa 6). Kéo họ trên ảnh. Chạm để chọn một người, rồi dùng các nút dưới ảnh.',
+      'ph.stkHelp': 'Chạm vào nhãn dán để dán lên ảnh, rồi kéo tới chỗ bạn thích.', 'ph.capTitle': 'Chú thích', 'ph.capPh': 'Viết gì đó...',
+      'ph.frameTitle': 'Khung', 'ph.optTitle': 'Tùy chọn', 'ph.names': '🏷 Thẻ tên', 'ph.stamp': '📅 Dấu ngày', 'ph.me': 'Tôi',
+      'ph.hint': 'Chạm vào nhân vật hoặc nhãn dán trên ảnh để di chuyển, đổi cỡ hoặc xoay.', 'ph.full': 'Ảnh đã đủ người (6 bạn).',
+      'ph.stkFull': 'Quá nhiều nhãn dán (tối đa 30).', 'ph.smaller': '➖', 'ph.bigger': '➕', 'ph.turn': '🔄 Quay mặt', 'ph.front': '⬆ Lên trước',
+      'ph.del': '🗑', 'ph.rotL': '↺', 'ph.rotR': '↻', 'ph.savedTitle': 'Ảnh của bạn đã xong!', 'ph.download': '⬇ Tải về',
+      'ph.share': '📤 Chia sẻ', 'ph.close': 'Đóng', 'ph.savedHelp': 'Nếu không tải về được (trình duyệt trong KakaoTalk hoặc Discord), hãy nhấn giữ vào ảnh và chọn "Lưu hình ảnh".',
+      'ph.clearAsk': 'Xóa ảnh và làm lại từ đầu?', 'ph.fNone': 'Không', 'ph.fPolaroid': 'Polaroid', 'ph.fFilm': 'Phim',
+      'ph.fCute': 'Dễ thương', 'ph.fGold': 'Vàng', 'ph.stFace': 'Khuôn mặt', 'ph.stLove': 'Tình yêu', 'ph.stParty': 'Tiệc',
+      'ph.stWinter': 'Mùa đông', 'ph.stFun': 'Vui nhộn', 'bg.tower': 'Tháp VALP', 'bg.beach': 'Bãi biển', 'bg.stadium': 'Sân vận động',
+      'bg.forest': 'Rừng hoa', 'bg.fountain': 'Đài phun nước', 'bg.homes': 'Những ngôi nhà', 'bg.picnic': 'Dã ngoại', 'bg.sunset': 'Hoàng hôn',
+      'bg.xmas': 'Đêm Giáng sinh', 'bg.studio': 'Studio', 'bg.party': 'Bữa tiệc', 'bg.night': 'Đêm đầy sao', 'ph.copyImg': '📋 Sao chép ảnh',
+      'ph.copiedImg': 'Đã sao chép! Dán vào khung chat (Ctrl+V).', 'ph.copyImgFail': 'Không sao chép được ở đây. Hãy dùng Tải về.',
+      'ph.cleared': 'Đã xóa.', 'ph.undo': '↩ Hoàn tác', 'ph.emptyHint': '👇 Chạm vào một bạn ở dưới để thêm vào ảnh!',
+      'ph.joined': '{name} đã vào ảnh!'
     }
   });
 

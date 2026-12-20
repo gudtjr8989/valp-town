@@ -38,6 +38,21 @@
       'gal.emptyTitle': '마을이 아직 조용해요...', 'gal.emptyHelp': '아직 이사 온 주민이 없어요. 가입해서 첫 주민이 되어 보세요!',
       'gal.failHelp': '마을 서버가 대답하지 않았어요. 인터넷을 확인하고 다시 해 보세요.',
       'gal.toTown': '⬅ 마을로', 'gal.photoNote': '{name}님이 들어간 포토부스가 열려요.'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'gal.back': '⬅ Thị trấn', 'gal.arcade': '🕹️ Khu trò chơi', 'gal.title': 'Sổ cư dân', 'gal.tagline': 'Tất cả mọi người sống ở VALP Town',
+      'gal.all': 'Tất cả', 'gal.members': '🐸 Thành viên VALP', 'gal.honorary': '🌟 Danh dự', 'gal.search': 'Tìm tên...',
+      'gal.loading': 'Đang tải danh sách cư dân...', 'gal.fail': 'Không tải được danh sách cư dân. Vui lòng thử lại sau.',
+      'gal.none': 'Không tìm thấy ai.', 'gal.count': '{n} cư dân', 'gal.countOf': '{n} / {total} cư dân', 'gal.member': '🐸 Thành viên VALP',
+      'gal.hon': '🌟 Cư dân danh dự', 'gal.no': 'Cư dân số {n}', 'gal.you': 'Đây là bạn!', 'gal.with': '🏠 Sống cùng {name}',
+      'gal.withShort': '🏠 cùng {name}', 'gal.ownHome': '🏠 Có nhà trong thị trấn', 'gal.hill': '🏠 Sống trên Đồi Danh Dự',
+      'gal.bio': '💬 Giới thiệu', 'gal.noBio': 'Chưa có lời giới thiệu.', 'gal.bioLogin': 'Đăng nhập thành viên VALP để đọc lời giới thiệu.',
+      'gal.tip': 'Chạm vào một cư dân để chào nhé! Ghé thăm nhà họ trong thị trấn.', 'gal.down': '⬇', 'gal.left': '⬅',
+      'gal.right': '➡', 'gal.up': '⬆', 'gal.hi': '👋 Chào', 'gal.photo': '📸 Chụp ảnh', 'gal.retry': '🔄 Thử lại', 'gal.clearSearch': '✖ Xóa tìm kiếm',
+      'gal.noneHelp': 'Không có cư dân nào có "{q}" trong tên. Kiểm tra chính tả, hoặc xem ở thẻ khác.', 'gal.emptyTitle': 'Thị trấn vẫn còn yên ắng...',
+      'gal.emptyHelp': 'Chưa có ai chuyển đến. Đăng ký để trở thành cư dân đầu tiên!', 'gal.failHelp': 'Máy chủ thị trấn không trả lời. Kiểm tra mạng rồi thử lại.',
+      'gal.toTown': '⬅ Về thị trấn', 'gal.photoNote': 'Mở Quầy chụp ảnh với {name} có sẵn trong ảnh.'
     }
   });
   const T = (k, v) => VALPLang.t(k, v), pk = v => VALPLang.pick(v);

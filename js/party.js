@@ -50,6 +50,15 @@ window.VALPParty = (() => {
       'pt.lock': '🔒 방 잠그기', 'pt.unlock': '🔓 잠금 풀기', 'pt.lockHint': '잠김: 새로운 사람은 들어올 수 없어요.',
       'pt.removed': '{name}님을 내보냈어요', 'pt.go!': '시작!', 'pt.ready': '준비!',
       'pt.quick': '⚡ 같은 설정으로 한 판 더', 'pt.finalWait': '방장이 다시 시작하면 여기서 바로 다음 판에 들어가요.'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'pt.code': 'Mã phòng', 'pt.codeHint': 'Bạn bè có thể gõ mã này, hoặc mở link mời.', 'pt.share': '🔗 Link mời', 'pt.copied': 'Đã sao chép link mời! Dán vào khung chat nhé.',
+      'pt.joinCode': 'Có mã phòng?', 'pt.codePh': 'MÃ', 'pt.go': 'Vào', 'pt.noCode': 'Không có phòng nào đang mở với mã {c}. Kiểm tra lại chữ, hoặc hỏi chủ phòng.',
+      'pt.lookFor': 'Đang tìm phòng {c}...', 'pt.kick': 'Mời ra?', 'pt.kickTitle': 'Mời người này ra (chạm hai lần)', 'pt.kicked': 'Chủ phòng đã mời bạn ra khỏi phòng đó.',
+      'pt.locked': 'Phòng đó đã khóa: chủ phòng không cho người mới vào.', 'pt.lock': '🔒 Khóa phòng', 'pt.unlock': '🔓 Mở khóa phòng',
+      'pt.lockHint': 'Đã khóa: không ai mới vào được.', 'pt.removed': '{name} đã bị mời ra', 'pt.go!': 'BẮT ĐẦU!', 'pt.ready': 'Chuẩn bị!',
+      'pt.quick': '⚡ Chơi tiếp, giữ cài đặt', 'pt.finalWait': 'Nếu chủ phòng bắt đầu lại, bạn sẽ vào ván tiếp theo ngay tại đây.'
     }
   });
 

@@ -52,6 +52,27 @@ VALPLang.add({
     'f4.p1': '초록', 'f4.p2': '분홍', 'f4.cpu': 'CPU ({lv})', 'f4.direct': '⚡ 직접', 'f4.server': '🌐 서버',
     'f4.hint': '💡 힌트 {n}', 'f4.undo': '↩ 무르기', 'f4.tut': '세로 줄을 눌러서 개구리를 떨어뜨려요!', 'f4.tutTouch': '손가락으로 끌어서 조준하고, 떼면 떨어져요!',
     'f4.me': '나', 'f4.noStreak': '(무르기를 써서 이번 승리는 연승에 안 들어가요.)', 'f4.lastMove': '방금 둔 곳'
+  },
+  // Tiếng Việt (no vi text = English)
+  vi: {
+    'f4.title': '🐸 Ếch Bốn', 'f4.intro': 'Lần lượt thả ếch xuống ao. Ai xếp được <b>4 con ếch liên tiếp</b> (ngang, dọc hoặc chéo) trước sẽ thắng!',
+    'f4.vsCpu': 'Đấu với máy', 'f4.easy': 'Dễ', 'f4.normal': 'Thường', 'f4.hard': 'Khó', 'f4.local': '2 người, một màn hình',
+    'f4.localBtn': '👫 Chơi cùng nhau ở đây', 'f4.online': 'Chơi online với thành viên', 'f4.createRoom': '➕ Tạo ao (phòng)',
+    'f4.connecting': 'Đang kết nối...', 'f4.offline': 'Hiện chưa thể chơi online.', 'f4.howBtn': '❓ Cách chơi', 'f4.back': 'Về thị trấn',
+    'f4.feedback': '💬 Góp ý', 'f4.waiting': 'Đang chờ...', 'f4.cancel': 'Hủy', 'f4.again': 'Chơi lại', 'f4.look': 'Xem bàn',
+    'f4.menu': 'Menu', 'f4.leave': 'Rời đi', 'f4.close': 'Đóng', 'f4.howTitle': '❓ Cách chơi', 'f4.howList': '<li>Chạm vào một cột. Ếch của bạn rơi xuống ô trống thấp nhất.</li><li>Hai người lần lượt chơi. 🟢 ếch xanh đi trước.</li><li>Xếp 4 ếch của bạn liên tiếp: ngang ➖, dọc ⬆, hoặc chéo ↗ ↘.</li><li>Nếu ao đầy mà không ai có 4 con liên tiếp thì hòa.</li><li>Mẹo: chặn bạn mình khi họ có 3 con liên tiếp!</li>',
+    'f4.keys': 'Bàn phím: ← → để di chuyển, Enter hoặc Space để thả, 1-7 để thả vào cột.', 'f4.rec': 'Thành tích với máy: thắng {w} · thua {l} · hòa {d}. Chuỗi thắng dài nhất (Thường/Khó): <b>{best}</b>',
+    'f4.openRooms': 'Ao đang mở:', 'f4.noRooms': 'Chưa có ao nào. Hãy tạo một ao!', 'f4.nobody': 'Hiện không có ai khác ở đây. Tạo ao rồi chờ, hoặc chơi với máy.',
+    'f4.roomOf': 'Ao của {name}', 'f4.playing': 'đang chơi', 'f4.looking': 'đang dạo quanh', 'f4.join': 'Vào', 'f4.full': 'Ao đó đã đủ người.',
+    'f4.open': 'Ao của bạn đã mở! Đang chờ thành viên vào...', 'f4.joining': 'Đang vào ao của {name}...', 'f4.cantJoin': 'Không vào được. Có thể ao đã đóng.',
+    'f4.cantConnect': 'Không kết nối được. Thử lại nhé.', 'f4.closed': 'Ao đã đóng.', 'f4.you': ' (bạn)', 'f4.host': '👑 chủ phòng',
+    'f4.yourTurn': 'Đến lượt bạn!', 'f4.theirTurn': 'Lượt của {name}...', 'f4.thinking': '{name} đang suy nghĩ...', 'f4.turnOf': 'Lượt của {name}',
+    'f4.youWin': '🎉 Bạn thắng!', 'f4.youLose': '😢 Bạn thua rồi...', 'f4.draw': '🤝 Hòa!', 'f4.wins': '🎉 {name} thắng!',
+    'f4.streak': 'Chuỗi thắng: {n}', 'f4.newBest': '🏆 Chuỗi thắng kỷ lục mới: {n}!', 'f4.left': '{name} đã rời ván. Bạn thắng!',
+    'f4.hostLeft': '{name} đã rời ao.', 'f4.waitAgain': 'Đang chờ {name} bấm Chơi lại...', 'f4.wantsAgain': '{name} muốn chơi lại!',
+    'f4.p1': 'Xanh', 'f4.p2': 'Hồng', 'f4.cpu': 'Máy ({lv})', 'f4.direct': '⚡ trực tiếp', 'f4.server': '🌐 máy chủ',
+    'f4.hint': '💡 Gợi ý {n}', 'f4.undo': '↩ Đi lại', 'f4.tut': 'Chạm vào một cột để thả ếch!', 'f4.tutTouch': 'Trượt ngón tay để nhắm, thả ra để thả ếch!',
+    'f4.me': 'BẠN', 'f4.noStreak': '(Đã dùng Đi lại, nên trận thắng này không tính vào chuỗi.)', 'f4.lastMove': 'nước vừa đi'
   }
 });
 

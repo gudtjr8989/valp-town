@@ -89,6 +89,45 @@ VALPLang.add({
     'pk.rejoin': '다시 들어가기', 'pk.rejoinNote': '{name}의 테이블에 아직 내 자리가 있어요.', 'pk.resume': '이어 하기',
     'pk.resumeNote': '내 온라인 테이블이 아직 진행 중이에요. 다시 열까요?', 'pk.hostAway': '방장 연결이 끊겼어요. 기다리는 중... {s}초',
     'pk.inGame': '게임 중', 'pk.tabTurn': '🔔 내 차례!'
+  },
+  // Tiếng Việt (no vi text = English)
+  vi: {
+    'pk.title': '🃏 VALP Hold\'em', 'pk.intro': 'Texas Hold\'em với <b>chip chơi</b> (không dùng vàng). Mọi người bắt đầu với 1.000 chip. Mức cược mù tăng gấp đôi sau mỗi 6 ván. Người cuối cùng còn chip sẽ thắng!',
+    'pk.vsCpu': 'Đấu với máy', 'pk.tableSize': 'Số người ở bàn (tính cả bạn):', 'pk.playCpu': '▶ Chơi ngay', 'pk.online': 'Chơi online với thành viên',
+    'pk.createRoom': '➕ Tạo bàn', 'pk.seatNote': 'Tối đa 6 người. Ghế trống sẽ do máy chơi.', 'pk.connecting': 'Đang kết nối...',
+    'pk.offline': 'Hiện chưa thể chơi bàn online.', 'pk.ranksBtn': '📖 Các tay bài', 'pk.back': 'Về thị trấn', 'pk.feedback': '💬 Góp ý',
+    'pk.waiting': 'Đang chờ...', 'pk.start': '▶ Bắt đầu', 'pk.cancel': 'Hủy', 'pk.again': 'Chơi lại', 'pk.menu': 'Menu',
+    'pk.ranksTitle': '📖 Các tay bài poker (mạnh nhất trước)', 'pk.ranksNote': 'Bạn chọn 5 lá tốt nhất từ 2 lá của mình + 5 lá ở giữa bàn.',
+    'pk.close': 'Đóng', 'pk.leave': 'Rời bàn', 'pk.awayNote': 'Bạn đã vắng mặt: máy đang chơi thay bạn.', 'pk.imBack': 'Tôi quay lại rồi',
+    'pk.openRooms': 'Bàn đang mở:', 'pk.noRooms': 'Chưa có bàn nào. Hãy tạo một bàn!', 'pk.nobody': 'Hiện không có ai khác ở đây. Tạo bàn rồi chờ, hoặc chơi với máy.',
+    'pk.tableOf': 'Bàn của {name}', 'pk.seatsNote': '{n}/{size} người · ghế trống = máy', 'pk.playing': 'đang chơi',
+    'pk.looking': 'đang dạo quanh', 'pk.join': 'Vào', 'pk.open': 'Bàn của bạn đã mở! Chờ thành viên rồi bấm Bắt đầu. Ghế trống sẽ có máy chơi.',
+    'pk.joining': 'Đang vào bàn của {name}...', 'pk.inRoom': 'Đang ở bàn của {name}. Chờ {name} bắt đầu...', 'pk.you': ' (bạn)',
+    'pk.host': '👑 chủ bàn', 'pk.closed': 'Bàn đó đã đóng.', 'pk.cantJoin': 'Không vào được bàn đó. Có thể bàn đã đóng - thử lại nhé.',
+    'pk.full': 'Bàn đó đã đủ người.', 'pk.cantConnect': 'Không kết nối được. Thử lại nhé.', 'pk.hostLeft': 'Chủ bàn đã rời đi. Ván chơi kết thúc.',
+    'pk.fold': 'Bỏ bài', 'pk.check': 'Xem', 'pk.call': 'Theo {n}', 'pk.bet': 'Cược', 'pk.raise': 'Tố', 'pk.allin': 'All-in',
+    'pk.raiseTo': 'Tố lên {n}', 'pk.betN': 'Cược {n}', 'pk.min': 'Tối thiểu', 'pk.half': '½ pot', 'pk.potBtn': 'Pot',
+    'a.fold': 'Bỏ bài', 'a.check': 'Xem', 'a.call': 'Theo', 'a.bet': 'Cược', 'a.raise': 'Tố', 'a.allin': 'ALL-IN', 'a.sb': 'SB',
+    'a.bb': 'BB', 'pk.pot': 'Pot {n}', 'pk.hand': 'Ván {n}', 'pk.blinds': 'Cược mù {sb}/{bb}', 'pk.up': 'tăng sau {n}',
+    'pk.yourTurn': 'Đến lượt bạn!', 'pk.waitFor': 'Lượt của {name}', 'pk.out': 'Bị loại · hạng {p}', 'pk.away': 'vắng (máy chơi)',
+    'pk.wins': '{name} thắng {n}', 'pk.split': 'Chia pot', 'pk.win1': '🏆 Bạn thắng cả bàn!', 'pk.place': 'Bạn về hạng {p}.',
+    'pk.over': 'Hết ván', 'pk.watch': 'Bạn đã bị loại (hạng {p}). Xem tiếp, hoặc bấm ✕ để rời đi.', 'pk.timer': '{s}s',
+    'pk.ready1': 'Bỏ bài, Xem/Theo, Tố: các nút ở bên dưới', 'pk.ready2': 'Người cuối cùng còn chip sẽ thắng!', 'pk.keys': 'Phím: F bỏ bài · C xem/theo · R tố',
+    'pk.direct': '⚡ Trực tiếp', 'pk.server': '🌐 Máy chủ', 'c.high': 'Mậu thầu', 'c.pair': 'Một đôi', 'c.twoPair': 'Hai đôi',
+    'c.trips': 'Sám cô', 'c.straight': 'Sảnh', 'c.flush': 'Thùng', 'c.full': 'Cù lũ', 'c.quads': 'Tứ quý', 'c.straightFlush': 'Thùng phá sảnh',
+    'p.1': 'nhất', 'p.2': 'nhì', 'p.3': 'ba', 'p.n': '{n}', 'pk.helpBtn': '💡 Gợi ý', 'pk.flowTitle': 'Một ván diễn ra thế nào',
+    'pk.flow1': 'Mỗi người nhận 2 lá bài bí mật. Hai người đặt cược mù nhỏ và mù lớn (SB, BB) để có cái mà thắng.', 'pk.flow2': 'Lần lượt chọn: Bỏ bài (bỏ cuộc), Xem (bỏ qua, chỉ khi chưa ai cược), Theo (trả bằng mức cược), hoặc Tố (cược thêm).',
+    'pk.flow3': '3 lá ra giữa bàn (flop), rồi 1 lá (turn), rồi thêm 1 lá (river). Sau mỗi lần có một vòng cược.', 'pk.flow4': 'Lật bài: 5 lá tốt nhất từ 2 lá của bạn + 5 lá giữa bàn sẽ thắng pot. Hoặc thắng sớm khi mọi người khác bỏ bài!',
+    'h.you': 'Tay bài của bạn: {h}', 'h.wins': 'Thắng khoảng {p}% so với {n} người', 'h.folded': 'Bạn đã bỏ ván này. Xem người khác chơi nhé!',
+    'h.s0': 'Rất yếu', 'h.s1': 'Yếu', 'h.s2': 'Tạm được', 'h.s3': 'Mạnh', 'h.s4': 'Rất mạnh', 'h.pair0': 'Một đôi ngay từ đầu! Khởi đầu tốt.',
+    'h.suited': 'Cùng chất: có thể thành Thùng.', 'h.conn': 'Liền nhau: có thể thành Sảnh.', 'h.high': 'Hai lá cao: dễ có đôi.',
+    'h.trash': 'Lá thấp, không liền nhau: thường nên bỏ nếu có người tố.', 'h.fdraw': 'Chờ Thùng: thêm một lá {s} là thành Thùng.',
+    'h.sdraw': 'Chờ Sảnh: một lá {r} là thành Sảnh.', 'h.glow': 'Các lá sáng lên tạo nên tay bài của bạn.', 'h.price': 'Theo tốn {c} để thắng {w}: bạn cần thắng {need}% số lần.',
+    'h.raiseGood': '👍 Mạnh: tố để người khác phải trả nhiều hơn.', 'h.callOk': '👍 Giá hợp lý: theo là được.', 'h.foldOk': '👎 Quá đắt cho tay bài này: bỏ bài là hợp lý.',
+    'h.checkFree': '✋ Xem là miễn phí: không cần trả gì.', 'h.betGood': '👍 Tay bài mạnh: cược để người khác phải trả tiền mới được xem thêm.',
+    'h.checkOk': '🙂 Tay bài tạm được: xem, hoặc cược nhỏ.', 'h.waitTip': 'Chưa đến lượt bạn. Nước đi tốt nhất sẽ hiện ở đây.',
+    'pk.rejoin': 'Vào lại', 'pk.rejoinNote': 'Bạn vẫn còn ghế ở bàn của {name}.', 'pk.resume': 'Tiếp tục', 'pk.resumeNote': 'Bàn online của bạn vẫn đang chơi. Mở lại không?',
+    'pk.hostAway': 'Chủ bàn bị mất kết nối. Đang chờ... {s}s', 'pk.inGame': 'đang chơi', 'pk.tabTurn': '🔔 Đến lượt bạn!'
   }
 });
 
@@ -378,7 +417,7 @@ VALPLang.add({
       const st = m => { const f = (m << 1) | ((m >> 12) & 1); for (let hi = 13; hi >= 4; hi--) if (((f >> (hi - 4)) & 31) === 31) return true; return false; };
       const mm = mask(all), bm = mask(board), outs = [];
       for (let r = 12; r >= 0; r--) if (!(mm & (1 << r)) && st(mm | (1 << r)) && !st(bm | (1 << r))) outs.push(RANK_NAME(r));
-      if (outs.length) out.push(tr('h.sdraw', { r: outs.slice(0, 2).join(VALPLang.get() === 'ko' ? ' / ' : ' or ') }));
+      if (outs.length) out.push(tr('h.sdraw', { r: outs.slice(0, 2).join(VALPLang.get() === 'ko' ? ' / ' : VALPLang.get() === 'vi' ? ' hoặc ' : ' or ') }));
     }
     return out;
   }

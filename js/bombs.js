@@ -82,6 +82,28 @@
       'bm.tip2': '2️⃣ 빨간 칸은 곧 터져요! 십자 밖, 모퉁이 뒤로 피해요',
       'bm.tip3': '3️⃣ 잘했어요! 덤불 속 아이템: 🌶️ 큰 폭발 · 🫐 열매 추가 · 👟 빨라짐',
       'bm.wins': '승', 'bm.left': '나감', 'bm.watch': '잡혔어요. 다른 사람 구경해요!', 'bm.newRec': '🎉 매치 승리 +1!', 'bm.cpu': '컴'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'bm.title': '💣 Mê cung Quả Nổ', 'bm.back': 'Về thị trấn', 'bm.feedback': '💬 Góp ý', 'bm.intro': 'Thả <b>quả nổ</b> trong mê cung khu vườn! Sau một lúc chúng nổ hình chữ thập. Phá bụi cây, tìm vật phẩm, và cho người khác dính vụ nổ. Ai trụ lại cuối cùng sẽ thắng hiệp.',
+      'bm.i1': '🌶️ <b>Ớt Cay</b>: vụ nổ lan xa thêm một ô.', 'bm.i2': '🫐 <b>Túi Quả</b>: thả thêm được một quả cùng lúc.',
+      'bm.i3': '👟 <b>Giày Nhanh</b>: đi nhanh hơn.', 'bm.map': 'Bản đồ:', 'bm.garden': '🌿 Vườn Ao', 'bm.snow': '🎁 Sân Tuyết',
+      'bm.cpus': 'Đối thủ máy', 'bm.level': 'Mức của máy:', 'bm.easy': '🐣 Dễ', 'bm.normal': '🐸 Thường', 'bm.hard': '🔥 Khó',
+      'bm.solo': '▶ Chơi với máy', 'bm.online': '🌐 Chơi với thành viên (2-4)', 'bm.make': '➕ Tạo phòng', 'bm.connecting': 'Đang kết nối...',
+      'bm.offline': 'Hiện chưa thể chơi phòng online. Vẫn chơi với máy được!', 'bm.openRooms': 'Phòng đang mở:', 'bm.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!',
+      'bm.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc chơi với máy.', 'bm.roomOf': 'Mê cung của {name}',
+      'bm.roomNote': '{n} người chờ', 'bm.playing': 'đang chơi', 'bm.looking': 'đang dạo quanh', 'bm.join': 'Vào', 'bm.controls': 'Phím: mũi tên / WASD để đi · Space thả quả nổ. Điện thoại: cần điều khiển + 💣.',
+      'bm.rec': 'Trận thắng: {m} · Hiệp thắng: {r}', 'bm.winsTo': 'Số hiệp thắng để thắng trận:', 'bm.fill': 'Thêm đối thủ máy vào chỗ trống (4 người)',
+      'bm.start': '▶ Bắt đầu', 'bm.leave': 'Rời đi', 'bm.open': 'Phòng của bạn đã mở! Bấm Bắt đầu khi mọi người đã đến (tối đa 4 người).',
+      'bm.joining': 'Đang vào phòng của {name}...', 'bm.inRoom': 'Đang chờ {name} bắt đầu...', 'bm.you': ' (bạn)', 'bm.host': '👑 chủ phòng',
+      'bm.hostLeft': 'Chủ phòng đã rời phòng.', 'bm.cantJoin': 'Không vào được phòng đó. Thử lại nhé.', 'bm.full': 'Phòng đó đã đủ người.',
+      'bm.again': 'Chơi lại', 'bm.menu': 'Menu', 'bm.backRoom': '▶ Quay lại phòng', 'bm.bombBtn': 'BOM', 'bm.ready': 'Đi: mũi tên / cần điều khiển · Space / 💣 thả quả nổ',
+      'bm.ready2': 'Nấp sau góc tường khi nó nổ!', 'bm.round': 'Hiệp {n}', 'bm.roundWin': '{name} thắng hiệp này!', 'bm.youWinRound': 'Bạn thắng hiệp này! 🎉',
+      'bm.draw': 'Không còn ai. Hòa!', 'bm.matchWin': '🏆 {name} thắng trận!', 'bm.youWin': '🏆 Bạn thắng trận!', 'bm.out': 'Bị loại!',
+      'bm.flood': '💧 Ao đang tràn nước!', 'bm.pepper': 'Ớt Cay!', 'bm.pouch': 'Túi Quả!', 'bm.shoes': 'Giày Nhanh!', 'bm.ko': '{a} đã hạ {b}!',
+      'bm.self': '{b} dính vụ nổ của chính mình!', 'bm.wins': 'thắng', 'bm.left': 'đã rời', 'bm.watch': 'Bạn bị loại rồi. Xem mọi người chơi nhé!',
+      'bm.newRec': '🎉 Thêm một trận thắng!', 'bm.cpu': 'Máy', 'bm.tip1': '1️⃣ Thả quả nổ: Space (điện thoại: nút 💣) cạnh bụi cây',
+      'bm.tip2': '2️⃣ Ô đỏ sắp nổ! Bước qua góc, ra khỏi hình chữ thập', 'bm.tip3': '3️⃣ Giỏi lắm! Bụi cây có thể giấu vật phẩm: 🌶️ nổ xa hơn · 🫐 thêm quả · 👟 nhanh hơn'
     }
   });
   const t = (k, v) => L.t(k, v);

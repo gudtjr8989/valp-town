@@ -70,6 +70,32 @@
       'td.flame': '불꽃 고리로 가까이 온 좀비를 모두 태워요.', 'td.coin': '동전을 던지고, 웨이브마다 골드를 줘요.',
       'e.walker': '좀비: 보통이에요.', 'e.runner': '달리기 좀비: 빠르지만 약해요.', 'e.healer': '치료 좀비: 주변 좀비를 고쳐줘요. 먼저 잡아요!',
       'e.bike': '오토바이 좀비: 엄청 빨라요.', 'e.frank': 'Frank: 보스! 으르렁하면 친구들이 잠깐 멈추고, 체력이 반이 되면 화나요.'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'df.title': '🛡️ Phòng thủ VALP', 'df.back': 'Về thị trấn', 'df.feedback': '💬 Góp ý', 'df.intro': 'Đội quân zombie của Frank đang tiến vào VALP Town! Đặt <b>các bạn VALP</b> dọc con đường. Họ tự tấn công. Đừng để zombie tới được tòa tháp.',
+      'df.total': 'Sao', 'df.howTitle': '📖 Bạn bè và zombie', 'df.howTips': 'Chạm vào một bạn ở dưới, rồi chạm vào bãi cỏ để đặt. Chạm vào bạn trên bản đồ để <b>nâng cấp</b> (tới ★★★) hoặc bán. Bắt đầu đợt tiếp theo sớm để được thêm vàng.',
+      'df.paused': '⏸ Tạm dừng', 'df.resume': '▶ Tiếp tục', 'df.restart': '🔄 Chơi lại từ đầu', 'df.menu': 'Menu', 'df.again': 'Chơi lại',
+      'df.rMap': 'Bản đồ', 'df.rWave': 'Số đợt vượt qua', 'df.rLives': 'Mạng còn lại', 'df.rKills': 'Zombie bị chặn', 'df.rMvp': 'Bạn giỏi nhất',
+      'df.win': '🎉 VALP Town an toàn rồi!', 'df.lose': '🧟 Zombie đã tràn vào...', 'df.newStars': '🏅 Kỷ lục sao mới!',
+      'df.tryStars': '3 sao = còn từ 18 mạng trở lên', 'df.waves': '{n} đợt', 'df.easy': 'Dễ', 'df.normal': 'Thường', 'df.hard': 'Khó',
+      'df.m.town': 'Đường Thị Trấn', 'df.m.snow': 'Công Viên Tuyết', 'df.m.lab': 'Phòng Thí Nghiệm của Frank', 'df.md.town': 'Một con đường dài. Hợp để tập chơi.',
+      'df.md.snow': 'Băng làm zombie trượt nhanh hơn!', 'df.md.lab': 'Hai cửa. Zombie đến từ cả hai phía!', 'df.start': '▶ Đợt 1',
+      'df.next': '⏭ Ngay +{g}', 'df.wave': '🌊 {w}/{n}', 'df.boss': '⚠️ FRANK ĐANG ĐẾN!', 'df.waveIn': 'Đợt {w}!', 'df.cleared': 'Xong đợt {w}! +{g} 💰',
+      'df.tamgu': '🪙 Tamgu +{g}', 'df.hint1': 'Chạm vào một bạn ở dưới, rồi chạm vào bãi cỏ cạnh đường', 'df.hint2': 'Bấm ▶ để bắt đầu đợt đầu tiên',
+      'df.tut1': '① Chạm vào Blue Rabbit ở dưới 👇', 'df.tut2': '② Chạm vào chỗ sáng cạnh đường (cũng có thể kéo bạn tới đó)',
+      'df.tut3': '③ Bấm ▶ để bắt đầu! Các bạn tự tấn công', 'df.tut4': '💡 Bạn có vàng rồi! Chạm vào bạn trên bản đồ để nâng cấp ⬆',
+      'df.tut5': '👍 Tuyệt! Tiếp tục đặt thêm bạn dọc đường nhé', 'df.next2': 'Tiếp', 'df.bWave': 'ĐỢT {w}', 'df.bBoss': 'ĐỢT TRÙM {w}',
+      'df.bClear': 'XONG!', 'df.noGold': 'Không đủ vàng 💰', 'df.noSpot': 'Chỉ được đặt trên đất trống', 'df.placed': 'Chạm vào bạn trên bản đồ để nâng cấp',
+      'df.up': '⬆ {c}', 'df.max': '★ TỐI ĐA', 'df.sell': '💰 +{c}', 'df.lv': 'Lv {l}', 'df.mode.first': '🎯 Đầu tiên',
+      'df.mode.strong': '🎯 Mạnh nhất', 'df.mode.near': '🎯 Gần nhất', 'df.st.dmg': 'Sức mạnh {d}', 'df.st.rng': 'Tầm {r}',
+      'df.st.spd': '{s}/s', 'df.st.slow': 'Làm chậm {p}%', 'df.st.gold': '+{g} 💰/đợt', 'df.st.kills': 'Hạ {k}', 'df.roar': '💫 GẦM!',
+      'df.rage': 'FRANK NỔI GIẬN!', 'df.summon': 'Frank gọi đồng bọn!', 't.rabbit': 'Blue Rabbit', 't.fruckee': 'Fruckee',
+      't.bomb': 'Gaebulbul', 't.snipe': 'Hohoia', 't.flame': 'Dont Sleeping', 't.coin': 'Tamgu', 'td.rabbit': 'Ném cà rốt rất nhanh. Rẻ và tốt.',
+      'td.fruckee': 'Chất nhờn làm zombie chậm lại.', 'td.bomb': 'Ném bom trúng cả một nhóm.', 'td.snipe': 'Bắn rất mạnh từ rất xa. Chậm.',
+      'td.flame': 'Vòng lửa đốt mọi zombie ở gần.', 'td.coin': 'Ném đồng xu và cho vàng sau mỗi đợt.', 'e.walker': 'Zombie: bình thường.',
+      'e.runner': 'Kẻ chạy: nhanh nhưng yếu.', 'e.healer': 'Kẻ hồi máu: hồi máu cho zombie gần nó. Đánh nó trước!', 'e.bike': 'Kẻ lái xe: siêu nhanh.',
+      'e.frank': 'Frank: trùm cuối. GẦM làm choáng các bạn, nổi giận khi còn nửa máu.'
     }
   });
   const T = (k, v) => L.t('df.' + k, v);

@@ -67,6 +67,28 @@ VALPLang.add({
     'bg.finalSolo': '{n}개 만에 빙고!', 'bg.newBest': '🎉 최고 기록!', 'bg.place': '{p}등', 'bg.ballN': '{n}번째 공',
     'bg.again': '다시 하기', 'bg.menu': '메뉴',
     'bg.hostLeft': '방장이 나가서 빙고가 끝났어요.', 'bg.full': '그 빙고 방에 들어갈 수 없어요.', 'bg.speak': '{l}, {n}', 'bg.someoneWon': '{name}님 빙고!'
+  },
+  // Tiếng Việt (no vi text = English)
+  vi: {
+    'bg.exit': '✕ Thị trấn', 'bg.title': '🔢 Đêm Bingo VALP', 'bg.intro': 'Bingo cho sự kiện! <b>Người dẫn</b> quay số và mỗi người có một tấm thẻ riêng. <b>Thẻ tự đánh dấu</b>, ai hoàn thành mục tiêu trước sẽ thắng.',
+    'bg.openTitle': 'Phòng bingo đang mở', 'bg.connecting': 'Đang kết nối...', 'bg.noRooms': 'Hiện chưa có phòng bingo nào mở. Khi người dẫn mở phòng, nó sẽ hiện ở đây.',
+    'bg.offline': 'Không kết nối được máy chủ. Bạn vẫn có thể luyện tập một mình.', 'bg.hostTitle': '🎤 Dẫn đêm bingo',
+    'bg.hostNote': 'Dành cho Harry và R4: mở phòng, chờ mọi người, rồi quay số.', 'bg.hostGuest': 'Khách có thể chơi. Đăng nhập thành viên để mở phòng bingo.',
+    'bg.hostBtn': '🎤 Mở phòng bingo', 'bg.soloTitle': 'Chơi thử một mình', 'bg.soloBtn': '▶ Luyện tập (máy quay số)',
+    'bg.best': 'Bingo luyện tập nhanh nhất: {n} số', 'bg.back': 'Về thị trấn', 'bg.arcade': '🕹 Khu trò chơi', 'bg.roomOf': 'Bingo của {name}',
+    'bg.roomInfo': '{n} người · {state}', 'bg.rWait': 'đang chờ', 'bg.rPlay': 'đang chơi', 'bg.join': 'Vào', 'bg.waiting': 'Đang chờ người dẫn bắt đầu...',
+    'bg.hostWait': 'Mọi người đang vào phòng. Bắt đầu khi đủ người nhé!', 'bg.goalQ': 'Để thắng cần:', 'bg.winQ': 'Số người thắng (giải thưởng):',
+    'bg.autoQ': 'Quay số:', 'bg.g1': '1 hàng', 'bg.g2': '2 hàng', 'bg.g3': '3 hàng', 'bg.g12': 'Kín cả thẻ', 'bg.manual': 'Bằng tay',
+    'bg.everyS': 'Mỗi {n}s', 'bg.players': 'Người trong phòng: {n}', 'bg.start': '▶ Bắt đầu bingo', 'bg.leave': 'Rời đi',
+    'bg.host': '🎤 Người dẫn', 'bg.you': ' (bạn)', 'bg.goal': 'Mục tiêu: <b>{g}</b> · {w} người thắng', 'bg.count': 'Số {n} / 75',
+    'bg.draw': '🎱 Quay một số', 'bg.autoOn': '⏸ Tự động {n}s', 'bg.autoOff': '▶ Tự động', 'bg.endNow': 'Kết thúc', 'bg.winners': '🏆 Người thắng',
+    'bg.noWin': 'Chưa có ai thắng.', 'bg.hostPlayers': '👥 Người chơi: {n}', 'bg.hostTip': 'Đọc to từng số. Thẻ của người chơi tự đánh dấu, và màn hình người dẫn tự kiểm tra mọi BINGO.',
+    'bg.left': 'còn {n}', 'bg.oneLeft': '🔥 còn 1!', 'bg.won': '🏆 BINGO', 'bg.stLeft': 'Còn {n} số nữa', 'bg.stOne': '🔥 Chỉ còn một số nữa!',
+    'bg.stWin': '🎉 BINGO! Bạn là người thắng thứ {p}!', 'bg.stWinSolo': '🎉 BINGO sau {n} số!', 'bg.stWait': 'Sẵn sàng! Người dẫn sắp quay số.',
+    'bg.stFull': 'Đã ra hết 75 số!', 'bg.finalTitle': '🎉 Kết quả bingo', 'bg.finalMe': 'Bạn: người thắng thứ {p} 🎉',
+    'bg.finalNot': 'Lần này chưa bingo. Vòng sau nhé!', 'bg.finalSolo': 'BINGO sau {n} số!', 'bg.newBest': '🎉 Kỷ lục mới!',
+    'bg.place': '#{p}', 'bg.ballN': 'số {n}', 'bg.again': 'Chơi lại', 'bg.menu': 'Menu', 'bg.hostLeft': 'Người dẫn đã rời đi nên bingo kết thúc.',
+    'bg.full': 'Không vào được phòng bingo đó.', 'bg.speak': '{l}, {n}', 'bg.someoneWon': '{name} đã BINGO!'
   }
 });
 

@@ -63,6 +63,31 @@ VALPLang.add({
     'ty.share': '📤 결과 공유', 'ty.shared': '공유했어요!', 'ty.copied': '복사했어요! 채팅에 붙여넣기 하세요.', 'ty.copyFail': '복사하지 못했어요. 내용:\n{text}',
     'ty.shareText': '⌨️ 발프타운 타자 레이스 ({wl}): {spm}타 · 정확도 {acc}% · {place}', 'ty.bestCombo': '최고 콤보 🔥{n}',
     'p.1': '1등', 'p.2': '2등', 'p.3': '3등', 'p.n': '{n}등'
+  },
+  // Tiếng Việt (no vi text = English)
+  vi: {
+    'ty.back': '⬅ Về thị trấn', 'ty.feedback': '💬 Góp ý', 'ty.title': 'Đua gõ phím', 'ty.intro': 'Gõ từ rồi bấm Space hoặc Enter. Ai đến lá cờ trước sẽ thắng!',
+    'ty.words': 'Bộ từ:', 'ty.mix': 'Trộn', 'ty.solo': '🏃 Đua một mình với máy', 'ty.cpuSpeed': 'Tốc độ của máy:', 'ty.easy': '🐢 Chậm',
+    'ty.normal': '🐇 Thường', 'ty.hard': '🚀 Nhanh', 'ty.go': '▶ Bắt đầu đua', 'ty.online': '🌐 Đua online với thành viên',
+    'ty.make': '➕ Tạo phòng đua', 'ty.connecting': 'Đang kết nối...', 'ty.offline': 'Hiện chưa thể chơi phòng online. Vẫn đua một mình được!',
+    'ty.openRooms': 'Phòng đua đang mở:', 'ty.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!', 'ty.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc đua với máy.',
+    'ty.roomOf': 'Cuộc đua của {name}', 'ty.roomNote': '{n} người chờ · {wl}', 'ty.playing': 'đang đua', 'ty.looking': 'đang dạo quanh',
+    'ty.join': 'Vào', 'ty.start': '▶ Bắt đầu', 'ty.cancel': 'Rời đi', 'ty.open': 'Phòng của bạn đã mở! Khi mọi người đã đến, bấm Bắt đầu.',
+    'ty.joining': 'Đang vào phòng của {name}...', 'ty.inRoom': 'Đang chờ {name} bắt đầu...', 'ty.you': ' (bạn)', 'ty.host': '👑 chủ phòng',
+    'ty.need2': 'Chờ thêm ít nhất 1 người nữa.', 'ty.closed': 'Phòng đó đã đóng.', 'ty.cantJoin': 'Không vào được phòng đó. Thử lại nhé.',
+    'ty.cantConnect': 'Không kết nối được. Thử lại nhé.', 'ty.hostLeft': 'Chủ phòng đã rời đi. Quay về menu.', 'ty.help': 'Space hoặc Enter = từ tiếp theo · từ sai sẽ rung, sửa rồi thử lại',
+    'ty.quit': '✕ Bỏ cuộc đua', 'ty.hudWords': 'Từ {n}/{t}', 'ty.hudSpm': '{n} phím/phút', 'ty.hudTime': '⏱ {s}s', 'ty.tap': '👆 Chạm vào ô và gõ!',
+    'ty.leftSec': '🏁 {name} đã về đích! Còn {s}s', 'ty.spmLong': 'phím/phút', 'ty.acc': 'độ chính xác', 'ty.time': 'thời gian',
+    'ty.newRec': '🎉 Kỷ lục mới!', 'ty.again': '▶ Đua lại', 'ty.menu': 'Menu', 'ty.won': '🏆 Bạn thắng!', 'ty.place': 'Bạn về hạng {p}',
+    'ty.dnf': 'Hết giờ!', 'ty.best': 'Kỷ lục: <b>{n}</b> phím/phút', 'ty.noBest': 'Kỷ lục: -', 'ty.done': '{s}s', 'ty.wordsOf': '{n}/{t} từ',
+    'ty.gone': 'đã rời', 'ty.backRoom': '▶ Quay lại phòng', 'wl.ko': 'Tiếng Hàn', 'wl.en': 'Tiếng Anh', 'wl.mix': 'Trộn',
+    'ty.howTitle': '⌨️ Cách chơi', 'ty.how1': 'Nhìn từ to ở giữa', 'ty.how2': 'Gõ y hệt', 'ty.how3': 'Space hoặc Enter: sang từ tiếp!',
+    'ty.how4': '20 từ. Đến lá cờ 🏁 trước mọi người! Chữ xanh = đúng, gạch đỏ = sai. Gõ đúng liên tiếp để có 🔥 combo.',
+    'ty.how5': 'Trên máy tính, phím 한/영 chuyển giữa gõ tiếng Hàn và tiếng Anh.', 'ty.howOk': '▶ Hiểu rồi!', 'ty.combo': '🔥 {n} combo',
+    'ty.needEn': '⌨️ Từ này là tiếng Anh: chuyển bàn phím sang tiếng Anh', 'ty.needKo': '⌨️ Từ này là tiếng Hàn: chuyển bàn phím sang tiếng Hàn (phím 한/영)',
+    'ty.share': '📤 Chia sẻ kết quả', 'ty.shared': 'Đã chia sẻ!', 'ty.copied': 'Đã sao chép! Dán vào khung chat nhé.',
+    'ty.copyFail': 'Không sao chép được. Nội dung:\n{text}', 'ty.shareText': '⌨️ Đua gõ phím VALP Town ({wl}): {spm} phím/phút · {acc}% · {place}',
+    'ty.bestCombo': 'combo cao nhất 🔥{n}', 'p.1': '1', 'p.2': '2', 'p.3': '3', 'p.n': '{n}'
   }
 });
 

@@ -74,6 +74,33 @@
       'pd.pk.swat': '빠른 손', 'pd.pkd.swat': '15% 더 빨리 잡아요', 'pd.pk.reach': '긴 팔', 'pd.pkd.reach': '20% 더 멀리 닿아요',
       'pd.pk.big': '큰 물폭탄', 'pd.pkd.big': '물폭탄이 18% 커져요', 'pd.pk.fast': '빠른 충전', 'pd.pkd.fast': '물폭탄이 20% 빨리 차요',
       'pd.pk.shoe': '날쌘 신발', 'pd.pkd.shoe': '12% 더 빨리 걸어요', 'pd.pk.heal': '맑은 물', 'pd.pkd.heal': '연못 +3 (모두에게)'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'pd.title': '🛡️ Bảo vệ ao', 'pd.leave': 'Rời đi', 'pd.splashBtn': 'TẠT NƯỚC', 'pd.intro': 'Bọ đang kéo đến ao của Fruckee! Đi lại gần con bọ là bạn tự đập nó. Giữ ao an toàn qua <b>10 đợt</b>.',
+      'pd.solo': 'Chơi ngay', 'pd.helpers': 'Ếch giúp sức:', 'pd.level': 'Bọ:', 'pd.playNow': '▶ Chơi ngay', 'pd.online': 'Cùng chơi online (2-4 người)',
+      'pd.createRoom': '➕ Tạo phòng', 'pd.roomNote': 'Càng nhiều bạn = càng nhiều bọ, nhưng đứng gần bạn bè sẽ giúp cả hai đập nhanh hơn!',
+      'pd.connecting': 'Đang kết nối...', 'pd.controls': 'Điều khiển', 'pd.controlsText': 'Di chuyển: phím mũi tên hoặc WASD (hoặc bấm chuột vào chỗ muốn đi). Tự động đập bọ.<br>💦 Tạt nước (Space): trúng mọi con bọ quanh bạn, rồi cần vài giây để nạp lại. Điện thoại: cần điều khiển + nút 💦.',
+      'pd.back': 'Về thị trấn', 'pd.feedback': '💬 Góp ý', 'pd.waiting': 'Đang chờ...', 'pd.start': '▶ Bắt đầu', 'pd.cancel': 'Hủy',
+      'pd.again': 'Chơi lại', 'pd.menu': 'Menu', 'pd.easy': 'Dễ', 'pd.normal': 'Thường', 'pd.hard': 'Khó', 'pd.you': ' (bạn)',
+      'pd.host': 'chủ phòng', 'pd.bot': 'ếch giúp sức', 'pd.you2': 'BẠN', 'pd.open': 'Phòng của bạn đã mở! Đang chờ bạn bè...',
+      'pd.joining': 'Đang vào phòng của {name}...', 'pd.inRoom': 'Đang ở phòng của {name}. Chủ phòng sẽ bắt đầu trận.',
+      'pd.roomOf': 'Phòng của {name}', 'pd.seatsNote': '{n}/4 người', 'pd.join': 'Vào', 'pd.looking': 'đang dạo quanh',
+      'pd.playing': 'đang chơi', 'pd.openRooms': 'Phòng đang mở:', 'pd.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!',
+      'pd.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc chơi ngay.', 'pd.offline': 'Hiện chưa thể chơi online.',
+      'pd.cantConnect': 'Không kết nối được với phòng.', 'pd.cantJoin': 'Không vào được (có thể phòng đã đóng).', 'pd.closed': 'Chủ phòng đã đóng phòng.',
+      'pd.full': 'Phòng đã đủ người.', 'pd.hostLeft': 'Chủ phòng đã rời đi nên trận đấu kết thúc.', 'pd.lost': 'Mất kết nối với chủ phòng.',
+      'pd.direct': '⚡ trực tiếp', 'pd.server': '🌐 máy chủ', 'pd.wave': 'Đợt {n}/{max}', 'pd.waveGo': 'Đợt {n}!', 'pd.waveBoss': 'Đợt {n}: một con bọ cánh cứng khổng lồ đang đến!',
+      'pd.waveDone': 'Xong đợt {n}! 💧+{h}', 'pd.waveDone0': 'Xong đợt {n}!', 'pd.win': '🎉 Ao đã an toàn!', 'pd.lose': '😢 Bọ đã chiếm ao rồi...',
+      'pd.reached': 'Đến được đợt {n}/{max}', 'pd.caught': '{n} con bọ', 'pd.mvp': '⭐ MVP', 'pd.team': 'Cả đội: bắt được {n} con bọ',
+      'pd.best': 'Kỷ lục của bạn: {n} con bọ trong một trận.', 'pd.newBest': '🏆 Kỷ lục mới: {n} con bọ!', 'pd.waitHost': 'Đang chờ chủ phòng bắt đầu trận mới...',
+      'pd.ready1': 'Mũi tên / WASD để đi · tự động đập bọ · Space = 💦 tạt nước', 'pd.ready1t': 'Cần điều khiển để đi · tự động đập bọ · 💦 = tạt nước',
+      'pd.ready2': 'Đứng gần bạn bè để đập nhanh hơn 💞', 'pd.notYet': 'Đang nạp nước...', 'pd.fruckee': 'Fruckee', 'pd.pick': 'Chọn một năng lực! (1 · 2 · 3)',
+      'pd.pickT': 'Chọn một năng lực!', 'pd.combo': 'Combo x{n}!', 'pd.bestCombo': 'combo cao nhất x{n}', 'pd.tut1': 'Đi lại gần một con bọ!',
+      'pd.tut2': 'Bấm 💦 để tạt nước tất cả!', 'pd.pk.swat': 'Tay nhanh', 'pd.pkd.swat': 'Đập nhanh hơn 15%', 'pd.pk.reach': 'Tay dài',
+      'pd.pkd.reach': 'Với xa hơn 20%', 'pd.pk.big': 'Tạt lớn', 'pd.pkd.big': 'Vùng tạt nước lớn hơn 18%', 'pd.pk.fast': 'Nạp nhanh',
+      'pd.pkd.fast': 'Nạp nước nhanh hơn 20%', 'pd.pk.shoe': 'Giày nhanh', 'pd.pkd.shoe': 'Đi nhanh hơn 12%', 'pd.pk.heal': 'Nước mát',
+      'pd.pkd.heal': 'Ao +3 (cho mọi người)'
     }
   });
 })();

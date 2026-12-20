@@ -80,6 +80,30 @@
       'kt.howGo': '▶ 출발!', 'kt.howAgain': '❓ 하는 방법',
       'kt.tipSteer': '◀ ▶ 방향을 돌려 길 위로 달려요', 'kt.tipBubble': '🍀 방울을 지나가면 아이템!', 'kt.tipItem': '🎁 아이템을 써 봐요! ({key})',
       'kt.tipRoad': '🛣️ 길로 돌아가요! 풀밭은 느려요', 'kt.up': '▲ {p}', 'kt.laps': '바퀴 기록: {list}', 'kt.onLap': '{n}/{m}바퀴', 'kt.bestLap': '가장 빠른 바퀴'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'kt.title': '🏎️ VALP Kart', 'kt.back': 'Về thị trấn', 'kt.feedback': '💬 Góp ý', 'kt.intro': 'Đua 3 vòng quanh đường đua! Xe tự chạy: bạn chỉ cần <b>lái</b>. Chạy qua <b>🍀 bong bóng cỏ ba lá</b> để nhận vật phẩm.',
+      'kt.i1': '🪷 <b>Lướt Hoa Súng</b>: tăng tốc cực mạnh (chạy trên cỏ cũng được).', 'kt.i2': '🍯 <b>Giọt Mật Ong</b>: để lại một vũng mật dính phía sau bạn.',
+      'kt.i3': '💤 <b>Mây Ngáy Ngủ</b>: bay tới xe ngay trước bạn, làm nó buồn ngủ và chạy chậm.', 'kt.track': 'Đường đua:',
+      'kt.pond': '🐸 Ao Ếch', 'kt.snow': '❄️ Bông Tuyết', 'kt.cpus': 'Xe máy', 'kt.solo': '▶ Đua với máy', 'kt.online': '🌐 Đua với thành viên (2-6)',
+      'kt.make': '➕ Tạo phòng', 'kt.connecting': 'Đang kết nối...', 'kt.offline': 'Hiện chưa thể chơi phòng online. Vẫn đua với máy được!',
+      'kt.openRooms': 'Phòng đang mở:', 'kt.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!', 'kt.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc đua với máy.',
+      'kt.roomOf': 'Gara của {name}', 'kt.roomNote': '{n} người chờ', 'kt.playing': 'đang đua', 'kt.looking': 'đang dạo quanh',
+      'kt.join': 'Vào', 'kt.controls': 'Phím: ← → lái · ↓ phanh · Space dùng vật phẩm. Điện thoại: nút ◀ ▶ + 🎁.', 'kt.rec': 'Thời gian tốt nhất: Ao Ếch {a} · Bông Tuyết {b} · Thắng {w}',
+      'kt.fill': 'Thêm xe máy vào chỗ trống (6 xe)', 'kt.start': '▶ Bắt đầu', 'kt.leave': 'Rời đi', 'kt.open': 'Phòng của bạn đã mở! Bấm Bắt đầu khi mọi người đã đến (tối đa 6 người).',
+      'kt.joining': 'Đang vào phòng của {name}...', 'kt.inRoom': 'Đang chờ {name} bắt đầu...', 'kt.you': ' (bạn)', 'kt.host': '👑 chủ phòng',
+      'kt.hostLeft': 'Chủ phòng đã rời phòng.', 'kt.cantJoin': 'Không vào được phòng đó. Thử lại nhé.', 'kt.full': 'Phòng đó đã đủ người.',
+      'kt.again': 'Đua lại', 'kt.menu': 'Menu', 'kt.backRoom': '▶ Quay lại phòng', 'kt.itemBtn': 'VẬT PHẨM', 'kt.lap': 'VÒNG',
+      'kt.final': 'VÒNG CUỐI!', 'kt.goal': 'VỀ ĐÍCH!', 'kt.wrong': '↩ Đi ngược rồi!', 'kt.ready': 'Lái bằng ← → (điện thoại: ◀ ▶)',
+      'kt.ready2': 'Lấy vật phẩm từ bong bóng 🍀', 'kt.win': '🏆 Bạn thắng!', 'kt.place': 'Bạn về hạng {n}', 'kt.dnf': 'Hết giờ!',
+      'kt.newBest': '🎉 Thời gian tốt nhất mới!', 'kt.left': 'đã rời', 'kt.lily': 'Lướt Hoa Súng!', 'kt.honey': 'Giọt Mật Ong!',
+      'kt.zzz': 'Mây Ngáy Ngủ!', 'kt.sleepy': 'Zzz... buồn ngủ quá!', 'kt.sticky': 'Dính quá!', 'kt.dodge': 'Né được rồi!',
+      'kt.waitOthers': 'Đang chờ những người khác...', 'kt.cpu': 'Máy', 'kt.howTitle': '🏁 Cách đua', 'kt.how1': '<b>Lái</b> bằng ← → hoặc nút ◀ ▶. Bạn cũng có thể chạm vào <b>nửa trái hoặc nửa phải màn hình</b>. Xe tự chạy!',
+      'kt.how2': 'Hãy đi trên <b>đường</b>. Cỏ và tuyết làm bạn chậm lại.', 'kt.how3': 'Chạy qua <b>bong bóng 🍀</b>, rồi bấm <b>🎁 / Space</b> để dùng vật phẩm.',
+      'kt.howGo': '▶ Đua thôi!', 'kt.howAgain': '❓ Cách chơi', 'kt.tipSteer': '◀ ▶ Lái để đi đúng đường', 'kt.tipBubble': '🍀 Chạy qua bong bóng để nhận vật phẩm!',
+      'kt.tipItem': '🎁 Dùng vật phẩm đi! ({key})', 'kt.tipRoad': '🛣️ Quay lại đường! Đi trên cỏ chậm lắm', 'kt.up': '▲ {p}',
+      'kt.laps': 'Các vòng: {list}', 'kt.onLap': 'vòng {n}/{m}', 'kt.bestLap': 'vòng nhanh nhất'
     }
   });
   const t = (k, v) => L.t(k, v);
@@ -681,7 +705,7 @@
       c.font = `${18 + Math.sin(clock * 10) * 2}px sans-serif`; c.fillText(cl.t < 1 ? '☁️' : '💤', x, y - 20 * Math.sin(u * Math.PI));
     }
   }
-  const ord = n => (L.get() === 'ko' ? n + '등' : n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'));
+  const ord = n => (L.get() === 'ko' ? n + '등' : L.get() === 'vi' ? '#' + n : n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'));
   const fmtT = s => s == null ? '-' : `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
   let confetti = 0;
   const conf = [];

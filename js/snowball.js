@@ -77,6 +77,33 @@
       'sb.ready3': '⭐ 눈더미를 밟으면 큰 눈덩이 3개! 마지막 30초는 점수 2배!',
       'sb.giant': '⭐ 큰 눈덩이 3개!', 'sb.blizzard': '🌨️ 눈보라 타임! 맞히면 2점', 'sb.x2': 'x2',
       'sb.combo2': '더블!', 'sb.combo3': '트리플!', 'sb.comboN': '{n}연속!'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'sb.title': '❄️ Ném tuyết', 'sb.leave': 'Rời đi', 'sb.throwBtn': 'NÉM', 'sb.intro': 'Hai đội, một bãi tuyết. Ném bóng tuyết trúng đội kia! Mỗi lần trúng = <b>1 điểm</b>. Sau <b>3 phút</b>, đội nhiều điểm hơn sẽ thắng.',
+      'sb.vsBots': 'Chơi ngay (với người tuyết máy)', 'sb.teamSize': 'Số người mỗi đội:', 'sb.botLevel': 'Người tuyết máy:',
+      'sb.playNow': '▶ Chơi ngay', 'sb.online': 'Chơi online với thành viên (2-8 người)', 'sb.createRoom': '➕ Tạo phòng',
+      'sb.roomNote': 'Đấu đội (chia thành đỏ và xanh) hoặc tất cả cùng đấu với người tuyết máy. Chỗ trống sẽ có máy chơi.',
+      'sb.connecting': 'Đang kết nối...', 'sb.controls': 'Điều khiển', 'sb.controlsText': 'Di chuyển: phím mũi tên hoặc WASD · Ném: bấm chuột vào chỗ muốn ném, hoặc Space (nhắm vào người gần nhất).<br>Điện thoại: cần điều khiển + nút ❄️. Bóng tuyết tự hồi lại (tối đa 5 quả).',
+      'sb.back': 'Về thị trấn', 'sb.feedback': '💬 Góp ý', 'sb.waiting': 'Đang chờ...', 'sb.modeLbl': 'Chế độ:', 'sb.timeLbl': 'Thời gian:',
+      'sb.start': '▶ Bắt đầu', 'sb.cancel': 'Hủy', 'sb.again': 'Chơi lại', 'sb.menu': 'Menu', 'sb.easy': 'Dễ', 'sb.normal': 'Thường',
+      'sb.hard': 'Khó', 'sb.min': '{n} phút', 'sb.modeTeam': '🔴 vs 🔵 Đấu đội', 'sb.modeCoop': '🤝 Cùng nhau đấu máy',
+      'sb.ruleTeam': 'Người chơi được chia đỏ, xanh, đỏ, xanh theo thứ tự vào phòng. Tối đa {max} người.', 'sb.ruleCoop': 'Mọi người cùng ở đội đỏ đấu với người tuyết máy. Tối đa {max} người.',
+      'sb.red': 'Đỏ', 'sb.blue': 'Xanh', 'sb.us': 'Đội ta', 'sb.bots': 'Máy', 'sb.you': ' (bạn)', 'sb.host': 'chủ phòng',
+      'sb.bot': 'người tuyết máy', 'sb.open': 'Phòng của bạn đã mở! Đang chờ bạn bè...', 'sb.joining': 'Đang vào phòng của {name}...',
+      'sb.inRoom': 'Đang ở phòng của {name}. Chủ phòng sẽ bắt đầu trận.', 'sb.roomOf': 'Phòng của {name}', 'sb.seatsNote': '{n}/{max} người · {mode}',
+      'sb.join': 'Vào', 'sb.looking': 'đang dạo quanh', 'sb.playing': 'đang chơi', 'sb.openRooms': 'Phòng đang mở:', 'sb.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!',
+      'sb.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc chơi với máy.', 'sb.offline': 'Hiện chưa thể chơi online.',
+      'sb.cantConnect': 'Không kết nối được với phòng.', 'sb.cantJoin': 'Không vào được (có thể phòng đã đóng).', 'sb.closed': 'Chủ phòng đã đóng phòng.',
+      'sb.full': 'Phòng đã đủ người.', 'sb.hostLeft': 'Chủ phòng đã rời đi nên trận đấu kết thúc.', 'sb.lost': 'Mất kết nối với chủ phòng.',
+      'sb.direct': '⚡ trực tiếp', 'sb.server': '🌐 máy chủ', 'sb.redWins': '🔴 Đội Đỏ thắng!', 'sb.blueWins': '🔵 Đội Xanh thắng!',
+      'sb.draw': '🤝 Hòa!', 'sb.weWin': '🎉 Đội bạn thắng!', 'sb.weLose': '😢 Đội bạn thua rồi...', 'sb.score': '{a} : {b}',
+      'sb.hits': 'trúng {n} lần', 'sb.mvp': '⭐ MVP', 'sb.best': 'Kỷ lục của bạn: trúng {n} lần trong một trận.', 'sb.newBest': '🏆 Kỷ lục mới: trúng {n} lần!',
+      'sb.waitHost': 'Đang chờ chủ phòng bắt đầu trận mới...', 'sb.ready1': 'Mũi tên / WASD để đi · bấm chuột hoặc Space để ném',
+      'sb.ready1t': 'Cần điều khiển để đi · ❄️ để ném (giữ để ném liên tục)', 'sb.ready2': 'Ném trúng đội kia! Bóng tuyết tự hồi lại.',
+      'sb.you2': 'BẠN', 'sb.empty': 'Hết bóng tuyết! Chờ một chút...', 'sb.ready3': '⭐ Giẫm lên đống tuyết để có 3 quả bóng tuyết KHỔNG LỒ. 30 giây cuối = điểm gấp đôi!',
+      'sb.giant': '⭐ 3 quả bóng tuyết khổng lồ!', 'sb.blizzard': '🌨️ Bão tuyết! Mỗi lần trúng được 2 điểm', 'sb.x2': 'x2',
+      'sb.combo2': 'Liên tiếp 2!', 'sb.combo3': 'Liên tiếp 3!', 'sb.comboN': 'Trúng {n} lần liên tiếp!'
     }
   });
 })();

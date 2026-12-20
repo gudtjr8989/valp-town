@@ -42,6 +42,22 @@
       'gb.emptyTitle': '방명록이 비어 있어요!', 'gb.firstBtn': '✍️ 첫 글 남기기', 'gb.retry': '🔄 다시 연결하기',
       'gb.sampleHead': '글은 이렇게 보여요:', 'gb.sample': '예시',
       'gb.s1': '안녕 발프! 처음 왔어요. 연못에서 만나요 🐸', 'gb.s2': '모두 메리 크리스마스! 🎄'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'gb.back': '⬅ Thị trấn', 'gb.arcade': '🕹️ Khu trò chơi', 'gb.title': 'Sổ lưu bút', 'gb.tagline': 'Để lại lời chào ngắn cho mọi người ở VALP Town',
+      'gb.loading': 'Đang tải…', 'gb.empty': 'Chưa có lời nhắn nào. Hãy là người đầu tiên chào nhé! 👋', 'gb.more': 'Xem thêm ▼',
+      'gb.nickLabel': 'Biệt danh của bạn (2-16 ký tự)', 'gb.nickPh': 'VD: Ếch từ #512', 'gb.stickerLabel': 'Nhãn dán',
+      'gb.bodyLabel': 'Lời nhắn', 'gb.bodyPh': 'Xin chào VALP! …', 'gb.send': '✍️ Viết', 'gb.asMember': 'Viết với tên <b>{name}</b>',
+      'gb.asVisitor': 'Viết với tư cách khách 🧳 (thành viên: <a href="login.html">đăng nhập</a> để dùng tên của mình)',
+      'gb.visitor': 'khách', 'gb.del': '🗑️', 'gb.delAsk': 'Xóa lời nhắn này?', 'gb.deleted': 'Đã xóa.', 'gb.sent': 'Cảm ơn! Lời nhắn của bạn đã được đăng. 📖',
+      'gb.needBody': 'Hãy viết lời nhắn trước.', 'gb.needNick': 'Biệt danh phải dài 2-16 ký tự.', 'gb.tooFast': 'Chậm lại một chút: mỗi 30 giây một lời nhắn.',
+      'gb.daily': 'Máy này đã viết 5 lời nhắn hôm nay. Mai quay lại nhé!', 'gb.memberName': 'Tên này là của một thành viên. Thành viên hãy đăng nhập; khách hãy chọn biệt danh khác.',
+      'gb.notReady': '<b>📖 Sổ lưu bút sắp sẵn sàng.</b> Bạn có thể xem quanh, nhưng chỉ viết được sau khi thủ lĩnh cài đặt xong máy chủ.',
+      'gb.offline': '<b>Không kết nối được máy chủ.</b> Kiểm tra mạng rồi tải lại trang.', 'gb.now': 'vừa xong', 'gb.min': '{n} phút trước',
+      'gb.hour': '{n} giờ trước', 'gb.day': '{n} ngày trước', 'gb.foot': 'Hãy tử tế nhé. Lời nhắn là công khai. Thủ lĩnh có thể gỡ lời nhắn, và bạn có thể xóa lời nhắn của mình.',
+      'gb.emptyTitle': 'Sổ lưu bút còn trống!', 'gb.firstBtn': '✍️ Viết lời nhắn đầu tiên', 'gb.retry': '🔄 Thử lại', 'gb.sampleHead': 'Lời nhắn sẽ trông như thế này:',
+      'gb.sample': 'ví dụ', 'gb.s1': 'Xin chào VALP! Mình mới đến. Hẹn gặp ở bờ ao nhé 🐸', 'gb.s2': 'Giáng sinh vui vẻ mọi người! 🎄'
     }
   });
 
@@ -87,7 +103,7 @@
     if (s < 3600) return T('gb.min', { n: Math.floor(s / 60) });
     if (s < 86400) return T('gb.hour', { n: Math.floor(s / 3600) });
     if (s < 86400 * 14) return T('gb.day', { n: Math.floor(s / 86400) });
-    return new Date(iso).toLocaleDateString(VALPLang.get() === 'ko' ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(iso).toLocaleDateString(({ ko: 'ko-KR', vi: 'vi-VN' })[VALPLang.get()] || 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   }
 
   // ---------- drawing ----------

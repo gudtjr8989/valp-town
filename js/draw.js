@@ -63,6 +63,26 @@ VALPLang.add({
     'dr.finalTitle': '🎉 최종 결과', 'dr.finalMe': '나: {place} · {n}점', 'dr.again': '다시 하기', 'dr.menu': '메뉴',
     'dr.hostLeft': '방장이 나가서 게임이 끝났어요.', 'dr.cantJoin': '그 방에 들어갈 수 없어요.',
     'dr.p1': '1등', 'dr.p2': '2등', 'dr.p3': '3등', 'dr.pn': '{n}등', 'dr.you': ' (나)'
+  },
+  // Tiếng Việt (no vi text = English)
+  vi: {
+    'dr.exit': '✕ Thị trấn', 'dr.title': '🎨 Vẽ và Đoán', 'dr.intro': 'Một người vẽ một <b>từ bí mật</b>, những người khác gõ để đoán. Bạn có thể đoán bằng <b>tiếng Anh hoặc tiếng Hàn</b>! Đoán càng nhanh càng nhiều điểm, và người vẽ được điểm mỗi khi có người đoán đúng.',
+    'dr.openTitle': 'Phòng đang mở', 'dr.connecting': 'Đang kết nối...', 'dr.noRooms': 'Hiện chưa có phòng nào mở. Hãy mở một phòng và gọi bạn bè!',
+    'dr.offline': 'Không kết nối được máy chủ. Bạn vẫn có thể tập vẽ một mình.', 'dr.hostBtn': '🎨 Mở phòng', 'dr.soloTitle': 'Vẽ một mình',
+    'dr.soloBtn': '✏️ Tập vẽ', 'dr.back': 'Về thị trấn', 'dr.roomOf': 'Phòng của {name}', 'dr.roomInfo': '{n} người · {state}',
+    'dr.stWait': 'đang chờ', 'dr.stPlay': 'đang chơi', 'dr.join': 'Vào', 'dr.full': 'Đầy', 'dr.waiting': 'Đang chờ {name} bắt đầu...',
+    'dr.hostWait': 'Gọi bạn bè đi! Bắt đầu khi có từ 2 người trở lên.', 'dr.howRounds': 'Số vòng (mỗi vòng ai cũng vẽ một lần):',
+    'dr.howLong': 'Số giây để vẽ:', 'dr.players': 'Người trong phòng: {n}', 'dr.need2': 'Người trong phòng: {n} (cần từ 2 người)',
+    'dr.start': '▶ Bắt đầu', 'dr.leave': 'Rời đi', 'dr.host': '👑 Chủ phòng', 'dr.round': 'Vòng {r}/{R}', 'dr.isDrawing': '✏️ {name} đang vẽ',
+    'dr.youDraw': '✏️ Đến lượt bạn vẽ!', 'dr.pickTitle': 'Chọn một từ để vẽ:', 'dr.picking': '{name} đang chọn từ...',
+    'dr.drawThis': 'Hãy vẽ:', 'dr.letters': '{ko} chữ (Hàn) · {en} chữ cái (Anh)', 'dr.wordWas': 'Từ đó là', 'dr.nobody': 'Lần này không ai đoán được!',
+    'dr.everyone': 'Ai cũng đoán đúng! 🎉', 'dr.guessPh': 'Gõ câu trả lời...', 'dr.chatPh': 'Nói gì đó...', 'dr.drawerPh': 'Bạn đang vẽ! Không được gợi ý trong chat 🤫',
+    'dr.gotPh': 'Bạn đoán đúng rồi! Chờ mọi người nhé 😄', 'dr.send': 'Gửi', 'dr.gotIt': '🎉 {name} đoán đúng!', 'dr.youGot': '🎉 Bạn đoán đúng! +{n}',
+    'dr.near': '{t} ← gần đúng rồi!', 'dr.joined': '{name} đã vào', 'dr.left': '{name} đã rời đi', 'dr.drawerLeft': 'Người vẽ đã rời đi, sang lượt tiếp!',
+    'dr.pen': 'Bút', 'dr.eraser': '🧽', 'dr.undo': '↶ Hoàn tác', 'dr.clear': '🗑 Xóa hết', 'dr.newWord': '🎲 Từ mới',
+    'dr.save': '💾 Lưu tranh', 'dr.soloHint': 'Luyện tập: vẽ từ được cho, rồi lưu lại hoặc thử từ mới!', 'dr.finalTitle': '🎉 Kết quả cuối cùng',
+    'dr.finalMe': 'Bạn: hạng {place} · {n} điểm', 'dr.again': 'Chơi lại', 'dr.menu': 'Menu', 'dr.hostLeft': 'Chủ phòng đã rời đi nên trò chơi kết thúc.',
+    'dr.cantJoin': 'Không vào được phòng đó.', 'dr.p1': '1', 'dr.p2': '2', 'dr.p3': '3', 'dr.pn': '{n}', 'dr.you': ' (bạn)'
   }
 });
 

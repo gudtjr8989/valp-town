@@ -37,13 +37,27 @@
       'cal.next': '⏳ 다음 행사까지', 'cal.liveNow': '🟢 지금 진행 중 · 끝나기까지', 'cal.share': '📤 공유',
       'cal.emptyHelp': '운영진이 연맹 행사를 여기에 올려요. 그동안 오락실에서 놀아요!',
       'cal.toArcade': '🕹️ 오락실', 'cal.toTown': '⬅ 마을로', 'cal.dayHead': '📅 {d}'
+    },
+    // Tiếng Việt (no vi text = English)
+    vi: {
+      'cal.back': '⬅ Thị trấn', 'cal.arcade': '🕹️ Khu trò chơi', 'cal.title': 'Lịch sự kiện', 'cal.tagline': 'Sự kiện nào diễn ra lúc nào, theo giờ của bạn',
+      'cal.yourZone': 'Múi giờ của bạn: <b>{zone}</b> ({off})', 'cal.nowYou': '🕒 Bạn: {t}', 'cal.nowKst': '🇰🇷 KST: {t}',
+      'cal.nowUtc': '🌐 UTC: {t}', 'cal.upcoming': 'Sắp diễn ra', 'cal.monthTitle': 'Xem theo tháng', 'cal.past': 'Sự kiện đã qua ({n})',
+      'cal.none': 'Chưa có sự kiện nào. Quay lại sau nhé!', 'cal.noneDay': 'Không có sự kiện vào ngày này.', 'cal.live': 'ĐANG DIỄN RA',
+      'cal.ends': 'kết thúc sau {d}', 'cal.inT': 'còn {d}', 'cal.ended': 'đã kết thúc', 'cal.d': '{n} ngày', 'cal.h': '{n} giờ',
+      'cal.m': '{n} phút', 'cal.soon': 'chưa đến một phút', 'cal.until': '→ {t}', 'cal.weekly': '🔁 hằng tuần', 'cal.open': 'Đi ▶',
+      'cal.ics': '📆 Thêm vào lịch của tôi', 'cal.copy': '📋 Sao chép', 'cal.copied': 'Đã sao chép! Dán vào khung chat nhé.',
+      'cal.copyFail': 'Không sao chép được.', 'cal.shareText': '{emoji} {title} — {local} (giờ của bạn) / {kst} KST / {utc} UTC',
+      'cal.foot': 'Thời gian hiển thị theo múi giờ của thiết bị. Thủ lĩnh sửa danh sách trong js/events_list.js.', 'cal.dows': 'CN,T2,T3,T4,T5,T6,T7',
+      'cal.next': '⏳ Sự kiện tiếp theo', 'cal.liveNow': '🟢 Đang diễn ra · kết thúc sau', 'cal.share': '📤 Chia sẻ', 'cal.emptyHelp': 'Thủ lĩnh sẽ thêm sự kiện liên minh vào đây. Trong lúc chờ, hãy chơi gì đó ở Khu trò chơi!',
+      'cal.toArcade': '🕹️ Khu trò chơi', 'cal.toTown': '⬅ Thị trấn', 'cal.dayHead': '📅 {d}'
     }
   });
 
   const $ = id => document.getElementById(id);
   const DAY = 864e5;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const locale = () => VALPLang.get() === 'ko' ? 'ko-KR' : 'en-US';
+  const locale = () => ({ ko: 'ko-KR', vi: 'vi-VN' })[VALPLang.get()] || 'en-US';
   const ZONE = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return ''; } })();
 
   // 'YYYY-MM-DD HH:MM' in KST -> ms since epoch (KST is always UTC+9)

@@ -61,6 +61,33 @@ VALPLang.add({
     'om.how3': '상대 돌도 잘 봐요! 상대가 <b>3개나 4개</b>를 이으면 그 끝에 돌을 놓아 막아요. 🛡 위험 표시가 위험한 자리를 빨강/주황으로 알려 줘요.',
     'om.how4': '휴대폰: <b>한 번 누르면</b> 자리가 표시되고, <b>같은 자리를 한 번 더</b> 누르면 놓여요. 막히면 💡 힌트 (컴퓨터와 할 때 한 판에 3번).',
     'om.record2': '내 기록: 🐣 <b>{ew}</b>승 {el}패 · 🦊 <b>{nw}</b>승 {nl}패 · 🐉 <b>{hw}</b>승 {hl}패 · 🌐 <b>{ow}</b>승 {ol}패'
+  },
+  // Tiếng Việt (no vi text = English)
+  vi: {
+    'om.title': '⚫ Cờ caro (Omok)', 'om.intro': 'Xếp <b>5 quân liên tiếp</b> (ngang, dọc hoặc chéo) trước đối thủ! Quân Đen đi trước. 6 quân liên tiếp trở lên cũng thắng.',
+    'om.vsCpu': 'Đấu với máy', 'om.easy': '🐣 Dễ', 'om.normal': '🦊 Thường', 'om.iBlack': '⚫ Tôi đi trước', 'om.iWhite': '⚪ Máy đi trước',
+    'om.playCpu': '▶ Chơi', 'om.online': 'Chơi online với thành viên', 'om.createRoom': '➕ Tạo phòng', 'om.connecting': 'Đang kết nối...',
+    'om.offline': 'Hiện chưa thể chơi phòng online.', 'om.back': 'Về thị trấn', 'om.feedback': '💬 Góp ý', 'om.cancel': 'Hủy',
+    'om.again': 'Chơi lại', 'om.look': 'Xem bàn cờ', 'om.menu': 'Menu', 'om.undo': '↩ Đi lại', 'om.resign': '🏳 Đầu hàng',
+    'om.resignAsk': 'Đầu hàng ván này?', 'om.leaveAsk': 'Rời ván này? Sẽ tính là thua.', 'om.record': 'Thành tích: 🐣 Dễ thắng <b>{ew}</b> thua {el} · 🦊 Thường thắng <b>{nw}</b> thua {nl} · 🌐 Online thắng <b>{ow}</b> thua {ol}',
+    'om.loginOnline': 'Đăng nhập (hoặc vào với tư cách khách) để chơi online.', 'om.openRooms': 'Phòng đang mở:', 'om.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!',
+    'om.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc chơi với máy.', 'om.roomOf': 'Phòng của {name}',
+    'om.playing': 'đang chơi', 'om.looking': 'đang dạo quanh', 'om.waitingFor': 'đang chờ người chơi', 'om.join': 'Vào',
+    'om.open': 'Phòng của bạn đã mở! Ván cờ bắt đầu khi có thành viên vào.', 'om.joining': 'Đang vào phòng của {name}...',
+    'om.closed': 'Phòng đó đã đóng.', 'om.cantJoin': 'Không vào được phòng đó. Có thể phòng đã đóng - thử lại nhé.',
+    'om.full': 'Phòng đó đang chơi rồi.', 'om.cantConnect': 'Không kết nối được. Thử lại nhé.', 'om.you': ' (bạn)', 'om.host': '👑 chủ phòng',
+    'om.black': 'Đen', 'om.white': 'Trắng', 'om.yourTurn': 'Đến lượt bạn!', 'om.tapAgain': 'Chạm lại cùng chỗ đó để đặt quân',
+    'om.cpuThinks': 'Máy đang suy nghĩ...', 'om.theirTurn': 'Lượt của {name}', 'om.moveN': 'Nước {n}', 'om.win': '🏆 Bạn thắng!',
+    'om.lose': 'Bạn thua rồi...', 'om.draw': 'Hòa - bàn cờ đã kín!', 'om.winBy': '{name} đã xếp được 5 quân liên tiếp!',
+    'om.gaveUp': '{name} đã đầu hàng.', 'om.left': '{name} đã rời ván.', 'om.waitAgain': 'Đang chờ {name}...', 'om.wantsAgain': '{name} muốn chơi lại!',
+    'om.ready1': 'Quân Đen đi trước', 'om.ready2': 'Xếp 5 quân liên tiếp!', 'om.direct': '⚡ Trực tiếp', 'om.server': '🌐 Máy chủ',
+    'om.cpuName': 'Máy {lv}', 'om.hard': '🐉 Khó', 'om.hint': '💡 Gợi ý {n}', 'om.helpOn': '🛡 Cảnh báo: bật', 'om.helpOff': '🛡 Cảnh báo: tắt',
+    'om.hintHere': '💡 Thử ô màu xanh lá!', 'om.danger': '⚠️ Cẩn thận! Chặn ô màu đỏ nếu không sẽ thua!', 'om.danger4': '⚠️ Đối thủ có 3 quân liên tiếp hai đầu trống - chặn ô màu cam!',
+    'om.howBtn': '📖 Cách chơi', 'om.howTitle': '📖 Cách chơi cờ caro', 'om.gotIt': 'Hiểu rồi!', 'om.five': '5 quân liên tiếp!',
+    'om.how1': 'Lần lượt đặt quân lên <b>giao điểm</b> của các đường kẻ. Quân Đen đi trước.', 'om.how2': 'Xếp <b>5 quân liên tiếp</b> - ngang, dọc hoặc chéo - để thắng.',
+    'om.how3': 'Hãy để ý cả đối thủ! Khi họ có <b>3 hoặc 4 quân liên tiếp</b>, đặt quân vào đầu hàng để chặn. 🛡 tô ô nguy hiểm bằng màu đỏ/cam.',
+    'om.how4': 'Trên điện thoại: <b>chạm một lần</b> để nhắm, <b>chạm lại cùng chỗ</b> để đặt. Bí rồi? Bấm 💡 để xem gợi ý (3 lần mỗi ván khi đấu với máy).',
+    'om.record2': 'Thành tích: 🐣 <b>{ew}</b>T {el}B · 🦊 <b>{nw}</b>T {nl}B · 🐉 <b>{hw}</b>T {hl}B · 🌐 <b>{ow}</b>T {ol}B'
   }
 });
 
@@ -76,7 +103,7 @@ VALPLang.add({
   try { me = await VALP.getPlayer(); } catch { me = null; }
   if (!me && TEST && params.get('name')) me = { game_name: params.get('name'), character_id: 'guest_boy', sprite_url: null, is_guest: true };
   const canOnline = !!me && !!sb;
-  if (!me) me = { game_name: VALPLang.get() === 'ko' ? '나' : 'Me', character_id: 'guest_boy', sprite_url: null, is_guest: true, local: true };
+  if (!me) me = { game_name: VALPLang.pick({ en: 'Me', ko: '나', vi: 'Tôi' }), character_id: 'guest_boy', sprite_url: null, is_guest: true, local: true };
   const spriteOf = (url, charId) => url || (charId ? `images/character/${charId}_pixel.png` : 'images/character/guest_boy_pixel.png');
   const MY_SPRITE = spriteOf(me.sprite_url, me.character_id);
   const CPU_SPRITE = { easy: 'images/character/guest_girl_pixel.png', normal: 'images/character/guest_boy_pixel.png', hard: 'images/character/guest_boy_pixel.png' };
