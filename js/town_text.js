@@ -3,6 +3,8 @@
 // You can also write just one text in quotes: then both languages show that same text.
 window.TOWN_TEXT = {
   announcements: [
+    { en: "NEW: 🃏 VALP HOLD'EM - a poker table in the Tavern! Play chips only (no gold). Play the computer, or make a table and invite members.",
+      ko: "새 소식: 🃏 VALP 홀덤 - 선술집에 포커 테이블이 생겼어요! 놀이용 칩만 써요 (골드 X). 컴퓨터와 하거나, 테이블을 만들어 멤버를 초대하세요." },
     { en: 'NEW: 🧟‍♂️ FRANK BOSS RAID at the Rally Plaza! Fight Frank alone or with up to 4 friends online - members and guests welcome.',
       ko: '새 소식: 🧟‍♂️ 모임 광장에 프랭크 보스 레이드! 혼자 또는 최대 4명이 온라인으로 프랭크와 싸워요. 멤버와 손님 모두 환영해요.' },
     { en: 'NEW: 🧭 Guide button (top left) shows the way to every game. Got an idea or found a bug? Use 💬 Feedback, or the feedback box next to Fruckee\'s pond!',
@@ -91,7 +93,7 @@ window.TOWN_TEXT = {
     black_market: { title: { en: 'Black Market', ko: '암시장' },
       body: { en: 'A trading board for members. Coming soon.', ko: '멤버들의 거래 게시판. 곧 나와요.' } },
     tavern: { title: { en: 'Tavern', ko: '선술집' },
-      body: { en: 'Grab a seat and chat with other members. Chat is coming with live mode.', ko: '자리를 잡고 다른 멤버와 이야기해요. 채팅은 실시간 모드와 함께 나와요.' } },
+      body: { en: "Grab a seat! The poker table is open: VALP Hold'em with play chips, vs the computer or with members online.", ko: '자리를 잡아요! 포커 테이블이 열렸어요: 놀이용 칩으로 하는 VALP 홀덤, 컴퓨터나 멤버와 온라인으로.' } },
     library: { title: { en: 'Library', ko: '도서관' },
       body: { en: 'A place to study! Biology is open: read the notes for each chapter and try the O/X quizzes.',
               ko: '공부하는 곳! 생물 과목이 열렸어요: 단원별 정리를 읽고 OX 퀴즈를 풀어 보세요.' } },
