@@ -255,7 +255,7 @@ window.VALPGarden = (() => {
       } else if (act === 'give') {
         const name = b.dataset.name, crop = giftCrop;
         await o.rpc('garden_gift', { p_name: name, p_crop: crop });
-        if (me) { me.basket[crop] = Math.max(0, (me.basket[crop] || 0) - 1); me.gave_today = (me.gave_today | 0) + 1; }
+        if (me) { me.basket = me.basket || {}; me.basket[crop] = Math.max(0, (me.basket[crop] || 0) - 1); me.gave_today = (me.gave_today | 0) + 1; }
         if (o.friends && o.friends.gifted) o.friends.gifted(name);
         panelView = 'main';
         render(e(fill(L(TX.gifted), { e: CROPS[crop].e, name })) +
@@ -276,7 +276,7 @@ window.VALPGarden = (() => {
       + (all.length > 4 ? ` +${all.length - 4}` : '');
     const d = document.createElement('div');
     d.textContent = fill(L(TX.toast), { list });
-    d.style.cssText = 'position:fixed;left:50%;top:110px;transform:translateX(-50%);max-width:min(92vw,520px);z-index:30;'
+    d.className = 'townToast'; d.style.cssText = 'position:fixed;left:50%;top:110px;transform:translateX(-50%);max-width:min(92vw,520px);z-index:30;'
       + 'background:rgba(30,60,25,.95);color:#fff;border:2px solid #9be37a;border-radius:10px;padding:10px 14px;'
       + 'font:13px/1.45 Galmuri11,Trebuchet MS,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:pointer;transition:opacity .6s';
     d.onclick = () => d.remove();

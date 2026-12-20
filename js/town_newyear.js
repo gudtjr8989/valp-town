@@ -209,7 +209,7 @@ window.VALPNewYear = (() => {
     try { if (localStorage.getItem(key) === y) return; localStorage.setItem(key, y); } catch (e) { /* ignore */ }
     const d = document.createElement('div');
     d.textContent = L(ph === 'eve' ? TX.toast31 : TX.toast1);
-    d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);max-width:min(92vw,520px);z-index:30;'
+    d.className = 'townToast'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);max-width:min(92vw,520px);z-index:30;'
       + 'background:rgba(24,20,48,.95);color:#fff;border:2px solid #c49bff;border-radius:10px;padding:10px 14px;'
       + 'font:13px/1.45 Galmuri11,Trebuchet MS,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:pointer;transition:opacity .6s';
     d.onclick = () => d.remove();

@@ -75,6 +75,8 @@
   .cl.sys { color: #ff9f9f; font-style: italic; }
   .cl.empty { color: #8a93ad; }
   @media (max-height: 520px) { #chatList { max-height: 90px; } }
+  /* pop-up notes from town modules (js/town_*.js): under open windows (.overlay z 10) and the ☰ menu (z 9); town.js stacks them */
+  .townToast { z-index: 8 !important; }
   #hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 6px 12px; font-size: 13px; z-index: 5; transition: opacity 1s; white-space: nowrap; }
   /* ---------- phones (body.compact): a short top bar + ☰ menu, chat log under it, tips in the middle ---------- */
   #menuBtn { position: relative; }

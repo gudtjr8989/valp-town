@@ -104,6 +104,13 @@ const TOWN_SPOT_KO = {
   const tr = (key, vars) => VALPLang.t(key, vars), pk = v => VALPLang.pick(v);   // (t is the clock here)
   const $ = id => document.getElementById(id);
   const cv = $('game'), ctx = cv.getContext('2d');
+  // localStorage can throw (storage blocked by the browser): never let that stop the town
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
+  // pop-up notes from the town modules (.townToast): one under the other instead of on top of each other
+  new MutationObserver(() => {
+    let y = 64;
+    document.querySelectorAll('.townToast').forEach(d => { if (d.style.top !== y + 'px') d.style.top = y + 'px'; y += d.offsetHeight + 8; });
+  }).observe(document.body, { childList: true });
 
   // ---------- who am I ----------
   const guestVisit = new URLSearchParams(location.search).get('guest') === '1';
@@ -137,6 +144,16 @@ const TOWN_SPOT_KO = {
   const potOf = name => pots[name.toLowerCase()] || (pots[name.toLowerCase()] = { total: 0, today: false, friends: [] });
   const iWatered = name => potOf(name).friends.some(f => f.toLowerCase() === me.game_name.toLowerCase());
   const potStage = n => n >= 10 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
+  // a new day starts at 00:00 UTC: ask the server again, so someone who stays in town past midnight can water again
+  function potsAtMidnight() {
+    const d = new Date(); d.setUTCHours(24, 0, 5, 0);
+    setTimeout(async () => {
+      try { (await rpc('get_pots')).forEach(r => Object.assign(potOf(r.game_name), { total: Number(r.total) || 0, today: !!r.watered_today, friends: Array.isArray(r.friends_today) ? r.friends_today : [] })); }
+      catch (e) { for (const k in pots) Object.assign(pots[k], { today: false, friends: [] }); }
+      potsAtMidnight();
+    }, d - Date.now());
+  }
+  if (potsOn) potsAtMidnight();
   if (!isGuest) {
     try { (await rpc('get_member_bios')).forEach(b => { bios[b.game_name.toLowerCase()] = b.bio; }); } catch (e) { console.warn(e); }
   }
@@ -471,7 +488,7 @@ const TOWN_SPOT_KO = {
   if (isGuest) { chatLogBox.hidden = true; $('chatBtn').hidden = true; }
   const isLeader = me.role === 'leader';
   let chatRows = [], unread = 0;
-  let logSmall = isGuest ? true : localStorage.getItem('valpChatSmall');
+  let logSmall = isGuest ? true : ls.get('valpChatSmall');
   if (!isGuest) logSmall = logSmall == null ? isTouch : logSmall === '1';   // phones start with the log folded
   function fmtTime(iso) {
     const d = new Date(iso), now = new Date();
@@ -504,7 +521,7 @@ const TOWN_SPOT_KO = {
   $('chatLogHead').addEventListener('click', e => {
     e.currentTarget.blur();                                 // so Space/Enter keep working for the game
     logSmall = !logSmall;
-    if (!isGuest) localStorage.setItem('valpChatSmall', logSmall ? '1' : '0');
+    if (!isGuest) ls.set('valpChatSmall', logSmall ? '1' : '0');
     if (!logSmall) unread = 0;
     renderLog(); chatList.scrollTop = chatList.scrollHeight;
   });
@@ -518,7 +535,7 @@ const TOWN_SPOT_KO = {
       if (live) live.send({ type: 'broadcast', event: 'chat_del', payload: { id } });
     } catch (err) { alert(err.message || err); }
   });
-  if (!isGuest) setInterval(loadChat, 60000);               // catch anything missed while the connection dropped
+  if (!isGuest) setInterval(() => { if (!document.hidden) loadChat(); }, 60000);               // catch anything missed while the connection dropped
 
   chatBar.addEventListener('submit', async e => {
     e.preventDefault();
@@ -562,7 +579,10 @@ const TOWN_SPOT_KO = {
             getSprite(m.char, m.sprite).then(s => { o.spr = s; });
           }
         }
-        for (const k of [...others.keys()]) if (!present.has(k)) others.delete(k);
+        for (const k of [...others.keys()]) if (!present.has(k)) {   // left town: forget them and their bubble / emote
+          others.delete(k); delete bubbles[k]; delete emos[k];
+          for (let j = emoFx.length - 1; j >= 0; j--) if (emoFx[j].name === k) emoFx.splice(j, 1);
+        }
       })
       .on('presence', { event: 'join' }, () => greetSoon())     // let newcomers see me (one send, even if many join at once)
       .on('broadcast', { event: 'pos' }, ({ payload: m }) => {
@@ -1049,13 +1069,14 @@ const TOWN_SPOT_KO = {
       gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.2);
       osc.connect(gain); gain.connect(ac.destination);
       osc.start(); osc.stop(ac.currentTime + 0.21);
+      setTimeout(() => ac.close().catch(() => {}), 400);   // one sound card connection per blip, closed again (phones allow only a few)
     } catch {}
   }
 
   function bustImposter() {
     closePanel();
-    const count = (parseInt(localStorage.getItem('valp_imposter_caught') || '0', 10) || 0) + 1;
-    localStorage.setItem('valp_imposter_caught', String(count));
+    const count = (parseInt(ls.get('valp_imposter_caught') || '0', 10) || 0) + 1;
+    ls.set('valp_imposter_caught', String(count));
     playBlip();
     const dx = imposter.x - p.x, dy = imposter.y - p.y, l = Math.hypot(dx, dy) || 1;
     imposter.fleeDx = dx / l; imposter.fleeDy = dy / l;
@@ -1189,7 +1210,7 @@ const TOWN_SPOT_KO = {
       const mw0 = Math.min(mapImg.width, Math.ceil(camX + vw) + 1) - mx0, mh0 = Math.min(mapImg.height, Math.ceil(camY + vh) + 1) - my0;
       if (mw0 > 0 && mh0 > 0) ctx.drawImage(mapImg, mx0, my0, mw0, mh0, mx0, my0, mw0, mh0);
     }
-    for (const h of homes) if (h.styleImg) ctx.drawImage(mapImg, GRASS.x * T, GRASS.y * T, 3 * T, 3 * T, h.x * T, h.y * T, 3 * T, 3 * T);   // hide the normal house
+    if (mapImg) for (const h of homes) if (h.styleImg) ctx.drawImage(mapImg, GRASS.x * T, GRASS.y * T, 3 * T, 3 * T, h.x * T, h.y * T, 3 * T, 3 * T);   // hide the normal house
     if (FRUCK_POND.img) ctx.drawImage(FRUCK_POND.img, FRUCK_POND.tx * T, (FRUCK_POND.ty + 1) * T - FRUCK_POND.img.height);
 
     const frame = CYCLE[Math.floor(p.anim) % 4];
@@ -1523,6 +1544,7 @@ const TOWN_SPOT_KO = {
   setupLive();
   if (!isGuest) loadChat();
   addEventListener('beforeunload', () => { if (live) sb.removeChannel(live); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !isGuest) loadChat(); });   // back to the tab: catch up at once
   // friends watered my pot today: say so once, over my head, when I arrive
   if (potsOn && !isGuest && potOf(me.game_name).friends.length)
     potFx.push({ x: p.x, y: p.y - 56, text: tr('town.potGotWater', { names: potOf(me.game_name).friends.join(', ') }), born: 0.6, life: 6, drops: false });

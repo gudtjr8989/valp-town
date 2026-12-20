@@ -139,6 +139,7 @@ window.VALPHunt = (() => {
 
   // ---------- saving progress on this device ----------
   const KEY = 'valp_hunt';
+  let lastWeekCheck = 0;
   function loadProgress() {
     try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); if (s.w === week) { step = Math.min(5, +s.s || 0); started = !!s.on; done = !!s.d; } } catch (e) { /* ignore */ }
   }
@@ -177,7 +178,7 @@ window.VALPHunt = (() => {
     try { if (localStorage.getItem(key) === week) return; localStorage.setItem(key, week); } catch (e) { /* ignore */ }
     const d = document.createElement('div');
     d.textContent = L(TX.toast);
-    d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);max-width:min(92vw,520px);z-index:30;'
+    d.className = 'townToast'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);max-width:min(92vw,520px);z-index:30;'
       + 'background:rgba(40,30,15,.95);color:#fff;border:2px solid #e0a84e;border-radius:10px;padding:10px 14px;'
       + 'font:13px/1.45 Galmuri11,Trebuchet MS,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:pointer;transition:opacity .6s';
     d.onclick = () => d.remove();
@@ -216,6 +217,11 @@ window.VALPHunt = (() => {
 
   // ---------- walking over the scroll / chest ----------
   function update(p) {
+    if (now() - lastWeekCheck > 30) {           // stayed in town past Monday 00:00 UTC: start the new week's hunt
+      lastWeekCheck = now();
+      const wk = weekStart(new Date()).toISOString().slice(0, 10);
+      if (wk !== week) { week = wk; targets = pickTargets(week); step = 0; started = false; done = false; nameShown = -1; loadProgress(); load(); }
+    }
     refreshButton();
     if (now() - lastLoad > 90 && !document.hidden) load();
     if (!started || done || busy) return;
