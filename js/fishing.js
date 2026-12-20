@@ -10,6 +10,12 @@ VALPLang.add({
   en: {
     'fs.back': '⬅ Back to town', 'fs.lb': '🏆 Ranking', 'fs.feedback': '💬 Feedback', 'fs.loading': 'Loading...', 'fs.close': 'Close',
     'fs.lbTitle': '🏆 Fishing Leaderboard', 'fs.tabBig': 'Biggest fish', 'fs.tabCount': 'Most fish',
+    'fs.tabDerby': '🎣 Weekly derby', 'fs.derbyRule': 'Biggest single fish this week wins! Everyone can join, visitors too.',
+    'fs.derbyEnds': 'Ends in {d}d {h}h (Monday 09:00 Korea)', 'fs.derbyEndsH': 'Ends in {h}h {m}m (Monday 09:00 Korea)',
+    'fs.derbyMine': 'My best this week: {v}', 'fs.derbyNoMine': 'You have no derby fish yet this week.',
+    'fs.derbyLast': '🏆 Last week\'s champion: {n} ({v})', 'fs.derbyMore': 'Full ranking',
+    'fs.derbyOn': '🎣 Weekly derby is on! Biggest fish wins', 'fs.derbyRank': '🎣 Derby: #{r} this week!', 'fs.derbyNew': '🎣 New derby record! (not online yet)',
+    'fs.derbyStat': '🎣 Derby <b>{v}</b>', 'fs.derbySoon': 'The online derby board opens soon. Your best is kept on this device.',
     'fs.stats': 'Caught: <b>{n}</b> · Best: <b>{best}</b>', 'fs.statsNA': 'Stats unavailable', 'fs.none': 'No fish caught yet. Be the first!',
     'fs.nFish': '{n} fish', 'fs.cantLoad': 'Could not load: {err}',
     'fs.early': 'Too early! The fish got scared.', 'fs.slow': 'Too slow... it stole the bait.', 'fs.slipped': 'The line was slack - the hook slipped out.',
@@ -43,6 +49,12 @@ VALPLang.add({
   ko: {
     'fs.back': '⬅ 마을로 돌아가기', 'fs.lb': '🏆 순위', 'fs.feedback': '💬 의견', 'fs.loading': '불러오는 중...', 'fs.close': '닫기',
     'fs.lbTitle': '🏆 낚시 순위표', 'fs.tabBig': '가장 큰 물고기', 'fs.tabCount': '가장 많이 잡은 사람',
+    'fs.tabDerby': '🎣 주간 대회', 'fs.derbyRule': '이번 주에 가장 큰 물고기 한 마리를 잡은 사람이 우승! 방문자도 참가할 수 있어요.',
+    'fs.derbyEnds': '{d}일 {h}시간 남음 (월요일 오전 9시 마감)', 'fs.derbyEndsH': '{h}시간 {m}분 남음 (월요일 오전 9시 마감)',
+    'fs.derbyMine': '이번 주 내 최고: {v}', 'fs.derbyNoMine': '이번 주에는 아직 대회 기록이 없어요.',
+    'fs.derbyLast': '🏆 지난주 우승: {n} ({v})', 'fs.derbyMore': '전체 순위',
+    'fs.derbyOn': '🎣 주간 낚시 대회 중! 가장 큰 물고기가 우승', 'fs.derbyRank': '🎣 대회: 이번 주 {r}위!', 'fs.derbyNew': '🎣 대회 신기록! (온라인은 곧 열려요)',
+    'fs.derbyStat': '🎣 대회 <b>{v}</b>', 'fs.derbySoon': '온라인 대회 순위표는 곧 열려요. 기록은 이 기기에 저장돼요.',
     'fs.stats': '잡은 수: <b>{n}</b> · 최고: <b>{best}</b>', 'fs.statsNA': '기록을 불러올 수 없어요', 'fs.none': '아직 잡은 물고기가 없어요. 첫 번째가 되어 보세요!',
     'fs.nFish': '{n}마리', 'fs.cantLoad': '불러오지 못했어요: {err}',
     'fs.early': '너무 빨라요! 물고기가 놀라서 도망갔어요.', 'fs.slow': '너무 늦었어요... 미끼만 먹고 갔어요.', 'fs.slipped': '줄이 너무 느슨해서 바늘이 빠졌어요.',
@@ -295,12 +307,55 @@ VALPLang.add({
   let myImg = await loadImg(`images/character/${me.character_id}_walk.png`), mySheet = !!myImg;
   if (!myImg && me.sprite_url) myImg = await loadImg(me.sprite_url);
 
+  // ---------- weekly fishing derby (주간 낚시 대회) ----------
+  // Biggest single fish of the week (Monday 00:00 UTC = 09:00 Korea, same as the treasure hunt). Uses the shared
+  // score boards (js/scores.js, board 'fish_derby'): score = size in mm * 100 + fish number, so bigger fish rank higher.
+  // Members and visitors both join. The best of this week is also kept on this device (valp_derby) so we only send
+  // a catch when it beats it. Before scores.sql is run, the board says "opens soon" and the device record still works.
+  const DERBY = 'fish_derby';
+  const SC = window.VALPScores || null;
+  const FISH_N = IDS.filter(id => !FISH[id].junk);                 // fish number = place in this list (never reorder!)
+  if (SC) SC.fishName = n => FISH_N[n] ? fishName(FISH_N[n]) : '';
+  const weekKey = (d = new Date()) => { const u = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); u.setUTCDate(u.getUTCDate() - (u.getUTCDay() + 6) % 7); return u.toISOString().slice(0, 10); };
+  const weekEnd = () => Date.parse(weekKey() + 'T00:00:00Z') + 7 * 864e5;
+  const derbyScore = (id, cm) => Math.round(cm * 10) * 100 + FISH_N.indexOf(id);
+  const derbyFmt = v => { const id = FISH_N[v % 100]; return (id ? fishName(id) + ' ' : '') + (Math.floor(v / 100) / 10).toFixed(1) + ' cm'; };
+  function derbyMine() {
+    try { const d = JSON.parse(ls('valp_derby') || 'null'); return d && d.wk === weekKey() ? d.best : 0; } catch (e) { return 0; }
+  }
+  async function derbyCatch(id, cm) {
+    const v = derbyScore(id, cm);
+    if (v <= derbyMine()) return null;
+    lsSet('valp_derby', JSON.stringify({ wk: weekKey(), best: v }));
+    const r = SC ? await SC.submit(DERBY, v) : null;
+    return r && !r.error && r.week ? tr('fs.derbyRank', { r: r.week }) : tr('fs.derbyNew');
+  }
+  async function loadDerby(body) {
+    const left = Math.max(0, weekEnd() - Date.now()), dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 36e5), mm = Math.floor(left % 36e5 / 6e4);
+    const mine = derbyMine();
+    let html = `<p class="derby-rule">${esc(tr('fs.derbyRule'))}</p><p class="hint">⏳ ${esc(dd ? tr('fs.derbyEnds', { d: dd, h: hh }) : tr('fs.derbyEndsH', { h: hh, m: mm }))}<br>` +
+      `${esc(mine ? tr('fs.derbyMine', { v: derbyFmt(mine) }) : tr('fs.derbyNoMine'))}</p>`;
+    body.innerHTML = html + `<p class="hint">${esc(tr('fs.loading'))}</p>`;
+    const [rows, last] = SC ? await Promise.all([SC.top(DERBY, 'week'), SC.top(DERBY, 'lastweek', 1)]) : [null, null];
+    if (lbTab !== 'derby') return;
+    if (last && last[0]) html += `<p class="derby-champ">${esc(tr('fs.derbyLast', { n: last[0].name, v: derbyFmt(last[0].score) }))}</p>`;
+    if (!rows) html += `<p class="hint">${esc(tr('fs.derbySoon'))}</p>`;
+    else if (!rows.length) html += `<p class="hint">${esc(tr('fs.none'))}</p>`;
+    else html += `<table class="lb">${rows.map(r => `<tr${r.mine ? ' class="me"' : ''}><td>${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</td><td>${esc(r.name)}${r.is_guest ? ' 🧳' : ''}</td>` +
+      `<td>${esc(FISH_N[r.score % 100] ? fishName(FISH_N[r.score % 100]) : '')}</td><td class="r">${(Math.floor(r.score / 100) / 10).toFixed(1)} cm</td></tr>`).join('')}</table>` +
+      `<div class="btns" style="margin:8px 0 0"><button class="btn small" type="button" id="derbyMore">${esc(tr('fs.derbyMore'))}</button></div>`;
+    body.innerHTML = html;
+    const more = $('derbyMore'); if (more) more.onclick = () => SC.open(DERBY, 'week', { periods: ['week', 'lastweek', 'all'] });
+  }
+
   // ---------- stats + leaderboard (server, unchanged) ----------
   let myBest = null, myTotal = 0, statsOk = true;
   function showStats() {
     const qDone = quests.list.filter(q => q.p >= qGoal(q)).length;
     const base = statsOk ? tr('fs.stats', { n: myTotal, best: myBest ? esc(FISH[myBest.fish] ? fishName(myBest.fish) : myBest.fish) + ' ' + (+myBest.size).toFixed(1) + ' cm' : '-' }) : esc(tr('fs.statsNA'));
-    $('stats').innerHTML = `${base} · 📖 <b>${dexFound()}/${IDS.length}</b> · 📜 <b>${qDone}/3</b> · ${esc(tr(isNight() ? 'fs.night' : 'fs.day'))}`;
+    const dv = derbyMine();
+    $('stats').innerHTML = `${base} · 📖 <b>${dexFound()}/${IDS.length}</b> · 📜 <b>${qDone}/3</b>` +
+      (dv ? ' · ' + tr('fs.derbyStat', { v: esc(derbyFmt(dv)) }) : '') + ` · ${esc(tr(isNight() ? 'fs.night' : 'fs.day'))}`;
   }
   function applyStats(rows) {
     const r = rows && rows[0]; if (!r) return;
@@ -311,10 +366,11 @@ VALPLang.add({
   showStats();
   if (!isGuest) try { applyStats(await rpc('my_fish_stats')); } catch (e) { statsOk = false; showStats(); console.warn(e); }
 
-  let lbTab = 'big';
+  let lbTab = 'derby';
   async function loadLeaderboard() {
     const body = $('lbBody');
     body.innerHTML = `<p class="hint">${esc(tr('fs.loading'))}</p>`;
+    if (lbTab === 'derby') return loadDerby(body);
     try {
       const mine = n => n && n.toLowerCase() === me.game_name.toLowerCase() ? ' class="me"' : '';
       if (lbTab === 'big') {
@@ -449,6 +505,7 @@ VALPLang.add({
   const ROD_TIP = { x: 96, y: 62 };
   const setState = s => { st = s; stT = 0; };
   const say = (m, dur = 2.2) => { msg = m; msgT = dur; };
+  if (ls('valp_derby_seen') !== weekKey()) { lsSet('valp_derby_seen', weekKey()); say(tr('fs.derbyOn'), 5); }     // once a week
   const lose = (m, snd = SND.fail) => { say(m); snd(); if (target) { target.mode = 'swim'; target.flee = 2; } target = null; setState('idle'); };
 
   function press() {
@@ -532,6 +589,8 @@ VALPLang.add({
     buzz(f.junk ? 15 : [30, 40, 60]);
     questEvent({ id: fishId, size });
     if (f.junk) return;
+    const caughtId = fishId, caughtSize = size, res = result;
+    derbyCatch(caughtId, caughtSize).then(m => { if (m) { res.derby = m; showStats(); } }).catch(e => console.warn('derby', e));
     if (isGuest) {                                       // count it for this visit only
       myTotal++;
       if (!myBest || size > myBest.size) { result.best = true; myBest = { fish: fishId, size }; }
@@ -798,7 +857,7 @@ VALPLang.add({
   }
   function drawResult() {
     const r = result, f = FISH[r.id];
-    const bw = 210, bh = 122, bx = (W - bw) / 2, by = 24 + Math.max(0, 10 - stT * 60);
+    const bw = 210, bh = r.derby ? 132 : 122, bx = (W - bw) / 2, by = 24 + Math.max(0, 10 - stT * 60);
     ctx.fillStyle = '#1d2340'; ctx.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
     ctx.fillStyle = '#f4ecd8'; ctx.fillRect(bx, by, bw, bh);
     if (rarIdx(r.id) >= 2) { ctx.strokeStyle = RAR_COLOR[f.rar]; ctx.lineWidth = 2; ctx.strokeRect(bx + 2, by + 2, bw - 4, bh - 4); }
@@ -820,6 +879,7 @@ VALPLang.add({
       if (r.best) text(tr('fs.best'), W / 2, by + 106, 8, '#e0902a', 'center', false);
       else if (r.note) text(r.note.slice(0, 44), W / 2, by + 106, 7, r.note === tr('fs.bookOnly') || r.note === tr('fs.guestNote') ? '#6a7a8a' : '#c83a3a', 'center', false);
     }
+    if (r.derby) text(r.derby.slice(0, 40), W / 2, by + 120, 8, '#2a7ab0', 'center', false);
     if (stT > 0.7) text(tr('fs.again'), W / 2, by + bh + 14, 9, '#ffffff');
   }
 
@@ -850,7 +910,8 @@ VALPLang.add({
   }
 
   // test hook (?test=1): lets the automatic test drive the game
-  if (/[?&]test=1/.test(location.search)) window.__fish = { get st() { return st; }, get msg() { return msg; }, get fight() { return fight; }, get target() { return target; }, shadows, FISH, dex: () => dex, quests: () => quests, force: id => { testForce = id; for (const sh of shadows) { sh.id = id; sh.sz = shadowSize(id); } } };
+  if (/[?&]test=1/.test(location.search)) window.__fish = { get st() { return st; }, get msg() { return msg; }, get fight() { return fight; }, get target() { return target; }, shadows, FISH, dex: () => dex, quests: () => quests, force: id => { testForce = id; for (const sh of shadows) { sh.id = id; sh.sz = shadowSize(id); } },
+    land: (id, cm) => { fishId = id; size = cm; target = null; fight = { dist: 0 }; return landFish(); }, get result() { return result; } };
 
   let last = performance.now();
   function loop(now) {

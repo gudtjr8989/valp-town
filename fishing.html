@@ -32,6 +32,9 @@
   .dexc.unk { opacity: .8; }
   .qrow { display: flex; justify-content: space-between; gap: 10px; padding: 8px 4px; border-bottom: 2px solid rgba(255, 255, 255, .08); font-size: 14px; }
   .qrow.done span { color: #7ad37a; }
+  .derby-rule { margin: 0 0 6px; font-size: 14px; }
+  .derby-champ { margin: 6px 0; padding: 6px 8px; background: rgba(255, 209, 102, .14); border: 2px solid var(--gold); font-size: 14px; color: var(--gold); }
+  .tabs .btn { font-size: 13px; padding: 6px 4px; }
   .qall { color: var(--gold); font-weight: bold; text-align: center; }
   @media (max-height: 520px) { #topbar .btn { padding: 3px 7px; font-size: 12px; min-height: 34px; } #stats { position: fixed; left: 8px; bottom: 4px; font-size: 11px; padding: 2px 8px; } }
 </style>
@@ -55,7 +58,8 @@
     <div class="btns" style="margin:0;float:right"><button class="btn small ghost closeBtn" id="lbClose" type="button" data-t="fs.close">Close</button></div>
     <h2 data-t="fs.lbTitle">🏆 Fishing Leaderboard</h2>
     <div class="tabs">
-      <button class="btn on" data-tab="big" type="button" data-t="fs.tabBig">Biggest fish</button>
+      <button class="btn on" data-tab="derby" type="button" data-t="fs.tabDerby">🎣 Weekly derby</button>
+      <button class="btn" data-tab="big" type="button" data-t="fs.tabBig">Biggest fish</button>
       <button class="btn" data-tab="count" type="button" data-t="fs.tabCount">Most fish</button>
     </div>
     <div id="lbBody"><p class="hint" data-t="fs.loading">Loading...</p></div>
@@ -85,9 +89,10 @@
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/valp.js?v=20261208f"></script>
+<script src="js/scores.js?v=20261220derby"></script>
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261220snd"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/fishing.js?v=20261220a"></script>
+<script src="js/fishing.js?v=20261220derby"></script>
 </body>
 </html>

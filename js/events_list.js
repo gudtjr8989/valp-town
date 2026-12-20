@@ -22,6 +22,15 @@ window.VALP_EVENTS = [
     link: 'town.html'
   },
   {
+    when: '2026-12-14 09:00', minutes: 7 * 24 * 60, emoji: '🎣', repeat: 'weekly',
+    title: { en: 'Weekly Fishing Derby', ko: '주간 낚시 대회', vi: 'Giải câu cá hằng tuần' },
+    where: { en: 'Fishing pond', ko: '낚시터', vi: 'Hồ câu cá' },
+    note: { en: 'Catch the biggest single fish of the week! The board resets every Monday 09:00 Korea. Visitors can join too.',
+            ko: '이번 주에 가장 큰 물고기 한 마리를 잡으면 우승! 매주 월요일 오전 9시에 새로 시작해요. 방문자도 참가 가능.',
+            vi: 'Câu con cá lớn nhất tuần! Bảng xếp hạng làm mới mỗi thứ Hai 09:00 giờ Hàn Quốc. Khách cũng tham gia được.' },
+    link: 'fishing.html'
+  },
+  {
     when: '2026-12-25 00:00', minutes: 24 * 60, emoji: '🎅',
     title: { en: 'Merry Christmas!', ko: '메리 크리스마스!' },
     note: { en: 'Christmas Day in Korea.', ko: '한국 시간 크리스마스 당일.' }

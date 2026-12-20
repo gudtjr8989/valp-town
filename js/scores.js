@@ -4,9 +4,9 @@
 //                                            "🏆 오늘 3위 · 전체 12위 [순위표]" right after anchorEl
 //                                            ({inside: true}: at the end of anchorEl, for boxes that are refilled).
 //   VALPScores.submit(game, score)           -> {today, all, best_today, best_all} or null (offline / SQL not run yet)
-//   VALPScores.top(game, 'today' | 'all')    -> [{rank, name, is_guest, sprite_url, score, mine}] or null
+//   VALPScores.top(game, 'today' | 'week' | 'lastweek' | 'all')    -> [{rank, name, is_guest, sprite_url, score, mine}] or null
 //   VALPScores.leaders([games])              -> {game: {name, is_guest, score}} (all-time #1) or null
-//   VALPScores.open(game)                    opens the top-10 board (today / all-time tabs)
+//   VALPScores.open(game[, period, {periods}]) opens the top-10 board (today / all-time tabs, or the periods given)
 //
 // Server: supabase/scores.sql (game_scores table + scores_* functions). Until Harry runs it every call answers null,
 // the line says "online ranking is coming", and games keep their own device best (valp_best_<id>) as before.
@@ -23,7 +23,8 @@ window.VALPScores = (() => {
       'sc.nick': 'My name:', 'sc.save': 'Save', 'sc.saved': 'Saved!', 'sc.dayNote': 'A new day starts at 00:00 UTC (09:00 Korea).',
       'sc.err.name': 'That name belongs to a member. Pick another.', 'sc.err.len': 'Names are 2-16 letters.',
       'sc.err.range': 'That score could not be checked, so it stays on this device.', 'sc.err.busy': 'Too many players right now. Try again later.',
-      'sc.err': 'Could not send the score.'
+      'sc.err': 'Could not send the score.',
+      'sc.week': 'This week', 'sc.lastweek': 'Last week', 'sc.weekNote': 'A new week starts Monday 00:00 UTC (09:00 Korea).'
     },
     ko: {
       'sc.sending': '🏆 점수 올리는 중…', 'sc.rank': '🏆 오늘 {d}위 · 전체 {a}위', 'sc.board': '순위표',
@@ -33,7 +34,8 @@ window.VALPScores = (() => {
       'sc.nick': '내 이름:', 'sc.save': '저장', 'sc.saved': '저장했어요!', 'sc.dayNote': '하루는 한국 시간 오전 9시(UTC 0시)에 새로 시작해요.',
       'sc.err.name': '연맹원 이름이에요. 다른 이름을 골라 주세요.', 'sc.err.len': '이름은 2~16글자예요.',
       'sc.err.range': '확인할 수 없는 점수라서 이 기기에만 저장했어요.', 'sc.err.busy': '지금 사람이 너무 많아요. 잠시 뒤에 다시 해 주세요.',
-      'sc.err': '점수를 보내지 못했어요.'
+      'sc.err': '점수를 보내지 못했어요.',
+      'sc.week': '이번 주', 'sc.lastweek': '지난주', 'sc.weekNote': '매주 월요일 오전 9시(한국, UTC 0시)에 새 주가 시작돼요.'
     },
     vi: {
       'sc.sending': '🏆 Đang gửi điểm…', 'sc.rank': '🏆 Hôm nay #{d} · Mọi lúc #{a}', 'sc.board': 'Bảng xếp hạng',
@@ -43,7 +45,8 @@ window.VALPScores = (() => {
       'sc.nick': 'Tên tôi:', 'sc.save': 'Lưu', 'sc.saved': 'Đã lưu!', 'sc.dayNote': 'Ngày mới bắt đầu lúc 00:00 UTC (09:00 Hàn Quốc).',
       'sc.err.name': 'Tên này là của thành viên. Hãy chọn tên khác.', 'sc.err.len': 'Tên dài 2-16 ký tự.',
       'sc.err.range': 'Không kiểm tra được điểm này, nên chỉ lưu trên máy.', 'sc.err.busy': 'Đang quá đông. Thử lại sau nhé.',
-      'sc.err': 'Không gửi được điểm.'
+      'sc.err': 'Không gửi được điểm.',
+      'sc.week': 'Tuần này', 'sc.lastweek': 'Tuần trước', 'sc.weekNote': 'Tuần mới bắt đầu thứ Hai 00:00 UTC (09:00 Hàn Quốc).'
     }
   });
   const t = (k, v) => L.t(k, v);
@@ -54,13 +57,20 @@ window.VALPScores = (() => {
     breaker: ['🧱', 'Tower Breaker', '타워 브레이커'], balloon: ['🎈', 'Balloon Bunny', '풍선 토끼'], blocks: ['🟦', 'VALP Blocks', '발프 블록'],
     hop: ['🐸', 'Road Hop', '폴짝 건너기'], reaction: ['⚡', 'Reaction Test', '반응속도', 'ms'], reaction_trap: ['⚡', 'Reaction Test (trap)', '반응속도 (함정)', 'ms'],
     typing_ko: ['⌨️', 'Typing Race (Korean)', '타자 레이스 (한글)', 'spm'], typing_en: ['⌨️', 'Typing Race (English)', '타자 레이스 (영어)', 'spm'],
-    typing_mix: ['⌨️', 'Typing Race (mixed)', '타자 레이스 (섞어서)', 'spm']
+    typing_mix: ['⌨️', 'Typing Race (mixed)', '타자 레이스 (섞어서)', 'spm'],
+    fish_derby: ['🎣', 'Weekly Fishing Derby', '주간 낚시 대회', 'fish']
+  };
+  // unit 'fish': score = size in mm * 100 + fish number. A page can set VALPScores.fishName = n => 'name' to show the fish.
+  const fishText = v => {
+    const cm = (Math.floor(v / 100) / 10).toFixed(1) + ' cm', fn = api.fishName && api.fishName(v % 100);
+    return fn ? fn + ' ' + cm : cm;
   };
   // which board an arcade card shows
   const CARD_BOARD = { typing: 'typing_ko' };
   const gameName = g => { const r = GAMES[g]; return r ? (L.get() === 'ko' ? r[2] : r[1]) : g; };
   const fmt = (g, v) => {
     const u = GAMES[g] && GAMES[g][3], n = Number(v).toLocaleString();
+    if (u === 'fish') return fishText(Number(v));
     return u === 'ms' ? n + 'ms' : u === 'spm' ? (L.get() === 'ko' ? n + '타' : n + ' spm') : n;
   };
 
@@ -209,15 +219,17 @@ window.VALPScores = (() => {
   let ov = null;
   let lastFocus = null;
   function close() { if (ov) { ov.remove(); ov = null; if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) { /* gone */ } } }
-  async function open(game, period = 'today') {
+  async function open(game, period = 'today', opts = {}) {
+    const periods = opts.periods || ['today', 'all'];
+    if (!periods.includes(period)) period = periods[0];
     style(); close();
     ov = document.createElement('div'); ov.className = 'vs-ov';
     const g = GAMES[game] || ['🏆'];
     ov.innerHTML = `<div class="vs-box" role="dialog" aria-modal="true" tabindex="-1">
       <h3>${esc(t('sc.title', { g: g[0] + ' ' + gameName(game) }))}</h3>
-      <div class="vs-tabs"><button type="button" data-p="today">${esc(t('sc.today'))}</button><button type="button" data-p="all">${esc(t('sc.all'))}</button></div>
+      <div class="vs-tabs">${periods.map(p => `<button type="button" data-p="${p}">${esc(t('sc.' + p))}</button>`).join('')}</div>
       <ol class="vs-list"></ol><div class="vs-foot"></div>
-      <p class="vs-note">${esc(t('sc.dayNote'))}</p>
+      <p class="vs-note">${esc(t(periods.some(p => /week/.test(p)) ? 'sc.weekNote' : 'sc.dayNote'))}</p>
       <button type="button" class="vs-close">${esc(t('sc.close'))}</button></div>`;
     document.body.appendChild(ov);
     // the game underneath must not react to taps or keys while the board is open
@@ -260,5 +272,6 @@ window.VALPScores = (() => {
     }
   }
 
-  return { show, submit, top, leaders, open, close, games: Object.keys(GAMES), CARD_BOARD, fmt, gameName, get state() { return state; } };
+  const api = { show, submit, top, leaders, open, close, games: Object.keys(GAMES), CARD_BOARD, fmt, gameName, fishName: null, get state() { return state; } };
+  return api;
 })();

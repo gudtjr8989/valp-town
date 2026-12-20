@@ -130,6 +130,7 @@ window.VALPNpc = (() => {
     { en: 'The Fruckdoku pond is a puzzle. Can you solve today\'s?', ko: '프럭도쿠 연못은 퍼즐이에요. 오늘 문제 풀 수 있어요?', vi: 'Ao Fruckdoku là một câu đố. Bạn giải được câu hôm nay không?' },
     { en: 'Watch out for a strange Fruckee... it might be an imposter!', ko: '수상한 프러키를 조심하세요... 가짜일지도 몰라요!', vi: 'Cẩn thận với Fruckee lạ... có thể là đồ giả đó!' },
     { en: 'The Library has stories about our members.', ko: '도서관에는 우리 멤버들 이야기가 있어요.', vi: 'Thư viện có những câu chuyện về các thành viên.' },
+    { en: 'Fishing derby every week: the biggest fish wins! New one each Monday.', ko: '매주 낚시 대회가 열려요. 제일 큰 물고기가 우승! 월요일마다 새로 시작해요.', vi: 'Tuần nào cũng có giải câu cá: cá to nhất thắng! Bắt đầu lại mỗi thứ Hai.' },
     { en: 'Use the emote button to wave at friends! 👋', ko: '이모트 버튼으로 친구에게 손 흔들어 봐요! 👋', vi: 'Dùng nút biểu cảm để vẫy tay chào bạn bè! 👋' }
   ];
 
