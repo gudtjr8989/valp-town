@@ -1,0 +1,982 @@
+// VALP Town - VALP Kart (kart.html), a top-down kart race (2026-12-20).
+//
+//   3 laps on a closed track seen from above. The camera turns with your kart, so "forward" is always up
+//   and you only steer (the kart drives by itself; ↓ brakes). Off the road (grass / snow) you are slow.
+//   Drive through 🍀 clover bubbles for an item:
+//     🪷 Lily Dash   - a burst of speed (also over grass)
+//     🍯 Honey Drop  - a sticky puddle behind you; whoever drives in is slowed for a moment
+//     💤 Snore Cloud - flies to the kart just ahead of you and makes it sleepy (slow + wobbly). Dashing karts dodge it.
+//   Racers far behind get Lily Dash / Snore more often; the leader gets more Honey.
+//   Tracks: 'pond' (Frog Pond Circuit) and 'snow' (Snowflake Circuit, slippery).
+//
+//   Online (2-6 people + CPU racers to fill 6 karts): lobby presence 'kart-lobby', room 'kart-room-<id>'.
+//   The host sends one 'start' { seed, track, players, cpus } on the room channel (repeated a few times).
+//   js/net.js (VALPNet) carries the race messages straight between browsers when it can (star: host <-> guests):
+//     guest -> host  'me'   [x, y, a, v, prog, ft, eff]   10/s on a direct line, 3/s through Supabase
+//     host -> guests 'snap' every kart (host + CPUs + guests)  same rates (per guest)
+//     'use' (honey / zzz), 'hit' (I drove into puddle id) guest -> host;  'ev' host -> all (puddle added/removed, zzz)
+//     'end' host -> all: the final order.
+//   The host drives the CPU racers and decides puddles and Snore targets; every player drives their own kart.
+//   Solo works with no network at all.
+//   Records: 'valp_kart_best_<track>' (seconds), 'valp_best_kart' (best time as text, for the arcade), 'valp_kart_wins'.
+//   Mute 'valp_kart_mute', CPU count 'valp_kart_cpus', last track 'valp_kart_track'. Test hook: window.__kart.
+(async () => {
+  const L = window.VALPLang;
+  L.add({
+    en: {
+      'kt.title': '🏎️ VALP Kart', 'kt.back': 'Back to town', 'kt.feedback': '💬 Feedback',
+      'kt.intro': 'Race 3 laps around the track! Your kart drives by itself: you <b>steer</b>. Drive through <b>🍀 clover bubbles</b> to get an item.',
+      'kt.i1': '🪷 <b>Lily Dash</b>: a big burst of speed (it even works on grass).',
+      'kt.i2': '🍯 <b>Honey Drop</b>: leaves a sticky honey puddle behind you.',
+      'kt.i3': '💤 <b>Snore Cloud</b>: flies to the kart just ahead of you and makes it sleepy and slow.',
+      'kt.track': 'Track:', 'kt.pond': '🐸 Frog Pond', 'kt.snow': '❄️ Snowflake', 'kt.cpus': 'CPU racers', 'kt.solo': '▶ Race the CPU',
+      'kt.online': '🌐 Race with members (2-6)', 'kt.make': '➕ Make a room', 'kt.connecting': 'Connecting...',
+      'kt.offline': 'Online rooms are not available right now. CPU races still work!',
+      'kt.openRooms': 'Open rooms:', 'kt.noRooms': 'No open rooms yet. Make one!', 'kt.nobody': 'Nobody else is here right now. Make a room and wait, or race the CPU.',
+      'kt.roomOf': "{name}'s garage", 'kt.roomNote': '{n} waiting', 'kt.playing': 'racing', 'kt.looking': 'looking around', 'kt.join': 'Join',
+      'kt.controls': 'Keys: ← → steer · ↓ brake · Space item. Phone: ◀ ▶ buttons + 🎁.',
+      'kt.rec': 'Best time: Frog Pond {a} · Snowflake {b} · Wins {w}',
+      'kt.fill': 'Fill empty spots with CPU racers (6 karts)', 'kt.start': '▶ Start', 'kt.leave': 'Leave',
+      'kt.open': 'Your room is open! Press Start when everyone is here (6 people at most).', 'kt.joining': "Joining {name}'s room...",
+      'kt.inRoom': 'Waiting for {name} to start...', 'kt.you': ' (you)', 'kt.host': '👑 host', 'kt.hostLeft': 'The host left the room.',
+      'kt.cantJoin': "Couldn't join that room. Try again.", 'kt.full': 'That room is full.',
+      'kt.again': 'Race again', 'kt.menu': 'Menu', 'kt.backRoom': '▶ Back to the room', 'kt.itemBtn': 'ITEM',
+      'kt.lap': 'LAP', 'kt.final': 'FINAL LAP!', 'kt.goal': 'FINISH!', 'kt.wrong': '↩ Wrong way!', 'kt.ready': 'Steer with ← → (phone: ◀ ▶)',
+      'kt.ready2': 'Get items from 🍀 bubbles', 'kt.win': '🏆 You won!', 'kt.place': 'You came #{n}', 'kt.dnf': "Time's up!",
+      'kt.newBest': '🎉 New best time!', 'kt.left': 'left', 'kt.lily': 'Lily Dash!', 'kt.honey': 'Honey Drop!', 'kt.zzz': 'Snore Cloud!',
+      'kt.sleepy': 'Zzz... sleepy!', 'kt.sticky': 'Sticky!', 'kt.dodge': 'Dodged!', 'kt.waitOthers': 'Waiting for the others...',
+      'kt.cpu': 'CPU'
+    },
+    ko: {
+      'kt.title': '🏎️ 발프 카트', 'kt.back': '마을로', 'kt.feedback': '💬 의견',
+      'kt.intro': '트랙을 3바퀴 달려요! 카트는 알아서 앞으로 가고, 나는 <b>방향만</b> 돌려요. <b>🍀 클로버 방울</b>을 지나가면 아이템이 생겨요.',
+      'kt.i1': '🪷 <b>연잎 대시</b>: 엄청 빨라져요 (풀밭에서도 빨라요).',
+      'kt.i2': '🍯 <b>꿀 웅덩이</b>: 뒤에 끈적한 꿀을 떨어뜨려요.',
+      'kt.i3': '💤 <b>쿨쿨 구름</b>: 바로 앞 카트에게 날아가서 졸리고 느리게 만들어요.',
+      'kt.track': '트랙:', 'kt.pond': '🐸 개구리 연못', 'kt.snow': '❄️ 눈꽃 언덕', 'kt.cpus': '컴퓨터 레이서', 'kt.solo': '▶ 컴퓨터랑 경주',
+      'kt.online': '🌐 멤버들이랑 경주 (2~6명)', 'kt.make': '➕ 방 만들기', 'kt.connecting': '연결 중...',
+      'kt.offline': '지금은 온라인 방을 쓸 수 없어요. 컴퓨터랑은 경주할 수 있어요!',
+      'kt.openRooms': '열린 방:', 'kt.noRooms': '아직 열린 방이 없어요. 하나 만들어 보세요!', 'kt.nobody': '지금 다른 사람이 없어요. 방을 만들고 기다리거나 컴퓨터랑 경주해요.',
+      'kt.roomOf': '{name}의 차고', 'kt.roomNote': '{n}명 대기', 'kt.playing': '경주 중', 'kt.looking': '둘러보는 중', 'kt.join': '참가',
+      'kt.controls': '키보드: ← → 방향 · ↓ 브레이크 · 스페이스 아이템. 휴대폰: ◀ ▶ 버튼 + 🎁.',
+      'kt.rec': '최고 기록: 개구리 연못 {a} · 눈꽃 언덕 {b} · 우승 {w}번',
+      'kt.fill': '빈 자리는 컴퓨터 레이서로 채우기 (카트 6대)', 'kt.start': '▶ 시작', 'kt.leave': '나가기',
+      'kt.open': '방이 열렸어요! 다 모이면 시작을 눌러요 (최대 6명).', 'kt.joining': '{name}의 방에 들어가는 중...',
+      'kt.inRoom': '{name}님이 시작하길 기다리는 중...', 'kt.you': ' (나)', 'kt.host': '👑 방장', 'kt.hostLeft': '방장이 나갔어요.',
+      'kt.cantJoin': '방에 못 들어갔어요. 다시 해 보세요.', 'kt.full': '방이 꽉 찼어요.',
+      'kt.again': '다시 경주', 'kt.menu': '메뉴', 'kt.backRoom': '▶ 방으로 돌아가기', 'kt.itemBtn': '아이템',
+      'kt.lap': '바퀴', 'kt.final': '마지막 바퀴!', 'kt.goal': '골인!', 'kt.wrong': '↩ 거꾸로 가요!', 'kt.ready': '← → 로 방향 (휴대폰: ◀ ▶)',
+      'kt.ready2': '🍀 방울에서 아이템 얻기', 'kt.win': '🏆 1등!', 'kt.place': '{n}등 했어요', 'kt.dnf': '시간 끝!',
+      'kt.newBest': '🎉 최고 기록!', 'kt.left': '나감', 'kt.lily': '연잎 대시!', 'kt.honey': '꿀 웅덩이!', 'kt.zzz': '쿨쿨 구름!',
+      'kt.sleepy': '쿨쿨... 졸려!', 'kt.sticky': '끈적끈적!', 'kt.dodge': '피했다!', 'kt.waitOthers': '다른 사람 기다리는 중...',
+      'kt.cpu': '컴'
+    }
+  });
+  const t = (k, v) => L.t(k, v);
+
+  // ---------- setup ----------
+  const W = 640, H = 400, RES = 2, STEP = 1 / 60, LAPS = 3, LIMIT = 240, HW = 44, WALL = HW + 70;
+  const VMAX = 250, VBOOST = 410, VOFF = 0.45, ACC = 170, TURN = 2.5, KR = 11;
+  const T_BOOST = 1.6, T_HONEY = 1.3, T_SLEEP = 1.9, BOX_BACK = 3, AFTER_FIRST = 25;
+  const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+  cv.width = W * RES; cv.height = H * RES;
+  const fx = VALPFx.create();
+  const $ = id => document.getElementById(id);
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  const sheetCache = {};
+  const sheet = src => { if (!sheetCache[src]) { const im = new Image(); im.src = src; sheetCache[src] = im; } return sheetCache[src]; };
+  const isTouch = VALPTouch.isTouch;
+
+  function fit() { VALPTouch.place(cv, W, H, { side: 120, bottom: 110, top: 52 }); }
+  addEventListener('resize', fit); fit(); VALPTouch.onChange(fit);
+  VALPTouch.preferLandscape();
+  VALPTouch.exitButton({ ask: () => R && R.started && !R.over, onExit: () => leaveRoom(true) });
+
+  // ---------- who am I ----------
+  const V = window.VALP, sb = V && V.sb;
+  let me = null;
+  try { me = V ? await V.getPlayer() : null; } catch (e) { me = null; }
+  if (!me) {
+    let n = null;
+    try { n = sessionStorage.getItem('valp_typing_guest'); } catch (e) { /* private mode */ }
+    if (!n) { n = 'Guest ' + Math.floor(1000 + Math.random() * 9000); try { sessionStorage.setItem('valp_typing_guest', n); } catch (e) { /* ignore */ } }
+    me = { game_name: n, character_id: 'guest_boy', is_guest: true };
+  }
+  const params = new URLSearchParams(location.search);
+  if (params.get('name')) me = { game_name: params.get('name'), character_id: params.get('ch') || 'guest_girl', is_guest: true };   // tests
+  const MY_CHAR = me.character_id || 'guest_boy';
+  const pixelOf = ch => `images/character/${ch}_pixel.png`;
+  const walkOf = ch => `images/character/${ch}_walk.png`;
+  const CPU_CHARS = [['토비', 'guest_boy'], ['미아', 'guest_girl'], ['렉스', 'little_ghost'], ['점미', 'jummy1'], ['토끼', 'blue_rabbit'], ['개불', 'gaebulbul'], ['탐구', 'tamgu'], ['호호', 'hohoia']];
+  const COLORS = ['#ff6b6b', '#4dabf7', '#ffd43b', '#b197fc', '#ff922b', '#63e6be', '#f783ac', '#a9e34b'];
+
+  // ---------- sound ----------
+  let ac = null, muted = lsGet('valp_kart_mute') === '1', engine = null;
+  const soundBtn = $('soundBtn');
+  const paintSound = () => { soundBtn.textContent = muted ? '🔇' : '🔊'; };
+  paintSound();
+  soundBtn.onclick = e => { e.stopPropagation(); muted = !muted; lsSet('valp_kart_mute', muted ? '1' : '0'); paintSound(); soundBtn.blur(); if (muted) stopEngine(); };
+  const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; };
+  function tone(f0, f1, dur, type = 'square', vol = 0.1, delay = 0) {
+    if (muted || !audio()) return;
+    try {
+      const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + delay;
+      o.type = type; o.frequency.setValueAtTime(f0, s); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), s + dur);
+      g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(0.001, s + dur);
+      o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + dur + 0.02);
+    } catch (e) { /* no audio */ }
+  }
+  function startEngine() {
+    if (muted || engine || !audio()) return;
+    try {
+      const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = 60; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0.025;
+      o.connect(f); f.connect(g); g.connect(ac.destination); o.start();
+      engine = { o, g };
+    } catch (e) { engine = null; }
+  }
+  function stopEngine() { if (engine) { try { engine.o.stop(); } catch (e) { /* ignore */ } engine = null; } }
+  const SND = {
+    box: () => { tone(700, 1200, 0.08, 'triangle', 0.08); tone(1000, 1600, 0.08, 'triangle', 0.06, 0.07); },
+    roll: () => tone(900, 900, 0.03, 'square', 0.03),
+    got: () => tone(660, 990, 0.15, 'triangle', 0.09),
+    boost: () => { tone(200, 900, 0.4, 'sawtooth', 0.07); tone(400, 1400, 0.3, 'triangle', 0.05, 0.05); },
+    honey: () => tone(300, 120, 0.25, 'triangle', 0.1),
+    stuck: () => { tone(180, 90, 0.3, 'square', 0.08); },
+    zzz: () => [0, 0.15, 0.3].forEach(d => tone(500, 300, 0.12, 'sine', 0.07, d)),
+    sleepy: () => tone(400, 150, 0.6, 'sine', 0.1),
+    bump: () => tone(140, 70, 0.12, 'square', 0.08),
+    lap: () => { tone(784, 784, 0.1, 'triangle', 0.09); tone(1046, 1046, 0.16, 'triangle', 0.09, 0.1); },
+    goal: () => [0, 0.12, 0.24, 0.36, 0.5].forEach((d, i) => tone(523 * Math.pow(1.19, i), 523 * Math.pow(1.19, i), 0.16, 'triangle', 0.1, d))
+  };
+
+  // ---------- tracks ----------
+  //   Each track = control points of a closed loop (smoothed into a curve), drawn once into a big picture.
+  const TRACKS = {
+    pond: { pts: [[330, 260], [760, 190], [1180, 210], [1430, 380], [1420, 640], [1210, 800], [960, 720], [800, 560], [620, 640], [560, 880], [300, 900], [170, 700], [190, 430]],
+      ground: '#79c25a', ground2: '#6db552', road: '#7d7887', grip: 12, snow: false },
+    snow: { pts: [[260, 320], [560, 170], [900, 280], [1160, 170], [1450, 300], [1480, 600], [1250, 760], [1290, 960], [980, 1010], [760, 840], [520, 960], [250, 900], [330, 640], [160, 500]],
+      ground: '#eef4fb', ground2: '#dde8f5', road: '#8a93a6', grip: 4.5, snow: true }
+  };
+  const BUILT = {}, SCALE = 1.25;     // (bigger = longer laps)
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let x = a; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+  function buildTrack(id) {
+    if (BUILT[id]) return BUILT[id];
+    const T = TRACKS[id], P = T.pts.map(p => [p[0] * SCALE, p[1] * SCALE]), n = P.length, raw = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+      for (let s = 0; s < 40; s++) {
+        const u = s / 40, u2 = u * u, u3 = u2 * u;
+        const f = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3);
+        raw.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      }
+    }
+    // even spacing (8 px) so that "index" = distance
+    const pts = [];
+    let carry = 0;
+    for (let i = 0; i < raw.length; i++) {
+      const a = raw[i], b = raw[(i + 1) % raw.length], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let s = carry;
+      while (s < d) { const u = s / d; pts.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); s += 8; }
+      carry = s - d;
+    }
+    const N = pts.length;
+    const S = pts.map((p, i) => {
+      const a = pts[(i - 2 + N) % N], b = pts[(i + 2) % N], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      return { x: p[0], y: p[1], a: ang, nx: -Math.sin(ang), ny: Math.cos(ang) };
+    });
+    // how sharp the road bends ahead of each point (CPU racers slow down a little before sharp bends)
+    S.forEach((s, i) => { s.bend = Math.abs(wrapA(S[(i + 18) % N].a - s.a)); });
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    pts.forEach(p => { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+    const M = 260, ox = Math.floor(x0 - M), oy = Math.floor(y0 - M), ww = Math.ceil(x1 - x0 + 2 * M), wh = Math.ceil(y1 - y0 + 2 * M);
+    const B = { id, T, S, N, ox, oy, ww, wh, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+    B.boxes = [0.2, 0.47, 0.74].flatMap(f => [-24, 0, 24].map(o => { const s = S[Math.floor(N * f)]; return { x: s.x + s.nx * o, y: s.y + s.ny * o, back: 0 }; }));
+    B.img = drawTrack(B);
+    BUILT[id] = B;
+    return B;
+  }
+  function nearest(B, x, y, hint) {
+    const S = B.S, N = B.N;
+    let best = -1, bd = 1e18;
+    if (hint == null || hint < 0) { for (let i = 0; i < N; i += 2) { const d = (S[i].x - x) ** 2 + (S[i].y - y) ** 2; if (d < bd) { bd = d; best = i; } } hint = best; }
+    for (let k = -40; k <= 40; k++) { const i = (hint + k + N) % N, d = (S[i].x - x) ** 2 + (S[i].y - y) ** 2; if (d < bd) { bd = d; best = i; } }
+    const s = S[best];
+    return { i: best, lat: (x - s.x) * s.nx + (y - s.y) * s.ny, d: Math.sqrt(bd) };
+  }
+  function drawTrack(B) {
+    const c0 = document.createElement('canvas'); c0.width = B.ww; c0.height = B.wh;
+    const c = c0.getContext('2d'), T = B.T, S = B.S, N = B.N, r = rng(B.id === 'pond' ? 7 : 11);
+    c.translate(-B.ox, -B.oy);
+    c.fillStyle = T.ground; c.fillRect(B.ox, B.oy, B.ww, B.wh);
+    for (let k = 0; k < 260; k++) { c.fillStyle = T.ground2; const x = B.ox + r() * B.ww, y = B.oy + r() * B.wh; c.fillRect(Math.round(x), Math.round(y), 6 + r() * 14, 3); }
+    const path = () => { c.beginPath(); S.forEach((s, i) => (i ? c.lineTo(s.x, s.y) : c.moveTo(s.x, s.y))); c.closePath(); };
+    const far = (x, y, m) => { const q = nearest(B, x, y, null); return q.d > HW + m; };
+    // things in the middle of the field (drawn under the road)
+    if (!T.snow) {
+      // the frog pond inside the loop
+      const px = 1120 * SCALE, py = 480 * SCALE;
+      c.fillStyle = '#3b8fd1'; c.beginPath(); c.ellipse(px, py, 150, 90, -0.2, 0, 7); c.fill();
+      c.fillStyle = '#5aa9e6'; c.beginPath(); c.ellipse(px - 10, py - 8, 120, 66, -0.2, 0, 7); c.fill();
+      for (let k = 0; k < 7; k++) { const a = k * 0.9, x = px + Math.cos(a) * 80, y = py + Math.sin(a) * 42; c.fillStyle = '#3f9e3a'; c.beginPath(); c.arc(x, y, 11, 0.4, Math.PI * 2 - 0.1); c.lineTo(x, y); c.fill(); }
+      c.font = '30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🐸', px + 20, py - 4);
+    } else {
+      // a frozen lake
+      const px = 1010 * SCALE, py = 520 * SCALE;
+      c.fillStyle = '#b8dcf5'; c.beginPath(); c.ellipse(px, py, 150, 80, 0.15, 0, 7); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(px - 90 + k * 40, py - 30); c.lineTo(px - 70 + k * 40, py + 10); c.stroke(); }
+    }
+    // the road: curbs, asphalt, middle line
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    path(); c.strokeStyle = T.snow ? '#c3d0e0' : '#5aa346'; c.lineWidth = HW * 2 + 40; c.stroke();
+    path(); c.strokeStyle = '#fff'; c.lineWidth = HW * 2 + 12; c.stroke();
+    path(); c.setLineDash([18, 18]); c.strokeStyle = '#ef4b4b'; c.lineWidth = HW * 2 + 12; c.stroke(); c.setLineDash([]);
+    path(); c.strokeStyle = T.road; c.lineWidth = HW * 2; c.stroke();
+    for (let k = 0; k < 500; k++) { const s = S[Math.floor(r() * N)], o = (r() * 2 - 1) * (HW - 4); c.fillStyle = 'rgba(0,0,0,.07)'; c.fillRect(s.x + s.nx * o, s.y + s.ny * o, 3, 3); }
+    path(); c.setLineDash([16, 22]); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3; c.stroke(); c.setLineDash([]);
+    // start / finish checkers across the road at point 0
+    const s0 = S[0];
+    c.save(); c.translate(s0.x, s0.y); c.rotate(s0.a);
+    for (let row = 0; row < 2; row++) for (let k = -HW; k < HW; k += 8) { c.fillStyle = ((k + HW) / 8 + row) % 2 ? '#fff' : '#20232c'; c.fillRect(-8 + row * 8, k, 8, 8); }
+    c.restore();
+    // start grid marks
+    for (let g = 0; g < 8; g++) { const s = S[(N - 5 - Math.floor(g / 2) * 5) % N], o = g % 2 ? 18 : -18; c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(s.x + s.nx * o - 6, s.y + s.ny * o - 1, 12, 2); }
+    // trees, flowers, little houses / snowmen (only where they are not on the road)
+    const deco = [];
+    for (let k = 0; k < 1100 && deco.length < 190; k++) {
+      const x = B.ox + 40 + r() * (B.ww - 80), y = B.oy + 40 + r() * (B.wh - 80);
+      if (!far(x, y, 46)) continue;
+      if (deco.some(d => Math.hypot(d[0] - x, d[1] - y) < 40)) continue;
+      deco.push([x, y, r()]);
+    }
+    deco.sort((a, b) => a[1] - b[1]).forEach(([x, y, q]) => {
+      if (!T.snow) {
+        if (q < 0.55) { c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x + 4, y + 14, 16, 6, 0, 0, 7); c.fill();
+          c.fillStyle = '#7a4b2a'; c.fillRect(x - 3, y, 6, 14); c.fillStyle = q < 0.3 ? '#2f8a43' : '#3fa34f'; c.beginPath(); c.arc(x, y - 4, 16, 0, 7); c.fill();
+          c.fillStyle = 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(x - 5, y - 9, 6, 0, 7); c.fill(); }
+        else if (q < 0.85) { for (let f = 0; f < 4; f++) { c.fillStyle = ['#ffd43b', '#ff8fab', '#fff', '#b197fc'][f]; c.fillRect(x + (f % 2) * 9 - 4, y + Math.floor(f / 2) * 8 - 4, 4, 4); } }
+        else { c.fillStyle = '#e9c46a'; c.fillRect(x - 14, y - 8, 28, 20); c.fillStyle = '#d1495b'; c.beginPath(); c.moveTo(x - 18, y - 8); c.lineTo(x, y - 24); c.lineTo(x + 18, y - 8); c.fill(); c.fillStyle = '#5b3a29'; c.fillRect(x - 4, y + 2, 8, 10); }
+      } else {
+        if (q < 0.6) { c.fillStyle = 'rgba(0,0,0,.1)'; c.beginPath(); c.ellipse(x + 4, y + 16, 14, 5, 0, 0, 7); c.fill();
+          c.fillStyle = '#2b6a47'; c.beginPath(); c.moveTo(x, y - 26); c.lineTo(x + 16, y + 10); c.lineTo(x - 16, y + 10); c.fill();
+          c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, y - 26); c.lineTo(x + 8, y - 8); c.lineTo(x - 8, y - 8); c.fill(); c.fillStyle = '#6b4a2b'; c.fillRect(x - 3, y + 10, 6, 6); }
+        else if (q < 0.8) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y + 6, 11, 0, 7); c.arc(x, y - 8, 8, 0, 7); c.fill(); c.strokeStyle = '#c3d0e0'; c.lineWidth = 2; c.stroke();
+          c.fillStyle = '#ff922b'; c.fillRect(x, y - 9, 6, 2); c.fillStyle = '#20232c'; c.fillRect(x - 3, y - 11, 2, 2); c.fillRect(x + 2, y - 11, 2, 2); }
+        else { c.fillStyle = '#c3d0e0'; c.beginPath(); c.arc(x, y, 5 + q * 6, 0, 7); c.fill(); }
+      }
+    });
+    return c0;
+  }
+
+  // ---------- a race ----------
+  //   kart = { name, ch, col, me, cpu, remote, x, y, a, md, v, steer, idx, laps, prog, ft, item, roll, boost, honey, sleep, done, place, gone }
+  let R = null;
+  const ITEMS = ['lily', 'honey', 'zzz'], ICON = { lily: '🪷', honey: '🍯', zzz: '💤' };
+  function newRace(seed, trackId, players, cpus, online) {
+    const B = buildTrack(trackId), N = B.N, rnd = rng(seed);
+    const karts = players.map(p => ({ name: p.name, ch: p.ch || 'guest_boy', me: p.name === me.game_name, remote: online && p.name !== me.game_name }));
+    for (let i = 0; i < cpus; i++) {
+      const [nm, ch] = CPU_CHARS[(i + (seed % 8)) % CPU_CHARS.length];
+      karts.push({ name: 'CPU ' + nm, ch, cpu: true, waitItem: 1, skill: 0.85 + rnd() * 0.09, lane: (rnd() * 2 - 1) * 18, phase: rnd() * 6 });
+    }
+    // grid order: the people at the back, the CPUs mixed in front (the same on every screen)
+    for (let i = karts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [karts[i], karts[j]] = [karts[j], karts[i]]; }
+    karts.forEach((k, g) => {
+      if (k.lane == null) { k.lane = 0; k.phase = g; k.skill = 1; }
+      const s = B.S[(N - 5 - Math.floor(g / 2) * 5) % N], o = g % 2 ? 18 : -18;
+      Object.assign(k, { col: COLORS[g % COLORS.length], x: s.x + s.nx * o, y: s.y + s.ny * o, a: s.a, md: s.a, v: 0, steer: 0, idx: (N - 5 - Math.floor(g / 2) * 5) % N,
+        laps: -1, prog: 0, ft: null, item: null, roll: 0, boost: 0, honey: 0, sleep: 0, done: false, place: g + 1, wrong: 0, itemAt: 0,
+        sx: s.x + s.nx * o, sy: s.y + s.ny * o, sa: s.a, rx: null, lapShown: 0 });
+      k.prog = k.laps * N + k.idx;
+    });
+    R = { seed, B, karts, online, tm: 0, acc: 0, started: false, over: false, puddles: [], clouds: [], pudId: 1, firstAt: null, rnd: rng(seed ^ 0x5eed), cam: karts.find(k => k.me) || karts[0] };
+    R.camA = R.cam.a;
+    B.boxes.forEach(b => { b.back = 0; });
+    fx.clear();
+  }
+  const mine = () => R && R.karts.find(k => k.me);
+  const humanKarts = () => R.karts.filter(k => !k.cpu && !k.gone);
+
+  // item odds: the further back you are, the better the item
+  function rollItem(k) {
+    const n = R.karts.length, q = n > 1 ? (k.place - 1) / (n - 1) : 0, u = R.rnd();
+    const lily = 0.3 + q * 0.25, zzz = k.place === 1 ? 0 : 0.12 + q * 0.3;
+    return u < lily ? 'lily' : u < lily + zzz ? 'zzz' : 'honey';
+  }
+
+  // ---------- driving ----------
+  const keys = {}, pad = {};
+  let autoDrive = params.get('auto') === '1';     // tests: my kart drives itself
+  function myInput() {
+    if (autoDrive) return cpuInput(mine());
+    let s = 0;
+    if (keys.ArrowLeft || keys.KeyA || pad.l) s -= 1;
+    if (keys.ArrowRight || keys.KeyD || pad.r) s += 1;
+    return { s, brake: !!(keys.ArrowDown || keys.KeyS || pad.b) };
+  }
+  function cpuInput(k) {
+    const B = R.B, N = B.N;
+    const look = 12 + Math.floor(k.v / 30);
+    const s = B.S[(k.idx + look) % N];
+    const lane = clamp(k.lane + Math.sin(R.tm * 0.4 + k.phase) * 14, -HW + 12, HW - 12);
+    let tx = s.x + s.nx * lane, ty = s.y + s.ny * lane;
+    // step around a honey puddle just ahead
+    for (const p of R.puddles) { const d = Math.hypot(p.x - tx, p.y - ty); if (d < 30) { const side = ((p.x - s.x) * s.nx + (p.y - s.y) * s.ny) > 0 ? -1 : 1; tx += s.nx * side * 28; ty += s.ny * side * 28; } }
+    const want = Math.atan2(ty - k.y, tx - k.x), d = wrapA(want - k.a);
+    const bend = B.S[k.idx].bend;
+    return { s: clamp(d * 3, -1, 1), brake: bend > 0.9 && k.v > 200 };
+  }
+  // rubber band: CPUs far ahead of every person ease off, far behind they push a little
+  function cpuPace(k) {
+    const hs = R.karts.filter(x => !x.cpu && !x.gone);
+    if (!hs.length) return 1;
+    const N = R.B.N, best = Math.max(...hs.map(x => x.prog)), worst = Math.min(...hs.map(x => x.prog));
+    if (k.prog > best + N * 0.15) return 0.88;
+    if (k.prog < worst - N * 0.25) return 1.08;
+    return 1;
+  }
+  function drive(k, inp) {
+    const B = R.B, N = B.N, dt = STEP;
+    if (k.done) { k.v = Math.max(0, k.v - 120 * dt); inp = { s: 0, brake: false }; }
+    k.boost = Math.max(0, k.boost - dt); k.honey = Math.max(0, k.honey - dt); k.sleep = Math.max(0, k.sleep - dt);
+    const q = nearest(B, k.x, k.y, k.idx);
+    const off = Math.abs(q.lat) > HW + 4;
+    let top = VMAX * (k.cpu ? k.skill * cpuPace(k) : 1);
+    if (off) top *= VOFF;
+    if (k.honey > 0) top = Math.min(top, 90);
+    if (k.sleep > 0) top *= 0.55;
+    if (k.boost > 0) top = VBOOST;
+    if (k.done) top = 0;
+    let s = inp.s;
+    if (k.sleep > 0) s += Math.sin(R.tm * 7 + k.place) * 0.6;
+    k.steer += (s - k.steer) * Math.min(1, dt * 12);
+    if (k.v < top) k.v = Math.min(top, k.v + (k.boost > 0 ? 500 : ACC) * dt);
+    else k.v = Math.max(top, k.v - (off ? 380 : 220) * dt);
+    if (inp.brake) k.v = Math.max(0, k.v - 380 * dt);
+    k.a = wrapA(k.a + k.steer * TURN * dt * clamp(k.v / 110, 0.25, 1) * (k.boost > 0 ? 0.85 : 1));
+    // the kart's movement follows its nose (slowly on snow, so it slides)
+    k.md = wrapA(k.md + wrapA(k.a - k.md) * Math.min(1, dt * B.T.grip));
+    k.x += Math.cos(k.md) * k.v * dt; k.y += Math.sin(k.md) * k.v * dt;
+    // fences far from the road
+    const q2 = nearest(B, k.x, k.y, q.i);
+    if (Math.abs(q2.lat) > WALL) {
+      const sv = B.S[q2.i], sg = Math.sign(q2.lat);
+      k.x = sv.x + sv.nx * sg * WALL; k.y = sv.y + sv.ny * sg * WALL; k.v *= 0.5;
+      if (k.me) { SND.bump(); fx.shake(3, 0.15); }
+    }
+    // laps: going past point 0 forward adds a lap, backward takes it away
+    const ni = q2.i;
+    if (ni - k.idx < -N / 2) k.laps++;
+    else if (ni - k.idx > N / 2) k.laps--;
+    k.idx = ni; k.prog = k.laps * N + ni;
+    // wrong way?
+    const dirOk = Math.cos(wrapA(k.a - B.S[ni].a)) > -0.2;
+    k.wrong = dirOk || k.v < 30 ? 0 : k.wrong + dt;
+    if (!k.done && k.laps >= LAPS) finishKart(k);
+    else if (k.me && k.laps > k.lapShown && k.laps >= 1) { k.lapShown = k.laps; SND.lap(); fx.text(k.x, k.y - 40, k.laps === LAPS - 1 ? t('kt.final') : `${t('kt.lap')} ${k.laps + 1}/${LAPS}`, { color: k.laps === LAPS - 1 ? '#ff6b6b' : '#ffd166', size: 20, life: 1.4 }); }
+  }
+  function finishKart(k, ft) {
+    if (k.done) return;
+    k.done = true; k.ft = ft != null ? ft : Math.round(R.tm * 10) / 10;
+    if (R.firstAt == null && !k.cpu) R.firstAt = R.tm;
+    if (k.me) { SND.goal(); fx.text(k.x, k.y - 40, t('kt.goal'), { color: '#ffd166', size: 26, life: 2 }); fx.sparks(k.x, k.y, { n: 40, colors: ['#ffd166', '#9bd77a', '#ff7aa2', '#fff'], speed: 220 }); VALPTouch.buzz(80); }
+  }
+  function bumpKarts() {
+    // I push myself away from others; the host / solo game also pushes the CPUs
+    const ks = R.karts.filter(k => !k.gone);
+    for (const a of ks) {
+      if (a.remote) continue;
+      for (const b of ks) {
+        if (a === b) continue;
+        const bx = b.remote ? b.sx : b.x, by = b.remote ? b.sy : b.y, dx = a.x - bx, dy = a.y - by, d = Math.hypot(dx, dy);
+        if (d > 0.01 && d < KR * 2) {
+          const push = (KR * 2 - d) * (b.remote ? 1 : 0.5);
+          a.x += dx / d * push; a.y += dy / d * push;
+          if (a.me && Math.abs(a.v - (b.v || 0)) > 60 && R.tm - (a.bumpT || 0) > 0.4) { a.bumpT = R.tm; SND.bump(); a.v *= 0.85; }
+        }
+      }
+    }
+  }
+  function places() {
+    const sorted = R.karts.slice().sort((a, b) => (a.done && b.done ? a.ft - b.ft : a.done ? -1 : b.done ? 1 : b.prog - a.prog));
+    sorted.forEach((k, i) => { k.place = i + 1; });
+  }
+
+  // ---------- items ----------
+  function pickups(k) {
+    if (k.item || k.roll > 0 || k.done) return;
+    for (const b of R.B.boxes) {
+      if (b.back > R.tm) continue;
+      if (Math.hypot(b.x - k.x, b.y - k.y) < 20) {
+        b.back = R.tm + BOX_BACK;     // (each screen keeps its own bubbles: no messages needed)
+        k.roll = k.me ? 1.0 : 0.6; k.rolled = rollItem(k);
+        if (k.me) SND.box();
+        fx.sparks(b.x, b.y, { n: 10, colors: ['#9bd77a', '#fff'], speed: 120 });
+        return;
+      }
+    }
+  }
+  function tickItem(k) {
+    if (k.roll > 0) {
+      k.roll -= STEP;
+      if (k.me && Math.floor(k.roll * 14) !== Math.floor((k.roll + STEP) * 14)) SND.roll();
+      if (k.roll <= 0) { k.roll = 0; k.item = k.rolled; k.itemAt = R.tm; if (k.me) { SND.got(); paintPadItem(); } }
+    }
+    if (k.cpu && k.item && R.tm - k.itemAt > k.waitItem) cpuUse(k);
+  }
+  function cpuUse(k) {
+    const B = R.B;
+    if (k.item === 'lily' && B.S[(k.idx + 20) % B.N].bend > 0.6) return;    // dash on a straight bit
+    if (k.item === 'honey' && R.tm - k.itemAt < 6 && !R.karts.some(o => o !== k && o.prog < k.prog && k.prog - o.prog < 30)) return;
+    useItem(k);
+  }
+  function useItem(k) {
+    if (!k.item || k.done || !R.started || R.over) return;
+    const it = k.item; k.item = null; k.waitItem = 0.6 + R.rnd() * 2.2;
+    if (k.me) paintPadItem();
+    if (it === 'lily') {
+      k.boost = T_BOOST;
+      fx.ring(k.x, k.y, { color: '#9bd77a', r: 30, life: 0.4 });
+      if (k.me) { SND.boost(); fx.text(k.x, k.y - 34, t('kt.lily'), { color: '#9bd77a', size: 16 }); VALPTouch.buzz(30); }
+      return;
+    }
+    const x = k.x - Math.cos(k.a) * 26, y = k.y - Math.sin(k.a) * 26;
+    if (it === 'honey' && k.me) { SND.honey(); fx.text(k.x, k.y - 34, t('kt.honey'), { color: '#ffb703', size: 16 }); }
+    if (it === 'zzz' && k.me) { SND.zzz(); fx.text(k.x, k.y - 34, t('kt.zzz'), { color: '#b197fc', size: 16 }); }
+    if (!R.online || mode === 'host') hostItem(k.name, it, x, y);
+    else if (net) net.send('use', { k: it, x: Math.round(x), y: Math.round(y) }, [hostName]);
+  }
+  // the host (or the solo game) decides what an item does
+  function hostItem(name, it, x, y) {
+    const k = R.karts.find(q => q.name === name); if (!k) return;
+    if (it === 'honey') {
+      const p = { id: R.pudId++, x, y, by: name, until: R.tm + 25 };
+      addPuddle(p); tellAll({ t: 'pud', id: p.id, x: Math.round(x), y: Math.round(y), by: name });
+    } else if (it === 'zzz') {
+      places();
+      const target = R.karts.find(q => q.place === k.place - 1 && !q.done) || R.karts.filter(q => q.place < k.place && !q.done).sort((a, b) => b.place - a.place)[0];
+      if (!target) return;
+      sendCloud(name, target.name); tellAll({ t: 'zzz', from: name, to: target.name });
+    }
+  }
+  function addPuddle(p) { if (!R.puddles.some(q => q.id === p.id)) R.puddles.push({ ...p, born: R.tm, until: R.tm + 25 }); }
+  function sendCloud(from, to) {
+    const a = R.karts.find(q => q.name === from), b = R.karts.find(q => q.name === to);
+    if (!a || !b) return;
+    R.clouds.push({ from: a, to: b, t: 0 });
+  }
+  function tickPuddles() {
+    R.puddles = R.puddles.filter(p => p.until > R.tm);
+    for (const k of R.karts) {
+      if (k.remote || k.done || k.gone) continue;
+      if (k.cpu && R.online && mode !== 'host') continue;
+      for (const p of R.puddles) {
+        if (Math.hypot(p.x - k.x, p.y - k.y) > 18) continue;
+        if (p.by === k.name && R.tm - p.born < 1) continue;
+        removePuddle(p.id);
+        if (k.boost > 0) { if (k.me) fx.text(k.x, k.y - 30, t('kt.dodge'), { color: '#9bd77a', size: 14 }); }
+        else {
+          k.honey = T_HONEY; k.v *= 0.5;
+          if (k.me) { SND.stuck(); fx.text(k.x, k.y - 30, t('kt.sticky'), { color: '#ffb703', size: 18 }); fx.shake(5, 0.25); VALPTouch.buzz(100); }
+        }
+        if (R.online) { if (mode === 'host') tellAll({ t: 'unpud', id: p.id }); else if (net) net.send('hit', { id: p.id }, [hostName]); }
+        break;
+      }
+    }
+  }
+  function removePuddle(id) {
+    const p = R.puddles.find(q => q.id === id); if (!p) return;
+    R.puddles = R.puddles.filter(q => q.id !== id);
+    fx.sparks(p.x, p.y, { n: 8, colors: ['#ffb703', '#ffd166'], speed: 90 });
+  }
+  function tickClouds(dt) {
+    for (const c of R.clouds) {
+      c.t += dt / 0.8;
+      if (c.t >= 1 && !c.hit) {
+        c.hit = true;
+        const k = c.to;
+        // only the owner of the kart puts it to sleep (the others see it in the snapshots)
+        const mineToDo = k.me || (k.cpu && (!R.online || mode === 'host'));
+        if (mineToDo && !k.done) {
+          if (k.boost > 0) { if (k.me) fx.text(k.x, k.y - 30, t('kt.dodge'), { color: '#9bd77a', size: 14 }); }
+          else { k.sleep = T_SLEEP; if (k.me) { SND.sleepy(); fx.text(k.x, k.y - 30, t('kt.sleepy'), { color: '#b197fc', size: 18 }); VALPTouch.buzz(120); } }
+        }
+      }
+    }
+    R.clouds = R.clouds.filter(c => c.t < 1.3);
+  }
+
+  // ---------- the race loop ----------
+  function simStep() {
+    for (const k of R.karts) {
+      if (k.remote || k.gone) continue;
+      if (k.cpu && R.online && mode !== 'host') continue;     // guests see the host's CPUs
+      const inp = k.cpu ? cpuInput(k) : myInput();
+      drive(k, inp);
+      pickups(k); tickItem(k);
+    }
+    bumpKarts();
+    tickPuddles();
+    R.tm += STEP;
+  }
+  function update(dt) {
+    if (!R) return;
+    // other screens' karts glide toward where they said they are
+    for (const k of R.karts) {
+      if (k.remote || (k.cpu && R.online && mode !== 'host')) {
+        if (k.rx == null) continue;
+        const age = Math.min(0.5, (performance.now() - k.rt) / 1000);
+        const px = k.rx + Math.cos(k.ra) * k.v * age, py = k.ry + Math.sin(k.ra) * k.v * age, f = Math.min(1, dt * 10);
+        if (Math.hypot(px - k.sx, py - k.sy) > 120) { k.sx = px; k.sy = py; } else { k.sx += (px - k.sx) * f; k.sy += (py - k.sy) * f; }
+        k.sa = wrapA(k.sa + wrapA(k.ra - k.sa) * f);
+        k.x = k.sx; k.y = k.sy; k.a = k.sa;
+      } else { k.sx = k.x; k.sy = k.y; k.sa = k.a; }
+    }
+    if (!R.started || R.over) return;
+    R.acc += dt;
+    let n = 0;
+    while (R.acc >= STEP && n++ < 8) { R.acc -= STEP; simStep(); }
+    if (n >= 8) R.acc = 0;
+    tickClouds(dt);
+    places();
+    const m = mine();
+    if (engine && m) { try { engine.o.frequency.value = 55 + m.v * 0.35; } catch (e) { /* ignore */ } }
+    netTick();
+    // the end: every person home, or AFTER_FIRST seconds after the first person, or the time limit
+    if (!R.online || mode === 'host') {
+      const hs = humanKarts();
+      if (R.tm >= LIMIT || (hs.length && hs.every(k => k.done)) || (R.firstAt != null && R.tm - R.firstAt > AFTER_FIRST)) endRace();
+    }
+  }
+
+  // ---------- drawing ----------
+  let clock = 0;
+  const CX = W / 2, CY = H * 0.66;
+  function camTransform(c) {
+    const k = R.cam;
+    c.translate(CX, CY); c.rotate(-Math.PI / 2 - R.camA); c.translate(-k.sx, -k.sy);
+  }
+  function toScreen(x, y) {
+    const k = R.cam, a = -Math.PI / 2 - R.camA, dx = x - k.sx, dy = y - k.sy;
+    return [CX + dx * Math.cos(a) - dy * Math.sin(a), CY + dx * Math.sin(a) + dy * Math.cos(a)];
+  }
+  function drawKart(c, k) {
+    c.save(); c.translate(k.sx, k.sy); c.rotate(k.sa);
+    if (k.sleep > 0 || k.eSleep) c.rotate(Math.sin(clock * 9) * 0.12);
+    // shadow, wheels, body
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(2, 3, 17, 11, 0, 0, 7); c.fill();
+    c.fillStyle = '#20232c'; [[-10, -11], [-10, 7], [7, -11], [7, 7]].forEach(([x, y]) => c.fillRect(x, y, 8, 4));
+    c.fillStyle = k.col; c.beginPath(); c.roundRect ? c.roundRect(-14, -9, 28, 18, 5) : c.rect(-14, -9, 28, 18); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(6, -6, 6, 12);
+    c.fillStyle = '#20232c'; c.fillRect(12, -7, 3, 14);
+    // flames while dashing
+    if (k.boost > 0 || k.eBoost) { c.fillStyle = ['#ffd166', '#ff922b'][Math.floor(clock * 20) % 2]; c.beginPath(); c.moveTo(-14, -5); c.lineTo(-24 - Math.random() * 8, 0); c.lineTo(-14, 5); c.fill(); }
+    // the driver (the back of the walk sheet), head toward the front of the kart
+    const im = sheet(walkOf(k.ch));
+    c.rotate(Math.PI / 2);
+    c.imageSmoothingEnabled = false;
+    if (im.complete && im.naturalWidth) c.drawImage(im, 32, 3 * 32, 32, 32, -14, -20, 28, 28);
+    c.restore();
+    if (k.honey > 0 || k.eHoney) { c.fillStyle = 'rgba(255,183,3,.55)'; c.beginPath(); c.arc(k.sx, k.sy, 16, 0, 7); c.fill(); }
+  }
+  function drawWorld(c) {
+    const B = R.B;
+    c.imageSmoothingEnabled = false;
+    c.drawImage(B.img, B.ox, B.oy);
+    // clover bubbles
+    for (const b of B.boxes) {
+      if (b.back > R.tm) continue;
+      const bob = Math.sin(clock * 3 + b.x) * 2;
+      c.fillStyle = 'rgba(155,215,122,.35)'; c.beginPath(); c.arc(b.x, b.y + bob, 12, 0, 7); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(b.x - 4, b.y - 5 + bob, 3, 0, 7); c.fill();
+    }
+    // honey puddles
+    for (const p of R.puddles) {
+      c.fillStyle = '#e09f1f'; c.beginPath(); c.ellipse(p.x, p.y, 17, 13, 0.3, 0, 7); c.fill();
+      c.fillStyle = '#ffc94a'; c.beginPath(); c.ellipse(p.x - 2, p.y - 2, 12, 8, 0.3, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(p.x - 6, p.y - 5, 4, 2);
+    }
+    R.karts.filter(k => !k.gone).sort((a, b) => toScreen(a.sx, a.sy)[1] - toScreen(b.sx, b.sy)[1]).forEach(k => drawKart(c, k));
+    fx.drawWorld(c);
+  }
+  // texts and emoji that must stay upright: bubble clovers, names, clouds
+  function drawUpright(c) {
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '13px sans-serif';
+    for (const b of R.B.boxes) { if (b.back > R.tm) continue; const [x, y] = toScreen(b.x, b.y); if (x > -20 && x < W + 20 && y > -20 && y < H + 20) c.fillText('🍀', x, y); }
+    for (const k of R.karts) {
+      if (k.gone) continue;
+      const [x, y] = toScreen(k.sx, k.sy);
+      if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+      if (k.sleep > 0 || k.eSleep) { c.font = '14px sans-serif'; c.fillText('💤', x + 14, y - 22 - Math.sin(clock * 4) * 3); }
+      if (k.me) continue;
+      c.font = '9px Galmuri11, monospace';
+      const nm = k.name.length > 8 ? k.name.slice(0, 7) + '…' : k.name;
+      c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(nm, x + 1, y - 25); c.fillStyle = k.cpu ? '#e6e9f0' : '#ffd166'; c.fillText(nm, x, y - 26);
+    }
+    for (const cl of R.clouds) {
+      const u = Math.min(1, cl.t), ax = cl.from.sx, ay = cl.from.sy, bx = cl.to.sx, by = cl.to.sy;
+      const [x, y] = toScreen(ax + (bx - ax) * u, ay + (by - ay) * u);
+      c.font = `${18 + Math.sin(clock * 10) * 2}px sans-serif`; c.fillText(cl.t < 1 ? '☁️' : '💤', x, y - 20 * Math.sin(u * Math.PI));
+    }
+  }
+  const ord = n => (L.get() === 'ko' ? n + '등' : n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'));
+  const fmtT = s => s == null ? '-' : `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+  function drawHud(c) {
+    const m = mine(); if (!m) return;
+    const pill = (x, y, w, h) => { c.fillStyle = 'rgba(16,19,27,.7)'; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 8) : c.rect(x, y, w, h); c.fill(); };
+    // place (big) + lap + time
+    pill(54, 8, 150, 50);
+    c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.font = 'bold 30px Galmuri11, monospace'; c.fillStyle = m.place === 1 ? '#ffd166' : '#fff'; c.fillText(ord(m.place), 64, 33);
+    c.font = '12px Galmuri11, monospace'; c.fillStyle = '#cfe8ff';
+    c.fillText(`${t('kt.lap')} ${clamp(m.laps + 1, 1, LAPS)}/${LAPS}`, 134, 23);
+    c.fillText(fmtT(m.done ? m.ft : R.tm), 134, 43);
+    // item slot
+    const ix = W - 128, iy = 8;
+    pill(ix, iy, 56, 56);
+    c.strokeStyle = m.item ? '#ffd166' : 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.strokeRect(ix + 6, iy + 6, 44, 44);
+    c.textAlign = 'center'; c.font = '28px sans-serif';
+    if (m.roll > 0) c.fillText(ICON[ITEMS[Math.floor(clock * 14) % 3]], ix + 28, iy + 30);
+    else if (m.item) c.fillText(ICON[m.item], ix + 28, iy + 30 + Math.sin(clock * 6) * 1.5);
+    if (!isTouch && m.item) { c.font = '9px Galmuri11, monospace'; c.fillStyle = '#fff'; c.fillText('Space', ix + 28, iy + 66); }
+    drawMap(c);
+    if (m.wrong > 0.8 && !m.done) {
+      c.font = 'bold 22px Galmuri11, monospace'; c.fillStyle = ['#ff6b6b', '#fff'][Math.floor(clock * 4) % 2]; c.fillText(t('kt.wrong'), W / 2, 90);
+    }
+    if (m.done && !R.over) { c.font = 'bold 16px Galmuri11, monospace'; c.fillStyle = '#ffd166'; c.fillText(`${t('kt.goal')} ${fmtT(m.ft)} · ${t('kt.waitOthers')}`, W / 2, 84); }
+    // a speed bar
+    const sp = clamp(m.v / VBOOST, 0, 1);
+    c.fillStyle = 'rgba(16,19,27,.6)'; c.fillRect(W / 2 - 60, H - 14, 120, 6);
+    c.fillStyle = m.boost > 0 ? '#9bd77a' : '#ffd166'; c.fillRect(W / 2 - 60, H - 14, 120 * sp, 6);
+  }
+  function drawMap(c) {
+    const B = R.B, sz = isTouch ? 80 : 92, s = sz / Math.max(B.ww, B.wh), x0 = isTouch ? 54 : 8, y0 = isTouch ? 64 : H - sz - 10;     // (phones: up top, away from the buttons)
+    c.fillStyle = 'rgba(16,19,27,.55)'; c.fillRect(x0, y0, sz, sz);
+    const mx = x => x0 + (x - B.ox) * s + (sz - B.ww * s) / 2, my = y => y0 + (y - B.oy) * s + (sz - B.wh * s) / 2;
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; c.beginPath();
+    B.S.forEach((p, i) => (i % 4 ? null : i ? c.lineTo(mx(p.x), my(p.y)) : c.moveTo(mx(p.x), my(p.y)))); c.closePath(); c.stroke();
+    for (const k of R.karts) { if (k.gone) continue; c.fillStyle = k.me ? '#fff' : k.col; c.beginPath(); c.arc(mx(k.sx), my(k.sy), k.me ? 3.5 : 2.5, 0, 7); c.fill(); if (k.me) { c.strokeStyle = '#20232c'; c.lineWidth = 1; c.stroke(); } }
+  }
+  function draw() {
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
+    if (!R) { ctx.fillStyle = '#79c25a'; ctx.fillRect(0, 0, W, H); return; }
+    ctx.fillStyle = R.B.T.ground; ctx.fillRect(0, 0, W, H);
+    ctx.save(); fx.camera(ctx, W, H); camTransform(ctx); drawWorld(ctx); ctx.restore();
+    ctx.setTransform(RES, 0, 0, RES, 0, 0);
+    drawUpright(ctx);
+    if (R.started) drawHud(ctx);
+    fx.drawScreen(ctx, W, H);
+  }
+
+  // ---------- loop ----------
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    clock += dt; fx.update(dt);
+    update(dt);
+    if (R) {
+      if (!R.started) { R.camA += dt * 0.15; }        // the menu: the camera slowly turns
+      else R.camA = wrapA(R.camA + wrapA(R.cam.sa - R.camA) * Math.min(1, dt * 5));
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---------- input ----------
+  addEventListener('keydown', e => {
+    if (!R || !R.started || R.over) return;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space', 'KeyA', 'KeyD', 'KeyS'].includes(e.code)) e.preventDefault();
+    keys[e.code] = true;
+    if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'KeyX') && !e.repeat) { const m = mine(); if (m) useItem(m); }
+  });
+  addEventListener('keyup', e => { keys[e.code] = false; });
+  addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in pad) pad[k] = 0; });
+  document.addEventListener('visibilitychange', () => { last = performance.now(); });
+  VALPTouch.bindButtons('#pad button', pad, k => { if (k === 'i') { const m = mine(); if (m) useItem(m); } });
+  function paintPadItem() { const m = mine(); $('padItem').textContent = m && m.item ? ICON[m.item] : '🎁'; }
+
+  // ---------- start / finish ----------
+  let mode = 'menu';      // menu | solo | host | guest
+  let trackSel = TRACKS[lsGet('valp_kart_track')] ? lsGet('valp_kart_track') : 'pond';
+  let cpuN = clamp(+lsGet('valp_kart_cpus') || 5, 1, 5);
+  function paintOpts() {
+    $('cpuN').textContent = cpuN;
+    for (const id of ['trackOpts', 'roomTrack']) {
+      $(id).innerHTML = Object.keys(TRACKS).map(k => `<button class="btn ${k === trackSel ? 'on' : 'ghost'}" type="button" data-tr="${k}">${esc(t('kt.' + k))}</button>`).join('');
+      $(id).querySelectorAll('button').forEach(b => { b.onclick = () => { trackSel = b.dataset.tr; lsSet('valp_kart_track', trackSel); paintOpts(); if (mode === 'menu') preview(); }; });
+    }
+  }
+  $('cpuDown').onclick = () => { cpuN = Math.max(1, cpuN - 1); lsSet('valp_kart_cpus', cpuN); paintOpts(); };
+  $('cpuUp').onclick = () => { cpuN = Math.min(5, cpuN + 1); lsSet('valp_kart_cpus', cpuN); paintOpts(); };
+
+  async function go() {
+    for (const k in keys) keys[k] = false;
+    for (const k in pad) pad[k] = 0;
+    show(null); paintPadItem();
+    $('pad').hidden = !isTouch;
+    audio();
+    await VALPTouch.countdown([t('kt.ready'), t('kt.ready2')], 3);
+    if (!R || R.started) return;
+    last = performance.now(); R.acc = 0; R.started = true;
+    startEngine();
+  }
+  function startSolo() {
+    mode = 'solo';
+    newRace(((Math.random() * 2 ** 32) >>> 0) || 1, trackSel, [{ name: me.game_name, ch: MY_CHAR }], cpuN, false);
+    go();
+  }
+  $('soloBtn').onclick = startSolo;
+
+  function resultRows() {
+    places();
+    return R.karts.slice().sort((a, b) => a.place - b.place).map(k => ({ name: k.name, ch: k.ch, ft: k.done ? k.ft : null, gone: !!k.gone, me: k.me, cpu: !!k.cpu }));
+  }
+  function endRace(rows) {
+    if (!R || R.over) return;
+    R.over = true; stopEngine();
+    $('pad').hidden = true;
+    if (!rows) rows = resultRows();
+    if (R.online && mode === 'host') tellAll({ t: 'end', rows: rows.map(r => [r.name, r.ft]) });
+    const myRow = rows.findIndex(r => r.name === me.game_name), m = mine();
+    let title = '', rec = '';
+    if (m && m.done) {
+      const place = myRow + 1;
+      title = place === 1 ? t('kt.win') : t('kt.place', { n: place });
+      if (place === 1 && rows.length > 1) lsSet('valp_kart_wins', String((+lsGet('valp_kart_wins') || 0) + 1));
+      const key = 'valp_kart_best_' + R.B.id, best = +lsGet(key) || 0;
+      if (!best || m.ft < best) { lsSet(key, String(m.ft)); rec = t('kt.newBest'); }
+      const all = Object.keys(TRACKS).map(id => +lsGet('valp_kart_best_' + id) || 0).filter(Boolean);
+      if (all.length) lsSet('valp_best_kart', fmtT(Math.min(...all)));
+    } else title = t('kt.dnf');
+    $('resultTitle').textContent = title;
+    $('resultRec').textContent = rec;
+    $('resultTable').innerHTML = rows.map((r, i) => {
+      const medal = r.ft != null ? (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1) : '-';
+      const res = r.ft != null ? fmtT(r.ft) : r.gone ? t('kt.left') : '…';
+      const ch = r.ch || (R.karts.find(k => k.name === r.name) || {}).ch || 'guest_boy';
+      return `<tr class="${r.name === me.game_name ? 'me' : ''}"><td>${medal}</td><td><img src="${esc(pixelOf(ch))}" alt="">${esc(r.name)}${r.name === me.game_name ? esc(t('kt.you')) : ''}</td><td class="r">${esc(res)}</td></tr>`;
+    }).join('');
+    $('againBtn').textContent = mode === 'solo' ? t('kt.again') : t('kt.backRoom');
+    $('againBtn').hidden = mode === 'guest' && !room;
+    setTimeout(() => show('result'), 1200);
+    trackLobby();
+  }
+  $('againBtn').onclick = () => {
+    if (mode === 'solo') startSolo();
+    else if (room) { preview(); show('wait'); paintWait(); trackLobby(); }
+    else toMenu();
+  };
+  $('menuBtn').onclick = () => { leaveRoom(true); toMenu(); };
+  function show(id) { ['menu', 'wait', 'result'].forEach(k => { $(k).hidden = k !== id; }); if (id) $('pad').hidden = true; }
+  function toMenu() { mode = 'menu'; stopEngine(); preview(); show('menu'); paintRecords(); paintOpts(); trackLobby(); renderLobby(); }
+  function preview() {
+    newRace(4242, trackSel, [{ name: me.game_name, ch: MY_CHAR }], 5, false);
+    R.started = false;
+  }
+  function paintRecords() {
+    const f = id => fmtT(+lsGet('valp_kart_best_' + id) || null);
+    $('recLine').textContent = t('kt.rec', { a: f('pond'), b: f('snow'), w: +lsGet('valp_kart_wins') || 0 });
+  }
+
+  // ---------- online: lobby ----------
+  let lobby = null, lobbyReady = false, myRoomId = null;
+  function trackLobby() {
+    if (!lobby || !lobbyReady) return;
+    const open = mode === 'host' && room && (!R || !R.started || R.over);
+    lobby.track({ name: me.game_name, ch: MY_CHAR, room: open ? myRoomId : null, count: open ? Math.max(1, roomPeople().length) : 0, busy: mode !== 'menu' }).catch(() => {});
+  }
+  function renderLobby() {
+    if (!lobby) return;
+    const list = Object.values(lobby.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.name && x.name !== me.game_name);
+    const seen = new Set(), ul = $('lobbyList');
+    ul.innerHTML = '';
+    let rooms = 0;
+    list.sort((a, b) => (b.room ? 1 : 0) - (a.room ? 1 : 0)).forEach(x => {
+      if (seen.has(x.name)) return; seen.add(x.name);
+      const li = document.createElement('li');
+      const note = x.room ? t('kt.roomNote', { n: x.count || 1 }) : t(x.busy ? 'kt.playing' : 'kt.looking');
+      li.innerHTML = `<img src="${esc(pixelOf(x.ch || 'guest_boy'))}" alt=""><span>${esc(x.room ? t('kt.roomOf', { name: x.name }) : x.name)}<br><i class="hint">${esc(note)}</i></span>`;
+      if (x.room) {
+        rooms++;
+        const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = t('kt.join');
+        if ((x.count || 1) >= 6) { b.disabled = true; b.textContent = t('kt.full'); }
+        b.onclick = () => joinRoom('guest', x.room, x.name);
+        li.appendChild(b);
+      }
+      ul.appendChild(li);
+    });
+    $('lobbyHint').textContent = t(rooms ? 'kt.openRooms' : (seen.size ? 'kt.noRooms' : 'kt.nobody'));
+  }
+  function setupLobby() {
+    if (!sb || !sb.channel) { $('lobbyHint').textContent = t('kt.offline'); $('makeRoom').disabled = true; return; }
+    try {
+      lobby = sb.channel('kart-lobby', { config: { presence: { key: me.game_name } } });
+      lobby.on('presence', { event: 'sync' }, renderLobby)
+        .subscribe(st => {
+          if (st === 'SUBSCRIBED') { lobbyReady = true; trackLobby(); renderLobby(); }
+          else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { $('lobbyHint').textContent = t('kt.offline'); }
+        });
+    } catch (e) { $('lobbyHint').textContent = t('kt.offline'); $('makeRoom').disabled = true; }
+  }
+  $('makeRoom').onclick = () => { if (mode === 'menu' && sb) joinRoom('host', Math.random().toString(36).slice(2, 10), me.game_name); };
+  $('waitCancel').onclick = () => { leaveRoom(true); toMenu(); };
+
+  // ---------- online: a room ----------
+  let room = null, net = null, hostName = null, joinedAt = 0, sawHost = false, connectTimer = null, startTimer = null, lastSeed = 0;
+  function roomPeople() {
+    if (!room) return [];
+    const seen = new Set();
+    return Object.values(room.presenceState()).map(a => a[a.length - 1])
+      .filter(x => x && x.name && !seen.has(x.name) && seen.add(x.name))
+      .sort((a, b) => (a.name === hostName ? -1 : b.name === hostName ? 1 : (a.t || 0) - (b.t || 0)));
+  }
+  const others = () => roomPeople().map(p => p.name).filter(n => n !== me.game_name);
+  function paintWait() {
+    const people = roomPeople();
+    $('waitTitle').textContent = t('kt.roomOf', { name: hostName });
+    $('waitList').innerHTML = people.map((x, i) =>
+      `<li><img src="${esc(pixelOf(x.ch || 'guest_boy'))}" alt=""><span>${esc(x.name)}${x.name === me.game_name ? esc(t('kt.you')) : ''}<br><i class="hint">${x.name === hostName ? esc(t('kt.host')) : i >= 6 ? esc(t('kt.full')) : ''}</i></span></li>`).join('');
+    $('waitStart').hidden = mode !== 'host'; $('hostOpts').hidden = mode !== 'host';
+    if (mode === 'host') $('waitText').textContent = t('kt.open');
+    else if (sawHost) $('waitText').textContent = t('kt.inRoom', { name: hostName });
+  }
+  function onRoomPresence() {
+    const people = roomPeople();
+    if (people.some(x => x.name === hostName)) sawHost = true;
+    if (mode === 'guest' && sawHost && !people.some(x => x.name === hostName)) { hostGone(); return; }
+    if (R && R.online && R.started && !R.over) R.karts.forEach(k => { if (!k.me && !k.cpu && !people.some(p => p.name === k.name)) k.gone = true; });
+    if (!R || !R.started || R.over) { if (!$('wait').hidden) paintWait(); trackLobby(); }
+  }
+  function hostGone() {
+    const racing = R && R.online && R.started && !R.over;
+    leaveRoom(false);
+    if (racing) { endRace(); $('againBtn').hidden = true; $('resultRec').textContent = t('kt.hostLeft'); }
+    else if (!R || !R.over) { toMenu(); $('lobbyHint').textContent = t('kt.hostLeft'); }
+    else $('againBtn').hidden = true;
+  }
+  function joinRoom(role, roomId, host) {
+    mode = role; sawHost = false; lastSeed = 0;
+    hostName = host; myRoomId = role === 'host' ? roomId : null; joinedAt = Date.now();
+    $('waitList').innerHTML = '';
+    $('waitText').textContent = role === 'host' ? t('kt.open') : t('kt.joining', { name: host });
+    show('wait'); paintOpts(); paintWait();
+    room = sb.channel('kart-room-' + roomId, { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
+    const r = room;
+    net = VALPNet.attach(r, { me: me.game_name, host });
+    net.on('me', (d, from) => { if (r === room && mode === 'host') gotState(from, d); });
+    net.on('snap', d => { if (r === room && mode === 'guest') gotSnap(d); });
+    net.on('use', (d, from) => { if (r === room && mode === 'host' && R && R.online && !R.over && d && ITEMS.includes(d.k)) hostItem(from, d.k, +d.x || 0, +d.y || 0); });
+    net.on('hit', d => { if (r === room && mode === 'host' && R && d) { removePuddle(d.id); tellAll({ t: 'unpud', id: d.id }); } });
+    net.on('ev', d => { if (r === room && mode === 'guest') gotEvent(d); });
+    r.on('presence', { event: 'sync' }, () => { if (r === room) onRoomPresence(); })
+      .on('broadcast', { event: 'start' }, ({ payload: m }) => {
+        if (r !== room || mode !== 'guest' || !m || !m.seed || m.seed === lastSeed || !Array.isArray(m.players) || !TRACKS[m.track]) return;
+        if (!m.players.some(p => p.name === me.game_name)) return;
+        begin(m);
+      })
+      .on('broadcast', { event: 'bye' }, ({ payload: m }) => {
+        if (r !== room || !m) return;
+        if (m.name === hostName && mode === 'guest') { hostGone(); return; }
+        if (R && R.online) { const k = R.karts.find(q => q.name === m.name && !q.me && !q.cpu); if (k) k.gone = true; }
+      })
+      .subscribe(st => {
+        if (r !== room) return;
+        if (st === 'SUBSCRIBED') { r.track({ name: me.game_name, ch: MY_CHAR, t: joinedAt }).catch(() => {}); net.ready(); }
+        else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { leaveRoom(false); toMenu(); $('lobbyHint').textContent = t('kt.cantJoin'); }
+      });
+    trackLobby();
+    if (role === 'guest') connectTimer = setTimeout(() => { if (mode === 'guest' && !sawHost) { leaveRoom(false); toMenu(); $('lobbyHint').textContent = t('kt.cantJoin'); } }, 12000);
+  }
+  function hostStart() {
+    if (mode !== 'host' || !room) return;
+    const people = roomPeople().slice(0, 6);
+    const cpus = $('fillCpu').checked ? Math.max(0, 6 - people.length) : (people.length < 2 ? 1 : 0);
+    const m = { seed: ((Math.random() * 2 ** 32) >>> 0) || 1, track: trackSel, cpus, players: people.map(p => ({ name: p.name, ch: p.ch || 'guest_boy' })) };
+    begin(m);
+    let n = 0;
+    const tell = () => { if (room && mode === 'host') room.send({ type: 'broadcast', event: 'start', payload: m }).catch(() => {}); };
+    tell(); clearInterval(startTimer);
+    startTimer = setInterval(() => { if (++n > 3 || !room) clearInterval(startTimer); else tell(); }, 700);   // again, for slow phones
+  }
+  $('waitStart').onclick = hostStart;
+  function begin(m) {
+    lastSeed = m.seed; clearTimeout(connectTimer);
+    newRace(m.seed, m.track, m.players, clamp(m.cpus | 0, 0, 5), true);
+    go(); trackLobby();
+  }
+
+  // ---------- online: race messages ----------
+  //   effects packed in one number: 1 = dashing, 2 = honey, 4 = sleepy
+  const effOf = k => (k.boost > 0 ? 1 : 0) | (k.honey > 0 ? 2 : 0) | (k.sleep > 0 ? 4 : 0);
+  const packK = k => [Math.round(k.x), Math.round(k.y), Math.round(k.a * 100) / 100, Math.round(k.v), k.prog, k.done ? k.ft : -1, effOf(k)];
+  function applyK(k, d, now) {
+    if (!Array.isArray(d) || d.length < 7) return;
+    k.rx = +d[0]; k.ry = +d[1]; k.ra = +d[2]; k.v = +d[3]; k.prog = +d[4]; k.rt = now;
+    if (k.sx == null || !isFinite(k.sx)) { k.sx = k.rx; k.sy = k.ry; k.sa = k.ra; }
+    k.idx = ((k.prog % R.B.N) + R.B.N) % R.B.N; k.laps = Math.floor(k.prog / R.B.N);
+    if (+d[5] >= 0 && !k.done) { k.done = true; k.ft = +d[5]; if (R.firstAt == null && !k.cpu) R.firstAt = R.tm; }
+    const e = +d[6] | 0; k.eBoost = !!(e & 1); k.eHoney = !!(e & 2); k.eSleep = !!(e & 4);
+  }
+  function gotState(from, d) {
+    if (!R || !R.online || R.over) return;
+    const k = R.karts.find(q => q.name === from && q.remote); if (!k) return;
+    applyK(k, d, performance.now());
+  }
+  function gotSnap(d) {
+    if (!R || !R.online || R.over || !d || d.s !== R.seed || !Array.isArray(d.k)) return;
+    const now = performance.now();
+    d.k.forEach((row, i) => { const k = R.karts[i]; if (k && !k.me) applyK(k, row, now); });
+  }
+  function tellAll(ev) {
+    if (!R || !R.online || mode !== 'host' || !net) return;
+    const to = others(); if (to.length) net.send('ev', ev, to);
+  }
+  function gotEvent(d) {
+    if (!R || !d) return;
+    if (d.t === 'pud') addPuddle({ id: d.id, x: +d.x, y: +d.y, by: d.by });
+    else if (d.t === 'unpud') removePuddle(d.id);
+    else if (d.t === 'zzz') sendCloud(d.from, d.to);
+    else if (d.t === 'end' && Array.isArray(d.rows)) {
+      const rows = d.rows.map(([name, ft]) => { const k = R.karts.find(q => q.name === name) || {}; return { name, ft: ft == null ? null : +ft, ch: k.ch, gone: !!k.gone }; });
+      endRace(rows);
+    }
+  }
+  // how often: 10 a second on a direct line, 3 a second through Supabase
+  let lastSendFast = 0, lastSendSlow = 0;
+  function netTick() {
+    if (!R.online || !net || !room) return;
+    const now = performance.now(), fastDue = now - lastSendFast >= 100, slowDue = now - lastSendSlow >= 330;
+    if (!fastDue && !slowDue) return;
+    if (mode === 'guest') {
+      const m = mine(); if (!m) return;
+      const direct = net.isDirect(hostName);
+      if ((direct && fastDue) || slowDue) { net.send('me', packK(m), [hostName], { fast: true }); lastSendFast = now; if (slowDue) lastSendSlow = now; }
+    } else if (mode === 'host') {
+      const to = others(); if (!to.length) return;
+      const snap = { s: R.seed, k: R.karts.map(packK) };
+      const fast = to.filter(n => net.isDirect(n)), slow = to.filter(n => !net.isDirect(n));
+      if (fastDue && fast.length) { net.send('snap', snap, fast, { fast: true }); lastSendFast = now; }
+      if (slowDue) { if (slow.length) net.send('snap', snap, slow, { fast: true }); lastSendSlow = now; if (!fast.length) lastSendFast = now; }
+    }
+  }
+  function leaveRoom(sayBye) {
+    clearTimeout(connectTimer); clearInterval(startTimer);
+    if (!room) return;
+    const r = room, n = net; room = null; net = null; myRoomId = null;
+    if (sayBye) r.send({ type: 'broadcast', event: 'bye', payload: { name: me.game_name } }).catch(() => {});
+    setTimeout(() => { try { if (n) n.close(); sb.removeChannel(r); } catch (e) { /* ignore */ } }, 300);
+  }
+  addEventListener('pagehide', () => leaveRoom(true));
+
+  L.onChange(() => { renderLobby(); if (!$('wait').hidden) paintWait(); paintRecords(); paintOpts(); });
+  if (params.get('offline') !== '1') setupLobby(); else $('lobbyHint').textContent = t('kt.offline');
+  toMenu();
+  window.__kart = { get R() { return R; }, set auto(v) { autoDrive = v; }, keys, pad, buildTrack, useItem: () => { const m = mine(); if (m) useItem(m); }, startSolo, hostStart, get mode() { return mode; } };
+})();

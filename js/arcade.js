@@ -61,6 +61,7 @@ VALPLang.add({
   // [id, page, emoji, English name, Korean name, English line, Korean line, group, kind, added (YYYYMMDD, NEW for 3 days)]
   const GAMES = [
     ['poker', 'poker.html', '🃏', "VALP Hold'em", 'VALP 홀덤', 'Poker with friends and CPUs', '친구, 컴퓨터와 포커', 'online', 'cpu', 20261220],
+    ['kart', 'kart.html', '🏎️', 'VALP Kart', '발프 카트', 'Kart race with items', '아이템 카트 경주', 'online', 'cpu', 20261220],
     ['blocks', 'blocks.html', '🟦', 'VALP Blocks', '발프 블록', 'Fill a line, pop it!', '줄을 채워 펑!', 'solo', 'solo', 20261220],
     ['hop', 'hop.html', '🐸', 'Road Hop', '폴짝 건너기', 'Cross roads and rivers', '길과 강을 건너요', 'solo', 'solo', 20261220],
     ['match', 'match.html', '🍬', 'VALP Match 3', '발프 3매치', 'Swap and match three', '바꿔서 3개 맞추기', 'solo', 'solo', 20261220],
