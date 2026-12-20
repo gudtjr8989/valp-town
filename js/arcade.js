@@ -65,6 +65,7 @@ VALPLang.add({
     ['hop', 'hop.html', '🐸', 'Road Hop', '폴짝 건너기', 'Cross roads and rivers', '길과 강을 건너요', 'solo', 'solo', 20261220],
     ['match', 'match.html', '🍬', 'VALP Match 3', '발프 3매치', 'Swap and match three', '바꿔서 3개 맞추기', 'solo', 'solo', 20261220],
     ['redlight', 'redlight.html', '🚦', 'Red Light, Green Light', '무궁화 꽃이 피었습니다', 'Run, then freeze!', '달리다가 멈춰!', 'online', 'online', 20261220],
+    ['defense', 'defense.html', '🛡️', 'VALP Defense', '발프 디펜스', 'Stop Frank\'s zombie army', 'Frank 좀비 군단을 막아요', 'solo', 'solo', 20261220],
     ['jump', 'jump.html', '🐸', 'Fruckee Jump', '프럭키 점프', 'Hop higher and higher', '높이높이 뛰어올라요', 'solo', 'solo', 0],
     ['memory', 'memory.html', '🃏', 'Match the Pairs', '캐릭터 짝맞추기', 'Find the VALP twins', '같은 캐릭터 찾기', 'solo', 'solo', 0],
     ['flies', 'flies.html', '🪰', 'Fly Catcher', '파리 잡기', 'Catch flies with your tongue', '혀로 파리를 잡아요', 'solo', 'solo', 0],
@@ -100,7 +101,7 @@ VALPLang.add({
   const VI = {
     poker: ["VALP Hold'em", 'Poker với bạn bè và máy'], blocks: ['Khối VALP', 'Lấp đầy hàng, nổ tung!'],
     hop: ['Nhảy qua đường', 'Băng qua đường và sông'], match: ['VALP Ghép 3', 'Đổi chỗ để ghép ba'],
-    redlight: ['Đèn đỏ, đèn xanh', 'Chạy, rồi đứng im!'], jump: ['Fruckee Nhảy', 'Nhảy cao, cao nữa'],
+    defense: ['Phòng thủ VALP', 'Chặn đội quân zombie của Frank'], redlight: ['Đèn đỏ, đèn xanh', 'Chạy, rồi đứng im!'], jump: ['Fruckee Nhảy', 'Nhảy cao, cao nữa'],
     memory: ['Lật hình tìm cặp', 'Tìm cặp nhân vật VALP'], flies: ['Bắt ruồi', 'Dùng lưỡi bắt ruồi'],
     rhythm: ['Gõ theo nhịp', 'Chạm theo nhịp nhạc'], typing: ['Đua gõ phím', 'Gõ nhanh để thắng'],
     merge: ['VALP Gộp', 'Gộp bạn bè thành bạn to hơn'], breaker: ['Phá tháp', 'Phá hết mọi viên gạch'],

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>VALP Town - VALP Defense</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; image-rendering: pixelated; cursor: pointer; border-radius: 6px; box-shadow: 0 0 0 3px #10131b, 0 6px 18px rgba(0,0,0,.5); }
+  .overlay[hidden], .panel[hidden], #toast[hidden] { display: none !important; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .74); z-index: 20; padding: 10px; }
+  .overlay .box { width: min(520px, 95vw); max-height: 92vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 46px; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 10px; }
+  .stars { font-size: 40px; text-align: center; margin: 4px 0; letter-spacing: 4px; }
+  .rec { text-align: center; color: #9bd77a; min-height: 1.3em; margin: 4px 0 10px; }
+  .sc { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  .sc td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .sc td.r { text-align: right; color: var(--gold); }
+  .maps { display: grid; gap: 8px; margin: 10px 0; }
+  .mapcard { display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; min-height: 58px; width: 100%; margin: 0; }
+  .mapcard .em { font-size: 30px; }
+  .mapcard .t { flex: 1; line-height: 1.35; }
+  .mapcard .t b { display: block; font-size: 16px; }
+  .mapcard .t small { color: var(--muted); }
+  .mapcard .st { font-size: 15px; white-space: nowrap; }
+  .guide { list-style: none; padding: 0; margin: 6px 0; font-size: 13px; line-height: 1.35; }
+  .guide li { display: flex; gap: 8px; align-items: center; margin: 5px 0; }
+  .guide img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+  details summary { cursor: pointer; color: var(--gold); margin: 8px 0; }
+
+  /* top bar */
+  #hud { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left));
+         height: 44px; box-sizing: content-box; background: #161a24; border-bottom: 3px solid #10131b; font-size: 15px; }
+  #hud .stat { background: #232a3a; border-radius: 6px; padding: 4px 8px; white-space: nowrap; font-weight: bold; }
+  #hud .sp { flex: 1; }
+  #hud .btn { margin: 0; min-height: 36px; padding: 4px 10px; font-size: 14px; }
+  #hud .btn.ic { width: 38px; padding: 0; }
+  #waveBtn { white-space: nowrap; }
+  #waveBtn.pulse { animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { filter: brightness(1.35); transform: scale(1.05); } }
+  .bump { animation: bump .35s; }
+  @keyframes bump { 40% { transform: scale(1.25); color: #ff6b6b; } }
+
+  /* bottom bar */
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #161a24; border-top: 3px solid #10131b;
+         padding: 5px max(6px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+  #cards { display: flex; gap: 5px; justify-content: center; }
+  .tcard { position: relative; flex: 1; max-width: 92px; min-width: 0; background: #2a3040; border: 3px solid #10131b; border-radius: 8px; padding: 2px 2px 3px; color: var(--ink);
+           display: flex; flex-direction: column; align-items: center; cursor: pointer; font: inherit; font-size: 13px; line-height: 1.1; }
+  .tcard img { width: 36px; height: 36px; image-rendering: pixelated; }
+  .tcard .nm { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tcard .c { color: var(--gold); font-weight: bold; }
+  .tcard.sel { border-color: var(--gold); background: #3d4660; }
+  .tcard.poor { opacity: .45; }
+  .tcard .key { position: absolute; top: 1px; left: 4px; font-size: 9px; color: var(--muted); }
+  #info { display: flex; gap: 6px; align-items: center; }
+  #info img { width: 40px; height: 40px; image-rendering: pixelated; flex: none; }
+  #info .tx { flex: 1; min-width: 0; font-size: 12px; line-height: 1.3; }
+  #info .tx b { font-size: 14px; color: var(--gold); }
+  #info .btn { margin: 0; min-height: 44px; padding: 4px 8px; font-size: 13px; white-space: nowrap; }
+  #toast { position: fixed; left: 50%; transform: translateX(-50%); top: 62px; z-index: 15; background: rgba(16,19,27,.92); color: var(--ink); border: 2px solid var(--gold);
+           padding: 7px 14px; border-radius: 8px; font-size: 14px; pointer-events: none; text-align: center; max-width: 90vw; }
+  .mapcard.gold .t small { color: #3a3f55; }
+  @media (max-height: 500px) {
+    #hud { height: 34px; font-size: 13px; } #hud .btn { min-height: 30px; } #toast { top: 44px; }
+    .tcard { flex-direction: row; gap: 3px; max-width: 120px; padding: 1px 4px; justify-content: center; } .tcard img { width: 28px; height: 28px; } .tcard .nm { display: none; }
+    #info img { width: 30px; height: 30px; } #info .btn { min-height: 36px; }
+  }
+  @media (max-width: 520px) { #hud { font-size: 13px; gap: 4px; } #hud .stat { padding: 3px 5px; } #hud .btn { padding: 3px 7px; font-size: 13px; } #hud .btn.ic { width: 34px; } }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <span class="stat" id="hLives">❤️ 20</span>
+  <span class="stat" id="hGold">💰 0</span>
+  <span class="stat" id="hWave">🌊 0/15</span>
+  <span class="sp"></span>
+  <button class="btn gold" id="waveBtn" type="button">▶</button>
+  <button class="btn ic" id="speedBtn" type="button">×1</button>
+  <button class="btn ic" id="soundBtn" type="button">🔊</button>
+  <button class="btn ic" id="pauseBtn" type="button">⏸</button>
+</div>
+
+<div id="bar">
+  <div id="cards" class="panel"></div>
+  <div id="info" class="panel" hidden>
+    <img id="iImg" alt="">
+    <div class="tx"><b id="iName"></b><br><span id="iStat"></span></div>
+    <button class="btn gold" id="upBtn" type="button"></button>
+    <button class="btn ghost" id="modeBtn" type="button"></button>
+    <button class="btn red" id="sellBtn" type="button"></button>
+    <button class="btn ghost" id="closeBtn" type="button">✖</button>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<!-- main menu -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="df.title">🛡️ VALP Defense</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="df.intro">Frank's zombie army is marching on VALP Town! Put <b>VALP friends</b> along the road. They attack by themselves. Do not let zombies reach the tower.</p>
+    <div class="maps" id="maps"></div>
+    <p class="big"><span data-t="df.total">Stars</span>: <b id="starTotal">⭐ 0/9</b></p>
+    <details>
+      <summary data-t="df.howTitle">📖 Friends and zombies</summary>
+      <ul class="guide" id="guide"></ul>
+      <p class="hint" data-t-html="df.howTips">Tap a friend at the bottom, then tap grass to place them. Tap a friend on the map to <b>upgrade</b> (up to ★★★) or sell. Start the next wave early for bonus gold.</p>
+    </details>
+    <div class="btns"><a class="btn ghost" href="town.html" data-t="df.back">Back to town</a><button class="btn" type="button" data-feedback="defense" data-t="df.feedback">💬 Feedback</button></div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<!-- pause -->
+<div id="pause" class="overlay" hidden>
+  <div class="box">
+    <h2 data-t="df.paused">⏸ Paused</h2>
+    <div class="row"><button class="btn gold" id="resumeBtn" type="button" data-t="df.resume">▶ Resume</button></div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="restartBtn" type="button" data-t="df.restart">🔄 Restart</button>
+      <button class="btn ghost" id="quitBtn" type="button" data-t="df.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- result -->
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultTitle"></p>
+    <p class="stars" id="resultStars"></p>
+    <p class="rec" id="resultRec"></p>
+    <table class="sc">
+      <tr><td data-t="df.rMap">Map</td><td class="r" id="rMap"></td></tr>
+      <tr><td data-t="df.rWave">Waves cleared</td><td class="r" id="rWave">0</td></tr>
+      <tr><td data-t="df.rLives">Lives left</td><td class="r" id="rLives">0</td></tr>
+      <tr><td data-t="df.rKills">Zombies stopped</td><td class="r" id="rKills">0</td></tr>
+      <tr><td data-t="df.rMvp">Best friend</td><td class="r" id="rMvp">-</td></tr>
+    </table>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="df.again">Play again</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="df.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/juice.js?v=20261209a"></script>
+<script src="js/defense.js?v=20261220a"></script>
+</body>
+</html>
