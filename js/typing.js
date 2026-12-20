@@ -371,6 +371,7 @@ window.VALPTyping = (() => {
     const isNew = mine.t != null && spm > 0 && (!best || spm > (best.spm || 0));
     if (isNew) try { localStorage.setItem(BEST_KEY, JSON.stringify({ spm, acc, wl: R.wl || wl, at: new Date().toISOString().slice(0, 10) })); } catch { /* ignore */ }
     $('newRec').hidden = !isNew; paintBest();
+    if (window.VALPScores && mine.t != null && spm > 0) VALPScores.show('typing_' + (R.wl || wl), spm, $('newRec'));   // online ranking (js/scores.js)
     $('againBtn').textContent = mode === 'solo' ? tr('ty.again') : tr('ty.backRoom');
     $('againBtn').hidden = mode === 'guest' && !room;
     show('result');

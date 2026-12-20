@@ -331,6 +331,7 @@
     const short = bestHeight - bestHeightRun;
     $('overNote').textContent = t('jp.height', { h: bestHeightRun, f: nFly, b: nBee }) + (!isBest && short > 0 && short <= 60 ? '\n' + t('jp.toBest', { n: short }) : '');
     $('pauseBtn').hidden = true;
+    if (window.VALPScores) VALPScores.show('jump', score, $('overNote'));   // online ranking (js/scores.js)
     setTimeout(() => { if (state === 'over') $('over').hidden = false; }, 700);
   }
 

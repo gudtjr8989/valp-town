@@ -244,6 +244,7 @@ VALPLang.add({
     $('resScore').textContent = s; $('resBest').textContent = best;
     $('resDetail').textContent = T('bl.detail2', { m: meters(), b: bonus, c: carrots });
     $('resNew').hidden = !isNew;
+    if (window.VALPScores) VALPScores.show('balloon', s, $('resNew'));   // online ranking (js/scores.js)
     $('hud').hidden = true;
     setTimeout(() => { $('result').hidden = false; }, 350);
   }

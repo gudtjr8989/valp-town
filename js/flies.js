@@ -389,6 +389,7 @@
     $('rCombo').textContent = G.maxCombo;
     $('rAim').textContent = (G.shots ? Math.round(G.hits / G.shots * 100) : 0) + '%';
     $('rBest').textContent = Math.max(best, G.score);
+    if (window.VALPScores) VALPScores.show('flies', G.score, $('resultRec'));   // online ranking (js/scores.js)
     if (isNew && G.score > 0) fx.sparks(W / 2, H / 2, { n: 40, colors: ['#ffd166', '#9bd77a', '#ff7aa2', '#fff'], speed: 260 });
     setTimeout(() => { $('result').hidden = false; }, 700);
   }

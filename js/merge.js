@@ -474,6 +474,8 @@
         <div><b>${S.bestChain || 0}</b>${T('mg.statChain')}</div><div><b>${S.crowns || 0}</b>${T('mg.statCrowns')}</div>
       </div>
       <div class="btns"><a class="btn ghost" href="town.html">${T('mg.toTown')}</a><button class="btn gold" type="button" data-act="new">${T('mg.again')}</button></div>`);
+    const big = $('modalBox').querySelector('.big');
+    if (window.VALPScores && big) VALPScores.show('merge', S.score, big);   // online ranking (js/scores.js)
   }
 
   // ---------- wiring ----------

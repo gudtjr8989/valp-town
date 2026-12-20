@@ -494,6 +494,7 @@
     $('rSteps').textContent = G.maxRow;
     $('rClover').textContent = G.clovers;
     $('rBest').textContent = Math.max(best, sc);
+    if (window.VALPScores) VALPScores.show('hop', sc, $('resultRec'));   // online ranking (js/scores.js)
     $('result').hidden = false;
   }
   $('startBtn').onclick = start;

@@ -200,6 +200,7 @@
       (fouls ? `<span style="background:#6b3a2a">${T('rx.fouls', { n: fouls, ms: fouls * FOUL_MS })}</span>` : '');
     $('resInfo').innerHTML = recordsHtml();
     $('copyMsg').textContent = '';
+    if (window.VALPScores) VALPScores.show(mode === 'trap' ? 'reaction_trap' : 'reaction', avg, $('resNew'));   // online ranking (js/scores.js)
     $('result').hidden = false;
     if (newBest || prevToday == null || avg < prevToday) buzz(80);
     SND.done(tier(avg));

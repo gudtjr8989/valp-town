@@ -4,6 +4,7 @@
 //   site yet is checked with a HEAD request and its card stays hidden, so a new game shows up here by
 //   itself the moment its page is pushed. To add a game that is not listed, add ONE row to GAMES.
 //   Best score: each game saves it in localStorage 'valp_best_<id>' (a number or a short text); it is shown on the card.
+//   Online #1 (👑 name score) comes from js/scores.js (VALPScores.leaders, cached in 'valp_scores_leaders'); hidden until supabase/scores.sql is run.
 //
 //   v2 (2026-12-20): tabs Home / Solo / Together / Daily / Tools / All, so 30+ games are easy to pick.
 //   Home = today's pick (same for everyone on a date) + "start with these 3" for first-timers or
@@ -18,7 +19,7 @@ VALPLang.add({
     'ar.foot': 'More games are coming soon. Your best scores are saved on this device.',
     'ar.home': '⭐ For you', 'ar.all': '🗂️ All', 'ar.solo': '🙂 Solo', 'ar.together': '👥 Together', 'ar.online': '👥 With friends',
     'ar.daily': '📅 Daily', 'ar.tool': '🧰 Tools', 'ar.town': '🏘️ Town games',
-    'ar.best': '🏆 Best: {v}', 'ar.new': 'NEW', 'ar.last': 'Last played', 'ar.none': 'No games here yet. Coming soon!',
+    'ar.best': '🏆 Best: {v}', 'ar.top1': '👑 {name} {v}', 'ar.new': 'NEW', 'ar.last': 'Last played', 'ar.none': 'No games here yet. Coming soon!',
     'ar.today': "⭐ Today's pick", 'ar.todayHint': 'A new pick every day!', 'ar.play': '▶ Play',
     'ar.starter': '🐣 New here? Start with these 3', 'ar.recent': '🕘 Played recently', 'ar.fresh': '✨ Just arrived',
     'ar.more': 'See all {n} games ➜', 'ar.soloHint': 'Play alone (or against the computer).',
@@ -32,7 +33,7 @@ VALPLang.add({
     'ar.foot': '새 게임이 계속 들어와요. 최고 점수는 이 기기에 저장돼요.',
     'ar.home': '⭐ 추천', 'ar.all': '🗂️ 전체', 'ar.solo': '🙂 혼자', 'ar.together': '👥 같이', 'ar.online': '👥 친구랑',
     'ar.daily': '📅 매일', 'ar.tool': '🧰 도구', 'ar.town': '🏘️ 마을 게임',
-    'ar.best': '🏆 최고: {v}', 'ar.new': 'NEW', 'ar.last': '최근 플레이', 'ar.none': '아직 게임이 없어요. 곧 나와요!',
+    'ar.best': '🏆 최고: {v}', 'ar.top1': '👑 {name} {v}', 'ar.new': 'NEW', 'ar.last': '최근 플레이', 'ar.none': '아직 게임이 없어요. 곧 나와요!',
     'ar.today': '⭐ 오늘의 추천', 'ar.todayHint': '매일 바뀌어요!', 'ar.play': '▶ 하기',
     'ar.starter': '🐣 처음이라면 이 3개부터!', 'ar.recent': '🕘 최근에 한 게임', 'ar.fresh': '✨ 새로 들어왔어요',
     'ar.more': '게임 {n}개 모두 보기 ➜', 'ar.soloHint': '혼자 해요 (컴퓨터랑 겨루기도 돼요).',
@@ -46,7 +47,7 @@ VALPLang.add({
     'ar.foot': 'Sắp có thêm trò chơi mới. Điểm cao nhất được lưu trên thiết bị này. Trong trò chơi, chữ chưa dịch sẽ hiện tiếng Anh.',
     'ar.home': '⭐ Gợi ý', 'ar.all': '🗂️ Tất cả', 'ar.solo': '🙂 Solo', 'ar.together': '👥 Nhóm', 'ar.online': '👥 Với bạn bè',
     'ar.daily': '📅 Mỗi ngày', 'ar.tool': '🧰 Tiện ích', 'ar.town': '🏘️ Trò trong thị trấn',
-    'ar.best': '🏆 Cao nhất: {v}', 'ar.new': 'MỚI', 'ar.last': 'Vừa chơi', 'ar.none': 'Chưa có trò chơi nào. Sắp ra mắt!',
+    'ar.best': '🏆 Cao nhất: {v}', 'ar.top1': '👑 {name} {v}', 'ar.new': 'MỚI', 'ar.last': 'Vừa chơi', 'ar.none': 'Chưa có trò chơi nào. Sắp ra mắt!',
     'ar.today': '⭐ Gợi ý hôm nay', 'ar.todayHint': 'Mỗi ngày một gợi ý mới!', 'ar.play': '▶ Chơi',
     'ar.starter': '🐣 Mới đến? Bắt đầu với 3 trò này', 'ar.recent': '🕘 Vừa chơi gần đây', 'ar.fresh': '✨ Mới về',
     'ar.more': 'Xem cả {n} trò chơi ➜', 'ar.soloHint': 'Chơi một mình (hoặc đấu với máy).',
@@ -170,6 +171,24 @@ VALPLang.add({
     lsSet(RECENT_KEY, JSON.stringify(a)); lsSet(LAST_KEY, id);
   }
 
+  // online #1 per game (js/scores.js + supabase/scores.sql). Painted from last visit's copy, then refreshed once.
+  const LEAD_KEY = 'valp_scores_leaders';
+  let leaders = {};
+  try { leaders = JSON.parse(ls(LEAD_KEY) || '{}') || {}; } catch (e) { leaders = {}; }
+  const boardOf = id => { const S = window.VALPScores; if (!S) return null; const b = S.CARD_BOARD[id] || id; return S.games.includes(b) ? b : null; };
+  function topText(id) {
+    const b = boardOf(id), L1 = b && leaders[b];
+    return L1 ? t('ar.top1', { name: String(L1.name).slice(0, 12), v: VALPScores.fmt(b, L1.score) }) : '';
+  }
+  async function loadLeaders() {
+    if (!window.VALPScores) return;
+    const ids = VALPScores.games.filter(b => live.some(g => boardOf(g.id) === b));
+    if (!ids.length) return;
+    const r = await VALPScores.leaders(ids);
+    if (!r) return;
+    leaders = r; lsSet(LEAD_KEY, JSON.stringify(r)); render();
+  }
+
   function bestText(id) {
     const v = ls('valp_best_' + id);
     if (v == null || v === '') return '';
@@ -209,6 +228,7 @@ VALPLang.add({
       <span class="nm">${esc(nameOf(g))}</span>
       <span class="ds">${esc(lineOf(g))}</span>
       ${best ? `<span class="best">${esc(t('ar.best', { v: best }))}</span>` : ''}
+      ${topText(g.id) ? `<span class="top1">${esc(topText(g.id))}</span>` : ''}
       <span class="kd ${kindClass}">${esc(t('k.' + g.kind))}</span></a>`;
   }
   const grid = (list, last, cls = '') => `<div class="grid ${cls}">${list.map(g => card(g, last)).join('')}</div>`;
@@ -220,7 +240,8 @@ VALPLang.add({
       <span class="hx"><span class="ht">${esc(t('ar.today'))} <small>${esc(t('ar.todayHint'))}</small></span>
         <span class="nm">${esc(nameOf(g))}</span>
         <span class="ds">${esc(lineOf(g))}</span>
-        ${best ? `<span class="best">${esc(t('ar.best', { v: best }))}</span>` : ''}</span>
+        ${best ? `<span class="best">${esc(t('ar.best', { v: best }))}</span>` : ''}
+        ${topText(g.id) ? `<span class="top1">${esc(topText(g.id))}</span>` : ''}</span>
       <span class="go">${esc(t('ar.play'))}</span></a>`;
   }
 
@@ -301,5 +322,6 @@ VALPLang.add({
     lsSet(LIVE_KEY, JSON.stringify(live.map(g => g.id)));
     $('loading').hidden = true;
     render();
+    loadLeaders();
   })();
 })();
