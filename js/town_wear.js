@@ -46,7 +46,8 @@ window.VALPWear = (() => {
     needBd:  { en: '{n} badges', ko: '배지 {n}개', vi: '{n} huy hiệu' },
     needHunt:{ en: 'Find a treasure chest', ko: '보물상자 찾기', vi: 'Tìm rương kho báu' },
     needDec: { en: 'December only', ko: '12월 한정', vi: 'Chỉ tháng 12' },
-    needSanta:{ en: "Santa's gift (Dec 24-25)", ko: '산타 선물 (12/24-25)', vi: 'Quà ông già Noel (24-25/12)' }
+    needSanta:{ en: "Santa's gift (Dec 24-25)", ko: '산타 선물 (12/24-25)', vi: 'Quà ông già Noel (24-25/12)' },
+    needWb:  { en: 'Hit the weekend Giant Frank before he falls', ko: '주말 거대 프랭크 처치에 참여', vi: 'Cùng hạ Frank khổng lồ cuối tuần' }
   };
 
   // [id, emoji, kind ('hat' on top of the head, 'face' at eye level), name, unlock]
@@ -65,6 +66,8 @@ window.VALPWear = (() => {
     ['phones', '🎧', 'hat',  { en: 'Headphones', ko: '헤드폰', vi: 'Tai nghe' }, { bd: 15 }],
     ['star',   '🌟', 'hat',  { en: 'Star', ko: '반짝 별', vi: 'Ngôi sao' }, { bd: 25 }],
     ['parrot', '🦜', 'hat',  { en: 'Parrot pal', ko: '앵무새 친구', vi: 'Bạn vẹt' }, { hunt: 1 }],
+    // the weekend world boss (worldboss.html / js/town_worldboss.js): everyone who hit a Giant Frank that the town beat
+    ['horns',  '👹', 'hat',  { en: 'Frank horns', ko: '프랭크 뿔', vi: 'Sừng Frank' }, { wb: 1 }],
     // Santa's presents (js/town_xmas.js, Dec 24-25): only ever given with give(), never earned here
     ['deer',   '🦌', 'hat',  { en: 'Reindeer pal', ko: '루돌프 친구', vi: 'Bạn tuần lộc' }, { santa: 1 }],
     ['snowman','⛄', 'hat',  { en: 'Snowman', ko: '눈사람', vi: 'Người tuyết' }, { santa: 1 }],
@@ -82,6 +85,7 @@ window.VALPWear = (() => {
     if (u.st) return stamps() >= u.st;
     if (u.bd) return badges() >= u.bd;
     if (u.hunt) return huntDone();
+    if (u.wb) return store.get('valp_wb_slayer') === '1';
     if (u.dec) return new Date().getMonth() === 11;
     return false;
   }
@@ -97,7 +101,7 @@ window.VALPWear = (() => {
   let lastNew = [];
   const has = id => list(GOT).includes(id);
   const needText = u => u.free ? L(TX.free) : u.st ? L(TX.needSt).replace('{n}', u.st) : u.bd ? L(TX.needBd).replace('{n}', u.bd)
-    : u.hunt ? L(TX.needHunt) : u.santa ? L(TX.needSanta) : L(TX.needDec);
+    : u.hunt ? L(TX.needHunt) : u.wb ? L(TX.needWb) : u.santa ? L(TX.needSanta) : L(TX.needDec);
 
   // ---------- the item pictures ----------
   // Each emoji is drawn once onto a 16x16 canvas, then scaled up without smoothing => chunky pixels like the sprites.

@@ -73,6 +73,7 @@ VALPLang.add({
     ['redlight', 'redlight.html', '🚦', 'Red Light, Green Light', '무궁화 꽃이 피었습니다', 'Run, then freeze!', '달리다가 멈춰!', 'online', 'online', 20261220],
     ['defense', 'defense.html', '🛡️', 'VALP Defense', '발프 디펜스', 'Stop Frank\'s zombie army', 'Frank 좀비 군단을 막아요', 'solo', 'solo', 20261220],
     ['cook', 'cook.html', '🍳', 'VALP Diner', '발프 식당', 'Cook together, serve the orders', '다 같이 요리해서 주문 맞추기', 'online', 'coop', 20261220],
+    ['worldboss', 'worldboss.html', '👹', 'Weekend World Boss', '주말 월드보스', 'Everyone vs one Giant Frank (weekends)', '모두 함께 거대 프랭크 잡기 (주말)', 'online', 'coop', 20261220],
     ['jump', 'jump.html', '🐸', 'Fruckee Jump', '프럭키 점프', 'Hop higher and higher', '높이높이 뛰어올라요', 'solo', 'solo', 0],
     ['memory', 'memory.html', '🃏', 'Match the Pairs', '캐릭터 짝맞추기', 'Find the VALP twins', '같은 캐릭터 찾기', 'solo', 'solo', 0],
     ['flies', 'flies.html', '🪰', 'Fly Catcher', '파리 잡기', 'Catch flies with your tongue', '혀로 파리를 잡아요', 'solo', 'solo', 0],
@@ -126,7 +127,7 @@ VALPLang.add({
     gallery: ['Sổ cư dân', 'Gặp gỡ mọi cư dân'], calendar: ['Lịch sự kiện', 'Khi nào có gì?'], stamps: ['Thẻ tem', 'Mỗi ngày một tem, nhận huy hiệu'], guide: ['Hướng dẫn thị trấn', 'Mọi thứ ở Thị trấn VALP, kèm hình'], me: ['Huy hiệu của tôi', 'Sưu tầm 30 huy hiệu'],
     scout: ['Scout Survivor', 'Sống sót trước bầy bọ'], fruckdoku: ['Fruckdoku', 'Câu đố 500 màn'],
     volley: ['Bóng chuyền Zombie', 'Bóng chuyền với zombie'], fishing: ['Câu cá', 'Câu cá bên ao'],
-    fight: ['Đấu trường', 'Đấu với bạn bè'], raid: ['Đánh Boss Frank', 'Cùng nhau hạ boss']
+    fight: ['Đấu trường', 'Đấu với bạn bè'], raid: ['Đánh Boss Frank', 'Cùng nhau hạ boss'], worldboss: ['Trùm cuối tuần', 'Cả thị trấn hạ Frank khổng lồ (cuối tuần)']
   };
   const LAST_KEY = 'valp_arcade_last', RECENT_KEY = 'valp_arcade_recent', LIVE_KEY = 'valp_arcade_live', TAB_KEY = 'valp_arcade_tab';
   const TABS = ['home', 'solo', 'together', 'daily', 'tool', 'all'];
