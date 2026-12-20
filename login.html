@@ -206,6 +206,51 @@
     box-shadow: 0 1px 0 var(--line);
   }
 
+  /* Welcome card for first-time visitors (guests from other servers) */
+  .welcome {
+    pointer-events: auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px 12px;
+    border-radius: 16px;
+    background: rgba(255, 252, 240, 0.93);
+    border: 3px solid #222b45;
+    box-shadow: 0 4px 0 #222b45, 0 10px 22px rgba(24, 34, 62, 0.25);
+    color: #222b45;
+    backdrop-filter: blur(4px);
+    text-align: center;
+  }
+  .wl-intro { margin: 0 0 8px; font-size: 14px; line-height: 1.4; word-break: keep-all; overflow-wrap: break-word; }
+  .wl-intro b { color: #b5541b; }
+  .wl-langs { display: flex; justify-content: center; gap: 6px; margin-bottom: 9px; flex-wrap: wrap; }
+  .wl-langs button {
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    padding: 4px 11px; border-radius: 999px; border: 2px solid #222b45;
+    background: #fff; color: #222b45; min-height: 30px;
+  }
+  .wl-langs button[aria-pressed="true"] { background: #ffd166; box-shadow: inset 0 -2px 0 rgba(34,43,69,.25); }
+  .wl-play {
+    display: block; width: 100%; box-sizing: border-box;
+    padding: 12px 10px 10px; font-size: 19px; line-height: 1.15;
+  }
+  .wl-play small { display: block; font-size: 12px; font-weight: 600; opacity: .85; margin-top: 3px; }
+  .wl-look { margin: 6px 0 0; font-size: 12px; }
+  .wl-look button {
+    all: unset; cursor: pointer; text-decoration: underline; color: #2f5d9e; font-weight: 700;
+  }
+  .wl-games-title { margin: 10px 0 6px; font-size: 13px; font-weight: 700; }
+  .wl-games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .wl-game {
+    font: inherit; cursor: pointer; padding: 0; overflow: hidden; text-align: left;
+    border-radius: 10px; border: 2px solid #222b45; background: #fff; color: #222b45;
+    box-shadow: 0 3px 0 #222b45; transition: transform .08s ease;
+  }
+  .wl-game:active { transform: translateY(2px); box-shadow: 0 1px 0 #222b45; }
+  .wl-game img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; background: #1d2340; }
+  .wl-game span { display: block; padding: 4px 6px 5px; font-size: 12px; line-height: 1.2; }
+  .wl-game b { display: block; font-size: 13px; }
+  .member-label { margin: 2px 0 -2px; font-size: 12px; font-weight: 700; color: #fffdf5; text-shadow: 0 1px 2px #222b45, 0 0 4px #222b45; }
+
   /* Responsive tuning for mobile portrait */
   @media (max-width: 640px) {
     .login-stage {
@@ -227,6 +272,11 @@
     .splash-actions {
       gap: 8px;
     }
+    .welcome { padding: 9px 9px 10px; }
+    .wl-intro { font-size: 13px; }
+    .wl-play { font-size: 17px; }
+    .wl-game span { font-size: 11px; padding: 3px 5px 4px; }
+    .wl-game b { font-size: 12px; }
     .splash-btn {
       flex: 1 1 0;
       min-width: 96px;
@@ -264,12 +314,29 @@
   </header>
 
   <div class="bottom-dock">
+    <!-- Welcome for visitors: what this is, language, one-tap guest play, 3 game previews -->
+    <section id="welcome" class="welcome" aria-labelledby="wlIntro">
+      <p id="wlIntro" class="wl-intro" data-t-html="login.intro">Hi! <b>VALP</b> is a friendly alliance in the game <b>Dark War</b>. This is our cozy town: walk around, say hi, and play 30+ mini-games. Friends from other servers are welcome!</p>
+      <div class="wl-langs" role="group" aria-label="Language">
+        <button type="button" data-wl-lang="ko" aria-pressed="false">한국어</button>
+        <button type="button" data-wl-lang="en" aria-pressed="false">English</button>
+        <button type="button" data-wl-lang="vi" aria-pressed="false">Tiếng Việt</button>
+      </div>
+      <button id="playGuest" class="btn green splash-btn wl-play" type="button"><span data-t="login.playNow">▶ Play now as a guest</span><small data-t="login.playSub">No sign-up, nothing to type</small></button>
+      <p class="wl-look"><button type="button" data-open-tab="guest" data-t="login.pickLook">Pick my guest look first</button></p>
+      <p class="wl-games-title" data-t="login.popular">🔥 Popular games: tap to try</p>
+      <div class="wl-games">
+        <button class="wl-game" type="button" data-play="kart.html"><img src="images/login/pv_kart.webp" alt="" width="320" height="200"><span><b data-t="login.gKart">🏎️ VALP Kart</b><span data-t="login.gKartD">Race with items</span></span></button>
+        <button class="wl-game" type="button" data-play="fight.html"><img src="images/login/pv_fight.webp" alt="" width="320" height="200"><span><b data-t="login.gFight">🥊 Arena</b><span data-t="login.gFightD">Pixel fighting vs CPU</span></span></button>
+        <button class="wl-game" type="button" data-play="volley.html"><img src="images/login/pv_volley.webp" alt="" width="320" height="200"><span><b data-t="login.gVolley">🏐 Zombie Volley</b><span data-t="login.gVolleyD">Volleyball vs zombies</span></span></button>
+      </div>
+    </section>
+    <p id="memberLabel" class="member-label" data-t="login.members">VALP members</p>
     <nav id="splashActions" class="splash-actions" aria-label="Account actions">
       <button class="btn gold splash-btn" type="button" data-open-tab="login" data-t="login.tabLogin">Log in</button>
-      <button class="btn green splash-btn" type="button" data-open-tab="signup" data-t="login.tabSignup">Sign up</button>
-      <button class="btn cream splash-btn" type="button" data-open-tab="guest" data-t="login.tabGuest">Guest</button>
+      <button class="btn cream splash-btn" type="button" data-open-tab="signup" data-t="login.tabSignup">Sign up</button>
     </nav>
-    <p class="sky-tagline" data-t="login.tagline">Safe zone for VALP alliance members</p>
+    <p class="sky-tagline" data-t="login.tagline">Safe zone for VALP members and friends</p>
   </div>
 </main>
 
@@ -355,10 +422,15 @@
 <script>
 VALPLang.add({
   en: {
-    'login.tagline': 'Safe zone for VALP alliance members', 'login.tabLogin': 'Log in', 'login.tabSignup': 'Sign up', 'login.tabGuest': 'Guest',
+    'login.intro': 'Hi! <b>VALP</b> is a friendly alliance in the game <b>Dark War</b>. This is our cozy town: walk around, say hi, and play 30+ mini-games. Friends from other servers are welcome!',
+    'login.playNow': '▶ Play now as a guest', 'login.playSub': 'No sign-up, nothing to type', 'login.pickLook': 'Pick my guest look first',
+    'login.popular': '🔥 Popular games: tap to try', 'login.members': 'VALP members',
+    'login.gKart': '🏎️ VALP Kart', 'login.gKartD': 'Race with items', 'login.gFight': '🥊 Arena', 'login.gFightD': 'Pixel fighting vs CPU',
+    'login.gVolley': '🏐 Zombie Volley', 'login.gVolleyD': 'Volleyball vs zombies',
+    'login.tagline': 'Safe zone for VALP members and friends', 'login.tabLogin': 'Log in', 'login.tabSignup': 'Sign up', 'login.tabGuest': 'Guest',
     'login.name': 'In-game name', 'login.password': 'Password', 'login.firstTime': 'First time? Use the passcode your leader sent you. It works only once.',
     'login.passcode': 'Passcode', 'login.makePw': 'Make a password (6+ characters)', 'login.pwAgain': 'Password again',
-    'login.guestInfo': 'Visit as a temporary guest. Guests can walk around and see member names and homes, but not member bios. Progress is not saved.',
+    'login.guestInfo': 'Pick a look and come in! Guests can walk the town and play every game, no sign-up needed. Your guest name is new each visit, and game records stay only on this device. Member bios and letters are for members.',
     'login.boy': 'Boy', 'login.girl': 'Girl', 'login.bioLabel': 'Short bio (members can read this)', 'login.saveBio': 'Save bio',
     'login.enter': 'Enter the town', 'login.leaderPage': 'Leader Page', 'login.logout': 'Log out',
     'login.guestFail': 'Could not start a guest visit.', 'login.loggingIn': 'Logging in...',
@@ -370,10 +442,15 @@ VALPLang.add({
     'login.noChar': 'Your leader has not given you a character yet.', 'login.bioSaved': 'Bio saved.'
   },
   ko: {
-    'login.tagline': 'VALP 연맹 멤버들의 안전 지대', 'login.tabLogin': '로그인', 'login.tabSignup': '가입', 'login.tabGuest': '손님',
+    'login.intro': '안녕하세요! <b>VALP</b>는 게임 <b>Dark War</b>의 다정한 연맹이에요. 여기는 우리 마을: 걸어 다니며 인사하고, 미니게임 30개 이상을 즐겨요. 다른 서버 친구들도 환영해요!',
+    'login.playNow': '▶ 손님으로 바로 놀기', 'login.playSub': '가입 없이, 입력할 것도 없어요', 'login.pickLook': '손님 캐릭터 먼저 고르기',
+    'login.popular': '🔥 인기 게임: 눌러서 바로 해 보기', 'login.members': 'VALP 멤버',
+    'login.gKart': '🏎️ 발프 카트', 'login.gKartD': '아이템 카트 경주', 'login.gFight': '🥊 아레나', 'login.gFightD': '컴퓨터와 픽셀 격투',
+    'login.gVolley': '🏐 좀비 배구', 'login.gVolleyD': '좀비랑 배구 한판',
+    'login.tagline': 'VALP 멤버와 친구들의 안전 지대', 'login.tabLogin': '로그인', 'login.tabSignup': '가입', 'login.tabGuest': '손님',
     'login.name': '게임 닉네임', 'login.password': '비밀번호', 'login.firstTime': '처음이세요? 리더가 보내 준 패스코드를 쓰세요. 한 번만 쓸 수 있어요.',
     'login.passcode': '패스코드', 'login.makePw': '비밀번호 만들기 (6자 이상)', 'login.pwAgain': '비밀번호 다시 입력',
-    'login.guestInfo': '임시 손님으로 둘러보기. 손님은 마을을 걸어 다니며 멤버 이름과 집을 볼 수 있지만, 멤버 소개는 볼 수 없어요. 기록은 저장되지 않아요.',
+    'login.guestInfo': '모습을 고르고 들어오세요! 손님도 가입 없이 마을을 걷고 모든 게임을 할 수 있어요. 손님 이름은 올 때마다 새로 정해지고, 게임 기록은 이 기기에만 남아요. 멤버 소개와 편지는 멤버 전용이에요.',
     'login.boy': '남자', 'login.girl': '여자', 'login.bioLabel': '짧은 소개 (멤버들이 볼 수 있어요)', 'login.saveBio': '소개 저장',
     'login.enter': '마을로 들어가기', 'login.leaderPage': '리더 페이지', 'login.logout': '로그아웃',
     'login.guestFail': '손님 방문을 시작하지 못했어요.', 'login.loggingIn': '로그인 중...',
@@ -385,10 +462,15 @@ VALPLang.add({
     'login.noChar': '리더가 아직 캐릭터를 정해 주지 않았어요.', 'login.bioSaved': '소개를 저장했어요.'
   },
   vi: {
-    'login.tagline': 'Vùng an toàn của các thành viên liên minh VALP', 'login.tabLogin': 'Đăng nhập', 'login.tabSignup': 'Đăng ký', 'login.tabGuest': 'Khách',
+    'login.intro': 'Xin chào! <b>VALP</b> là một liên minh thân thiện trong game <b>Dark War</b>. Đây là thị trấn của chúng tôi: đi dạo, chào hỏi và chơi hơn 30 mini-game. Bạn bè từ server khác luôn được chào đón!',
+    'login.playNow': '▶ Chơi ngay với tư cách khách', 'login.playSub': 'Không cần đăng ký, không cần nhập gì', 'login.pickLook': 'Chọn nhân vật khách trước',
+    'login.popular': '🔥 Game được yêu thích: chạm để thử', 'login.members': 'Thành viên VALP',
+    'login.gKart': '🏎️ Đua xe VALP', 'login.gKartD': 'Đua xe có vật phẩm', 'login.gFight': '🥊 Đấu trường', 'login.gFightD': 'Đấu pixel với máy',
+    'login.gVolley': '🏐 Bóng chuyền Zombie', 'login.gVolleyD': 'Bóng chuyền với zombie',
+    'login.tagline': 'Vùng an toàn của thành viên VALP và bạn bè', 'login.tabLogin': 'Đăng nhập', 'login.tabSignup': 'Đăng ký', 'login.tabGuest': 'Khách',
     'login.name': 'Tên trong game', 'login.password': 'Mật khẩu', 'login.firstTime': 'Lần đầu? Dùng mã vào mà thủ lĩnh gửi cho bạn. Mã chỉ dùng được một lần.',
     'login.passcode': 'Mã vào', 'login.makePw': 'Tạo mật khẩu (6 ký tự trở lên)', 'login.pwAgain': 'Nhập lại mật khẩu',
-    'login.guestInfo': 'Ghé thăm với tư cách khách tạm thời. Khách có thể đi dạo, xem tên và nhà của thành viên, nhưng không xem được phần giới thiệu. Tiến trình không được lưu.',
+    'login.guestInfo': 'Chọn ngoại hình rồi vào nhé! Khách có thể đi dạo và chơi mọi game, không cần đăng ký. Tên khách đổi mỗi lần ghé, và kỷ lục game chỉ lưu trên thiết bị này. Phần giới thiệu và thư chỉ dành cho thành viên.',
     'login.boy': 'Nam', 'login.girl': 'Nữ', 'login.bioLabel': 'Giới thiệu ngắn (thành viên có thể đọc)', 'login.saveBio': 'Lưu giới thiệu',
     'login.enter': 'Vào thị trấn', 'login.leaderPage': 'Trang thủ lĩnh', 'login.logout': 'Đăng xuất',
     'login.guestFail': 'Không bắt đầu được lượt thăm của khách.', 'login.loggingIn': 'Đang đăng nhập...',
@@ -445,12 +527,39 @@ document.querySelectorAll('[data-guest-character]').forEach(button => {
   button.addEventListener('click', () => {
     try {
       VALP.createGuestProfile(button.dataset.guestCharacter);
+      rememberLook(button.dataset.guestCharacter);
       location.href = 'town.html?guest=1';
     } catch (err) {
       setMsg(err.message || tr('login.guestFail'));
     }
   });
 });
+// ---- welcome card: language chips, one-tap guest, game previews ----
+const GUEST_LOOK_KEY = 'valp_guest_look';   // the guest look picked last time on this device
+function guestLook() {
+  let look = null;
+  try { look = localStorage.getItem(GUEST_LOOK_KEY); } catch (e) { /* private mode */ }
+  return look === 'guest_boy' || look === 'guest_girl' ? look : (Math.random() < 0.5 ? 'guest_boy' : 'guest_girl');
+}
+function rememberLook(id) { try { localStorage.setItem(GUEST_LOOK_KEY, id); } catch (e) { /* private mode */ } }
+function markLangChips() {
+  const cur = VALPLang.get();
+  document.querySelectorAll('[data-wl-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.wlLang === cur)));
+}
+document.querySelectorAll('[data-wl-lang]').forEach(b => b.addEventListener('click', () => VALPLang.set(b.dataset.wlLang)));
+VALPLang.onChange(markLangChips);
+markLangChips();
+// a member who is logged in keeps their account; anyone else becomes a guest (no typing) and goes straight in
+async function enterAs(page) {
+  let me = null;
+  try { me = await VALP.getPlayer(); } catch (e) { me = null; }
+  try { if (!me) VALP.createGuestProfile(guestLook()); }
+  catch (err) { setMsg(err.message || tr('login.guestFail')); return; }
+  location.href = page;
+}
+$('playGuest').addEventListener('click', () => enterAs('town.html?guest=1'));
+document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => enterAs(b.dataset.play)));
+
 const guestPicker = new URLSearchParams(location.search).get('guest') === '1';
 if (guestPicker) openAuthModal('guest');
 
@@ -506,6 +615,8 @@ async function showProfile() {
   $('profileBox').hidden = false;
   $('authModal').hidden = false;
   $('splashActions').hidden = true;
+  $('welcome').hidden = true;
+  $('memberLabel').hidden = true;
   $('pSprite').innerHTML = VALP.sprite(p.sprite_url, 160, p.game_name);
   $('pName').textContent = p.game_name;
   $('pRole').textContent = tr(p.role === 'leader' ? 'login.roleLeader' : 'login.roleMember');
