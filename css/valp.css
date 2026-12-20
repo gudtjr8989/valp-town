@@ -2,13 +2,35 @@
    It used to come from cdn.jsdelivr.net. When that CDN was slow or blocked, the rest of the text fell back to a
    normal font while the Vietnamese letters below (our own file) stayed pixel, so one word mixed two fonts.
    Same site = both files arrive together, so every letter in every language uses the same pixel font. */
+/* Speed (2026-12-20): the font is cut into pieces by language (tools/font_split.py). The browser downloads a piece only
+   when the page shows one of its letters: English/Vietnamese pages need just the small -base pieces (76 KB instead of 670 KB),
+   Korean adds -ko, and -cjk (Japanese/Chinese) almost never loads. Same glyphs as the full files Galmuri11.woff2 /
+   Galmuri11-Bold.woff2, which stay here only as the source for the tool. js/valp.js asks for -ko after load so canvas
+   text in Korean (names in games) is pixel too. */
 @font-face {
   font-family: Galmuri11; font-style: normal; font-stretch: normal; font-weight: 400; font-display: swap;
-  src: local('Galmuri11 Regular'), url('fonts/Galmuri11.woff2') format('woff2');
+  src: url('fonts/Galmuri11-base.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-019A, U+019C-01B9, U+01BB-01BD, U+01C0-01F6, U+01F8-021B, U+021E-0220, U+0222-0233, U+0237-0239, U+023D, U+023F-0245, U+0248-02AF, U+02C6-02C7, U+02C9-02CB, U+02D0, U+02D8-02DD, U+037E-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03CF, U+0400-045F, U+0490-0491, U+04C0-04C2, U+04CF-04F5, U+04F8-04F9, U+1E00-1EFF, U+2010-2027, U+2030-203E, U+2043-2049, U+204B, U+2074, U+207F, U+2081-2084, U+20A3-20A4, U+20A7, U+20A9, U+20AC, U+20B9, U+20BD, U+2103, U+2105, U+2109, U+2113, U+2116-2117, U+2121-2122, U+2126-2127, U+212B, U+212E, U+2150-2184, U+2189-218B, U+2190-2200, U+2202-2203, U+2205-2208, U+220B, U+220F-2212, U+2215, U+2219-221A, U+221D-2220, U+2223-2230, U+2234-2237, U+223C-223D, U+2248, U+2252, U+2260-2261, U+2264-2267, U+226A-226B, U+2282-2283, U+2286-2287, U+2299, U+22A4-22A5, U+22BF, U+2312, U+2318, U+2460-2482, U+249C-24F4, U+24FF-2603, U+2605-2606, U+260E-2612, U+261C, U+261E, U+262E, U+2630-2637, U+2639-263C, U+2640-2642, U+2660-266F, U+2680-2689, U+26A0, U+26C4, U+26D4, U+2706, U+2709, U+2753, U+2757, U+2776-2793, U+2800-28FF, U+2C7B, U+3000-301D, U+301F, U+3036, U+303C, U+3200-321C, U+3231-3232, U+3239, U+3260-327B, U+327E-327F, U+32A4-32A8, U+3303, U+330D, U+3314, U+3318, U+3322-3323, U+3326-3327, U+332B, U+3336, U+333B, U+3349-334A, U+334D, U+3351, U+3357, U+337B-337E, U+3380-3384, U+3388-33CA, U+33CD, U+33CF-33D0, U+33D3, U+33D6, U+33D8, U+33DB-33DD, U+E000-E00D, U+E010-E01B, U+E020-E02E, U+E030-E03D, U+E040-E05D, U+E060-E06B, U+E070-E07E, U+E080-E08D, U+E090-E0A7, U+E0B0-E0B7, U+E0C0-E0CB, U+E0D0-E0DB, U+F000-F001, U+F007, U+F020-F02A, U+F030-F03D, U+F8FF, U+FE10-FE19, U+FE30-FE33, U+FE35-FE44, U+FE47-FE48, U+FF01-FF9F, U+FFE0-FFE6, U+FFE8, U+FFED-FFEE, U+FFFC-FFFD;
+}
+@font-face {
+  font-family: Galmuri11; font-style: normal; font-stretch: normal; font-weight: 400; font-display: swap;
+  src: url('fonts/Galmuri11-ko.woff2') format('woff2');
+  unicode-range: U+3131-318E, U+AC00-D7A3;
+}
+@font-face {
+  font-family: Galmuri11; font-style: normal; font-stretch: normal; font-weight: 400; font-display: swap;
+  src: url('fonts/Galmuri11-cjk.woff2') format('woff2');
+  unicode-range: U+3040-30FF, U+31F0-31FF, U+3400-9FFF, U+F900-FAFF;
 }
 @font-face {
   font-family: Galmuri11; font-style: normal; font-stretch: normal; font-weight: 700; font-display: swap;
-  src: local('Galmuri11 Bold'), url('fonts/Galmuri11-Bold.woff2') format('woff2');
+  src: url('fonts/Galmuri11-Bold-base.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027, U+2030-2031, U+2038-203D, U+2043-2049, U+204B, U+20A3-20A4, U+20A7, U+20A9, U+20AC, U+20B9, U+20BD, U+2103, U+2109, U+2113, U+2116, U+2121-2122, U+2126, U+212E, U+2150-217F, U+2189-218B, U+2190-2193, U+2460-2482, U+249C-24CF, U+24EA-24F4, U+24FF-25AF, U+25B2-25B3, U+25B6-25B7, U+25BA-25BD, U+25C0-25C1, U+25C4-2603, U+2605-2606, U+2610-2612, U+262E, U+2630-2637, U+2639-263C, U+2660-2667, U+2669-266F, U+2680-2689, U+26A0, U+26C4, U+26D4, U+2706, U+2709, U+2753, U+2757, U+2776-2793, U+2800-28FF, U+3000-3002, U+3007-3011, U+301C, U+3200-321C, U+3232-3233, U+3239, U+3260-327B, U+327E-327F, U+32A4-32A8, U+3303, U+330D, U+3314, U+3318, U+3322-3323, U+3326-3327, U+332B, U+3336, U+333B, U+3349-334A, U+334D, U+3351, U+3357, U+337B-337E, U+3380-3384, U+3388-33C1, U+33C3-33C6, U+33C8-33CA, U+33CD, U+33CF-33D0, U+33D3, U+33D6, U+33DB-33DD, U+E000-E00D, U+E010-E01B, U+E020-E02E, U+E030-E03D, U+E040-E05D, U+E060-E06B, U+E070-E07E, U+E080-E08D, U+E090-E0A7, U+E0B0-E0B7, U+E0C0-E0CB, U+E0D0-E0DB, U+F000-F001, U+F007, U+F8FF, U+FE10-FE19, U+FE30, U+FF01-FF60, U+FFE0-FFE6, U+FFE8, U+FFED-FFEE, U+FFFC-FFFD;
+}
+@font-face {
+  font-family: Galmuri11; font-style: normal; font-stretch: normal; font-weight: 700; font-display: swap;
+  src: url('fonts/Galmuri11-Bold-ko.woff2') format('woff2');
+  unicode-range: U+3131-3164, U+AC00-D7A3;
 }
 /* Tiếng Việt in bold: Galmuri11-Bold has no Vietnamese letters like ạ ế ữ đ (102 are missing), so those letters
    broke apart in bold buttons and canvas titles. css/fonts/Galmuri11-Bold-vi.woff2 holds just those letters, built

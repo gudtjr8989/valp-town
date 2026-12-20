@@ -272,3 +272,14 @@ window.VALP = (() => {
     (document.head || document.documentElement).appendChild(s);
   }
 })();
+
+// 🔤 Font pieces (css/valp.css): the pixel font is split by language and the browser fetches a piece only when HTML text
+// needs it. Canvas text does not ask for it, so after the page has loaded we fetch the Korean pieces once (names and
+// Korean titles drawn in games then use the pixel font too). Off the start-up path, so the page shows first.
+(() => {
+  if (!document.fonts || !document.fonts.load) return;
+  const go = () => setTimeout(() => {
+    for (const w of ['400', '700']) document.fonts.load(w + ' 12px Galmuri11', '가A').catch(() => {});
+  }, 800);
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+})();
