@@ -253,6 +253,9 @@ const TOWN_SPOT_KO = {
   // Wardrobe: hats/accessories on characters, unlocked by stamps/badges/hunt, others see it via presence 'w' (js/town_wear.js)
   const wear = window.VALPWear && VALPWear.init({ F, ctx, openPanel: (a, b) => openPanel(a, b), mySprite: () => mySprite,
     retrack: () => live && liveReady && live.track(liveMeta()) }) ? VALPWear : null;
+  // 🐾 Pet that follows you (js/town_pet.js): kind + fed flag ride in the 'pos' d number, no new messages
+  const pet = window.VALPPet && VALPPet.init({ ctx, openPanel: (a, b) => openPanel(a, b), time: () => t, player: () => p, others: () => others,
+    toast: m => sysLine(m), resend: () => sendPos(true) }) ? VALPPet : null;
   // Town NPCs (js/town_npc.js): 4 townsfolk walking around, daily lines, small errands
   const npc = window.VALPNpc && await VALPNpc.init({ esc, T, loadImg, spots, ctx, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t, player: () => p }) ? VALPNpc : null;
@@ -552,7 +555,7 @@ const TOWN_SPOT_KO = {
       .on('broadcast', { event: 'pos' }, ({ payload: m }) => {
         const o = m && m.n && others.get(String(m.n).toLowerCase());
         if (!o) return;
-        o.tx = +m.x || 0; o.ty = +m.y || 0; o.dir = (+m.d || 0) & 3; o.moving = !!m.m; o.running = !!m.r;
+        o.tx = +m.x || 0; o.ty = +m.y || 0; o.dir = (+m.d || 0) & 3; if (pet) pet.read(o, m.d); o.moving = !!m.m; o.running = !!m.r;
         o.vx = o.moving ? clampV(+m.vx) : 0; o.vy = o.moving ? clampV(+m.vy) : 0; o.at = t;   // old clients send no vx/vy: then 0
         if (!o.known) { o.x = o.tx; o.y = o.ty; o.known = true; }
       })
@@ -609,7 +612,7 @@ const TOWN_SPOT_KO = {
     const vx = p.moving ? Math.round(p.vx) : 0, vy = p.moving ? Math.round(p.vy) : 0;
     sent = { x: Math.round(p.x), y: Math.round(p.y), vx, vy, d: p.dir, m: p.moving, r: p.running };
     lastPosAt = now;
-    live.send({ type: 'broadcast', event: 'pos', payload: { n: me.game_name, x: sent.x, y: sent.y, vx, vy, d: p.dir, m: p.moving ? 1 : 0, r: p.running ? 1 : 0 } });
+    live.send({ type: 'broadcast', event: 'pos', payload: { n: me.game_name, x: sent.x, y: sent.y, vx, vy, d: pet ? pet.d(p.dir) : p.dir, m: p.moving ? 1 : 0, r: p.running ? 1 : 0 } });
   }
   function updateOthers(dt) {
     for (const o of others.values()) {
@@ -1218,6 +1221,7 @@ const TOWN_SPOT_KO = {
     if (ny) ny.draw(list);
     if (letters) letters.draw(list);
     if (npc) npc.draw(list);
+    if (pet) pet.draw(list);
     list.sort((a, b) => a.y - b.y);
     list.forEach(o => o.draw());
 
