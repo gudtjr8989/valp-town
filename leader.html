@@ -24,22 +24,56 @@
   </section>
 
   <div id="app" hidden>
+    <!-- Leader page v2 (js/leader_admin.js, supabase/leader.sql): tabs group sections by data-tab
+         (stats / mod / people / town); a section without data-tab shows under "More". -->
+    <section class="box" data-tab="stats">
+      <h2 data-t="la.stats">📊 Daily statistics</h2>
+      <p class="hint" data-t="la.statsHint"></p>
+      <div id="laStats"></div>
+    </section>
+    <section class="box" data-tab="stats">
+      <h2 data-t="la.act">👣 Member activity</h2>
+      <p class="hint" data-t="la.actHint"></p>
+      <div id="laAct"></div>
+    </section>
+
+    <section class="box" data-tab="mod">
+      <h2 data-t="la.gb">📖 Guestbook</h2>
+      <p class="hint" data-t="la.gbHint"></p>
+      <div id="laGb"></div>
+    </section>
+    <section class="box" data-tab="mod">
+      <h2 data-t="la.chat">💬 Town chat</h2>
+      <p class="hint" data-t="la.chatHint"></p>
+      <div id="laChat"></div>
+    </section>
+    <section class="box" data-tab="mod">
+      <h2 data-t="la.letters">✉️ Letters</h2>
+      <p class="hint" data-t="la.lettersHint"></p>
+      <div id="laLetters"></div>
+    </section>
+    <section class="box" data-tab="mod">
+      <h2 data-t="la.scores">🏆 Online scores</h2>
+      <p class="hint" data-t="la.scoresHint"></p>
+      <div id="laScores"></div>
+    </section>
+
     <!-- Resources: everyone's balances, give / take (js/wallet.js, supabase/economy.sql) -->
-    <section class="box">
+    <section class="box" data-tab="town">
       <h2><span data-t="ld.res">🎒 Resources</span> <button class="btn small ghost" id="resReload" type="button">↻</button></h2>
       <p class="hint" data-t="ld.resHint">Gold is the money; Wood, Metal and Power are materials; Rubies are rare. Every change is logged.</p>
       <div id="resAdmin"></div>
     </section>
 
     <!-- Feedback from members and guests (js/feedback.js, supabase/feedback.sql) -->
-    <section class="box">
+    <section class="box" data-tab="town">
       <h2><span data-t="ld.fb">💬 Feedback</span> <button class="btn small ghost" id="fbReload" type="button">↻</button></h2>
       <p class="hint" data-t="ld.fbHint">Unread notes come first. "✅ Mark read &amp; reply" sends "프러키가 읽었어요" to the writer, with your message if you write one.</p>
       <div id="fbInbox"></div>
     </section>
 
     <!-- Add member -->
-    <section class="box">
+    <section class="box" data-tab="people">
       <h2 data-t="ld.addMember">Add a member</h2>
       <form id="addForm">
         <div class="row2">
@@ -60,7 +94,7 @@
     </section>
 
     <!-- Member list -->
-    <section class="box">
+    <section class="box" data-tab="people">
       <h2><span data-t="ld.members">Members</span> <span id="count" class="hint"></span></h2>
       <table class="table">
         <thead><tr><th></th><th data-t="ld.thName">Name</th><th data-t="ld.thStatus">Status</th><th class="hide-sm" data-t="ld.thBio">Bio</th><th></th></tr></thead>
@@ -70,7 +104,7 @@
     </section>
 
     <!-- Characters -->
-    <section class="box">
+    <section class="box" data-tab="people">
       <h2 data-t="ld.chars">Characters</h2>
       <div class="grid" id="charGrid"></div>
       <h2 style="margin-top:22px" data-t="ld.addChar">Add a character</h2>
@@ -100,11 +134,12 @@
 <script src="js/sound_master.js?v=20261220a"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/lang.js?v=20261208a"></script>
-<script src="js/valp.js?v=20261208f"></script>
+<script src="js/lang.js?v=20261220v"></script>
+<script src="js/valp.js?v=20261220v"></script>
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/wallet.js?v=20261208f"></script>
 <script src="js/errors_admin.js"></script>
+<script src="js/leader_admin.js?v=20261220b"></script>
 <script>
 VALPLang.add({
   en: {
@@ -168,6 +203,7 @@ async function init() {
   $('resReload').onclick = () => VALPWallet.mountAdmin($('resAdmin'));
   $('fbReload').onclick = () => VALPFeedback.mountInbox($('fbInbox'));
   $('meName').textContent = me.game_name;
+  VALPLeaderAdmin.mount();
   await reload();
 }
 
