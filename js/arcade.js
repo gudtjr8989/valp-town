@@ -325,8 +325,19 @@ VALPLang.add({
   // Paint at once from last visit's list, then check every page and paint again.
   const cached = readList(LIVE_KEY).map(byId).filter(Boolean);
   if (cached.length) { live = cached; $('loading').hidden = true; render(); }
+  // pages.json is written at deploy time (tools/stamp_versions.mjs): one request tells which pages exist.
+  // Without it (local copy, old deploy) every game page is asked about, as before.
+  async function siteList() {
+    try {
+      const r = await fetch('pages.json', { cache: 'no-cache' });
+      if (!r.ok) return null;
+      const a = await r.json();
+      return Array.isArray(a) && a.includes('arcade.html') ? a : null;
+    } catch (e) { return null; }
+  }
   (async () => {
-    const ok = await Promise.all(games.map(g => exists(g.page)));
+    const list = await siteList();
+    const ok = list ? games.map(g => list.includes(g.page)) : await Promise.all(games.map(g => exists(g.page)));
     // null = could not check (offline): keep it if it was there last time, or if nothing was ever checked
     live = games.filter((g, i) => ok[i] === true || (ok[i] === null && (!cached.length || cached.includes(g))));
     lsSet(LIVE_KEY, JSON.stringify(live.map(g => g.id)));

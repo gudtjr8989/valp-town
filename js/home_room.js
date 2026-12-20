@@ -171,8 +171,13 @@ window.HomeRoom = (() => {
     { id: 'rug_oval', kind: 'rug', w: 60, h: 34, en: 'Oval rug', ko: '타원 러그', vi: 'Thảm bầu dục' },
     { id: 'rug_stripe', kind: 'rug', w: 64, h: 34, en: 'Striped rug', ko: '줄무늬 러그', vi: 'Thảm sọc' }
   ];
+  // speed: the 25 furniture pictures are not needed until a home is opened, so they wait until the town has
+  // finished loading (or a home opens first), instead of slowing down the town map download.
+  let artAsked = false;
+  const loadArt = () => { if (artAsked) return; artAsked = true; for (const a of ART) ITEMS[a.id].img.src = 'images/home/' + a.id + '.png?v=1'; };
+  if (document.readyState === 'complete') setTimeout(loadArt, 3000); else addEventListener('load', () => setTimeout(loadArt, 3000), { once: true });
   for (const a of ART) {
-    const img = new Image(); img.src = 'images/home/' + a.id + '.png?v=1';
+    const img = new Image();
     img.onload = () => { if (st) draw(); };
     ITEMS[a.id] = { name: a.en, kinds: [a.kind], img, w: a.w, h: a.h, art: a, draw(R, x, y) {
       if (!img.complete || !img.naturalWidth) return;
@@ -834,6 +839,7 @@ window.HomeRoom = (() => {
   addEventListener('resize', () => { if (st) fitCanvas(); });
 
   async function open(opt) {
+    loadArt();
     const isOwner = !!opt.isOwner;
     drag = null; dirty = false; clearTimeout(saveTimer);
     st = { opt, data: null, items: {}, free: false, layout: [], sel: null, edit: false, pick: null, ready: false, target: null, sleepers: [],

@@ -62,4 +62,9 @@ function walk(dir) {
   }
 }
 walk(OUT);
+
+// pages.json: the list of pages in the site, so the arcade hub (js/arcade.js) knows which games exist
+// with ONE small request instead of asking for every game page (48 requests on a slow phone).
+const pageList = fs.readdirSync(OUT).filter(f => f.toLowerCase().endsWith('.html')).sort();
+fs.writeFileSync(path.join(OUT, 'pages.json'), JSON.stringify(pageList));
 console.log(`Stamped ${refs} file links in ${pages} pages -> ${path.relative(process.cwd(), OUT) || OUT}`);

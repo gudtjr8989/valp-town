@@ -20,7 +20,7 @@ body {
 }
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; opacity: .13;
-  background: url('../images/ui/page_bg.jpg') center / cover no-repeat;
+  background: url('../images/ui/page_bg.webp') center / cover no-repeat;
   image-rendering: pixelated;
 }
 [hidden] { display: none !important; }

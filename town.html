@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>VALP Town</title>
 <link rel="stylesheet" href="css/valp.css?v=20261207d">
+<!-- speed: start the big town map download right away, while the scripts below are still loading -->
+<link rel="preload" href="images/town/town_map.webp" as="image" fetchpriority="high">
+<script>
+  // speed: town.js and the town_*.js files load these small pictures one after another (one wait each, ~2 s on a slow phone).
+  // Asking for them all at once here makes those later waits instant. Same addresses as in the code; a missing or changed one just costs nothing.
+  window.__valpWarm = ['images/town/pot_stages.png?v=20261218a', 'images/character/guest_boy_walk.png', 'images/character/guest_girl_walk.png',
+    'images/town/arcade_machine.png', 'images/town/fruckdoku_pond.png?v=20261208a', 'images/town/feedback_mailbox.png?v=20261208a',
+    'images/town/valp_tombstone_m32.png?v=20261211d', 'images/town/xmas_tree.png', 'images/town/xmas_items.png', 'images/town/xmas_star.png',
+    'images/town/hunt_board.png', 'images/town/hunt_chest.png', 'images/town/hunt_scroll.png', 'images/town/poll_board.png'
+  ].map(src => { const i = new Image(); i.src = src; return i; });
+</script>
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
   body::before { display: none; }

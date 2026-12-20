@@ -591,7 +591,16 @@
   async function start() {
     const hadDraft = loadDraft();
     renderSelBar(); buildStickers(); buildWords();
-    [mapImg, treeImg, picnicImg] = await Promise.all([loadImg('images/town/town_map.webp'), loadImg('images/town/xmas_tree.png'), loadImg('images/ui/login_bg.webp')]);
+    // Speed: the town map (415 KB) and the picnic picture (144 KB) are only waited for when the chosen
+    // background needs them. Otherwise they load after the page is up, and the background buttons repaint.
+    const getMap = () => loadImg('images/town/town_map.webp').then(i => { mapImg = i; });
+    const getPicnic = () => loadImg('images/ui/login_bg.webp').then(i => { picnicImg = i; });
+    const cur = bgById(st.bg) || {};
+    await Promise.all([loadImg('images/town/xmas_tree.png').then(i => { treeImg = i; }), cur.map ? getMap() : null, cur.img ? getPicnic() : null]);
+    if (!cur.map || !cur.img) {
+      const later = () => Promise.all([getMap(), getPicnic()]).then(() => { buildBgGrid(); render(); });
+      if (document.readyState === 'complete') setTimeout(later, 300); else addEventListener('load', () => setTimeout(later, 300), { once: true });
+    }
     buildBgGrid();
     await Promise.all(st.items.filter(it => it.type === 'char').map(it => getSheet(it.id)));
     render();
