@@ -43,7 +43,7 @@ VALPLang.add({
   // each subject in both languages: [Korean, English]. The English edition is used when the language is English.
   const EDITIONS = [[window.LIBRARY_BIO, window.LIBRARY_BIO_EN]].filter(e => e[0]);
   let SUBJECTS = [];
-  const pickEditions = () => { SUBJECTS = EDITIONS.map(([ko, en]) => (VALPLang.get() === 'en' && en) ? en : ko); };
+  const pickEditions = () => { SUBJECTS = EDITIONS.map(([ko, en]) => (VALPLang.get() !== 'ko' && en) ? en : ko); };
   pickEditions();
   const QUIZ_LEN = 10;
   const view = $('view');

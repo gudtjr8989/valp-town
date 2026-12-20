@@ -1,6 +1,6 @@
 // VALP Town - VALP Tower, 1F Hall of Fame (2026-12-11).
 // First made by Harry with Antigravity (valp-tower/app.js); moved into the town's usual shape:
-// tower.html + js/tower.js + js/tower_members.js, css/valp.css, English / 한국어, phone joystick, your own character.
+// tower.html + js/tower.js + js/tower_members.js, css/valp.css, English / 한국어 / Tiếng Việt, phone joystick, your own character.
 //   24 x 18 tiles of 40px = a 960 x 720 canvas. 8 statue slots (S1-S8); fill them in js/tower_members.js.
 VALPLang.add({
   en: {
@@ -22,6 +22,16 @@ VALPLang.add({
     'tw.memorial': 'VALP 명예의 전당 — 기념', 'tw.msgFrom': '우리가 전하는 말', 'tw.close': '닫기', 'tw.escHint': 'Esc: 닫기',
     'tw.empty': '빈 자리 {id}', 'tw.emptyRole': '주인공을 기다리고 있어요', 'tw.emptyMsg': 'VALP의 전설을 위해 비워 둔 자리예요.',
     'tw.defaultRole': '전 VALP 멤버', 'tw.noProfile': '프로필'
+  },
+  vi: {
+    'tw.title': 'Tháp VALP - Tầng 1 Đại sảnh Danh vọng', 'tw.back': '⬅ Về thị trấn', 'tw.feedback': '💬 Góp ý',
+    'tw.floor': 'Tầng 1', 'tw.hall': 'ĐẠI SẢNH DANH VỌNG',
+    'tw.help': 'WASD / phím mũi tên: di chuyển · E / Space hoặc nhấp: xem',
+    'tw.entrance': '▼ RA THỊ TRẤN', 'tw.elevator': '[ THANG MÁY / CẦU THANG ]', 'tw.info': 'BẢNG THÔNG TIN', 'tw.bench': 'GHẾ DÀI',
+    'tw.inspect': '[E] Xem', 'tw.run': 'CHẠY',
+    'tw.memorial': 'ĐẠI SẢNH DANH VỌNG VALP — TƯỞNG NHỚ', 'tw.msgFrom': 'LỜI NHẮN TỪ CHÚNG TÔI', 'tw.close': 'Đóng', 'tw.escHint': 'Esc: đóng',
+    'tw.empty': 'Chỗ trống {id}', 'tw.emptyRole': 'Đang chờ người được vinh danh', 'tw.emptyMsg': 'Chỗ này dành cho một huyền thoại VALP.',
+    'tw.defaultRole': 'Cựu thành viên VALP', 'tw.noProfile': 'HỒ SƠ'
   }
 });
 

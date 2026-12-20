@@ -197,7 +197,7 @@ window.VALPTyping = (() => {
   // ---- settings ----
   let wl = 'ko', cpuLv = 1;
   try { const s = JSON.parse(localStorage.getItem('valp_typing_opts') || '{}'); if (['ko', 'en', 'mix'].includes(s.wl)) wl = s.wl; if ([0, 1, 2].includes(s.cpu)) cpuLv = s.cpu; } catch { /* ignore */ }
-  if (!localStorage.getItem('valp_typing_opts') && VALPLang.get() === 'en') wl = 'en';
+  if (!localStorage.getItem('valp_typing_opts') && VALPLang.get() !== 'ko') wl = 'en';
   const saveOpts = () => { try { localStorage.setItem('valp_typing_opts', JSON.stringify({ wl, cpu: cpuLv })); } catch { /* ignore */ } };
   function paintSegs() {
     document.querySelectorAll('#langSeg [data-wl]').forEach(b => b.classList.toggle('on', b.dataset.wl === wl));

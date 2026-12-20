@@ -54,6 +54,8 @@ window.VALP = (() => {
     ko: { dupName: '그 이름의 멤버가 이미 있어요.', dupChar: '그 캐릭터는 이미 다른 멤버의 캐릭터예요.',
           net: '서버에 연결할 수 없어요. 인터넷 연결을 확인해 주세요.', wrong: '문제가 생겼어요' }
   };
+  ERR.vi = { dupName: 'Đã có thành viên trùng tên này.', dupChar: 'Nhân vật này đã thuộc về thành viên khác.',
+          net: 'Không kết nối được máy chủ. Hãy kiểm tra internet.', wrong: 'Có lỗi xảy ra' };
   const errText = k => (ERR[window.VALPLang ? VALPLang.get() : 'en'] || ERR.en)[k];
   function cleanError(message) {
     const m = String(message || errText('wrong'));

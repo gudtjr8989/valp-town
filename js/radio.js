@@ -22,7 +22,7 @@ window.VALPRadio = (() => {
 
   const lang = () => {
     if (window.VALPLang) return VALPLang.get();
-    try { const l = localStorage.getItem('valp_lang'); if (l === 'ko' || l === 'en') return l; } catch (e) { /* ignore */ }
+    try { const l = localStorage.getItem('valp_lang'); if (l === 'ko' || l === 'en' || l === 'vi') return l; } catch (e) { /* ignore */ }
     return /^ko/i.test(navigator.language || '') ? 'ko' : 'en';
   };
   const TX = {
@@ -33,6 +33,9 @@ window.VALPRadio = (() => {
       stop: '이 창을 닫으면 음악이 멈춰요.', yt: '원곡',
       closed: '📻 라디오는 지금 준비 중이에요. 곧 다시 열게요!' }
   };
+  TX.vi = { title: '📻 Đài VALP', songs: 'Bài hát (chạm để phát)', now: 'Đang phát', credit: 'Bài hát của các tác giả, phát trên YouTube.',
+    stop: 'Nhạc sẽ dừng khi bạn đóng cửa sổ này.', yt: 'Bài gốc',
+    closed: '📻 Đài đang chuẩn bị. Sẽ mở lại sớm thôi!' };
   const tx = k => (TX[lang()] || TX.en)[k];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const okId = id => /^[\w-]{11}$/.test(id);

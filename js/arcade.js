@@ -39,6 +39,20 @@ VALPLang.add({
     'ar.togetherHint': '친구랑 온라인으로 해요. 🤖 표시는 컴퓨터랑도 할 수 있어요.',
     'ar.dailyHint': '매일 새로운 게 나와요.', 'ar.toolHint': '게임은 아니지만 재밌는 것들.',
     'k.solo': '혼자', 'k.online': '온라인', 'k.coop': '협동', 'k.daily': '매일', 'k.tool': '도구', 'k.cpu': '온라인 + 🤖', 'k.town': '마을'
+  },
+  vi: {
+    'ar.back': '⬅ Về thị trấn', 'ar.random': '🎲 Trò ngẫu nhiên', 'ar.title': '🕹️ KHU TRÒ CHƠI VALP',
+    'ar.sub': 'Mọi trò chơi của VALP ở một chỗ. Chọn một trò và chơi thật vui nhé!', 'ar.loading': 'Đang bật máy...',
+    'ar.foot': 'Sắp có thêm trò chơi mới. Điểm cao nhất được lưu trên thiết bị này. Trong trò chơi, chữ chưa dịch sẽ hiện tiếng Anh.',
+    'ar.home': '⭐ Gợi ý', 'ar.all': '🗂️ Tất cả', 'ar.solo': '🙂 Solo', 'ar.together': '👥 Nhóm', 'ar.online': '👥 Với bạn bè',
+    'ar.daily': '📅 Mỗi ngày', 'ar.tool': '🧰 Tiện ích', 'ar.town': '🏘️ Trò trong thị trấn',
+    'ar.best': '🏆 Cao nhất: {v}', 'ar.new': 'MỚI', 'ar.last': 'Vừa chơi', 'ar.none': 'Chưa có trò chơi nào. Sắp ra mắt!',
+    'ar.today': '⭐ Gợi ý hôm nay', 'ar.todayHint': 'Mỗi ngày một gợi ý mới!', 'ar.play': '▶ Chơi',
+    'ar.starter': '🐣 Mới đến? Bắt đầu với 3 trò này', 'ar.recent': '🕘 Vừa chơi gần đây', 'ar.fresh': '✨ Mới về',
+    'ar.more': 'Xem cả {n} trò chơi ➜', 'ar.soloHint': 'Chơi một mình (hoặc đấu với máy).',
+    'ar.togetherHint': 'Chơi online với bạn bè. Trò có 🤖 cũng chơi được với máy.',
+    'ar.dailyHint': 'Mỗi ngày một điều mới.', 'ar.toolHint': 'Không phải trò chơi, nhưng rất vui.',
+    'k.solo': 'Một mình', 'k.online': 'Online', 'k.coop': 'Hợp tác', 'k.daily': 'Mỗi ngày', 'k.tool': 'Tiện ích', 'k.cpu': 'Online + 🤖', 'k.town': 'Thị trấn'
   }
 });
 
@@ -82,6 +96,26 @@ VALPLang.add({
     ['fight', 'fight.html', '🥊', 'Arena', '아레나', 'Fight your friends', '친구와 한판 승부', 'town', 'online', 0],
     ['raid', 'raid.html', '🧟‍♂️', 'Frank Boss Raid', '프랭크 보스 레이드', 'Beat the boss together', '다 같이 보스 잡기', 'town', 'coop', 0]
   ].map(([id, page, ic, en, ko, dEn, dKo, group, kind, added]) => ({ id, page, ic, en, ko, dEn, dKo, group, kind, added }));
+  // Tiếng Việt names and lines: [name, line]. A game missing here shows its English name.
+  const VI = {
+    poker: ["VALP Hold'em", 'Poker với bạn bè và máy'], blocks: ['Khối VALP', 'Lấp đầy hàng, nổ tung!'],
+    hop: ['Nhảy qua đường', 'Băng qua đường và sông'], match: ['VALP Ghép 3', 'Đổi chỗ để ghép ba'],
+    redlight: ['Đèn đỏ, đèn xanh', 'Chạy, rồi đứng im!'], jump: ['Fruckee Nhảy', 'Nhảy cao, cao nữa'],
+    memory: ['Lật hình tìm cặp', 'Tìm cặp nhân vật VALP'], flies: ['Bắt ruồi', 'Dùng lưỡi bắt ruồi'],
+    rhythm: ['Gõ theo nhịp', 'Chạm theo nhịp nhạc'], typing: ['Đua gõ phím', 'Gõ nhanh để thắng'],
+    merge: ['VALP Gộp', 'Gộp bạn bè thành bạn to hơn'], breaker: ['Phá tháp', 'Phá hết mọi viên gạch'],
+    balloon: ['Thỏ bóng bay', 'Bay lên, né gai nhọn'], reaction: ['Thử phản xạ', 'Bạn nhanh cỡ nào?'],
+    four: ['Bốn chú ếch', 'Bốn quân thẳng hàng'], omok: ['Cờ Omok', 'Năm quân thẳng hàng'],
+    yut: ['Yut Nori', 'Tung que, chạy về nhà'], snowball: ['Ném tuyết', 'Lập đội và ném tuyết'],
+    pond: ['Bảo vệ ao', 'Cùng nhau bảo vệ ao'], quiz: ['Đố vui VALP', 'Đố vui trực tiếp'],
+    draw: ['Vẽ và đoán', 'Vẽ đi, đoán đi'], bingo: ['Đêm Bingo', 'Chơi bingo với mọi người'],
+    word: ['Từ của ngày', 'Mỗi ngày một câu đố'], fortune: ['Vận may hôm nay', 'Mở bánh may mắn'],
+    photo: ['Buồng chụp ảnh', 'Chụp ảnh cùng bạn bè'], guestbook: ['Sổ lưu bút', 'Để lại lời nhắn'],
+    gallery: ['Sổ cư dân', 'Gặp gỡ mọi cư dân'], calendar: ['Lịch sự kiện', 'Khi nào có gì?'],
+    scout: ['Scout Survivor', 'Sống sót trước bầy bọ'], fruckdoku: ['Fruckdoku', 'Câu đố 500 màn'],
+    volley: ['Bóng chuyền Zombie', 'Bóng chuyền với zombie'], fishing: ['Câu cá', 'Câu cá bên ao'],
+    fight: ['Đấu trường', 'Đấu với bạn bè'], raid: ['Đánh Boss Frank', 'Cùng nhau hạ boss']
+  };
   const LAST_KEY = 'valp_arcade_last', RECENT_KEY = 'valp_arcade_recent', LIVE_KEY = 'valp_arcade_live', TAB_KEY = 'valp_arcade_tab';
   const TABS = ['home', 'solo', 'together', 'daily', 'tool', 'all'];
   const ALL_GROUPS = ['solo', 'online', 'daily', 'tool', 'town'];     // sections of the "All" tab
@@ -91,6 +125,8 @@ VALPLang.add({
   const $ = id => document.getElementById(id);
   const t = (k, v) => VALPLang.t(k, v);
   const ko = () => VALPLang.get() === 'ko';
+  const nameOf = g => VALPLang.get() === 'vi' && VI[g.id] ? VI[g.id][0] : ko() ? g.ko : g.en;
+  const lineOf = g => VALPLang.get() === 'vi' && VI[g.id] ? VI[g.id][1] : ko() ? g.dKo : g.dEn;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
@@ -165,8 +201,8 @@ VALPLang.add({
       : last === g.id ? `<span class="badge last">${esc(t('ar.last'))}</span>` : '';
     return `<a class="card" href="${esc(g.page)}" data-id="${esc(g.id)}">${badge}
       <span class="ic">${g.ic}</span>
-      <span class="nm">${esc(ko() ? g.ko : g.en)}</span>
-      <span class="ds">${esc(ko() ? g.dKo : g.dEn)}</span>
+      <span class="nm">${esc(nameOf(g))}</span>
+      <span class="ds">${esc(lineOf(g))}</span>
       ${best ? `<span class="best">${esc(t('ar.best', { v: best }))}</span>` : ''}
       <span class="kd ${kindClass}">${esc(t('k.' + g.kind))}</span></a>`;
   }
@@ -177,8 +213,8 @@ VALPLang.add({
     return `<a class="hero" href="${esc(g.page)}" data-id="${esc(g.id)}">
       <span class="ic">${g.ic}</span>
       <span class="hx"><span class="ht">${esc(t('ar.today'))} <small>${esc(t('ar.todayHint'))}</small></span>
-        <span class="nm">${esc(ko() ? g.ko : g.en)}</span>
-        <span class="ds">${esc(ko() ? g.dKo : g.dEn)}</span>
+        <span class="nm">${esc(nameOf(g))}</span>
+        <span class="ds">${esc(lineOf(g))}</span>
         ${best ? `<span class="best">${esc(t('ar.best', { v: best }))}</span>` : ''}</span>
       <span class="go">${esc(t('ar.play'))}</span></a>`;
   }

@@ -23,7 +23,7 @@ window.VALPTouch = (() => {
 
   const lang = () => {
     if (window.VALPLang) return VALPLang.get();
-    try { const l = localStorage.getItem('valp_lang'); if (l === 'ko' || l === 'en') return l; } catch (e) { /* ignore */ }
+    try { const l = localStorage.getItem('valp_lang'); if (l === 'ko' || l === 'en' || l === 'vi') return l; } catch (e) { /* ignore */ }
     return /^ko/i.test(navigator.language || '') ? 'ko' : 'en';
   };
   const TX = {
@@ -36,6 +36,10 @@ window.VALPTouch = (() => {
       size: '버튼 크기', alpha: '불투명도', left: '왼손 모드 (좌우 바꾸기)', vib: '진동', fullscreen: '⛶ 전체화면',
       reset: '처음대로', close: '닫기', drag: '끌어서 이동', exit: '마을로' }
   };
+  TX.vi = { rotate: 'Xoay ngang điện thoại', rotateSub: 'Trò này chơi màn hình ngang dễ hơn.', full: '⛶ Toàn màn hình + xoay ngang',
+    stay: 'Cứ chơi màn hình dọc', ready: 'Chuẩn bị!', go: 'BẮT ĐẦU!', exitAsk: 'Rời trò chơi và về thị trấn?', settings: '⚙️ Điều khiển',
+    size: 'Cỡ nút', alpha: 'Độ trong suốt', left: 'Chế độ tay trái (đổi bên)', vib: 'Rung', fullscreen: '⛶ Toàn màn hình',
+    reset: 'Đặt lại', close: 'Đóng', drag: 'Kéo để di chuyển', exit: 'Về thị trấn' };
   const tx = k => (TX[lang()] || TX.en)[k];
   const pick = v => (v && typeof v === 'object') ? (v[lang()] != null ? v[lang()] : v.en) : v;
 

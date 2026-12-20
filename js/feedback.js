@@ -29,10 +29,19 @@ window.VALPFeedback = (() => {
       places: { town: '마을', volley: '좀비 배구', fishing: '낚시', scout: '스카우트 서바이버', arena: '아레나', library: '도서관', fruckdoku: '프럭도쿠', home: '집' }
     }
   };
+  TEXT.vi = Object.assign({}, TEXT.en, {   // Tiếng Việt (anything missing stays English)
+    button: '💬 Góp ý', title: 'Góp ý', write: 'Viết', mine: 'Góp ý của tôi', inbox: 'Đã nhận',
+    about: p => `Về: ${p}`, ph: 'Ý tưởng, lỗi, điều bạn thích hoặc muốn thay đổi... (tối đa 500 ký tự)',
+    send: 'Gửi', sending: 'Đang gửi...', sent: 'Cảm ơn bạn! Fruckee sẽ đọc.', close: 'Đóng',
+    as: n => `Gửi với tên ${n}`, guestNote: 'Khách: câu trả lời chỉ hiện trên thiết bị này.',
+    none: 'Chưa có gì.', loading: 'Đang tải...', fail: 'Không tải được: ',
+    read: '✅ Fruckee đã đọc', unread: 'Chưa đọc', reply: 'Fruckee:',
+    places: { town: 'Thị trấn', volley: 'Bóng chuyền Zombie', fishing: 'Câu cá', scout: 'Scout Survivor', arena: 'Đấu trường', library: 'Thư viện', fruckdoku: 'Fruckdoku', home: 'Nhà' }
+  });
   const lang = () => { try { const l = localStorage.getItem('valp_lang'); if (TEXT[l]) return l; } catch (e) { /* ignore */ } return /^ko/i.test(navigator.language || '') ? 'ko' : 'en'; };
   const L = () => TEXT[lang()];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const when = d => { try { return new Date(d).toLocaleString(lang() === 'ko' ? 'ko-KR' : 'en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  const when = d => { try { return new Date(d).toLocaleString({ ko: 'ko-KR', vi: 'vi-VN' }[lang()] || 'en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
   const rpc = (name, args) => window.VALP.rpc(name, args);
 
   function guestToken() {

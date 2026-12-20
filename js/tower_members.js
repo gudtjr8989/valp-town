@@ -1,6 +1,6 @@
 // VALP Town - VALP Tower 1F Hall of Fame: who stands on each statue (S1-S8).
 // A slot with an empty name shows as "Empty slot". To honour someone, fill in:
-//   name       'Fruckee'                          (or { en: '...', ko: '...' })
+//   name       'Fruckee'                          (or { en: '...', ko: '...', vi: '...' })
 //   role       { en: 'Founder', ko: '창립자' }      (a plain string works too)
 //   message    { en: 'Thank you!', ko: '고마워요!' }
 //   avatarUrl  'images/character/fruckee_pixel_preview.png'   (picture in the window)

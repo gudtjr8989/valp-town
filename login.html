@@ -349,8 +349,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261206a"></script>
-<script src="js/lang.js?v=20261208a"></script>
-<script src="js/valp.js?v=20261208f"></script>
+<script src="js/lang.js?v=20261220v"></script>
+<script src="js/valp.js?v=20261220v"></script>
 <script>
 VALPLang.add({
   en: {
@@ -382,6 +382,21 @@ VALPLang.add({
     'login.creating': '계정 만드는 중...', 'login.blocked': '가입이 막혀 있어요: Supabase에서 "Confirm email"을 꺼야 해요.',
     'login.welcome': 'VALP 타운에 오신 걸 환영해요! 계정이 확인되었어요.', 'login.roleLeader': '리더', 'login.roleMember': '멤버',
     'login.noChar': '리더가 아직 캐릭터를 정해 주지 않았어요.', 'login.bioSaved': '소개를 저장했어요.'
+  },
+  vi: {
+    'login.tagline': 'Vùng an toàn của các thành viên liên minh VALP', 'login.tabLogin': 'Đăng nhập', 'login.tabSignup': 'Đăng ký', 'login.tabGuest': 'Khách',
+    'login.name': 'Tên trong game', 'login.password': 'Mật khẩu', 'login.firstTime': 'Lần đầu? Dùng mã vào mà thủ lĩnh gửi cho bạn. Mã chỉ dùng được một lần.',
+    'login.passcode': 'Mã vào', 'login.makePw': 'Tạo mật khẩu (6 ký tự trở lên)', 'login.pwAgain': 'Nhập lại mật khẩu',
+    'login.guestInfo': 'Ghé thăm với tư cách khách tạm thời. Khách có thể đi dạo, xem tên và nhà của thành viên, nhưng không xem được phần giới thiệu. Tiến trình không được lưu.',
+    'login.boy': 'Nam', 'login.girl': 'Nữ', 'login.bioLabel': 'Giới thiệu ngắn (thành viên có thể đọc)', 'login.saveBio': 'Lưu giới thiệu',
+    'login.enter': 'Vào thị trấn', 'login.leaderPage': 'Trang thủ lĩnh', 'login.logout': 'Đăng xuất',
+    'login.guestFail': 'Không bắt đầu được lượt thăm của khách.', 'login.loggingIn': 'Đang đăng nhập...',
+    'login.noMember': 'Không có thành viên nào đã đăng ký với tên này. Lần đầu? Dùng thẻ Đăng ký với mã vào của bạn.', 'login.wrongPw': 'Sai mật khẩu.',
+    'login.pwDiff': 'Hai mật khẩu không giống nhau.', 'login.pwShort': 'Mật khẩu phải có ít nhất 6 ký tự.',
+    'login.checking': 'Đang kiểm tra mã vào...', 'login.badCode': 'Tên và mã vào không khớp, hoặc mã đã được dùng rồi. Hãy hỏi thủ lĩnh.',
+    'login.creating': 'Đang tạo tài khoản...', 'login.blocked': 'Đăng ký bị chặn: phải TẮT "Confirm email" trong Supabase.',
+    'login.welcome': 'Chào mừng đến VALP Town! Tài khoản của bạn đã được xác nhận.', 'login.roleLeader': 'Thủ lĩnh', 'login.roleMember': 'Thành viên',
+    'login.noChar': 'Thủ lĩnh chưa chọn nhân vật cho bạn.', 'login.bioSaved': 'Đã lưu giới thiệu.'
   }
 });
 const tr = (k, v) => VALPLang.t(k, v);

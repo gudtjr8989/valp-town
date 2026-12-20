@@ -32,6 +32,15 @@ window.VALPWallet = (() => {
       aSend: '적용', aDone: (n, a, r) => `${n}: ${a > 0 ? '+' : ''}${a} ${r}`, aLog: '최근 기록 (모두)', aWho: '멤버'
     }
   };
+  TEXT.vi = Object.assign({}, TEXT.en, {   // Tiếng Việt for players (the leader-page texts stay English)
+    bag: 'Túi', title: '🎒 Túi của tôi', close: 'Đóng', history: 'Thay đổi gần đây', none: 'Chưa có gì.',
+    loading: 'Đang tải...', fail: 'Không tải được: ', guestTitle: '🎒 Tài nguyên',
+    guest: 'Tài nguyên dành cho thành viên VALP. Tham gia VALP để kiếm Vàng, Gỗ, Kim loại, Năng lượng và Hồng ngọc, rồi dùng để nâng cấp sau này!',
+    soon: 'Chơi game để kiếm tài nguyên. Cửa hàng và nâng cấp sắp ra mắt!',
+    names: { gold: 'Vàng', wood: 'Gỗ', metal: 'Kim loại', power: 'Năng lượng', ruby: 'Hồng ngọc' },
+    what: { gold: 'Tiền để mua sắm', wood: 'Vật liệu nâng cấp', metal: 'Vật liệu nâng cấp', power: 'Vật liệu nâng cấp', ruby: 'Hiếm: vật phẩm đặc biệt' },
+    reasons: { leader: 'Từ thủ lĩnh', daily: 'Thưởng hằng ngày', fruckdoku: 'Fruckdoku', scout: 'Scout Survivor', fishing: 'Câu cá', volley: 'Bóng chuyền Zombie', arena: 'Đấu trường', library: 'Thư viện', gather: 'Thu thập', shop: 'Cửa hàng', raid: 'Đánh Boss' }
+  });
   const lang = () => { try { const l = localStorage.getItem('valp_lang'); if (TEXT[l]) return l; } catch (e) { /* ignore */ } return /^ko/i.test(navigator.language || '') ? 'ko' : 'en'; };
   const L = () => TEXT[lang()];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

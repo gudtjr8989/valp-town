@@ -1,5 +1,6 @@
 // VALP Town - the walkable town
 // English / 한국어 texts of the town (js/lang.js). Place names on the map stay in English; Korean names are below.
+// Tiếng Việt (vi) texts are in js/town_vi.js; a key missing there shows English.
 VALPLang.add({
   en: {
     'town.loading': 'Entering VALP Town...', 'town.profile': 'Profile', 'town.leader': 'Leader', 'town.feedback': '💬 Feedback',
@@ -147,20 +148,20 @@ const TOWN_SPOT_KO = {
   // (_m32 copies: the old grass around them made see-through. The normal house under them is hidden with plain grass.)
   const HS = T / 20;
   const HOME_STYLES = {
-    blue_rabbit: { label: { en: "Blue Rabbit's Rabbit Hole", ko: 'Blue Rabbit의 토끼굴' }, img: 'images/town/home_rabbit_hole_m32.png', dx: 0, dy: -18,
-      lives: { en: 'lives in a rabbit hole', ko: '토끼굴에 살아요' } },
-    hohoia: { label: { en: "Hohoia's Lotte Tower", ko: 'Hohoia의 롯데타워' }, img: 'images/town/home_lotte_tower_m32.png', dx: 0, dy: -88, labelDy: 40,
-      lives: { en: 'lives in Lotte Tower', ko: '롯데타워에 살아요' } },
-    nezuko523: { label: { en: "Nezuko_523's Mountain Cottage", ko: 'Nezuko_523의 산속 오두막' }, img: 'images/town/home_mountain_cottage_m32.png', dx: -12, dy: -24,
-      lives: { en: 'lives in a mountain cottage', ko: '산속 오두막에 살아요' } },
-    hdung: { label: { en: "Hdung's Mushroom Cottage", ko: 'Hdung의 버섯 오두막' }, img: 'images/town/home_hdung_m32.png', dx: -8, dy: -16, native32: true,
-      lives: { en: 'lives in a mushroom cottage', ko: '버섯 오두막에 살아요' } },
-    noctis: { label: { en: "Noctis's Flower Cottage", ko: 'Noctis의 꽃 오두막' }, img: 'images/town/home_noctis_m32.png', dx: -16, dy: -16, native32: true,
-      lives: { en: 'lives in a flower cottage', ko: '꽃 오두막에 살아요' } },
-    dunkin: { label: { en: "Bank of Dunkin", ko: '덩킨 은행' }, img: 'images/town/home_dunkin_m32.png', dx: -16, dy: -32, native32: true,
-      lives: { en: 'runs the Bank of Dunkin', ko: '덩킨 은행을 운영해요' } },
-    caster: { label: { en: "Caster's Steam Train", ko: 'Caster의 증기 기관차' }, img: 'images/town/home_caster_m32.png', dx: -16, dy: -16, native32: true,
-      lives: { en: 'lives in a steam train', ko: '증기 기관차에 살아요' } }
+    blue_rabbit: { label: { en: "Blue Rabbit's Rabbit Hole", ko: 'Blue Rabbit의 토끼굴', vi: 'Hang thỏ của Blue Rabbit' }, img: 'images/town/home_rabbit_hole_m32.png', dx: 0, dy: -18,
+      lives: { en: 'lives in a rabbit hole', ko: '토끼굴에 살아요', vi: 'sống trong hang thỏ' } },
+    hohoia: { label: { en: "Hohoia's Lotte Tower", ko: 'Hohoia의 롯데타워', vi: 'Tháp Lotte của Hohoia' }, img: 'images/town/home_lotte_tower_m32.png', dx: 0, dy: -88, labelDy: 40,
+      lives: { en: 'lives in Lotte Tower', ko: '롯데타워에 살아요', vi: 'sống trong Tháp Lotte' } },
+    nezuko523: { label: { en: "Nezuko_523's Mountain Cottage", ko: 'Nezuko_523의 산속 오두막', vi: 'Nhà gỗ trên núi của Nezuko_523' }, img: 'images/town/home_mountain_cottage_m32.png', dx: -12, dy: -24,
+      lives: { en: 'lives in a mountain cottage', ko: '산속 오두막에 살아요', vi: 'sống trong nhà gỗ trên núi' } },
+    hdung: { label: { en: "Hdung's Mushroom Cottage", ko: 'Hdung의 버섯 오두막', vi: 'Nhà nấm của Hdung' }, img: 'images/town/home_hdung_m32.png', dx: -8, dy: -16, native32: true,
+      lives: { en: 'lives in a mushroom cottage', ko: '버섯 오두막에 살아요', vi: 'sống trong nhà nấm' } },
+    noctis: { label: { en: "Noctis's Flower Cottage", ko: 'Noctis의 꽃 오두막', vi: 'Nhà hoa của Noctis' }, img: 'images/town/home_noctis_m32.png', dx: -16, dy: -16, native32: true,
+      lives: { en: 'lives in a flower cottage', ko: '꽃 오두막에 살아요', vi: 'sống trong nhà hoa' } },
+    dunkin: { label: { en: "Bank of Dunkin", ko: '덩킨 은행', vi: 'Ngân hàng Dunkin' }, img: 'images/town/home_dunkin_m32.png', dx: -16, dy: -32, native32: true,
+      lives: { en: 'runs the Bank of Dunkin', ko: '덩킨 은행을 운영해요', vi: 'điều hành Ngân hàng Dunkin' } },
+    caster: { label: { en: "Caster's Steam Train", ko: 'Caster의 증기 기관차', vi: 'Tàu hơi nước của Caster' }, img: 'images/town/home_caster_m32.png', dx: -16, dy: -16, native32: true,
+      lives: { en: 'lives in a steam train', ko: '증기 기관차에 살아요', vi: 'sống trong tàu hơi nước' } }
   };
   // VALP members get the residence lots, honorary residents the lots on Honorary Hill (both in sign-up order).
   // If one area is full, the rest spill over into the other one.
@@ -245,7 +246,7 @@ const TOWN_SPOT_KO = {
     : s.xmas ? xmas.spotName(s)
     : s.id === 'pot' ? (potOf(me.game_name).today ? tr('town.potAlready') : tr('town.potMine'))
     : s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
-    : placeName(s.id) || (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || s.name;
+    : placeName(s.id) || (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || (VALPLang.get() === 'vi' && window.TOWN_VI && TOWN_VI.spots[s.id]) || s.name;
 
   // ---------- player ----------
   const p = { x: D.spawn.x * T, y: D.spawn.y * T, vx: 0, vy: 0, dir: DIR.down, moving: false, running: false, anim: 0 };   // vx/vy = real speed this frame (for 'pos')
@@ -765,6 +766,7 @@ const TOWN_SPOT_KO = {
       mailBody: '프러키가 모든 의견을 읽어요! 아이디어, 버그, 바라는 점을 남겨 주세요. 멤버와 손님 모두 쓸 수 있어요.',
       mailBtn: '의견 쓰기', stop: '안내 그만하기' }
   };
+  if (window.TOWN_VI) GUIDE_TEXT.vi = TOWN_VI.guide;   // Tiếng Việt: js/town_vi.js
   const GT = () => GUIDE_TEXT[VALPLang.get()] || GUIDE_TEXT.en;
   const spotById = id => spots.find(s => s.id === id);
   const GUIDE = [   // [spot or 'home', icon, English, Korean, what is there (English), (Korean)]
@@ -784,14 +786,15 @@ const TOWN_SPOT_KO = {
   ];
   let guide = null, guideDone = 0;   // guide = { px, py, rad, name }; guideDone = time the "you are here" note ends
   function openGuide() {
-    const ko = GT() === GUIDE_TEXT.ko;
-    const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : id === 'radio_station' ? !!(window.VALPRadio && VALPRadio.on) : !!spotById(id)).map(([id, ic, en, kr, wEn, wKo]) =>
-      `<button class="btn ghost wide" type="button" data-go="${id}" style="text-align:left;margin:0 0 6px;display:block">${ic} <b>${esc(ko ? kr : en)}</b> <span class="hint">${esc(ko ? wKo : wEn)}</span></button>`).join('');
+    const lg = VALPLang.get();   // [name, what is there] in the chosen language
+    const words = g => (lg === 'vi' && window.TOWN_VI && TOWN_VI.guideRows[g[0]]) || (lg === 'ko' ? [g[3], g[5]] : [g[2], g[4]]);
+    const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : id === 'radio_station' ? !!(window.VALPRadio && VALPRadio.on) : !!spotById(id)).map(g =>
+      `<button class="btn ghost wide" type="button" data-go="${g[0]}" style="text-align:left;margin:0 0 6px;display:block">${g[1]} <b>${esc(words(g)[0])}</b> <span class="hint">${esc(words(g)[1])}</span></button>`).join('');
     openPanel(GT().title, rows + (guide ? `<div class="btns"><button class="btn red" type="button" id="guideStop">${esc(GT().stop)}</button></div>` : ''));
     $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
       const id = b.dataset.go, g = GUIDE.find(r => r[0] === id);
       const sp = id === 'home' ? { px: (myHome.x + 1.5) * T, py: (myHome.y + 3.5) * T, rad: 1.5 * T } : spotById(id);
-      guide = { px: sp.px, py: sp.py, rad: Math.max(sp.rad, 1.5 * T), name: ko ? g[3] : g[2] };
+      guide = { px: sp.px, py: sp.py, rad: Math.max(sp.rad, 1.5 * T), name: words(g)[0] };
       closePanel();
     });
     if ($('guideStop')) $('guideStop').onclick = () => { guide = null; closePanel(); };
@@ -891,28 +894,28 @@ const TOWN_SPOT_KO = {
       id: 'trenchcoat', badge: '🎩', speedMult: 0.75, useRun: false, animRate: 8,
       filter: 'none',
       lines: [
-        { en: 'Totally a normal frog in a trench coat.', ko: '바바리 코트 입은 평범한 개구리입니다.' },
-        { en: 'Nothing suspicious under this fedora, ribbit.', ko: '이 중절모 아래엔 아무것도 없어요, 개굴.' }
+        { en: 'Totally a normal frog in a trench coat.', ko: '바바리 코트 입은 평범한 개구리입니다.', vi: 'Chỉ là một con ếch bình thường mặc áo khoác dài thôi.' },
+        { en: 'Nothing suspicious under this fedora, ribbit.', ko: '이 중절모 아래엔 아무것도 없어요, 개굴.', vi: 'Dưới cái mũ phớt này chẳng có gì đáng ngờ đâu, ộp.' }
       ]
     },
     {
       id: 'purple', badge: '🟣', speedMult: 0.78, useRun: false, animRate: 8,
       filter: 'hue-rotate(155deg) saturate(1.3)',
       lines: [
-        { en: 'What? Fruckee was always purple. Ribbit.', ko: '뭐요? 프러키는 원래 보라색이었어요. 개굴.' },
-        { en: 'I just got a tan... a purple tan.', ko: '햇볕에 좀 탔을 뿐이에요. 진짜임.' }
+        { en: 'What? Fruckee was always purple. Ribbit.', ko: '뭐요? 프러키는 원래 보라색이었어요. 개굴.', vi: 'Gì cơ? Fruckee vốn màu tím mà. Ộp.' },
+        { en: 'I just got a tan... a purple tan.', ko: '햇볕에 좀 탔을 뿐이에요. 진짜임.', vi: 'Tôi chỉ bị rám nắng thôi... rám màu tím.' }
       ]
     },
     {
       id: 'finger', badge: '🖕', speedMult: 0.85, useRun: false, animRate: 9,
       filter: 'none',
       lines: [
-        { en: 'Hey! I am waving at you with my OTHER hand!', ko: '어이! 반대 손으로 인사하는 거 안 보여요?' },
-        { en: 'Totally the real Fruckee. Do not look at my hand.', ko: '나 진짜 프러키 맞음. 손가락 보지 마세요.' }
+        { en: 'Hey! I am waving at you with my OTHER hand!', ko: '어이! 반대 손으로 인사하는 거 안 보여요?', vi: 'Này! Tôi đang vẫy bạn bằng tay KIA mà!' },
+        { en: 'Totally the real Fruckee. Do not look at my hand.', ko: '나 진짜 프러키 맞음. 손가락 보지 마세요.', vi: 'Đúng là Fruckee thật đấy. Đừng nhìn tay tôi.' }
       ]
     }
   ];
-  const IMPOSTER_NERVOUS = { en: 'Uh... ribbit?', ko: '어... 개굴?' };
+  const IMPOSTER_NERVOUS = { en: 'Uh... ribbit?', ko: '어... 개굴?', vi: 'Ờ... ộp?' };
   const IMPOSTER_SPOTS = [
     { x: 46 * T, y: 57 * T },     // City Hall Plaza
     { x: 6.5 * T, y: 60.6 * T },  // Black Market
