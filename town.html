@@ -89,6 +89,7 @@
   #hudMenu .menuH { grid-column: 1 / -1; color: #8a93ad; font-size: 12px; font-weight: bold; letter-spacing: .5px; padding: 0 2px; }
   #hudMenu .btn { margin: 0; text-align: left; padding: 8px 10px; font-size: 14px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   #hudMenu .btn.iconOnly::after { content: ' ' attr(title); }
+  @media (max-width: 440px) { #hudMenu .btn { white-space: normal; overflow-wrap: anywhere; line-height: 1.25; padding: 7px 8px; font-size: 13px; } }
   @media (orientation: landscape) and (max-height: 520px) { #hudMenu { width: min(560px, calc(100vw - 20px)); gap: 6px; } #hudMenu .menuSec { grid-template-columns: repeat(3, 1fr); } #hudMenu .btn { padding: 6px 9px; } }
   body.compact #hud { gap: 6px; flex-wrap: nowrap; max-width: calc(100vw - 150px); }
   body.compact #hud .who { padding: 4px 8px; max-width: 32vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }

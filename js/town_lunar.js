@@ -300,7 +300,8 @@ window.VALPLunar = (() => {
         background:rgba(122,24,32,.93);color:#fff;border:2px solid #ffd166;border-radius:14px;padding:3px 4px 3px 10px;
         font:bold 12px/1.3 Galmuri11,Trebuchet MS,sans-serif;box-shadow:0 3px 12px rgba(0,0,0,.35);white-space:nowrap;max-width:94vw}
       #lunarPill[hidden]{display:none}
-      #lunarPill.left{left:10px;transform:none}
+      #lunarPill.left{left:10px;transform:none;max-width:calc(100vw - 20px)}
+      #lunarPill.left .tx{white-space:normal}
       #lunarPill .tx{cursor:pointer;overflow:hidden;text-overflow:ellipsis}
       #lunarPill a{background:#ffd166;color:#5a1418;border-radius:10px;padding:2px 8px;text-decoration:none;font-weight:bold}
       #lunarPill .x{background:none;border:0;color:#ffd9a8;font:bold 14px sans-serif;cursor:pointer;padding:0 4px}`;

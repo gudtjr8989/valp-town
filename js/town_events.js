@@ -118,6 +118,7 @@
   #evBanner .bt { flex: none; background: #ffd166; color: #222; border: 0; border-radius: 8px; padding: 5px 10px; font: inherit; cursor: pointer; text-decoration: none; }
   #evBanner .x { flex: none; background: none; border: 0; color: #9fb0c8; font: inherit; padding: 2px 4px; cursor: pointer; }
   body.compact #evBanner, #evBanner.left { left: 10px; transform: none; max-width: calc(100vw - 150px); }
+  body.compact #evBanner .tx, #evBanner.left .tx { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
   @keyframes evGlow { 50% { box-shadow: 0 0 14px rgba(126, 224, 138, .75); } }
   @keyframes evPop { 0% { transform: translateX(-50%) scale(.7); } 60% { transform: translateX(-50%) scale(1.08); } }
   body.compact #evBanner.pop, #evBanner.left.pop { animation: evGlow 1.6s ease-in-out infinite; }
