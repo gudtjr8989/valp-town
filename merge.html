@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - VALP Merge</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  body { overflow-x: hidden; }
+  .mg { max-width: 860px; margin: 0 auto; padding: 8px 10px 30px; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  .title { display: flex; align-items: center; gap: 4px 10px; margin: 2px 0 8px; flex-wrap: wrap; }
+  .title h1 { white-space: nowrap; margin: 0; font-size: 24px; color: var(--gold); letter-spacing: 2px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 0; color: var(--muted); font-size: 12px; }
+
+  .game { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .side { width: min(100%, 480px); display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+  .stat { background: rgba(20, 24, 36, .9); border: 3px solid var(--line); padding: 4px 6px; text-align: center; font-size: 11px; color: var(--muted); }
+  .stat b { display: block; color: var(--gold); font-size: 17px; }
+  .slot { background: var(--card2); border: 3px solid var(--line); padding: 4px; text-align: center; font-size: 11px; color: var(--muted);
+          display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: default; font-family: inherit; }
+  .slot .tile { width: 44px; height: 44px; }
+  .slot { position: relative; }
+  .slot .nx { position: absolute; right: 3px; top: 3px; display: flex; flex-direction: column; align-items: center; font-size: 9px; }
+  .slot .nx .tile { width: 22px; height: 22px; border-width: 2px; border-radius: 4px; }
+  .slot .nx .tile .lv { display: none; }
+  .slot .nx .tile.emoji { font-size: 12px; }
+  .slot.now { background: #3c4762; outline: 3px solid var(--gold); }
+  #pocket { cursor: pointer; }
+  #pocket:hover { filter: brightness(1.15); }
+
+  .board { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px;
+           width: min(94vw, 58vh, 480px); aspect-ratio: 1; background: #24402f; border: 4px solid var(--line);
+           box-shadow: 0 6px 0 var(--line); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .cell { position: relative; background: #2f5a3c; border: 2px solid rgba(16, 19, 27, .35); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .cell:nth-child(odd) { background: #34613f; }
+  .cell.hot { box-shadow: inset 0 0 0 3px #fff; }
+  .cell.join .tile { animation: wob .5s ease-in-out infinite alternate; }
+  @keyframes wob { to { transform: scale(.9) rotate(-4deg); } }
+  .cell.target { box-shadow: inset 0 0 0 3px var(--gold); }
+
+  .tile { position: relative; width: 92%; height: 92%; display: flex; align-items: center; justify-content: center;
+          background: var(--tc, #555); border: 3px solid var(--line); border-radius: 6px; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .22); }
+  .tile img { width: 82%; height: 82%; image-rendering: pixelated; pointer-events: none; }
+  .tile .lv { position: absolute; left: 2px; top: 0; font-size: 10px; color: #1d2340; font-weight: bold; text-shadow: 0 1px 0 rgba(255, 255, 255, .5); }
+  .tile.emoji { font-size: clamp(20px, 6vw, 34px); }
+  .tile.pop { animation: pop .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.4); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .tile.drop { animation: drop .2s ease-out; }
+  @keyframes drop { from { transform: translateY(-20%) scale(.8); opacity: .3; } }
+  .tile.gone { animation: gone .25s ease-in forwards; }
+  @keyframes gone { to { transform: scale(.1); opacity: 0; } }
+
+  .float { position: absolute; pointer-events: none; color: var(--gold); font-weight: bold; font-size: 18px; text-shadow: 2px 2px 0 var(--line);
+           animation: up 1s ease-out forwards; z-index: 5; white-space: nowrap; transform: translate(-50%, -50%); }
+  @keyframes up { to { margin-top: -46px; opacity: 0; } }
+
+  .ladder { width: min(100%, 480px); display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+  .ladder .rung { position: relative; aspect-ratio: 1; background: #22273a; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; color: #5d6680; font-size: 13px; }
+  .ladder .rung img { width: 86%; image-rendering: pixelated; }
+  .ladder .rung.seen { background: var(--tc); }
+  .ladder .rung.pop { animation: pop .5s ease-out; }
+  .ladder .rung.best { outline: 2px solid #fff; }
+  .ladder-cap { width: min(100%, 480px); color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; }
+  .tools { width: min(100%, 480px); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .tools .btn { margin: 0; min-height: 42px; font-size: 13px; padding: 4px; }
+  .help { color: var(--muted); font-size: 12px; text-align: center; max-width: 480px; line-height: 1.5; margin: 0; }
+
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .75); z-index: 30; padding: 10px; }
+  .overlay .box { width: min(440px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay .box h2 { margin-top: 0; }
+  .overlay ul { padding-left: 20px; line-height: 1.7; margin: 8px 0; }
+  .overlay .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .overlay .btns .btn { flex: 1; min-height: 44px; margin: 0; }
+  .big { font-size: 30px; color: var(--gold); text-align: center; margin: 6px 0; }
+  .newbest { color: #8fe08a; text-align: center; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  /* phone held sideways: board left, panel right */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .mg { max-width: none; padding-top: 4px; }
+    .title { display: none; }
+    .game { flex-direction: row; align-items: flex-start; justify-content: center; }
+    .board { width: min(78vh, 56vw); }
+    .panel { width: min(42vw, 360px); display: flex; flex-direction: column; gap: 8px; }
+    .side, .ladder, .ladder-cap, .tools { width: 100%; }
+  }
+  .panel { display: contents; }
+  @media (orientation: landscape) and (max-height: 560px) { .panel { display: flex; } }
+</style>
+</head>
+<body>
+<div class="mg">
+  <div id="topbar">
+    <a class="btn ghost" id="arcadeBtn" data-t="mg.arcade" hidden>🕹️ Arcade</a>
+    <a class="btn ghost" href="town.html" data-t="mg.town">⬅ Town</a>
+    <button class="btn" type="button" data-lang-btn>한국어</button>
+    <button class="btn" type="button" id="helpBtn" data-t="mg.howBtn">❓ How to play</button>
+    <button class="btn" type="button" id="soundBtn">🔊</button>
+  </div>
+  <div class="title">
+    <h1 data-t="mg.title">🧩 VALP Merge</h1>
+    <p data-t="mg.sub">Put 3 friends together and they grow into the next friend!</p>
+  </div>
+
+  <div class="game">
+    <div class="board" id="board"></div>
+    <div class="panel">
+      <div class="side">
+        <div class="slot now"><span data-t="mg.now">Now</span><div class="tile" id="nowTile"></div><div class="nx"><span data-t="mg.next">next</span><div class="tile" id="nextTile"></div></div></div>
+        <button class="slot" type="button" id="pocket"><span data-t="mg.pocket">Pocket</span><div class="tile" id="pocketTile"></div></button>
+        <div class="stat"><span data-t="mg.score">Score</span><b id="score">0</b></div>
+        <div class="stat"><span data-t="mg.best">Best</span><b id="best">0</b></div>
+      </div>
+      <div class="ladder-cap"><span data-t="mg.ladder">Friend ladder</span><span id="nextInfo"></span></div>
+      <div class="ladder" id="ladder"></div>
+      <div class="tools">
+        <button class="btn ghost" type="button" id="undoBtn" data-t="mg.undo">↩ Undo (1)</button>
+        <button class="btn ghost" type="button" id="newBtn" data-t="mg.new">🔄 New game</button>
+        <button class="btn gold" type="button" id="ladderBtn" data-t="mg.ladderBtn">📜 Ladder</button>
+      </div>
+      <p class="help" data-t="mg.help">Tap an empty square to place. 3 or more of the same friend touching = merge! Tap Pocket to keep one for later.</p>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="overlay" hidden><div class="box" id="modalBox"></div></div>
+
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/merge.js?v=20261220a"></script>
+</body>
+</html>
