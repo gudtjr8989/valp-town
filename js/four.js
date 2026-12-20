@@ -26,7 +26,9 @@ VALPLang.add({
     'f4.youWin': '🎉 You win!', 'f4.youLose': '😢 You lost...', 'f4.draw': '🤝 Draw!', 'f4.wins': '🎉 {name} wins!',
     'f4.streak': 'Win streak: {n}', 'f4.newBest': '🏆 New best streak: {n}!', 'f4.left': '{name} left the game. You win!',
     'f4.hostLeft': '{name} left the pond.', 'f4.waitAgain': 'Waiting for {name} to press Play again...', 'f4.wantsAgain': '{name} wants to play again!',
-    'f4.p1': 'Green', 'f4.p2': 'Pink', 'f4.cpu': 'CPU ({lv})', 'f4.direct': '⚡ direct', 'f4.server': '🌐 server'
+    'f4.p1': 'Green', 'f4.p2': 'Pink', 'f4.cpu': 'CPU ({lv})', 'f4.direct': '⚡ direct', 'f4.server': '🌐 server',
+    'f4.hint': '💡 Hint {n}', 'f4.undo': '↩ Undo', 'f4.tut': 'Tap a column to drop your frog!', 'f4.tutTouch': 'Slide your finger to aim, let go to drop!',
+    'f4.me': 'YOU', 'f4.noStreak': '(Undo was used, so this win does not count for the streak.)', 'f4.lastMove': 'last move'
   },
   ko: {
     'f4.title': '🐸 개구리 사목', 'f4.intro': '번갈아 가며 연못에 개구리를 떨어뜨려요. 개구리 <b>4마리를 한 줄로</b> (가로, 세로, 대각선) 먼저 놓으면 이겨요!',
@@ -47,7 +49,9 @@ VALPLang.add({
     'f4.youWin': '🎉 이겼어요!', 'f4.youLose': '😢 졌어요...', 'f4.draw': '🤝 비겼어요!', 'f4.wins': '🎉 {name} 승리!',
     'f4.streak': '연승: {n}', 'f4.newBest': '🏆 최고 연승 기록: {n}!', 'f4.left': '{name}가 나갔어요. 내가 이겼어요!',
     'f4.hostLeft': '{name}가 연못을 나갔어요.', 'f4.waitAgain': '{name}가 "한 판 더"를 누르기를 기다리는 중...', 'f4.wantsAgain': '{name}가 한 판 더 하고 싶대요!',
-    'f4.p1': '초록', 'f4.p2': '분홍', 'f4.cpu': 'CPU ({lv})', 'f4.direct': '⚡ 직접', 'f4.server': '🌐 서버'
+    'f4.p1': '초록', 'f4.p2': '분홍', 'f4.cpu': 'CPU ({lv})', 'f4.direct': '⚡ 직접', 'f4.server': '🌐 서버',
+    'f4.hint': '💡 힌트 {n}', 'f4.undo': '↩ 무르기', 'f4.tut': '세로 줄을 눌러서 개구리를 떨어뜨려요!', 'f4.tutTouch': '손가락으로 끌어서 조준하고, 떼면 떨어져요!',
+    'f4.me': '나', 'f4.noStreak': '(무르기를 써서 이번 승리는 연승에 안 들어가요.)', 'f4.lastMove': '방금 둔 곳'
   }
 });
 
@@ -153,10 +157,11 @@ VALPLang.add({
   const cx = c => bx + c * cell + cell / 2;
   const cy = r => by + (ROWS - 1 - r) * cell + cell / 2;
 
-  function drawFrog(x, y, rad, p, t, blink) {
+  function drawFrog(x, y, rad, p, t, blink, sq) {
     const C = COLORS[p];
     ctx.save();
     ctx.translate(x, y);
+    if (sq) { ctx.translate(0, rad * sq * 0.6); ctx.scale(1 + sq, 1 - sq); }
     // body
     ctx.fillStyle = C.dark; ctx.beginPath(); ctx.arc(0, 0, rad, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = C.body; ctx.beginPath(); ctx.arc(0, -rad * 0.04, rad * 0.88, 0, Math.PI * 2); ctx.fill();
@@ -179,19 +184,25 @@ VALPLang.add({
   // frogs still falling (the rules already placed them; they appear in the board when they land)
   let falling = [];
   const fallingAt = new Set();
+  const squash = {};              // 'c,r' -> when it landed (a short squish)
   function startFall(c, r, p) {
     const k = c + ',' + r;
     fallingAt.add(k);
     falling.push({ c, r, p, k, y: by - cell * 0.55, vy: 0, bounced: false });
   }
   function updateFalling(dt) {
-    const grav = cell * 70;
+    const grav = cell * 95;
     for (const f of falling) {
       f.vy += grav * dt; f.y += f.vy * dt;
       const ty = cy(f.r);
       if (f.y >= ty) {
         f.y = ty;
-        if (!f.bounced && f.vy > cell * 8) { f.vy = -f.vy * 0.22; f.bounced = true; sPlop(f.p); fx.dust(cx(f.c), ty + cell * 0.4, { n: 6 }); }
+        if (!f.bounced && f.vy > cell * 8) {
+          f.vy = -f.vy * 0.22; f.bounced = true; sPlop(f.p);
+          fx.dust(cx(f.c), ty + cell * 0.4, { n: 6 });
+          fx.ring(cx(f.c), ty, { color: 'rgba(150, 230, 255, .7)', r: cell * 0.55, life: 0.35, width: 3 });
+          squash[f.k] = performance.now();
+        }
         else { f.done = true; if (!f.bounced) sPlop(f.p); }
       }
     }
@@ -253,9 +264,25 @@ VALPLang.add({
       const maxW = w - 36 - (im ? 32 : 4);
       while (n.length > 2 && ctx.measureText(n).width > maxW) n = n.slice(0, -2) + '…';
       ctx.fillText(n, x + 32, y + h / 2 + 1);
+      if ((mode === 'cpu' || mode === 'online') && p === myColor) {
+        ctx.fillStyle = '#ffd166'; ctx.fillRect(x - 2, y - 9, 30, 14);
+        ctx.fillStyle = '#1d2340'; ctx.font = 'bold 10px Galmuri11, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('f4.me'), x + 13, y - 2);
+      }
     }
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 15px Galmuri11, sans-serif';
     ctx.fillText(statusText(), W / 2, y + h + 12);
+    // first game ever: show how to play right on the board
+    if (tutOn && myTurnNow()) {
+      const ty = by - cell * 1.35;
+      ctx.font = 'bold 14px Galmuri11, sans-serif';
+      const msg = tr(touchSeen ? 'f4.tutTouch' : 'f4.tut'), tw = ctx.measureText(msg).width + 20;
+      ctx.fillStyle = 'rgba(16, 19, 27, .85)'; ctx.fillRect(W / 2 - tw / 2, ty - 14, tw, 26);
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText(msg, W / 2, ty);
+      const fxp = cx(hoverCol) + Math.sin(performance.now() / 500) * cell * 0.8;
+      ctx.font = Math.round(cell * 0.5) + 'px sans-serif';
+      ctx.fillText('👆', fxp, by + cell * 0.6);
+    }
   }
 
   function drawBoard(now) {
@@ -279,7 +306,9 @@ VALPLang.add({
       const win = winSet.has(k);
       const hop = win ? -Math.abs(Math.sin(now / 160 + c * 0.6)) * cell * 0.12 : 0;
       const blink = ((now / 1000 + c * 1.7 + r * 2.3) % 4.2) < 0.12;
-      drawFrog(cx(c), cy(r) + hop, r0, p, now, blink);
+      let sq = 0;
+      if (squash[k]) { const e = (now - squash[k]) / 220; if (e >= 1) delete squash[k]; else sq = Math.sin(e * Math.PI) * 0.18; }
+      drawFrog(cx(c), cy(r) + hop, r0, p, now, blink, sq);
     }
     for (const f of falling) drawFrog(cx(f.c), f.y, r0, f.p, now, false);
     // the board (a log frame with holes)
@@ -294,6 +323,20 @@ VALPLang.add({
     // hole rims
     ctx.strokeStyle = 'rgba(16, 19, 27, .55)'; ctx.lineWidth = 2;
     for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) { ctx.beginPath(); ctx.arc(cx(c), cy(r), cell * 0.43, 0, Math.PI * 2); ctx.stroke(); }
+    // the frog that was dropped last: a small pulsing marker, so you can see what the other player did
+    if (!g.winner && g.moves.length && !falling.length) {
+      const lc = g.moves[g.moves.length - 1], lr = g.height[lc] - 1;
+      ctx.strokeStyle = 'rgba(255, 255, 255, ' + (0.55 + Math.sin(now / 200) * 0.3) + ')'; ctx.lineWidth = 3;
+      ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(cx(lc), cy(lr), cell * 0.46, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // hint: a bouncing arrow over the suggested column
+    if (hintCol >= 0 && myTurnNow()) {
+      const yy = by - cell * 1.05 + Math.abs(Math.sin(now / 150)) * -6;
+      ctx.font = Math.round(cell * 0.42) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('💡', cx(hintCol), yy);
+      ctx.fillStyle = 'rgba(255, 209, 102, ' + (0.18 + Math.sin(now / 150) * 0.08) + ')';
+      ctx.fillRect(bx + hintCol * cell, by, cell, cell * ROWS);
+    }
     // golden rings on the winning frogs
     if (winSet.size) {
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 4 + Math.sin(now / 120) * 1.5;
@@ -357,13 +400,30 @@ VALPLang.add({
       if (c >= 0 && c < COLS) { if (c !== hoverCol && myTurnNow()) sTick(); hoverCol = c; pointerIn = true; }
     }
   });
+  // mouse: click drops. finger: touch to aim, slide to change the column, lift to drop (no more wrong-column taps)
+  let aiming = null;
   cv.addEventListener('pointerdown', e => {
     if (!insideBoard(e.clientX, e.clientY)) return;
     const c = colAt(e.clientX);
     if (c < 0 || c >= COLS) return;
     hoverCol = c;
-    humanDrop(c);
+    if (e.pointerType === 'mouse') { humanDrop(c); return; }
+    touchSeen = true;
+    aiming = e.pointerId;
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
   });
+  cv.addEventListener('pointermove', e => {
+    if (aiming !== e.pointerId) return;
+    const c = Math.max(0, Math.min(COLS - 1, colAt(e.clientX)));
+    if (c !== hoverCol) { hoverCol = c; if (myTurnNow()) { sTick(); if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) { /* ignore */ } } }
+  });
+  const endAim = (e, drop) => {
+    if (aiming !== e.pointerId) return;
+    aiming = null;
+    if (drop && e.clientY > by - cell * 2.2) humanDrop(hoverCol);    // lifting far above the pond cancels
+  };
+  cv.addEventListener('pointerup', e => endAim(e, true));
+  cv.addEventListener('pointercancel', e => endAim(e, false));
   window.addEventListener('keydown', e => {
     if (mode === 'menu' || !$('result').hidden || !$('help').hidden) return;
     keyUsed = true;
@@ -382,6 +442,9 @@ VALPLang.add({
   function humanDrop(c) {
     if (!myTurnNow() || !F.canDrop(g, c)) return;
     if (!place(c)) return;
+    hintCol = -1;
+    if (tutOn) { tutOn = false; try { localStorage.setItem('valp_four_tut', '1'); } catch (e) { /* ignore */ } }
+    updateTools();
     if (mode === 'online') sendMoves();
   }
 
@@ -410,6 +473,12 @@ VALPLang.add({
     if (g.line && !draw) {
       for (const [c, r] of g.line) fx.sparks(cx(c), cy(r), { n: 10, colors: ['#ffd166', '#fff', COLORS[g.winner].body] });
       fx.shake(4, 0.3);
+      if (mode === 'local' || g.winner === myColor) {
+        fx.flash('#fff', 0.15, 0.35); fx.zoom(0.06, 0.4, W / 2, H / 2);
+        for (let i = 0; i < 6; i++) setTimeout(() => fx.sparks(W * (0.1 + Math.random() * 0.8), H * 0.25, { n: 18, up: 1, speed: 260, gravity: 420, life: 1.4, colors: ['#ffd166', '#5fcf5c', '#ff8fb8', '#8fd0f0', '#fff'] }), i * 180);
+        const [ac, ar] = g.line[0], [zc, zr] = g.line[3];
+        fx.text((cx(ac) + cx(zc)) / 2, (cy(ar) + cy(zr)) / 2, '4!', { color: '#ffd166', size: 46, life: 1.2, rise: 50 });
+      }
     }
     if (draw) beep(440, 0.3, 'triangle', 0.1);
     else if (mode === 'local' || iWon) sWin(); else sLose();
@@ -418,7 +487,8 @@ VALPLang.add({
       if (draw) stats.d = (stats.d || 0) + 1;
       else if (iWon) {
         stats.w = (stats.w || 0) + 1;
-        if (level !== 'easy') {
+        if (usedUndo) note = tr('f4.noStreak');
+        else if (level !== 'easy') {
           stats.streak = (stats.streak || 0) + 1;
           note = tr('f4.streak', { n: stats.streak });
           if (stats.streak > best()) { try { localStorage.setItem(BEST_KEY, String(stats.streak)); } catch (e) { /* ignore */ } note = tr('f4.newBest', { n: stats.streak }); }
@@ -429,7 +499,8 @@ VALPLang.add({
       if (draw) stats.od = (stats.od || 0) + 1; else if (iWon) stats.ow = (stats.ow || 0) + 1; else stats.ol = (stats.ol || 0) + 1;
       saveStats();
     }
-    resultTimer = setTimeout(() => showResult(statusText(), note), 1500);
+    updateTools();
+    resultTimer = setTimeout(() => showResult(statusText(), note), 1700);
   }
   function showResult(text, note) {
     $('resultText').textContent = text;
@@ -453,11 +524,47 @@ VALPLang.add({
     toMenu();
   };
 
+  // ---------- hint and undo (vs computer, one screen) ----------
+  let hintCol = -1, hintsLeft = 3, usedUndo = false, tutOn = false, touchSeen = matchMedia('(pointer: coarse)').matches;
+  try { tutOn = !localStorage.getItem('valp_four_tut'); } catch (e) { /* ignore */ }
+  function updateTools() {
+    const on = mode === 'cpu' || mode === 'local';
+    $('tools').hidden = !on;
+    if (!on) return;
+    $('hintBtn').textContent = tr('f4.hint', { n: hintsLeft });
+    $('undoBtn').textContent = tr('f4.undo');
+    $('hintBtn').disabled = !hintsLeft || !myTurnNow();
+    const mine = mode === 'local' ? g.moves.length : g.moves.length - (myColor === 2 ? 1 : 0);
+    $('undoBtn').disabled = !!g.winner || mine < 1 || busy || falling.length > 0;
+  }
+  setInterval(() => { if (mode === 'cpu' || mode === 'local') updateTools(); }, 250);
+  $('hintBtn').onclick = () => {
+    if (!hintsLeft || !myTurnNow()) return;
+    hintsLeft--;
+    hintCol = F.cpuMove(g, 'hard');
+    hoverCol = hintCol;
+    beep(988, 0.08, 'sine', 0.1); beep(1319, 0.12, 'sine', 0.08, 0, 0.08);
+    updateTools();
+  };
+  $('undoBtn').onclick = () => {
+    if (g.winner || busy || falling.length) return;
+    // vs computer: take back my frog and the computer's answer, so it is my turn again
+    let n = 1;
+    if (mode === 'cpu') n = g.turn === myColor ? 2 : 1;
+    const keep = g.moves.length - n;
+    if (keep < (mode === 'cpu' && myColor === 2 ? 1 : 0)) return;
+    g = F.replay(g.moves.slice(0, keep));
+    usedUndo = true; hintCol = -1;
+    beep(330, 0.1, 'triangle', 0.1, 120);
+    updateTools();
+  };
+
   // ---------- starting games ----------
   let firstColor = 1;     // vs computer: who moved first last game (1 = me)
   function resetBoard() {
     clearTimeout(resultTimer); clearTimeout(cpuTimer);
     g = F.newGame(); falling = []; fallingAt.clear(); busy = false; overShown = false; lookMode = false; peekBtn(false);
+    hintCol = -1; hintsLeft = 3; usedUndo = false;
     fx.clear(); hoverCol = 3;
   }
   function newRound(first) {
@@ -474,6 +581,7 @@ VALPLang.add({
     } else if (mode === 'local') {
       names[1] = '🟢 ' + tr('f4.p1'); names[2] = '🩷 ' + tr('f4.p2'); sprites[1] = sprites[2] = '';
     }
+    updateTools();
   }
   document.querySelectorAll('[data-ai]').forEach(b => { b.onclick = () => { mode = 'cpu'; level = b.dataset.ai; trackLobby(); newRound(1); }; });
   $('localBtn').onclick = () => { mode = 'local'; trackLobby(); newRound(1); };
@@ -482,7 +590,7 @@ VALPLang.add({
     if (mode === 'online') leaveRoom(true);
     resetBoard();
     mode = 'menu'; started = false;
-    $('topbar').hidden = true; $('react').hidden = true;
+    $('topbar').hidden = true; $('react').hidden = true; $('tools').hidden = true;
     show('menu');
     showRecord();
     trackLobby(); renderLobby();
@@ -583,6 +691,10 @@ VALPLang.add({
       theyWant = true;
       if (!$('result').hidden || lookMode) $('resultNote').textContent = iWant ? '' : tr('f4.wantsAgain', { name: otherName });
       if (isHost && iWant) hostStart();
+    });
+    net.on('ask', (m, from) => {
+      if (r !== room || !m || from !== otherName || m.g !== gameNo) return;
+      if (g.moves.length > (m.n | 0)) sendMoves();
     });
     net.on('emo', (m, from) => {
       if (r !== room || !m || from !== otherName || typeof m.e !== 'string' || !EMOS.includes(m.e)) return;
@@ -686,8 +798,21 @@ VALPLang.add({
     };
   });
 
+  // online safety net: if I have waited a while for the other player's move, ask for the move list again
+  // (a lost message, or my phone slept). At most one small message every 6 s, only while waiting.
+  let waitSince = 0, lastAsk = 0;
+  function askIfStuck(force) {
+    if (mode !== 'online' || !net || !started || !otherName || g.winner || falling.length) { waitSince = 0; return; }
+    if (g.turn === myColor) { waitSince = 0; return; }
+    const now = Date.now();
+    if (!waitSince) waitSince = now;
+    if (force || (now - waitSince > 6000 && now - lastAsk > 6000)) { lastAsk = now; net.send('ask', { g: gameNo, n: g.moves.length }, [otherName]); }
+  }
+  setInterval(() => askIfStuck(false), 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) askIfStuck(true); });
+
   window.addEventListener('beforeunload', () => { if (room) leaveRoom(true); });
-  VALPLang.onChange(() => { if (mode === 'menu') { renderLobby(); showRecord(); } peekBtn(lookMode); });
+  VALPLang.onChange(() => { if (mode === 'menu') { renderLobby(); showRecord(); } peekBtn(lookMode); updateTools(); });
   showRecord();
   if (!TEST || params.get('online')) setupLobby(); else $('lobbyHint').textContent = '';
   if (TEST) window.__fourDbg = () => ({ mode, g, myColor, names, started, gameNo, otherName });
