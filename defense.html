@@ -9,7 +9,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
   body::before { display: none; }
   #game { position: fixed; image-rendering: pixelated; cursor: pointer; border-radius: 6px; box-shadow: 0 0 0 3px #10131b, 0 6px 18px rgba(0,0,0,.5); }
-  .overlay[hidden], .panel[hidden], #toast[hidden] { display: none !important; }
+  .overlay[hidden], .panel[hidden], #toast[hidden], #tip[hidden] { display: none !important; }
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .74); z-index: 20; padding: 10px; }
   .overlay .box { width: min(520px, 95vw); max-height: 92vh; overflow: auto; margin: 0; }
   .overlay h2 { margin-top: 0; }
@@ -65,11 +65,25 @@
   #info .btn { margin: 0; min-height: 44px; padding: 4px 8px; font-size: 13px; white-space: nowrap; }
   #toast { position: fixed; left: 50%; transform: translateX(-50%); top: 62px; z-index: 15; background: rgba(16,19,27,.92); color: var(--ink); border: 2px solid var(--gold);
            padding: 7px 14px; border-radius: 8px; font-size: 14px; pointer-events: none; text-align: center; max-width: 90vw; }
+  #tip { position: fixed; left: 50%; transform: translateX(-50%); bottom: 96px; z-index: 15; background: #ffd166; color: #1d2340; font-weight: bold;
+         border: 3px solid #10131b; padding: 8px 14px; border-radius: 10px; font-size: 15px; pointer-events: none; text-align: center; width: max-content; max-width: 88vw;
+         box-shadow: 0 4px 0 #10131b; animation: tipIn .3s; }
+  @keyframes tipIn { from { transform: translate(-50%, 12px); opacity: 0; } }
+  .tcard.glow { border-color: var(--gold); animation: glow 0.9s infinite; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(255,209,102,.7); transform: translateY(-4px); } }
+  .tcard { touch-action: none; }
+  .gain { animation: gain .45s; }
+  @keyframes gain { 40% { transform: scale(1.2); color: #9bff8a; } }
+  #hLives.danger { background: #6a1f24; animation: pulse 0.8s infinite; }
   .mapcard.gold .t small { color: #3a3f55; }
   @media (max-height: 500px) {
     #hud { height: 34px; font-size: 13px; } #hud .btn { min-height: 30px; } #toast { top: 44px; }
     .tcard { flex-direction: row; gap: 3px; max-width: 120px; padding: 1px 4px; justify-content: center; } .tcard img { width: 28px; height: 28px; } .tcard .nm { display: none; }
     #info img { width: 30px; height: 30px; } #info .btn { min-height: 36px; }
+  }
+  @media (max-width: 560px) {
+    #info { flex-wrap: wrap; } #info .tx { flex-basis: calc(100% - 50px); } #info .btn { flex: 1; min-height: 42px; } #info #closeBtn { flex: 0 0 48px; }
+    #cards, #info { min-height: 92px; align-items: center; }
   }
   @media (max-width: 520px) { #hud { font-size: 13px; gap: 4px; } #hud .stat { padding: 3px 5px; } #hud .btn { padding: 3px 7px; font-size: 13px; } #hud .btn.ic { width: 34px; } }
 </style>
@@ -100,6 +114,7 @@
   </div>
 </div>
 <div id="toast" hidden></div>
+<div id="tip" hidden></div>
 
 <!-- main menu -->
 <div id="menu" class="overlay">
@@ -114,7 +129,7 @@
       <p class="hint" data-t-html="df.howTips">Tap a friend at the bottom, then tap grass to place them. Tap a friend on the map to <b>upgrade</b> (up to ★★★) or sell. Start the next wave early for bonus gold.</p>
     </details>
     <div class="btns"><a class="btn ghost" href="town.html" data-t="df.back">Back to town</a><button class="btn" type="button" data-feedback="defense" data-t="df.feedback">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
   </div>
 </div>
 
@@ -156,6 +171,6 @@
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/juice.js?v=20261209a"></script>
-<script src="js/defense.js?v=20261220a"></script>
+<script src="js/defense.js?v=20261220b"></script>
 </body>
 </html>

@@ -27,6 +27,9 @@
       'df.start': '▶ Wave 1', 'df.next': '⏭ Now +{g}', 'df.wave': '🌊 {w}/{n}', 'df.boss': '⚠️ FRANK IS COMING!',
       'df.waveIn': 'Wave {w}!', 'df.cleared': 'Wave {w} clear! +{g} 💰', 'df.tamgu': '🪙 Tamgu +{g}',
       'df.hint1': 'Tap a friend below, then tap the grass next to the road', 'df.hint2': 'Press ▶ to start the first wave',
+      'df.tut1': '① Tap Blue Rabbit below 👇', 'df.tut2': '② Tap the shining spot next to the road (you can also drag a friend there)',
+      'df.tut3': '③ Press ▶ to start! Friends attack by themselves', 'df.tut4': '💡 You have gold! Tap a friend on the map to upgrade it ⬆',
+      'df.tut5': '👍 Great! Keep adding friends along the road', 'df.next2': 'Next', 'df.bWave': 'WAVE {w}', 'df.bBoss': 'BOSS WAVE {w}', 'df.bClear': 'CLEAR!',
       'df.noGold': 'Not enough gold 💰', 'df.noSpot': 'You can only build on empty ground', 'df.placed': 'Tap a friend on the map to upgrade',
       'df.up': '⬆ {c}', 'df.max': '★ MAX', 'df.sell': '💰 +{c}', 'df.lv': 'Lv {l}',
       'df.mode.first': '🎯 First', 'df.mode.strong': '🎯 Strong', 'df.mode.near': '🎯 Near',
@@ -53,6 +56,9 @@
       'df.start': '▶ 웨이브 1', 'df.next': '⏭ 바로 +{g}', 'df.wave': '🌊 {w}/{n}', 'df.boss': '⚠️ FRANK가 온다!',
       'df.waveIn': '웨이브 {w}!', 'df.cleared': '웨이브 {w} 통과! +{g} 💰', 'df.tamgu': '🪙 탐구 +{g}',
       'df.hint1': '아래 친구를 누르고, 길 옆 풀밭을 눌러요', 'df.hint2': '▶ 를 눌러 첫 웨이브 시작',
+      'df.tut1': '① 아래 파란토끼를 눌러요 👇', 'df.tut2': '② 길 옆 반짝이는 자리를 눌러요 (끌어다 놓아도 돼요)',
+      'df.tut3': '③ ▶ 를 눌러 시작! 친구가 알아서 공격해요', 'df.tut4': '💡 골드가 모였어요! 맵의 친구를 눌러 업그레이드 ⬆',
+      'df.tut5': '👍 잘했어요! 길을 따라 친구를 더 세워요', 'df.next2': '다음', 'df.bWave': '웨이브 {w}', 'df.bBoss': '보스 웨이브 {w}', 'df.bClear': '통과!',
       'df.noGold': '골드가 모자라요 💰', 'df.noSpot': '빈 땅에만 세울 수 있어요', 'df.placed': '맵의 친구를 누르면 업그레이드!',
       'df.up': '⬆ {c}', 'df.max': '★ 최대', 'df.sell': '💰 +{c}', 'df.lv': 'Lv {l}',
       'df.mode.first': '🎯 앞쪽', 'df.mode.strong': '🎯 센 놈', 'df.mode.near': '🎯 가까이',
@@ -161,8 +167,14 @@
     wave: () => [392, 523].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'triangle', 0.06), i * 120)),
     roar: () => beep(90, 0.6, 'sawtooth', 0.09, -40),
     win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'square', 0.05), i * 110)),
+    buzz: () => beep(150, 0.12, 'square', 0.04, -40, 'buzz'),
+    clear: () => [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => beep(f, 0.09, 'triangle', 0.05), i * 80)),
+    siren: () => [0, 1, 2, 3].forEach(i => setTimeout(() => beep(i % 2 ? 620 : 880, 0.22, 'sawtooth', 0.035), i * 240)),
+    stun: () => beep(520, 0.25, 'sine', 0.04, -320, 'stun'),
     lose: () => [392, 330, 262, 196].forEach((f, i) => setTimeout(() => beep(f, 0.2, 'triangle', 0.06), i * 180))
   };
+
+  const vib = ms => { if (!muted && !G.sim && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { /* ignore */ } };
 
   // ---------- game state ----------
   const fx = window.VALPFx ? VALPFx.create() : null;
@@ -213,7 +225,7 @@
       sim: !!opts.sim, mi, map: m, ...buildMap(mi, portrait),
       gold: m.gold, lives: 20, wave: 0, state: 'build', // build | wave | won | lost
       towers: [], enemies: [], shots: [], queue: [], waveT: 0, breakT: 0,
-      kills: 0, speed: G.speed || 1, paused: false, sel: null, placing: null, hover: null, time: 0, nextId: 1, bossAlive: false
+      kills: 0, banner: null, baseHit: 0, bad: null, tut: 0, speed: G.speed || 1, paused: false, sel: null, placing: null, hover: null, time: 0, nextId: 1, bossAlive: false
     }, {});
     if (fx) fx.clear();
   }
@@ -252,7 +264,7 @@
       hit: 0, boss: item.type === 'frank', gold: e.gold + Math.floor(G.wave / 4) });
     if (item.type === 'frank') {
       G.bossAlive = true;
-      toast(T('boss'), 1.8); SFX.roar();
+      banner(T('boss'), '', '#ff6b6b'); SFX.roar(); vib([60, 40, 60]);
       if (fx) fx.shake(6, 0.5);
     }
   }
@@ -266,7 +278,12 @@
     G.queue = waveList(G.mi, G.wave);
     G.waveT = 0; G.state = 'wave'; G.breakT = 0;
     for (const t of G.towers) t.fresh = false;
-    if (!G.sim) { SFX.wave(); toast(T('waveIn', { w: G.wave }) + (bonus ? `  +${bonus} 💰` : ''), 1.2); }
+    if (!G.sim) {
+      const boss = G.wave % 5 === 0;
+      (boss ? SFX.siren : SFX.wave)();
+      banner(T(boss ? 'bBoss' : 'bWave', { w: G.wave }), bonus ? `+${bonus} 💰` : '', boss ? '#ff6b6b' : '#ffd166');
+      if (G.tut > 0 && G.tut <= 3) setTut(4);
+    }
     paintHud();
   }
 
@@ -278,8 +295,10 @@
     if (G.wave >= G.map.waves) { finish(true); return; }
     G.state = 'build'; G.breakT = 12;
     if (!G.sim) {
-      toast(T('cleared', { w: G.wave, g: bonus }) + (tam ? '  ' + T('tamgu', { g: tam }) : ''), 1.6);
-      if (tam) SFX.coin();
+      banner(T('bClear'), `+${bonus} 💰` + (tam ? '  ' + T('tamgu', { g: tam }) : ''), '#7bd35a');
+      SFX.clear(); if (tam) setTimeout(SFX.coin, 350);
+      if (G.tut === 4 && G.towers.some(t => G.gold >= TOWERS[t.type].up[t.lv])) setTut(5);
+      if (G.tut && G.tut < 5 && G.wave >= 3) setTut(0);
       for (const t of G.towers) if (t.type === 'coin' && fx) fx.text(t.x * TS, (t.y - 0.6) * TS, '+' + TOWERS.coin.lv[t.lv].gold, { color: '#ffd166', size: 14 });
     }
     paintHud();
@@ -301,7 +320,7 @@
     if (tower) tower.dealt += Math.min(amount, e.hp + amount);
     if (e.boss && !e.rage && e.hp < e.max / 2) {
       e.rage = true; e.speed *= 1.45;
-      if (!G.sim) { toast(T('rage'), 1.4); SFX.roar(); if (fx) { fx.shake(8, 0.6); fx.flash('#ff3b3b', 0.25, 0.25); } }
+      if (!G.sim) { banner(T('rage'), T('summon'), '#ff3b3b'); SFX.roar(); vib(120); if (fx) { fx.shake(8, 0.6); fx.flash('#ff3b3b', 0.25, 0.25); } }
       // calls three runners right where he stands
       for (let i = 0; i < 3; i++) {
         const hp = Math.round(ENEMIES.runner.hp * hpScale(G.wave) * G.map.hp);
@@ -410,13 +429,14 @@
           const R = 2.3, stun = G.mi === 0 ? 1.5 : 2.2;
           let n = 0;
           for (const t of G.towers) if (dist(t.x, t.y, e.x, e.y) <= R) { t.stun = stun; n++; }
+          if (n && !G.sim) setTimeout(SFX.stun, 250);
           if (!G.sim) { SFX.roar(); if (fx) { fx.ring(e.x * TS, e.y * TS, { color: '#ffef5a', r: R * TS, life: 0.5, width: 4 }); fx.shake(5, 0.4); if (n) fx.text(e.x * TS, (e.y - 1.2) * TS, T('roar'), { color: '#ffef5a', size: 16 }); } }
         }
       }
       if (e.d >= e.line.total) {
         e.hp = 0; e.leaked = true;
         G.lives = Math.max(0, G.lives - ENEMIES[e.type].leak);
-        if (!G.sim) { SFX.leak(); if (fx) { fx.flash('#ff2020', 0.25, 0.3); fx.shake(5, 0.3); } bumpLives(); }
+        if (!G.sim) { SFX.leak(); vib(40); G.baseHit = 0.45; if (fx) { fx.flash('#ff2020', 0.25, 0.3); fx.shake(5, 0.3); fx.sparks(G.base.x * TS, G.base.y * TS, { n: 10, color: '#ff5a5a' }); } bumpLives(); }
       }
     }
     // friends
@@ -453,6 +473,7 @@
     const c = D.up[t.lv];
     if (G.gold < c) return false;
     G.gold -= c; t.spent += c; t.lv++;
+    if (G.tut === 5 && !G.sim) { setTut(6); }
     if (!G.sim) { SFX.up(); if (fx) { fx.sparks(t.x * TS, t.y * TS, { n: 14, colors: ['#ffd166', '#fff'], up: true }); fx.text(t.x * TS, (t.y - 0.7) * TS, '★'.repeat(t.lv + 1), { color: '#ffd166', size: 16 }); } }
     return true;
   }
@@ -508,6 +529,7 @@
     cv.width = cols * TS * DPR; cv.height = rows * TS * DPR;
     cv.style.left = Math.round((vw - cols * TS) / 2) + 'px';
     cv.style.top = Math.round(top + (vh - top - bottom - rows * TS) / 2) + 'px';
+    $('tip').style.bottom = Math.round(bottom + 4) + 'px';
     bgLayer = null;
   }
 
@@ -601,7 +623,21 @@
     ctx.drawImage(bgLayer, 0, 0, G.cols * s, G.rows * s);
     // the VALP tower
     const b = G.base;
-    drawSprite(baseImg(), b.x * s, (b.y + 0.45) * s, s * 1.25, s * 1.25);
+    const bj = G.baseHit > 0 ? Math.sin(G.time * 60) * s * 0.06 : 0;
+    drawSprite(baseImg(), b.x * s + bj, (b.y + 0.45) * s, s * 1.25, s * 1.25);
+    if (G.baseHit > 0) { ctx.fillStyle = `rgba(255,60,60,${G.baseHit})`; ctx.beginPath(); ctx.arc(b.x * s, b.y * s, s * 0.6, 0, 7); ctx.fill(); }
+    // tutorial: a bouncing arrow over a good spot
+    if (G.tut === 2 && G.tutSpot && canBuild(G.tutSpot.x, G.tutSpot.y)) {
+      const tx = (G.tutSpot.x + 0.5) * s, ty = G.tutSpot.y * s, k = (Math.sin(G.time * 6) + 1) / 2;
+      ctx.fillStyle = `rgba(255,209,102,${0.25 + k * 0.35})`; ctx.fillRect(G.tutSpot.x * s + 2, ty + 2, s - 4, s - 4);
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(G.tutSpot.x * s + 2, ty + 2, s - 4, s - 4);
+      ctx.font = `${Math.round(s * 0.7)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText('👇', tx, ty - k * s * 0.25 + 4);
+    }
+    if (G.bad && G.bad.t > 0) {
+      ctx.strokeStyle = `rgba(255,70,70,${G.bad.t * 2})`; ctx.lineWidth = 3; const x0 = G.bad.x * s + 6, y0 = G.bad.y * s + 6, w0 = s - 12;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + w0, y0 + w0); ctx.moveTo(x0 + w0, y0); ctx.lineTo(x0, y0 + w0); ctx.stroke();
+    }
     // free spots while placing
     if (G.placing) {
       ctx.fillStyle = 'rgba(255,255,255,.13)';
@@ -610,6 +646,7 @@
     // range circle
     const showR = (x, y, r, ok) => { ctx.fillStyle = ok ? 'rgba(255,255,255,.14)' : 'rgba(255,60,60,.18)'; ctx.strokeStyle = ok ? 'rgba(255,255,255,.7)' : 'rgba(255,80,80,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x * s, y * s, r * s, 0, 7); ctx.fill(); ctx.stroke(); };
     if (G.sel) showR(G.sel.x, G.sel.y, TOWERS[G.sel.type].lv[G.sel.lv].range, true);
+    else if (!G.placing && G.hover && hoverMouse) { const ht = G.towers.find(o => o.tx === G.hover.x && o.ty === G.hover.y); if (ht) showR(ht.x, ht.y, TOWERS[ht.type].lv[ht.lv].range, true); }
     if (G.placing && G.hover) {
       const ok = canBuild(G.hover.x, G.hover.y);
       showR(G.hover.x + 0.5, G.hover.y + 0.5, TOWERS[G.placing].lv[0].range, ok);
@@ -673,12 +710,57 @@
     if (fx) fx.drawWorld(ctx);
     ctx.restore();
     if (fx) fx.drawScreen(ctx, G.cols * s, G.rows * s);
-    // countdown to the next wave
-    if (G.state === 'build' && G.wave > 0 && G.breakT > 0) {
-      ctx.fillStyle = 'rgba(16,19,27,.7)'; const w = s * 2.6;
-      ctx.fillRect(G.cols * s / 2 - w / 2, 4, w, s * 0.6);
-      ctx.fillStyle = '#ffd166'; ctx.font = `bold ${Math.round(s * 0.4)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(`🌊 ${G.wave + 1} · ${Math.ceil(G.breakT)}`, G.cols * s / 2, 4 + s * 0.3);
+    // next wave preview (+ countdown)
+    if (G.state === 'build') {
+      if (!G.preview || G.preview.w !== G.wave + 1) {
+        const cnt = {}; for (const it of waveList(G.mi, G.wave + 1)) cnt[it.type] = (cnt[it.type] || 0) + 1;
+        G.preview = { w: G.wave + 1, cnt };
+      }
+      const items = ELIST.filter(k => G.preview.cnt[k]);
+      const icon = s * 0.62, fs = Math.max(10, Math.round(s * 0.34));
+      ctx.font = `bold ${fs}px sans-serif`;
+      const head = `${T('next2')} 🌊${G.wave + 1}` + (G.wave > 0 && G.breakT > 0 ? ` · ${Math.ceil(G.breakT)}s` : '');
+      const hw = ctx.measureText(head).width + 8;
+      const iw = items.reduce((a, k) => a + icon + ctx.measureText('×' + G.preview.cnt[k]).width + 6, 0);
+      const w = hw + iw + 10, x0 = G.cols * s / 2 - w / 2, y0 = 4, h = icon + 6;
+      ctx.fillStyle = 'rgba(16,19,27,.78)'; ctx.fillRect(x0, y0, w, h);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffd166';
+      ctx.fillText(head, x0 + 6, y0 + h / 2);
+      let x = x0 + 6 + hw;
+      for (const k of items) {
+        const im = enemyImg(k);
+        if (im.complete && im.naturalWidth) {
+          if (k === 'frank') ctx.drawImage(im, 0, 0, 64, 64, x, y0 + 3, icon, icon);
+          else ctx.drawImage(im, 0, 0, 32, im.naturalHeight, x, y0 + 3 + icon * (1 - im.naturalHeight / 32), icon, icon * im.naturalHeight / 32);
+        }
+        x += icon;
+        ctx.fillStyle = k === 'frank' ? '#ff6b6b' : '#fff'; const tx = '×' + G.preview.cnt[k];
+        ctx.fillText(tx, x, y0 + h / 2 + 2); x += ctx.measureText(tx).width + 6;
+      }
+    }
+    // Frank's big health bar
+    const boss = G.enemies.find(e => e.boss);
+    if (boss) {
+      const w = Math.min(G.cols * s * 0.6, s * 8), x0 = G.cols * s / 2 - w / 2, y0 = 6, k = Math.max(0, boss.hp / boss.max);
+      ctx.fillStyle = 'rgba(16,19,27,.85)'; ctx.fillRect(x0 - 4, y0 - 3, w + 8, s * 0.55);
+      ctx.fillStyle = '#3a1418'; ctx.fillRect(x0, y0 + s * 0.22, w, s * 0.2);
+      ctx.fillStyle = boss.rage ? (Math.floor(G.time * 8) % 2 ? '#ff3b3b' : '#ff8a3b') : '#c0392b'; ctx.fillRect(x0, y0 + s * 0.22, w * k, s * 0.2);
+      ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.max(9, Math.round(s * 0.24))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(boss.rage ? '😡 FRANK' : '🧟 FRANK', G.cols * s / 2, y0 - 1);
+    }
+    // big wave banner
+    const bn = G.banner;
+    if (bn && bn.t < bn.dur) {
+      const k = bn.t < 0.25 ? bn.t / 0.25 : bn.t > bn.dur - 0.35 ? (bn.dur - bn.t) / 0.35 : 1;
+      const sc = bn.t < 0.25 ? 1.6 - 0.6 * k : 1, cy = G.rows * s * 0.42;
+      ctx.save(); ctx.globalAlpha = Math.max(0, k);
+      ctx.fillStyle = 'rgba(16,19,27,.55)'; ctx.fillRect(0, cy - s * 0.85, G.cols * s, s * (bn.sub ? 1.75 : 1.35));
+      ctx.translate(G.cols * s / 2, cy); ctx.scale(sc, sc);
+      const fs = Math.round(Math.min(s * 0.95, G.cols * s / Math.max(6, bn.text.length) * 1.3));
+      ctx.font = `bold ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = Math.max(3, s / 8); ctx.strokeStyle = '#10131b'; ctx.strokeText(bn.text, 0, -s * 0.15); ctx.fillStyle = bn.color; ctx.fillText(bn.text, 0, -s * 0.15);
+      if (bn.sub) { ctx.font = `bold ${Math.round(s * 0.42)}px sans-serif`; ctx.fillStyle = '#fff'; ctx.fillText(bn.sub, 0, s * 0.5); }
+      ctx.restore();
     }
   }
 
@@ -689,6 +771,32 @@
     const el = $('toast'); el.textContent = msg; el.hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, sec * 1000);
   }
+  function banner(text, sub = '', color = '#ffd166') { if (!G.sim) G.banner = { text, sub, color, t: 0, dur: 1.7 }; }
+  const TIPS = { 1: 'tut1', 2: 'tut2', 3: 'tut3', 5: 'tut4', 6: 'tut5' };
+  let tipTimer = 0;
+  function setTut(n) {
+    if (G.sim) return;
+    G.tut = n;
+    const el = $('tip');
+    clearTimeout(tipTimer);
+    if (TIPS[n]) { el.textContent = T(TIPS[n]); el.hidden = false; } else el.hidden = true;
+    for (const c of document.querySelectorAll('.tcard')) c.classList.toggle('glow', n === 1 && c.dataset.id === 'rabbit');
+    if (n === 5) tipTimer = setTimeout(() => { if (G.tut === 5) setTut(0); }, 10000);
+    if (n === 6 || n === 0) { store.set(TUT_KEY, true); if (n === 6) tipTimer = setTimeout(() => { el.hidden = true; G.tut = 0; }, 3200); else G.tut = 0; }
+    $('waveBtn').classList.toggle('pulse', G.wave === 0 && n !== 1 && n !== 2);
+  }
+  function bestSpot(type) {
+    const samples = [];
+    for (const ln of G.lines) for (let d = 0; d < ln.total; d += 0.25) samples.push(posAt(ln, d));
+    const R = TOWERS[type].lv[0].range;
+    let best = null, bs = -1;
+    for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) if (canBuild(x, y)) {
+      // count only the first half of the road a little more, so the first friend meets zombies early
+      let c = 0; for (const p of samples) if (dist(x + 0.5, y + 0.5, p.x, p.y) <= R) c++;
+      if (c > bs) { bs = c; best = { x, y }; }
+    }
+    return best;
+  }
   function bumpLives() { const el = $('hLives'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   let lastHud = '';
   function paintHud() {
@@ -698,11 +806,14 @@
     if (key === lastHud) return; lastHud = key;
     $('hLives').textContent = '❤️ ' + G.lives;
     $('hGold').textContent = '💰 ' + G.gold;
+    if (G.gold >= (G.lastGold || 0) + 20) { const el = $('hGold'); el.classList.remove('gain'); void el.offsetWidth; el.classList.add('gain'); }
+    G.lastGold = G.gold;
+    $('hLives').classList.toggle('danger', G.lives <= 5);
     $('hWave').textContent = T('wave', { w: Math.max(1, G.wave), n: G.map.waves });
     const wb = $('waveBtn');
     wb.hidden = G.state !== 'build';
     wb.textContent = waveTxt;
-    wb.classList.toggle('pulse', G.wave === 0);
+    wb.classList.toggle('pulse', G.wave === 0 && G.tut !== 1 && G.tut !== 2);
     $('speedBtn').textContent = '×' + G.speed;
     for (const el of document.querySelectorAll('.tcard')) el.classList.toggle('poor', G.gold < TOWERS[el.dataset.id].cost);
     if (G.sel) paintInfo();
@@ -714,16 +825,38 @@
       b.type = 'button'; b.className = 'tcard'; b.dataset.id = id;
       b.innerHTML = `<span class="key">${i + 1}</span><img alt="" src="${towerImg(id).src}"><span class="nm"></span><span class="c">💰${TOWERS[id].cost}</span>`;
       b.querySelector('.nm').textContent = L.t('t.' + id);
-      b.onclick = () => choose(id);
+      b.addEventListener('pointerdown', ev => {
+        ev.preventDefault();
+        drag = { id, sx: ev.clientX, sy: ev.clientY, moved: false, was: G.placing === id };
+        if (!drag.was) choose(id);
+      });
       box.appendChild(b);
     });
   }
+  let drag = null;
+  addEventListener('pointermove', ev => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(ev.clientX - drag.sx, ev.clientY - drag.sy) > 12) drag.moved = true;
+    if (drag.moved) G.hover = tileAt(ev);
+  });
+  addEventListener('pointerup', ev => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    if (d.moved) {
+      const p = tileAt(ev);
+      if (p && G.placing) tryPlace(p, true);
+      if (G.placing) choose(G.placing);   // dragging places one friend, then stops placing
+      G.hover = null;
+    } else if (d.was) choose(d.id);       // tapping the chosen card again puts it back
+  });
+  addEventListener('pointercancel', () => { drag = null; });
   function choose(id) {
     if (!G.map || G.state === 'won' || G.state === 'lost') return;
     unselect();
     if (G.placing === id) { G.placing = null; } else {
       G.placing = id;
-      if (G.gold < TOWERS[id].cost) toast(T('noGold'), 1);
+      if (G.gold < TOWERS[id].cost) { toast(T('noGold'), 1); SFX.buzz(); }
+      if (G.tut === 1) setTut(2);
     }
     for (const el of document.querySelectorAll('.tcard')) el.classList.toggle('sel', el.dataset.id === G.placing);
   }
@@ -739,11 +872,12 @@
     const D = TOWERS[t.type], S = D.lv[t.lv];
     $('iImg').src = towerImg(t.type).src;
     $('iName').textContent = `${L.t('t.' + t.type)} ${'★'.repeat(t.lv + 1)}`;
-    const bits = [];
-    if (t.type === 'flame') bits.push(T('st.dmg', { d: S.dmg }) + '/s'); else bits.push(T('st.dmg', { d: S.dmg }));
-    bits.push(T('st.rng', { r: S.range }));
-    if (S.slow) bits.push(T('st.slow', { p: Math.round(S.slow * 100) }));
-    if (S.gold) bits.push(T('st.gold', { g: S.gold }));
+    const bits = [], N = t.lv < 2 ? D.lv[t.lv + 1] : null;
+    const ar = (a, b) => b != null && b !== a ? `${a}→${b}` : `${a}`;
+    bits.push(T('st.dmg', { d: ar(S.dmg, N && N.dmg) }) + (t.type === 'flame' ? '/s' : ''));
+    bits.push(T('st.rng', { r: ar(S.range, N && N.range) }));
+    if (S.slow) bits.push(T('st.slow', { p: ar(Math.round(S.slow * 100), N && Math.round(N.slow * 100)) }));
+    if (S.gold) bits.push(T('st.gold', { g: ar(S.gold, N && N.gold) }));
     bits.push(T('st.kills', { k: t.kills }));
     $('iStat').textContent = bits.join(' · ');
     const up = $('upBtn');
@@ -771,7 +905,18 @@
     const x = Math.floor((ev.clientX - r.left) / TS), y = Math.floor((ev.clientY - r.top) / TS);
     return (x >= 0 && y >= 0 && x < G.cols && y < G.rows) ? { x, y } : null;
   }
-  cv.addEventListener('pointermove', ev => { if (G.map) G.hover = tileAt(ev); });
+  function tryPlace(p, dragged) {
+    const r = build(G.placing, p.x, p.y);
+    if (r === 'gold') { toast(T('noGold'), 1); SFX.buzz(); }
+    else if (r === 'spot') { G.bad = { x: p.x, y: p.y, t: 0.5 }; SFX.buzz(); if (!G.towers.some(o => o.tx === p.x && o.ty === p.y)) toast(T('noSpot'), 1); }
+    else {
+      vib(15); paintHud();
+      if (G.tut === 2) setTut(3);
+      if (!dragged && G.gold < TOWERS[G.placing].cost) choose(G.placing);  // can't afford another: stop placing
+    }
+  }
+  let hoverMouse = false;
+  cv.addEventListener('pointermove', ev => { hoverMouse = ev.pointerType === 'mouse'; if (G.map && !drag) G.hover = tileAt(ev); });
   cv.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') G.hover = null; });
   cv.addEventListener('pointerdown', ev => {
     if (!G.map || G.paused || G.state === 'won' || G.state === 'lost') return;
@@ -779,17 +924,7 @@
     G.hover = p;
     const t = G.towers.find(o => o.tx === p.x && o.ty === p.y);
     if (t) { select(t); return; }
-    if (G.placing) {
-      const r = build(G.placing, p.x, p.y);
-      if (r === 'gold') toast(T('noGold'), 1);
-      else if (r === 'spot') toast(T('noSpot'), 1);
-      else {
-        paintHud();
-        if (!store.get(TUT_KEY, false)) { store.set(TUT_KEY, true); toast(G.wave === 0 ? T('hint2') : T('placed'), 2.2); }
-        if (G.gold < TOWERS[G.placing].cost) choose(G.placing);  // can't afford another: stop placing
-      }
-      return;
-    }
+    if (G.placing) { tryPlace(p, false); return; }
     unselect();
   });
   addEventListener('keydown', ev => {
@@ -844,7 +979,9 @@
     $('menu').hidden = true; $('result').hidden = true; $('pause').hidden = true;
     $('hud').style.visibility = ''; $('bar').style.visibility = '';
     unselect(); paintCards(); lastHud = ''; paintHud(); layout();
-    if (!store.get(TUT_KEY, false)) toast(T('hint1'), 3);
+    G.lastGold = G.gold;
+    $('tip').hidden = true;
+    if (!store.get(TUT_KEY, false)) { G.tutSpot = bestSpot('rabbit'); setTut(1); } else setTut(-1);
   }
   L.onChange(() => { lastHud = ''; if ($('menu').hidden === false) paintMenu(); if (G.map) { paintCards(); paintHud(); } });
   addEventListener('resize', () => { if (G.map) layout(); });
@@ -862,6 +999,9 @@
         paintHud();
       }
       if (fx) fx.update(real);
+      if (G.banner) G.banner.t += real;
+      if (G.baseHit > 0) G.baseHit = Math.max(0, G.baseHit - real);
+      if (G.bad) G.bad.t -= real;
       draw();
     }
     requestAnimationFrame(frame);
