@@ -124,7 +124,7 @@ const TOWN_SPOT_KO = {
   }
 
   const [mapImg, btnUp, btnDown] = await Promise.all([
-    loadImg('images/town/town_map.png?v=20261209m'),   // bump with town_data.js: the map and its data must match loadImg('images/ui/interact_button.png'), loadImg('images/ui/interact_button_pressed.png')
+    loadImg('images/town/town_map.webp'),   // bump with town_data.js: the map and its data must match loadImg('images/ui/interact_button.png'), loadImg('images/ui/interact_button_pressed.png')
   ]);
   let residents = [], bios = {};
   try { residents = await rpc('get_residents'); } catch (e) { console.warn(e); }
@@ -255,6 +255,17 @@ const TOWN_SPOT_KO = {
     return D.solid[ty][tx] === '1';
   }
   const blocked = (x, y) => solidAt(x - 6, y - 1) || solidAt(x + 6, y - 1) || solidAt(x - 6, y - 7) || solidAt(x + 6, y - 7);
+  // back from a game or a building: start where you left town (this tab, within 1 hour), not at the plaza again
+  const POS_KEY = 'valpTownPos';
+  try {
+    const s = JSON.parse(sessionStorage.getItem(POS_KEY) || 'null');
+    if (s && Date.now() - s.at < 3600e3 && Number.isFinite(s.x) && Number.isFinite(s.y) && !blocked(s.x, s.y)) {
+      p.x = s.x; p.y = s.y; p.dir = (s.d | 0) & 3;
+    }
+  } catch (e) { /* private mode or bad data: plaza */ }
+  addEventListener('pagehide', () => {
+    try { sessionStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(p.x), y: Math.round(p.y), d: p.dir, at: Date.now() })); } catch (e) { /* ignore */ }
+  });
 
   const fbOpen = () => !!((window.VALPFeedback && VALPFeedback.isOpen()) || (window.VALPWallet && VALPWallet.isOpen()));   // feedback window or the Bag
 
@@ -481,6 +492,7 @@ const TOWN_SPOT_KO = {
   // ---------- live: see members who are in town right now ----------
   const others = new Map();                                 // lower-case name -> player we can see
   let live = null, liveReady = false, lastPosAt = 0;
+  let chatDelTimer = 0;
   function setupLive() {
     live = sb.channel('town-live', { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
     live
@@ -509,9 +521,8 @@ const TOWN_SPOT_KO = {
       .on('broadcast', { event: 'chat' }, ({ payload: m }) => {
         if (isGuest || !m || !m.n || typeof m.t !== 'string') return;
         if (others.has(String(m.n).toLowerCase())) say(String(m.n), m.t.slice(0, 80));
-        const r = m.row;
-        if (r && Number.isFinite(+r.id) && typeof r.message === 'string' && String(r.game_name).toLowerCase() === String(m.n).toLowerCase())
-          addRow({ id: +r.id, game_name: String(r.game_name), message: r.message.slice(0, 80), created_at: r.created_at });
+        // the chat log only shows what the server saved (a faked signal cannot add a line with someone else's name)
+        if (m.row && Number.isFinite(+m.row.id)) { clearTimeout(chatDelTimer); chatDelTimer = setTimeout(loadChat, 600); }
       })
       .on('broadcast', { event: 'emo' }, ({ payload: m }) => {
         const k = m && m.n && String(m.n).toLowerCase(), i = m && m.e;
@@ -521,8 +532,9 @@ const TOWN_SPOT_KO = {
         o.lastEmo = t; showEmote(o.name, i);
       })
       .on('broadcast', { event: 'chat_del' }, ({ payload: m }) => {
-        if (isGuest) return;
-        if (m && Number.isFinite(+m.id)) { chatRows = chatRows.filter(r => r.id !== +m.id); renderLog(); }
+        if (isGuest || !m || !Number.isFinite(+m.id) || !chatRows.some(r => r.id === +m.id)) return;
+        // anyone can send this signal, so do not trust it: ask the server for the real list (once, a moment later)
+        clearTimeout(chatDelTimer); chatDelTimer = setTimeout(loadChat, 800);
       })
       .subscribe(async st => {
         if (st !== 'SUBSCRIBED') return;

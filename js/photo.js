@@ -89,7 +89,7 @@
     { id: 'fountain', map: [100, 490] },
     { id: 'stadium', map: [460, 2280] },
     { id: 'homes', map: [1830, 600] },
-    { id: 'picnic', img: 'images/ui/login_bg.jpg' },
+    { id: 'picnic', img: 'images/ui/login_bg.webp' },
     { id: 'xmas', draw: drawXmas },
     { id: 'sunset', draw: drawSunset },
     { id: 'night', draw: drawNight },
@@ -516,7 +516,7 @@
   async function start() {
     const hadDraft = loadDraft();
     renderSelBar(); buildStickers(); buildWords();
-    [mapImg, treeImg, picnicImg] = await Promise.all([loadImg('images/town/town_map.png?v=20261209m'), loadImg('images/town/xmas_tree.png'), loadImg('images/ui/login_bg.jpg')]);
+    [mapImg, treeImg, picnicImg] = await Promise.all([loadImg('images/town/town_map.webp'), loadImg('images/town/xmas_tree.png'), loadImg('images/ui/login_bg.webp')]);
     buildBgGrid();
     await Promise.all(st.items.filter(it => it.type === 'char').map(it => getSheet(it.id)));
     render();

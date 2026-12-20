@@ -3,9 +3,39 @@ window.VALP = (() => {
   const cfg = window.VALP_CONFIG;
   const GUEST_PROFILE_KEY = 'valpGuestProfile';
   const guestCharacterIds = new Set(['guest_boy', 'guest_girl']);
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
-    realtime: { params: { eventsPerSecond: 40 } }   // live games send many small updates
-  });
+  // If the server library could not load (blocked network, ad blocker, CDN down), use a stand-in that answers
+  // "offline", so solo and vs-computer games still work instead of the whole page stopping.
+  function offlineClient() {
+    const off = { message: 'Cannot reach the server (offline).' };
+    const q = { select() { return q; }, eq() { return q; }, order() { return q; }, limit() { return q; }, in() { return q; },
+      maybeSingle: async () => ({ data: null, error: off }), single: async () => ({ data: null, error: off }),
+      then(ok, bad) { return Promise.resolve({ data: null, error: off }).then(ok, bad); } };
+    return {
+      offline: true,
+      auth: { getSession: async () => ({ data: { session: null } }), getUser: async () => ({ data: { user: null } }),
+        onAuthStateChange() { return { data: { subscription: { unsubscribe() {} } } }; },
+        signInWithPassword: async () => ({ data: null, error: off }), signUp: async () => ({ data: null, error: off }),
+        signOut: async () => ({ error: null }) },
+      rpc: async () => ({ data: null, error: off }),
+      from() { return q; },
+      channel() {
+        const ch = { on() { return ch; }, subscribe(cb) { setTimeout(() => cb && cb('CHANNEL_ERROR', off), 0); return ch; },
+          send: async () => 'error', track: async () => 'error', untrack: async () => 'error', unsubscribe: async () => 'ok',
+          presenceState: () => ({}) };
+        return ch;
+      },
+      removeChannel: async () => 'ok', removeAllChannels: async () => []
+    };
+  }
+  let sb;
+  try {
+    sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
+      realtime: { params: { eventsPerSecond: 40 } }   // live games send many small updates
+    });
+  } catch (e) {
+    console.warn('VALP: server library not loaded, playing offline', e);
+    sb = offlineClient();
+  }
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

@@ -1,4 +1,4 @@
-@import url('https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css');
+@import url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css');
 
 :root {
   --bg: #1b1f2a; --card: #2a3040; --card2: #353c50; --line: #10131b;
@@ -12,7 +12,7 @@ body {
 }
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; opacity: .13;
-  background: url('../images/valp_town_layout.png') center / cover no-repeat;
+  background: url('../images/ui/page_bg.jpg') center / cover no-repeat;
   image-rendering: pixelated;
 }
 [hidden] { display: none !important; }
