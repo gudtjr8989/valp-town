@@ -28,6 +28,8 @@
   .players li .btn { margin: 0; }
   .sc td img { width: 26px; height: 26px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
   tr.me td { color: var(--gold); }
+  .lifeBtn { flex: 1 1 140px; font-size: 12px; margin: 0; min-height: 40px; }
+  .lifeBtn.on { background: var(--green); outline: 3px solid var(--gold); }
   #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
               width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
 </style>
@@ -43,6 +45,9 @@
     <p class="hint" data-t="rl.tip">Watch the song bar: sometimes he sings fast, sometimes slow, sometimes he stops in the middle!</p>
     <div class="row" style="align-items:center"><span data-t="rl.cpus" style="flex:2">CPU friends</span>
       <button class="btn ghost small" id="cpuDown" type="button">−</button><b id="cpuN" style="text-align:center;min-width:24px">5</b><button class="btn ghost small" id="cpuUp" type="button">+</button></div>
+    <div class="row" style="align-items:center;margin-top:6px"><span data-t="rl.lives" style="flex:0 0 auto">Rules</span>
+      <button class="btn small ghost lifeBtn" type="button" data-lives="3" data-t="rl.lives3">❤❤❤ 3: caught = back to the start</button>
+      <button class="btn small ghost lifeBtn" type="button" data-lives="1" data-t="rl.lives1">❤ 1: caught = out (classic)</button></div>
     <div class="row" style="margin-top:8px"><button class="btn gold" id="soloBtn" type="button" data-t="rl.solo">▶ Play with CPU friends</button></div>
     <p class="big" style="font-size:16px;margin:12px 0 4px" data-t="rl.online">🌐 Play with members</p>
     <div class="row"><button class="btn" id="makeRoom" type="button" data-t="rl.make">➕ Make a room</button></div>
@@ -50,7 +55,7 @@
     <ul class="players" id="lobbyList"></ul>
     <p class="hint"><span data-t="rl.bestT">Fastest finish</span>: <b id="bestMenu">-</b> · <span data-t="rl.wins">Wins</span>: <b id="winsMenu">0</b></p>
     <div class="btns"><a class="btn ghost" href="town.html" data-t="rl.back">Back to town</a><button class="btn" type="button" data-feedback="redlight" data-t="rl.feedback">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-21a</p>
   </div>
 </div>
 
@@ -87,6 +92,6 @@
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261220snd"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/redlight.js?v=20261220cpu"></script>
+<script src="js/redlight.js?v=20261221a"></script>
 </body>
 </html>

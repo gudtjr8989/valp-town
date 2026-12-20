@@ -16,7 +16,8 @@
 //   is simple shapes drawn in code and emoji.
 (() => {
   'use strict';
-  const W = 480, H = 272, T = 16, ROWS = 17;
+  const W = 480, H = 272, T = 16, ROWS = 17;   // W = the boss room's width (the view can be wider: VW)
+  let VW = W;                                   // how wide the view is: 480..640, it follows the screen's shape
   const GRAV = 1700, JUMP_V = -500, RUN = 150, MAXFALL = 620;
   const SAVE_KEY = 'valp_platform_save', BEST_KEY = 'valp_best_platform', CHAR_KEY = 'valp_platform_char', MUTE_KEY = 'valp_platform_mute';
   const HOOK_RANGE = 140;
@@ -160,12 +161,13 @@
       o.connect(g).connect(actx.destination); o.start(now); o.stop(now + dur + 0.02);
     } catch (e) { /* no audio */ }
   }
-  function sfx(k) {
+  function sfx(k, n = 0) {
+    const up = Math.pow(1.06, Math.min(12, n));
     if (k === 'jump') tone(240, 480, 0.11, 'square', 0.04);
     else if (k === 'spring') { tone(280, 900, 0.25, 'square', 0.05); tone(560, 1400, 0.2, 'triangle', 0.04, 0.07); }
-    else if (k === 'clover') tone(1046, 1568, 0.07, 'square', 0.03);
+    else if (k === 'clover') tone(1046 * up, 1568 * up, 0.07, 'square', 0.03);
     else if (k === 'gold') [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.1, 'square', 0.04, i * 0.06));
-    else if (k === 'stomp') { tone(200, 60, 0.13, 'sawtooth', 0.05); tone(500, 1000, 0.1, 'square', 0.035, 0.04); }
+    else if (k === 'stomp') { tone(200, 60, 0.13, 'sawtooth', 0.05); tone(500 * up, 1000 * up, 0.1, 'square', 0.035, 0.04); }
     else if (k === 'lick') tone(500, 900, 0.08, 'triangle', 0.05);
     else if (k === 'zip') tone(300, 1200, 0.2, 'sawtooth', 0.03);
     else if (k === 'hurt') tone(520, 90, 0.35, 'sawtooth', 0.055);
@@ -191,10 +193,15 @@
   const cv = $('game'), ctx = cv.getContext('2d');
   let k = 2;
   function resize() {
-    const fit = VALPTouch.place(cv, W, H, { side: 150, bottom: 112, top: 52 });
+    // landscape (and PC): the picture fills the whole screen and simply shows more of the stage on wide screens;
+    // the touch buttons sit on top of it, see-through. A phone held upright keeps the old layout (buttons under it).
+    const upright = VALPTouch.isTouch && VALPTouch.portrait();
+    VW = upright ? W : Math.max(W, Math.min(640, Math.round(H * innerWidth / innerHeight)));
+    document.body.classList.toggle('wide', !upright && VALPTouch.isTouch);
+    const fit = upright ? VALPTouch.place(cv, VW, H, { side: 150, bottom: 112, top: 52 }) : VALPTouch.place(cv, VW, H, { pad: false });
     const dpr = Math.min(devicePixelRatio || 1, 2);
     k = Math.max(1, Math.ceil(fit * dpr));
-    cv.width = W * k; cv.height = H * k;
+    cv.width = VW * k; cv.height = H * k;
   }
   addEventListener('resize', resize); resize();
   VALPTouch.onChange(resize);
@@ -428,7 +435,25 @@
     keys[m] = 1;
   });
   addEventListener('keyup', e => { const m = KEYMAP[e.code]; if (m) keys[m] = 0; });
-  VALPTouch.bindButtons('#pad button', pad, k2 => { if (k2 === 'j') jumpPress = 0.12; if (k2 === 't') tonguePress = 0.12; });
+  VALPTouch.bindButtons('#pad .act', pad, k2 => { if (k2 === 'j') jumpPress = 0.12; if (k2 === 't') tonguePress = 0.12; });
+  // ◀ ▶ are one pad: the side of the pad under the thumb wins, so sliding from one arrow to the other just works
+  (() => {
+    const dp = $('dpad'), bl = dp.querySelector('[data-k="l"]'), br = dp.querySelector('[data-k="r"]');
+    let id = null;
+    const set = (l, r) => {
+      if ((l && !pad.l) || (r && !pad.r)) VALPTouch.buzz(8);
+      pad.l = l ? 1 : 0; pad.r = r ? 1 : 0; bl.classList.toggle('on', !!l); br.classList.toggle('on', !!r);
+    };
+    const aim = e => {
+      const a = bl.getBoundingClientRect(), b = br.getBoundingClientRect(), mid = (a.right + b.left) / 2;
+      set(e.clientX < mid, e.clientX >= mid);
+    };
+    dp.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { dp.setPointerCapture(id); } catch (err) { /* ignore */ } aim(e); });
+    dp.addEventListener('pointermove', e => { if (e.pointerId === id) aim(e); });
+    const end = e => { if (e.pointerId === id) { id = null; set(false, false); } };
+    dp.addEventListener('pointerup', end); dp.addEventListener('pointercancel', end); dp.addEventListener('lostpointercapture', end);
+    dp.addEventListener('contextmenu', e => e.preventDefault());
+  })();
   const held = k2 => keys[k2] || pad[k2];
 
   // ---------- the player ----------
@@ -461,17 +486,20 @@
   }
   function respawn() {
     const goo = false;
+    G.irisIn = 0.5;
     const c = G.check;
     P = Object.assign(newPlayer(c.x, c.y), { goo });
     P.inv = 1.5;
     if (G.boss) G.boss.respawnHearts = 0;
-    camX = clampCam(P.x - W * 0.4);
+    camX = clampCam(P.x - VW * 0.4);
   }
 
   // ---------- one game step (fixed 1/60 s) ----------
   const DT = 1 / 60;
   function step() {
     G.time += DT * 1000;
+    if (G.irisIn > 0) G.irisIn -= DT;
+    if (G.hudPop > 0) G.hudPop -= DT;
     if (G.banner.t > 0) G.banner.t -= DT;
     updatePlats();
     updateCrumble();
@@ -498,7 +526,7 @@
       const m = mouth(), dx = P.zip.x - m.x, dy = P.zip.y - m.y, d = Math.hypot(dx, dy);
       P.zip.t += DT;
       if (jumpPress > 0) { jumpPress = 0; release(-470); }
-      else if (d < 10 || P.zip.t > 0.75) release(-380);
+      else if (d < 10 || P.zip.t > 0.75) release(-430);   // (a bit more fling than before: kids rarely press jump here)
       else {
         P.vx = dx / d * 420; P.vy = dy / d * 420;
         P.face = dx >= 0 ? 1 : -1;
@@ -511,10 +539,11 @@
       const L = held('l'), R = held('r');
       const ice = P.ground && P.gch === 'I';
       const acc = P.ground ? (ice ? 260 : 1300) : 850, fric = P.ground ? (ice ? 90 : 1500) : 300;
-      if (L && !R) { P.vx = Math.max(-RUN, P.vx - acc * DT * (P.vx > 0 && !ice ? 2 : 1)); P.face = -1; }
-      else if (R && !L) { P.vx = Math.min(RUN, P.vx + acc * DT * (P.vx < 0 && !ice ? 2 : 1)); P.face = 1; }
+      // (holding the way you already fly never slows you down: a hook fling keeps its speed)
+      if (L && !R) { P.vx = Math.min(P.vx < -RUN ? P.vx : 1e9, Math.max(-RUN, P.vx - acc * DT * (P.vx > 0 && !ice ? 2 : 1))); P.face = -1; }
+      else if (R && !L) { P.vx = Math.max(P.vx > RUN ? P.vx : -1e9, Math.min(RUN, P.vx + acc * DT * (P.vx < 0 && !ice ? 2 : 1))); P.face = 1; }
       else { const s = Math.sign(P.vx); P.vx -= s * fric * DT; if (Math.sign(P.vx) !== s) P.vx = 0; }
-      if (P.vx > RUN + 1 || P.vx < -RUN - 1) P.vx *= 0.96;
+      if (P.vx > RUN + 1 || P.vx < -RUN - 1) P.vx *= P.ground ? 0.96 : 0.99;   // the fling from a hook carries on in the air
       // jump (with a little grace after leaving an edge, and a buffer before landing)
       if (P.ground) P.coyote = 0.1; else if (P.coyote > 0) P.coyote -= DT;
       if (jumpPress > 0 && P.coyote > 0) {
@@ -522,7 +551,18 @@
         fx.dust(P.x, P.y, { n: 5 });
       }
       if (!held('j') && !held('u') && P.vy < -160) P.vy += GRAV * DT * 1.6;   // let go early = lower jump
-      P.vy = Math.min(P.vy + GRAV * DT, MAXFALL);
+      // a soft moment at the top of a held jump: easier to aim the landing
+      const hang = (held('j') || held('u')) && Math.abs(P.vy) < 70 ? 0.55 : 1;
+      P.vy = Math.min(P.vy + GRAV * DT * hang, MAXFALL);
+      // bumping a ceiling corner by a few pixels slides you around it instead of stopping the jump
+      if (P.vy < 0) {
+        const topR = Math.floor((P.y - P.h + P.vy * DT) / T);
+        const lc = Math.floor((P.x - P.w / 2 + 0.5) / T), rc = Math.floor((P.x + P.w / 2 - 0.5) / T);
+        if (lc !== rc && solid(lc, topR) !== solid(rc, topR)) {
+          const shift = solid(lc, topR) ? (lc + 1) * T - (P.x - P.w / 2) + 0.1 : rc * T - (P.x + P.w / 2) - 0.1;
+          if (Math.abs(shift) <= 5) P.x += shift;
+        }
+      }
       // conveyor push
       let push = 0;
       if (P.ground && (P.gch === '>' || P.gch === '<')) push = (P.gch === '>' ? 55 : -55);
@@ -568,11 +608,15 @@
     updateCrushers();
     updateBoss();
     P.anim += DT * (Math.abs(P.vx) > 10 ? Math.abs(P.vx) / 60 : 0);
+    // little puffs from the feet while running, and a skid when turning around
+    if (P.ground && Math.abs(P.vx) > 120 && Math.floor(G.time / 160) !== Math.floor((G.time - DT * 1000) / 160)) fx.dust(P.x - P.face * 5, P.y, { n: 1, size: 3, speed: 25, life: 0.3, color: G.world === 2 ? '#ffffff' : undefined });
+    if (P.ground && Math.sign(P.vx) === -P.face && Math.abs(P.vx) > 60 && P.gch !== 'I' && Math.floor(G.time / 60) !== Math.floor((G.time - DT * 1000) / 60)) fx.dust(P.x, P.y, { n: 1, size: 4, speed: 15, life: 0.25 });
     if (P.sq < 0) P.sq = Math.min(0, P.sq + DT * 2); else if (P.sq > 0) P.sq = Math.max(0, P.sq - DT * 2);
   }
 
   function land(ch, wasGround, hit) {
-    if (!wasGround && P.vy > 300) { fx.dust(P.x, P.y, { n: 6 }); P.sq = 0.25; }
+    if (!wasGround && P.vy > 300) { fx.dust(P.x, P.y, { n: P.vy > 560 ? 9 : 6 }); P.sq = P.vy > 560 ? 0.32 : 0.25; }
+    if (!wasGround) P.combo = 0;
     P.vy = 0; P.ground = true; P.gch = ch;
     P.gcell = hit && hit.ch === 'S' ? hit.r * G.cols + hit.c : null;
     // standing on two tiles: the one under the middle decides ice / conveyor
@@ -657,17 +701,22 @@
   }
   function release(vy) {
     P.zip = null; P.tongue = null; P.cd = 0.1;
-    if (vy) { P.vy = vy; P.vx = P.face * 170; }
+    if (vy) { P.vy = vy; P.vx = P.face * 205; }
     P.coyote = 0;
   }
 
   // ---------- things ----------
   function take(it) {
     it.got = true;
-    if (it.kind === 'clover') { G.clovers++; sfx('clover'); fx.sparks(it.x, it.y, { n: 5, color: '#7ee36a' }); }
+    if (it.kind === 'clover') {
+      // clovers picked up close together climb the scale
+      G.chain = G.time - (G.chainT || -1e9) < 450 ? (G.chain || 0) + 1 : 0; G.chainT = G.time;
+      G.clovers++; sfx('clover', G.chain); fx.sparks(it.x, it.y, { n: 5, color: '#7ee36a' }); fx.ring(it.x, it.y, { color: '#c4ff8a', r: 10, life: 0.2, width: 2 });
+    }
     else if (it.kind === 'gold') {
       G.gold++; G.goldMask |= 1 << it.idx; sfx('gold'); VALPTouch.buzz(30);
       fx.burst(it.x, it.y, 'heavy', '#ffd84d'); fx.text(it.x, it.y - 14, '✨ ' + G.gold + '/3', { color: '#ffd84d', size: 12 });
+      fx.hitstop(0.06); fx.zoom(0.05, 0.3, it.x - camX, it.y); G.hudPop = 0.5; G.lastGold = it.idx;
     } else if (it.kind === 'heart') {
       if (P.hearts < 3) P.hearts++; sfx('heart'); fx.text(it.x, it.y - 12, '❤', { color: '#ff6b81', size: 13 });
     }
@@ -706,11 +755,12 @@
     }
   }
 
-  function kill(e, how) {
+  function kill(e, how, combo = 1) {
     e.alive = false; e.dieT = 0.5;
-    sfx(how === 'lick' ? 'lick' : 'stomp'); VALPTouch.buzz(20);
-    fx.burst(e.x, e.y - e.h / 2, 'small', '#fde047');
-    fx.text(e.x, e.y - e.h - 8, how === 'lick' ? t('pf.gulp') || 'Gulp!' : '+1', { color: '#fff', size: 9 });
+    sfx(how === 'lick' ? 'lick' : 'stomp', combo - 1); VALPTouch.buzz(20);
+    fx.burst(e.x, e.y - e.h / 2, combo > 1 ? 'heavy' : 'small', '#fde047');
+    const word = how === 'lick' ? t('pf.gulp') || 'Gulp!' : combo >= 4 ? '★ x' + combo : combo === 3 ? 'x3!' : combo === 2 ? 'x2' : '+1';
+    fx.text(e.x, e.y - e.h - 8, word, { color: combo > 1 ? '#ffd84d' : '#fff', size: 9 + Math.min(6, (combo - 1) * 2) });
   }
 
   // ---------- moving ledges, crumbling blocks ----------
@@ -776,7 +826,9 @@
       // touch the player
       if (!P.dead && !G.clear && overlap(P, e)) {
         if (P.vy > 40 && P.prevBot <= e.y - e.h + 8) {
-          kill(e, 'stomp'); P.vy = held('j') || held('u') ? -520 : -360; P.ground = false;
+          P.combo = (P.combo || 0) + 1;
+          kill(e, 'stomp', P.combo); P.vy = held('j') || held('u') ? -520 : -360; P.ground = false; P.sq = -0.3;
+          fx.hitstop(0.045); fx.dust(e.x, e.y, { n: 6 });
         } else hurt(e.x);
       }
     }
@@ -940,20 +992,20 @@
 
   // ---------- camera + drawing ----------
   let camX = 0;
-  const clampCam = x => Math.max(0, Math.min(G.levelW - W, x));
+  const clampCam = x => G.levelW <= VW ? (G.levelW - VW) / 2 : Math.max(0, Math.min(G.levelW - VW, x));
   function draw(dt) {
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    if (!G) { ctx.fillStyle = '#2a6f8f'; ctx.fillRect(0, 0, W, H); return; }
+    if (!G) { ctx.fillStyle = '#2a6f8f'; ctx.fillRect(0, 0, VW, H); return; }
     const look = P.face * 30 + P.vx * 0.15;
-    const want = clampCam(P.x - W / 2 + look);
+    const want = clampCam(P.x - VW / 2 + look);
     camX += (want - camX) * Math.min(1, dt * 6);
     camX = clampCam(camX);
     const cx = Math.round(camX);
     // sky + parallax
     const p = G.pal, sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, p.sky[0]); sky.addColorStop(1, p.sky[1]);
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, VW, H);
     if (G.world === 1) { ctx.fillStyle = '#fff6b0'; ctx.beginPath(); ctx.arc(400, 46, 22, 0, 7); ctx.fill(); }
     if (G.world >= 3) { ctx.fillStyle = G.world === 4 ? '#ffd0a0' : '#f4f1d0'; ctx.beginPath(); ctx.arc(90, 50, 16, 0, 7); ctx.fill(); }
     const L = bgLayers(G.world);
@@ -962,13 +1014,17 @@
     if (G.world === 2) {   // falling snow
       ctx.fillStyle = 'rgba(255,255,255,.8)';
       const tt = G.time / 1000;
-      for (let i = 0; i < 40; i++) { const x = ((i * 97 + tt * 14 * (1 + i % 3) - cx * 0.6) % W + W) % W, y = ((i * 53 + tt * (22 + i % 5 * 6)) % H); ctx.fillRect(Math.floor(x), Math.floor(y), 2, 2); }
+      for (let i = 0; i < 40; i++) { const x = ((i * 97 + tt * 14 * (1 + i % 3) - cx * 0.6) % VW + VW) % VW, y = ((i * 53 + tt * (22 + i % 5 * 6)) % H); ctx.fillRect(Math.floor(x), Math.floor(y), 2, 2); }
     }
 
     ctx.save();
-    fx.camera(ctx, W, H);
+    fx.camera(ctx, VW, H);
     ctx.translate(-cx, 0);
-    ctx.drawImage(G.tiles, cx, 0, W, H, cx, 0, W, H);
+    { const sx = Math.max(0, cx), sw = Math.min(G.levelW, cx + VW) - sx; if (sw > 0) ctx.drawImage(G.tiles, sx, 0, sw, H, sx, 0, sw, H); }
+    if (cx < 0) {   // a room narrower than the screen (the boss room): solid wall outside it
+      ctx.fillStyle = G.pal.dirt; ctx.fillRect(cx, 0, -cx, H); ctx.fillRect(G.levelW, 0, -cx + 2, H);
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; for (let y = 0; y < H; y += T) { ctx.fillRect(cx, y + T - 1, -cx, 1); ctx.fillRect(G.levelW, y + T - 1, -cx + 2, 1); }
+    }
     drawLiquids(cx);
     drawConveyorsAndCrumble(cx);
     drawThings(cx);
@@ -978,14 +1034,27 @@
     drawShots();
     fx.drawWorld(ctx);
     ctx.restore();
-    fx.drawScreen(ctx, W, H);
+    fx.drawScreen(ctx, VW, H);
+    drawIris(cx);
     drawHud();
   }
 
-  const vis = (x, cx, m = 40) => x > cx - m && x < cx + W + m;
+  // a circle that closes on the player (lost all hearts, stage clear) and opens again (start, back at the flag)
+  function drawIris(cx) {
+    let u = 1;
+    if (P.dead && P.dead < 0.45) u = P.dead / 0.45;
+    else if (G.clear > 0.9) u = Math.max(0, 1 - (G.clear - 0.9) / 0.55);
+    else if (G.irisIn > 0) u = 1 - G.irisIn / 0.5;
+    if (u >= 1) return;
+    const px = P.x - cx, py = P.y - 14, R = Math.max(0, u * u) * (VW + 80);
+    ctx.save(); ctx.fillStyle = '#0d1018';
+    ctx.beginPath(); ctx.rect(0, 0, VW, H); ctx.arc(px, py, R, 0, Math.PI * 2, true); ctx.fill();
+    ctx.restore();
+  }
+  const vis = (x, cx, m = 40) => x > cx - m && x < cx + VW + m;
   function drawLiquids(cx) {
     const p = G.pal, tt = G.time / 1000;
-    const c0 = Math.max(0, Math.floor(cx / T)), c1 = Math.min(G.cols - 1, Math.floor((cx + W) / T));
+    const c0 = Math.max(0, Math.floor(cx / T)), c1 = Math.min(G.cols - 1, Math.floor((cx + VW) / T));
     for (let r = 0; r < ROWS; r++) for (let c = c0; c <= c1; c++) {
       if (G.grid[r][c] !== '~') continue;
       const x = c * T, y = r * T, surf = tileAt(c, r - 1) !== '~';
@@ -1001,7 +1070,7 @@
   }
   function drawConveyorsAndCrumble(cx) {
     const tt = G.time / 1000;
-    const c0 = Math.max(0, Math.floor(cx / T)), c1 = Math.min(G.cols - 1, Math.floor((cx + W) / T));
+    const c0 = Math.max(0, Math.floor(cx / T)), c1 = Math.min(G.cols - 1, Math.floor((cx + VW) / T));
     for (let r = 0; r < ROWS; r++) for (let c = c0; c <= c1; c++) {
       const ch = G.grid[r][c], x = c * T, y = r * T;
       if (ch === '<' || ch === '>') {
@@ -1224,7 +1293,8 @@
     for (let i = 0; i < 3; i++) {
       const got = G.goldMask & (1 << i);
       ctx.fillStyle = got ? '#ffd84d' : 'rgba(255,255,255,.25)';
-      ctx.beginPath(); ctx.ellipse(182 + i * 13, 15, 5, 4, 0, 0, 7); ctx.fill();
+      const pop = got && i === G.lastGold && G.hudPop > 0 ? 1 + G.hudPop * 1.4 : 1;
+      ctx.beginPath(); ctx.ellipse(182 + i * 13, 15, 5 * pop, 4 * pop, 0, 0, 7); ctx.fill();
       if (got) { ctx.fillStyle = '#fff'; ctx.fillRect(179 + i * 13, 9, 3, 2); ctx.fillRect(183 + i * 13, 9, 3, 2); }
     }
     // stage + time
@@ -1233,27 +1303,27 @@
     // boss bar
     const B = G.boss;
     if (B && B.st !== 'intro' || (B && B.landed)) {
-      const w = 150, x = (W - w) / 2, y = 30;
+      const w = 150, x = (VW - w) / 2, y = 30;
       ctx.fillStyle = '#10131b'; ctx.fillRect(x - 2, y - 2, w + 4, 10);
       ctx.fillStyle = '#5a1f2a'; ctx.fillRect(x, y, w, 6);
       ctx.fillStyle = B.rage ? '#ff5a3c' : '#e8433f'; ctx.fillRect(x, y, w * Math.max(0, B.hp) / B.max, 6);
-      ctx.font = 'bold 8px Galmuri11, monospace'; ctx.textAlign = 'center'; txt(t('pf.hp') === 'pf.hp' ? 'FRANK' : t('pf.hp'), W / 2, y + 14, '#fff');
+      ctx.font = 'bold 8px Galmuri11, monospace'; ctx.textAlign = 'center'; txt(t('pf.hp') === 'pf.hp' ? 'FRANK' : t('pf.hp'), VW / 2, y + 14, '#fff');
     }
     // banner / sign hint
     const msg = G.banner.t > 0 ? G.banner.text : G.hint ? t('pf.s.' + G.hint.key) : '';
     if (msg) {
       ctx.font = 'bold 10px Galmuri11, monospace'; ctx.textAlign = 'center';
-      const lines = wrap(msg, W - 60);
+      const lines = wrap(msg, VW - 60);
       const bh = lines.length * 14 + 10, by = G.boss ? 52 : 34;
-      ctx.fillStyle = 'rgba(16,19,27,.82)'; ctx.fillRect(24, by, W - 48, bh);
-      ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 2; ctx.strokeRect(24, by, W - 48, bh);
-      lines.forEach((l, i) => { ctx.fillStyle = '#fff'; ctx.fillText(l, W / 2, by + 12 + i * 14); });
+      ctx.fillStyle = 'rgba(16,19,27,.82)'; ctx.fillRect(24, by, VW - 48, bh);
+      ctx.strokeStyle = '#ffd84d'; ctx.lineWidth = 2; ctx.strokeRect(24, by, VW - 48, bh);
+      lines.forEach((l, i) => { ctx.fillStyle = '#fff'; ctx.fillText(l, VW / 2, by + 12 + i * 14); });
     }
     // stage intro
     if (G.time < 1800 && !G.boss) {
       const a = Math.min(1, (1800 - G.time) / 400);
       ctx.globalAlpha = a; ctx.font = 'bold 18px Galmuri11, monospace'; ctx.textAlign = 'center';
-      txt(`${G.id}  ${t('pf.w' + G.world)}`, W / 2, H / 2 - 30, '#ffe9a8');
+      txt(`${G.id}  ${t('pf.w' + G.world)}`, VW / 2, H / 2 - 30, '#ffe9a8');
       ctx.globalAlpha = 1;
     }
   }
@@ -1272,7 +1342,7 @@
     current = id;
     G = load(id);
     P = newPlayer(G.start.x, G.start.y);
-    camX = clampCam(P.x - W * 0.4);
+    camX = clampCam(P.x - VW * 0.4);
     fx.clear();
     paused = false; running = true;
     show(null);
@@ -1280,6 +1350,7 @@
     $('pauseBtn').hidden = false;
     jumpPress = tonguePress = 0;
     if (id === 'boss') G.banner = { text: '', t: 0 };
+    G.irisIn = 0.5;
   }
   function togglePause() {
     if (!G || G.clear) return;
@@ -1378,6 +1449,7 @@
     step(n = 1) { for (let i = 0; i < n && G && !G.over; i++) step(); },
     keys, press(k2) { if (k2 === 'j') jumpPress = 0.12; if (k2 === 't') tonguePress = 0.12; },
     pause(v) { paused = v; },
+    view(x) { G.irisIn = 0; G.time = Math.max(G.time, 5000); camX = x; P.x = x + VW / 2; const sv = P.face; P.face = 0; draw(0); P.face = sv; return cv; },
     save: () => SAVE
   };
 })();

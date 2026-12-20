@@ -29,7 +29,11 @@
       'rl.cantJoin': "Couldn't join that room. Try again.", 'rl.again': 'Play again', 'rl.menu': 'Menu', 'rl.backRoom': '▶ Back to the room',
       'rl.hold': 'HOLD to run', 'rl.freeze': 'FREEZE!', 'rl.out': 'OUT!', 'rl.goal': 'GOAL!', 'rl.time': 'TIME', 'rl.youOut': 'You moved! Out...',
       'rl.watching': '👀 watching...', 'rl.win': '🏆 You won!', 'rl.place': 'You came #{n}', 'rl.lost': 'Out this time...', 'rl.timeUp': "Time's up!",
-      'rl.newBest': '🎉 Fastest finish ever!', 'rl.left': 'left', 'rl.runOn': 'Run while he sings!'
+      'rl.newBest': '🎉 Fastest finish ever!', 'rl.left': 'left', 'rl.runOn': 'Run while he sings!',
+      'rl.lives': 'Rules', 'rl.lives1': '❤ 1: caught = out (classic)', 'rl.lives3': '❤❤❤ 3: caught = back to the start',
+      'rl.seen': '👀 Fruckee saw you move!', 'rl.seenSub': 'When the song ends, let go and stand still.', 'rl.backStart': 'Back to the start line!',
+      'rl.close': '😅 Close one!', 'rl.safe': '✓ safe', 'rl.letGo': '✋ LET GO!', 'rl.watchOut': '👀 out, watching', 'rl.whyOut': 'You were still moving when Fruckee looked. Let go as soon as the song ends!',
+      'rl.caughtN': 'caught {n}x'
     },
     ko: {
       'rl.title': '🚦 무궁화 꽃이 피었습니다', 'rl.back': '마을로', 'rl.feedback': '💬 의견',
@@ -45,7 +49,11 @@
       'rl.cantJoin': '방에 못 들어갔어요. 다시 해 보세요.', 'rl.again': '다시 하기', 'rl.menu': '메뉴', 'rl.backRoom': '▶ 방으로 돌아가기',
       'rl.hold': '꾹 눌러서 달리기', 'rl.freeze': '멈춰!', 'rl.out': '탈락!', 'rl.goal': '도착!', 'rl.time': '시간', 'rl.youOut': '움직였어요! 탈락...',
       'rl.watching': '👀 보는 중...', 'rl.win': '🏆 1등!', 'rl.place': '{n}등 했어요', 'rl.lost': '이번엔 탈락...', 'rl.timeUp': '시간 끝!',
-      'rl.newBest': '🎉 가장 빠른 기록!', 'rl.left': '나감', 'rl.runOn': '노래할 때 달려요!'
+      'rl.newBest': '🎉 가장 빠른 기록!', 'rl.left': '나감', 'rl.runOn': '노래할 때 달려요!',
+      'rl.lives': '규칙', 'rl.lives1': '❤ 1개: 걸리면 탈락 (원래 규칙)', 'rl.lives3': '❤❤❤ 3개: 걸리면 출발선으로',
+      'rl.seen': '👀 프럭키한테 들켰어요!', 'rl.seenSub': '노래가 끝나면 손을 떼고 멈춰요.', 'rl.backStart': '출발선으로 돌아가요!',
+      'rl.close': '😅 아슬아슬!', 'rl.safe': '✓ 멈춤', 'rl.letGo': '✋ 손 떼!', 'rl.watchOut': '👀 탈락, 구경 중', 'rl.whyOut': '프럭키가 돌아봤을 때 아직 움직이고 있었어요. 노래가 끝나면 바로 손을 떼요!',
+      'rl.caughtN': '{n}번 걸림'
     },
     // Tiếng Việt (no vi text = English)
     vi: {
@@ -62,10 +70,16 @@
       'rl.hold': 'GIỮ để chạy', 'rl.freeze': 'ĐỨNG IM!', 'rl.out': 'LOẠI!', 'rl.goal': 'VỀ ĐÍCH!', 'rl.time': 'THỜI GIAN',
       'rl.youOut': 'Bạn đã cử động! Bị loại...', 'rl.watching': '👀 đang xem...', 'rl.win': '🏆 Bạn thắng!', 'rl.place': 'Bạn về hạng {n}',
       'rl.lost': 'Lần này bị loại rồi...', 'rl.timeUp': 'Hết giờ!', 'rl.newBest': '🎉 Về đích nhanh nhất từ trước đến nay!',
-      'rl.left': 'đã rời', 'rl.runOn': 'Chạy khi cậu ấy đang hát!'
+      'rl.left': 'đã rời', 'rl.runOn': 'Chạy khi cậu ấy đang hát!',
+      'rl.lives': 'Luật chơi', 'rl.lives1': '❤ 1: bị bắt = bị loại (luật gốc)', 'rl.lives3': '❤❤❤ 3: bị bắt = về vạch xuất phát',
+      'rl.seen': '👀 Fruckee thấy bạn cử động!', 'rl.seenSub': 'Khi bài hát kết thúc, hãy thả tay và đứng im.', 'rl.backStart': 'Về lại vạch xuất phát!',
+      'rl.close': '😅 Suýt nữa!', 'rl.safe': '✓ an toàn', 'rl.letGo': '✋ THẢ TAY!', 'rl.watchOut': '👀 bị loại, đang xem', 'rl.whyOut': 'Bạn vẫn đang chạy khi Fruckee quay lại. Hãy thả tay ngay khi bài hát kết thúc!',
+      'rl.caughtN': 'bị bắt {n} lần'
     }
   });
   const t = (k, v) => L.t(k, v);
+  const BOLD = () => (L.get && L.get() === 'vi' ? '' : 'bold ');
+  const ROMAN = ['mu', 'gung', 'hwa', 'kkot', 'i', 'pi', 'eot', 'seum', 'ni', 'da'];
 
   // ---------- setup ----------
   const W = 360, H = 600, RES = 2, STEP = 1 / 60, LIMIT = 75, TRACK = 100, VMAX = 6.2, ACC = 24, DEC = 34, GRACE = 0.12;
@@ -169,16 +183,16 @@
   // ---------- a round ----------
   //   runner = { name, ch, me, cpu, remote, y, v, hold, st: 0 run | 1 out | 2 goal, ft, outT, shown, skill, lastSent }
   let R = null;
-  function newRound(seed, players, cpus, online) {
-    const runners = players.map(p => ({ name: p.name, ch: p.ch || 'guest_boy', me: p.name === me.game_name, remote: online && p.name !== me.game_name, y: 0, v: 0, hold: false, st: 0, ft: null, shown: 0 }));
+  function newRound(seed, players, cpus, online, lives) {
+    const runners = players.map(p => ({ name: p.name, ch: p.ch || 'guest_boy', me: p.name === me.game_name, remote: online && p.name !== me.game_name, y: 0, v: 0, hold: false, st: 0, ft: null, shown: 0, c: 0 }));
     for (let i = 0; i < cpus; i++) {
       const [nm, ch] = CPU_CHARS[(i + (seed % 8)) % CPU_CHARS.length];
-      runners.push({ name: 'CPU ' + nm, ch, cpu: true, idx: i, skill: 0.35 + hash01(seed, i, 99) * 0.6, y: 0, v: 0, hold: false, st: 0, ft: null, shown: 0 });
+      runners.push({ name: 'CPU ' + nm, ch, cpu: true, idx: i, skill: 0.35 + hash01(seed, i, 99) * 0.6, y: 0, v: 0, hold: false, st: 0, ft: null, shown: 0, c: 0 });
     }
     // the order of the lanes is mixed (but the same on every screen)
     const r = rng(seed ^ 0xabc);
     for (let i = runners.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [runners[i], runners[j]] = [runners[j], runners[i]]; }
-    R = { seed, S: makeSchedule(seed), runners, online, tm: 0, acc: 0, started: false, over: false, lastSyl: -1, lastType: '', endAt: null, place: 0 };
+    R = { seed, S: makeSchedule(seed), runners, online, lives: lives === 3 ? 3 : 1, tm: 0, acc: 0, started: false, over: false, lastSyl: -1, lastType: '', endAt: null, place: 0, banner: null };
     fx.clear();
   }
   const mine = () => R && R.runners.find(x => x.me);
@@ -200,27 +214,47 @@
     for (const x of R.runners) {
       if (x.remote) continue;
       if (x.st !== 0) { x.v = Math.max(0, x.v - DEC * STEP); continue; }
+      if (x.ret != null) {                               // walking back to the start line
+        x.hold = false; x.v = 0;
+        if (tm >= x.ret) { x.ret = null; x.y = 0; }
+        continue;
+      }
       if (x.cpu) x.hold = cpuHold(x, tm);
-      if (x.me) x.hold = holding;
+      if (x.me) { if (x.hold && !holding && x.v > 0.3) x.relT = tm; x.hold = holding; }
       const target = x.hold ? (x.cpu ? VMAX * (0.84 + x.skill * 0.2) : VMAX) : 0;
       x.v = target > x.v ? Math.min(target, x.v + ACC * STEP) : Math.max(target, x.v - DEC * STEP);
       x.y += x.v * STEP;
       if (x.y >= TRACK) { x.y = TRACK; x.st = 2; x.ft = Math.round(tm * 10) / 10; x.v = 0; onGoal(x); continue; }
-      if (ph.type === 'watch' && tm - ph.t0 > GRACE && x.v > 0.25) { x.st = 1; x.outT = tm; onOut(x); }
+      if (ph.type === 'watch' && tm - ph.t0 > GRACE && x.v > 0.25) caught(x, tm);
     }
     R.tm += STEP;
+  }
+  function caught(x, tm) {
+    x.c = (x.c || 0) + 1;
+    if (x.c >= R.lives) { x.st = 1; x.outT = tm; onOut(x); return; }
+    x.retFrom = x.y; x.retAt = tm; x.ret = tm + 1.1; x.v = 0; x.y = 0;
+    onBack(x);
+  }
+  function onBack(x) {
+    const sx = laneX(R.runners.indexOf(x)), sy = yOf(x.retFrom != null ? x.retFrom : x.shown);
+    fx.text(sx, sy - 40, '❗', { color: '#ff6b6b', size: x.me ? 26 : 16, life: 0.9 });
+    fx.dust(sx, sy, { n: x.me ? 10 : 5 });
+    if (x.me) {
+      SND.out(); fx.shake(6, 0.3); fx.flash('#ff3b3b', 0.2, 0.3); VALPTouch.buzz(120); sendMe(true);
+      R.banner = { a: t('rl.seen'), b: t('rl.backStart') + '  ' + '❤️'.repeat(Math.max(0, R.lives - x.c)) + '🤍'.repeat(Math.min(R.lives, x.c)), t: 2.2 };
+    } else SND.otherOut();
   }
   function onOut(x) {
     const sx = laneX(R.runners.indexOf(x)), sy = yOf(x.y);
     fx.text(sx, sy - 40, t('rl.out'), { color: '#ff6b6b', size: x.me ? 24 : 15, life: 1.2 });
-    if (x.me) { SND.out(); fx.shake(8, 0.35); fx.flash('#ff3b3b', 0.25, 0.35); VALPTouch.buzz(150); sendMe(true); }
+    if (x.me) { SND.out(); fx.shake(8, 0.35); fx.flash('#ff3b3b', 0.25, 0.35); VALPTouch.buzz(150); sendMe(true); R.banner = { a: t('rl.seen'), b: t('rl.seenSub'), t: 2.6 }; fx.slowmo && fx.slowmo(0.5, 0.4); }
     else SND.otherOut();
   }
   function onGoal(x) {
     R.place++; x.place = R.place;
     const sx = laneX(R.runners.indexOf(x));
     fx.sparks(sx, Y1, { n: x.me ? 30 : 10, colors: ['#ffd166', '#9bd77a', '#ff7aa2', '#fff'], speed: 200 });
-    if (x.me) { SND.goal(); fx.text(sx, Y1 - 30, t('rl.goal'), { color: '#ffd166', size: 24 }); VALPTouch.buzz(80); sendMe(true); }
+    if (x.me) { SND.goal(); fx.text(sx, Y1 - 30, t('rl.goal'), { color: '#ffd166', size: 24 }); fx.zoom(0.06, 0.4, sx, Y1); fx.ring(sx, Y1, { color: '#ffd166', r: 50, life: 0.5 }); VALPTouch.buzz(80); sendMe(true); }
   }
 
   function update(dt) {
@@ -228,16 +262,39 @@
     R.acc += dt;
     while (R.acc >= STEP) { R.acc -= STEP; simStep(); }
     // remote players glide toward what they told us
-    for (const x of R.runners) if (x.remote) { x.shown += (x.y - x.shown) * Math.min(1, dt * 6); } else x.shown = x.y;
+    for (const x of R.runners) {
+      if (x.ret != null && x.retFrom != null) { const u = Math.min(1, (R.tm - x.retAt) / (x.ret - x.retAt)); x.shown = x.retFrom * (1 - u * u * (3 - 2 * u)); }
+      else if (x.remote || x.slideBack) { x.shown += (x.y - x.shown) * Math.min(1, dt * (x.slideBack ? 3 : 6)); if (Math.abs(x.y - x.shown) < 0.3) x.slideBack = false; }
+      else x.shown = x.y;
+      // little dust puffs behind runners
+      const moving = x.remote ? x.y - x.shown > 0.05 : x.v > 1.5;
+      if (moving && x.st === 0 && Math.floor(clock * 8 + R.runners.indexOf(x)) !== Math.floor((clock - dt) * 8 + R.runners.indexOf(x)))
+        fx.dust(laneX(R.runners.indexOf(x)), yOf(x.shown) + 2, { n: x.me ? 3 : 2, size: 4, speed: 30, life: 0.35 });
+    }
+    if (R.banner) { R.banner.t -= dt; if (R.banner.t <= 0) R.banner = null; }
     const tm = R.tm, ph = phaseAt(R.S, tm);
     // song sounds
     if (ph.type === 'chant') {
       let n = -1; ph.syl.forEach((s, i) => { if (tm >= s) n = i; });
       const key = ph.k * 10 + n;
-      if (n >= 0 && key !== R.lastSyl) { R.lastSyl = key; SND.syl(n); }
+      if (n >= 0 && key !== R.lastSyl) {
+        R.lastSyl = key; SND.syl(n);
+        const m0 = mine();
+        if (n >= 8 && m0 && m0.st === 0 && m0.ret == null) VALPTouch.buzz(n === 9 ? 25 : 12);   // "니", "다": get ready to stop
+      }
     }
     if (ph.type !== R.lastType) {
-      if (ph.type === 'turn') { SND.turn(); const m = mine(); if (m && m.st === 0) fx.text(W / 2, Y1 + 70, t('rl.freeze'), { color: '#ff6b6b', size: 30, life: 0.9 }); }
+      if (ph.type === 'turn') { SND.turn(); const m = mine(); if (m && m.st === 0 && m.ret == null) fx.text(W / 2, Y1 + 70, t('rl.freeze'), { color: '#ff6b6b', size: 30, life: 0.9 }); }
+      if (ph.type === 'watch') {
+        // stopped in time: a little "safe" stamp, or "close one!" when you let go at the very last moment
+        const m = mine();
+        if (m && m.st === 0 && m.ret == null && m.y > 0.5 && m.v <= 0.25) {
+          const turn = R.S.find(p => p.type === 'turn' && p.k === ph.k), close = m.relT != null && turn && m.relT > turn.t0 - 0.3;
+          const sx = laneX(R.runners.indexOf(m)), sy = yOf(m.shown);
+          fx.text(sx, sy - 52, close ? t('rl.close') : t('rl.safe'), { color: close ? '#ffd166' : '#c4ff8a', size: close ? 16 : 12, life: 1 });
+          if (close) { tone(660, 990, 0.12, 'triangle', 0.07); fx.ring(sx, sy - 20, { color: '#ffd166', r: 30 }); }
+        }
+      }
       R.lastType = ph.type;
     }
     const m = mine();
@@ -283,7 +340,9 @@
     const looking = ph.type === 'watch' || (ph.type === 'turn' && (R.tm - ph.t0) > 0.17) || (ph.type === 'back' && (R.tm - ph.t0) < 0.15);
     const S = 104, x = W / 2, y = Y1 - 20;
     c.save(); c.imageSmoothingEnabled = false;
-    const wob = ph.type === 'chant' ? Math.sin(R.tm * 10) * 2 : 0;
+    let lit = -1; if (ph.type === 'chant') ph.syl.forEach((q, i) => { if (R.tm >= q) lit = i; });
+    const wob = ph.type === 'chant' ? (lit >= 8 ? Math.sin(R.tm * 40) * 3 : Math.sin(R.tm * 10) * 2) : 0;
+    if (lit >= 8) { c.fillStyle = `rgba(255,80,80,${lit === 9 ? 0.16 : 0.08})`; c.fillRect(0, Y1, W, Y0 - Y1 + 40); }
     if (TAGGER.complete && TAGGER.naturalWidth) c.drawImage(TAGGER, 32, (looking ? 0 : 3) * 32, 32, 32, x - S / 2 + wob, y - S, S, S);
     c.restore();
     if (looking) {
@@ -301,16 +360,18 @@
       c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(sx, sy + 2, S * 0.3, 4, 0, 0, 7); c.fill();
       c.save(); c.imageSmoothingEnabled = false;
       if (x.st === 1) { c.globalAlpha = 0.55; c.translate(sx, sy - 6); c.rotate(Math.PI / 2); c.translate(-sx, -(sy - 6)); }
-      const moving = x.remote ? Math.abs(x.y - x.shown) > 0.05 : x.v > 0.3;
-      const frame = moving ? [0, 1, 2, 1][Math.floor(clock * 10 + i) % 4] : 1;
-      const row = x.st === 2 ? 0 : 3;
+      const back = x.ret != null || x.slideBack;
+      const moving = back || (x.remote ? Math.abs(x.y - x.shown) > 0.05 : x.v > 0.3);
+      const frame = moving ? [0, 1, 2, 1][Math.floor(clock * (back ? 14 : 10) + i) % 4] : 1;
+      const row = x.st === 2 || back ? 0 : 3;
+      if (x.me && x.st === 0 && !back) { c.fillStyle = 'rgba(255,214,102,.35)'; c.beginPath(); c.ellipse(sx, sy + 2, S * 0.42, 6, 0, 0, 7); c.fill(); }
       if (im.complete && im.naturalWidth) c.drawImage(im, frame * 32, row * 32, 32, 32, sx - S / 2, sy - S, S, S);
       else { c.fillStyle = '#ccc'; c.fillRect(sx - 10, sy - 24, 20, 24); }
       c.restore();
       if (x.st === 1) { c.font = 'bold 16px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#ff4d4d'; c.fillText('✖', sx, sy - S - 2); }
-      if (x.st === 2 && x.place) { c.font = 'bold 13px Galmuri11, monospace'; c.textAlign = 'center'; c.fillStyle = '#ffd166'; c.fillText(x.place === 1 ? '🥇' : x.place === 2 ? '🥈' : x.place === 3 ? '🥉' : '#' + x.place, sx, sy - S - 2); }
+      if (x.st === 2 && x.place) { c.font = BOLD() + '13px Galmuri11, monospace'; c.textAlign = 'center'; c.fillStyle = '#ffd166'; c.fillText(x.place === 1 ? '🥇' : x.place === 2 ? '🥈' : x.place === 3 ? '🥉' : '#' + x.place, sx, sy - S - 2); }
       // name (short)
-      c.font = (x.me ? 'bold ' : '') + '9px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'top';
+      c.font = (x.me ? BOLD() : '') + '9px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'top';
       const nm = x.me ? '▲ ' + t('rl.you').replace(/[()]/g, '').trim() : cpuShow(x.name).length > 7 ? cpuShow(x.name).slice(0, 6) + '…' : cpuShow(x.name);
       c.fillStyle = 'rgba(0,0,0,.5)'; c.fillText(nm, sx + 1, sy + 5); c.fillStyle = x.me ? '#ffd166' : '#fff'; c.fillText(nm, sx, sy + 4);
       c.textBaseline = 'middle';
@@ -326,12 +387,15 @@
     if (ph.type === 'chant') ph.syl.forEach((s, i) => { if (tm >= s) lit = i; });
     else if (ph.type !== 'back') lit = 9;
     c.textAlign = 'center'; c.textBaseline = 'middle';
+    const roman = !(L.get && L.get() === 'ko');
+    // the last two syllables shake a little: he is about to turn around!
     SYL.forEach((s, i) => {
       const x = x0 + (i + 0.5) * w / 10;
       const on = i <= lit, cur = i === lit && ph.type === 'chant';
       c.font = `bold ${cur ? 22 : 17}px Galmuri11, sans-serif`;
       c.fillStyle = on ? (i === 9 ? '#ff6b6b' : '#ffd166') : 'rgba(255,255,255,.3)';
-      c.fillText(s, x, y + (cur ? -2 : 0));
+      c.fillText(s, x, y + (cur ? -2 : 0) - (roman ? 4 : 0));
+      if (roman) { c.font = '8px Galmuri11, sans-serif'; c.fillText(ROMAN[i], x, y + 13); }
     });
     let frac = 0;
     if (ph.type === 'chant') frac = Math.min(1, (tm - ph.t0) / (ph.t1 - ph.t0));
@@ -339,18 +403,46 @@
     c.fillStyle = 'rgba(255,255,255,.15)'; c.fillRect(x0, 44, w, 6);
     c.fillStyle = ph.type === 'chant' ? (frac > 0.8 ? '#ff9f43' : '#9bd77a') : '#ff4d4d'; c.fillRect(x0, 44, w * frac, 6);
     // status line
-    c.font = 'bold 12px Galmuri11, monospace';
-    const status = ph.type === 'chant' ? '🟢 ' + t('rl.runOn') : ph.type === 'back' ? '' : '🔴 ' + t('rl.watching');
+    c.font = BOLD() + '12px Galmuri11, monospace';
+    const m = mine();
+    const status = m && m.st === 1 ? t('rl.watchOut') : ph.type === 'chant' ? '🟢 ' + t('rl.runOn') : ph.type === 'back' ? '' : '🔴 ' + t('rl.watching');
     c.fillStyle = '#10131b'; c.fillText(status, W / 2 + 1, 70 + 1); c.fillStyle = '#fff'; c.fillText(status, W / 2, 70);
     c.textAlign = 'right'; c.fillStyle = '#10131b'; c.fillText(`${t('rl.time')} ${Math.max(0, Math.ceil(LIMIT - tm))}`, W - 12, 88);
+    // my hearts (❤❤❤ rule)
+    if (m && R.lives > 1) { c.textAlign = 'left'; c.font = '13px sans-serif'; c.fillText('❤️'.repeat(Math.max(0, R.lives - (m.c || 0))) + '🤍'.repeat(Math.min(R.lives, m.c || 0)), 12, 88); }
+  }
+  function drawBanner(c) {
+    const b = R.banner; if (!b) return;
+    const a = Math.min(1, b.t * 3), y = Y1 + 120, pop = 1 + Math.max(0, b.t - 2) * 0.6;
+    c.save(); c.globalAlpha = a; c.translate(W / 2, y); c.scale(pop, pop);
+    c.font = BOLD() + '17px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const wa = c.measureText(b.a).width;
+    c.font = BOLD() + '11px Galmuri11, monospace';
+    const w = Math.min(W - 10, Math.max(220, c.measureText(b.b).width + 30, wa + 30));
+    c.fillStyle = 'rgba(16,19,27,.88)'; c.fillRect(-w / 2, -30, w, 60);
+    c.strokeStyle = '#ff6b6b'; c.lineWidth = 3; c.strokeRect(-w / 2, -30, w, 60);
+    c.font = BOLD() + '17px Galmuri11, monospace'; c.fillStyle = '#ff8a8a'; c.fillText(b.a, 0, -10);
+    c.font = BOLD() + '11px Galmuri11, monospace'; c.fillStyle = '#fff'; c.fillText(b.b, 0, 14);
+    c.restore();
   }
   function drawButton(c) {
     const m = mine(); if (!m || m.st !== 0 || !R.started) return;
     const x = W / 2, y = H - 26, on = holding;
+    const ph = phaseAt(R.S, R.tm), danger = on && (ph.type === 'turn' || ph.type === 'watch');
+    if (danger) {
+      c.fillStyle = `rgba(255,60,60,${0.85 + 0.15 * Math.sin(clock * 30)})`; c.beginPath(); c.roundRect ? c.roundRect(x - 90, y - 18, 180, 36, 18) : c.rect(x - 90, y - 18, 180, 36); c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+      c.font = BOLD() + '16px Galmuri11, monospace'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText(t('rl.letGo'), x, y + 1);
+      return;
+    }
+    // a gentle pulse when the song starts and you are not running yet
+    const nudge = !on && ph.type === 'chant' && m.ret == null ? 1 + 0.05 * Math.sin(clock * 9) : 1;
+    c.save(); c.translate(x, y); c.scale(nudge, nudge); c.translate(-x, -y);
     c.fillStyle = on ? 'rgba(155,215,122,.9)' : 'rgba(16,19,27,.6)'; c.beginPath(); c.roundRect ? c.roundRect(x - 90, y - 18, 180, 36, 18) : c.rect(x - 90, y - 18, 180, 36); c.fill();
     c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
-    c.font = 'bold 14px Galmuri11, monospace'; c.textAlign = 'center'; c.fillStyle = on ? '#10131b' : '#fff';
+    c.font = BOLD() + '14px Galmuri11, monospace'; c.textAlign = 'center'; c.fillStyle = on ? '#10131b' : '#fff';
     c.fillText((on ? '🏃 ' : '✋ ') + t('rl.hold'), x, y + 1);
+    c.restore();
   }
   function draw() {
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
@@ -365,6 +457,7 @@
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     if (R.started) drawSong(ctx, ph);
     drawButton(ctx);
+    drawBanner(ctx);
     fx.drawScreen(ctx, W, H);
   }
 
@@ -404,6 +497,11 @@
   $('cpuDown').onclick = () => { cpuN = Math.max(1, cpuN - 1); lsSet('valp_redlight_cpus', cpuN); paintCpu(); };
   $('cpuUp').onclick = () => { cpuN = Math.min(7, cpuN + 1); lsSet('valp_redlight_cpus', cpuN); paintCpu(); };
   paintCpu();
+  // rules: ❤❤❤ (caught = back to the start, 3rd time out) or ❤ (caught = out)
+  let lives = lsGet('valp_redlight_lives') === '1' ? 1 : 3;
+  function paintLives() { document.querySelectorAll('.lifeBtn').forEach(b => b.classList.toggle('on', +b.dataset.lives === lives)); }
+  document.querySelectorAll('.lifeBtn').forEach(b => { b.onclick = () => { lives = +b.dataset.lives; lsSet('valp_redlight_lives', String(lives)); paintLives(); }; });
+  paintLives();
 
   async function go() {
     holding = false; downs.clear(); keyHold = false;
@@ -414,7 +512,7 @@
   }
   function startSolo() {
     mode = 'solo';
-    newRound(((Math.random() * 2 ** 32) >>> 0) || 1, [{ name: me.game_name, ch: MY_CHAR }], cpuN, false);
+    newRound(((Math.random() * 2 ** 32) >>> 0) || 1, [{ name: me.game_name, ch: MY_CHAR }], cpuN, false, lives);
     go();
   }
   $('soloBtn').onclick = startSolo;
@@ -433,12 +531,13 @@
         if (place === 1) lsSet('valp_redlight_wins', String((+lsGet('valp_redlight_wins') || 0) + 1));
         const best = +lsGet('valp_redlight_best_t') || 0;
         if (!best || m.ft < best) { lsSet('valp_redlight_best_t', String(m.ft)); lsSet('valp_best_redlight', m.ft.toFixed(1) + 's'); rec = t('rl.newBest'); }
-      } else title = m.st === 1 ? t('rl.lost') : t('rl.timeUp');
+      } else { title = m.st === 1 ? t('rl.lost') : t('rl.timeUp'); if (m.st === 1) rec = t('rl.whyOut'); }
     }
     $('resultTitle').textContent = title;
     $('resultRec').textContent = rec;
     $('resultTable').innerHTML = rows.map((x, k) => {
-      const res = x.st === 2 ? x.ft.toFixed(1) + 's' : x.st === 1 ? '✖ ' + Math.floor(x.y) + 'm' : x.gone ? t('rl.left') : Math.floor(x.y) + 'm';
+      const res = (x.st === 2 ? x.ft.toFixed(1) + 's' : x.st === 1 ? '✖ ' + Math.floor(x.y) + 'm' : x.gone ? t('rl.left') : Math.floor(x.y) + 'm')
+        + (R.lives > 1 && x.c ? ' · ' + t('rl.caughtN', { n: x.c }) : '');
       const medal = x.st === 2 ? (k === 0 ? '🥇' : k === 1 ? '🥈' : k === 2 ? '🥉' : k + 1) : '-';
       return `<tr class="${x.me ? 'me' : ''}"><td>${medal}</td><td><img src="${esc(pixelOf(x.ch))}" alt="">${esc(cpuShow(x.name))}${x.me ? esc(t('rl.you')) : ''}</td><td class="r">${esc(res)}</td></tr>`;
     }).join('');
@@ -546,7 +645,9 @@
       .on('broadcast', { event: 'p' }, ({ payload: m }) => {
         if (r !== room || !R || !R.online || !m || m.s !== R.seed) return;
         const x = R.runners.find(q => q.name === m.n && q.remote); if (!x) return;
-        if (typeof m.y === 'number') x.y = Math.max(x.y, Math.min(TRACK, m.y));
+        if ((m.c | 0) > (x.c || 0) && x.st === 0 && m.st === 0) {        // caught and sent back to the start (❤❤❤ rule)
+          x.c = m.c | 0; x.retFrom = x.shown; x.y = Math.max(0, Math.min(TRACK, +m.y || 0)); x.slideBack = true; onBack(x); x.retFrom = null;
+        } else if (typeof m.y === 'number') x.y = Math.max(x.y, Math.min(TRACK, m.y));
         if (m.st === 1 && x.st === 0) { x.st = 1; onOut(x); }
         if (m.st === 2 && x.st === 0) { x.st = 2; x.y = TRACK; x.ft = +m.ft || R.tm; onGoal(x); }
       })
@@ -567,7 +668,7 @@
     if (mode !== 'host' || !room) return;
     const people = roomPeople().slice(0, 8);
     const fill = $('fillCpu').checked ? Math.max(0, 6 - people.length) : (people.length < 2 ? 1 : 0);
-    const m = { seed: ((Math.random() * 2 ** 32) >>> 0) || 1, cpus: fill, players: people.map(p => ({ name: p.name, ch: p.ch || 'guest_boy' })) };
+    const m = { seed: ((Math.random() * 2 ** 32) >>> 0) || 1, cpus: fill, lv: lives, players: people.map(p => ({ name: p.name, ch: p.ch || 'guest_boy' })) };
     begin(m);
     let n = 0;
     const tell = () => { if (room && mode === 'host') room.send({ type: 'broadcast', event: 'start', payload: m }).catch(() => {}); };
@@ -577,7 +678,7 @@
   $('waitStart').onclick = hostStart;
   function begin(m) {
     lastSeed = m.seed; clearTimeout(connectTimer);
-    newRound(m.seed, m.players, Math.max(0, Math.min(7, m.cpus | 0)), true);
+    newRound(m.seed, m.players, Math.max(0, Math.min(7, m.cpus | 0)), true, m.lv === 3 ? 3 : 1);
     go(); trackLobby();
   }
   // my position, about twice a second while it changes (right away when out / home)
@@ -585,11 +686,11 @@
     const x = mine();
     if (!room || !R || !R.online || !x) return;
     const tm = performance.now();
-    const changed = x.y !== x.lastY || x.st !== x.lastSt;
+    const changed = x.y !== x.lastY || x.st !== x.lastSt || x.c !== x.lastC;
     if (!changed) return;
-    if (!now && x.st === x.lastSt && tm - (x.lastSent || 0) < 480) return;
-    x.lastSent = tm; x.lastY = x.y; x.lastSt = x.st;
-    room.send({ type: 'broadcast', event: 'p', payload: { n: me.game_name, s: R.seed, y: Math.round(x.y * 10) / 10, st: x.st, ft: x.ft } }).catch(() => {});
+    if (!now && x.st === x.lastSt && x.c === x.lastC && tm - (x.lastSent || 0) < 480) return;
+    x.lastSent = tm; x.lastY = x.y; x.lastSt = x.st; x.lastC = x.c;
+    room.send({ type: 'broadcast', event: 'p', payload: { n: me.game_name, s: R.seed, y: Math.round(x.y * 10) / 10, st: x.st, ft: x.ft, c: x.c } }).catch(() => {});
   }
   function leaveRoom(sayBye) {
     clearTimeout(connectTimer); clearInterval(startTimer);

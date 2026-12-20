@@ -50,6 +50,13 @@
   #pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); filter: brightness(.85); }
   #pad .jump { background: var(--gold); width: calc(74px * var(--pad-scale, 1)); height: calc(74px * var(--pad-scale, 1)); }
   #pad .tongue { background: #ff9ab4; margin-bottom: calc(30px * var(--pad-scale, 1)); }
+  /* the arrows are one pad: slide the thumb from ◀ to ▶ without lifting it */
+  #dpad { padding: 14px 10px 0 0; margin: -14px 0 0 -12px; padding-left: 12px; }
+  /* landscape: the picture fills the screen and the buttons float on top of it */
+  body.wide #pad button { background: rgba(255,255,255,.42); border-color: rgba(29,35,64,.7); box-shadow: 0 4px 0 rgba(29,35,64,.6); }
+  body.wide #pad .jump { background: rgba(255,209,102,.62); }
+  body.wide #pad .tongue { background: rgba(255,154,180,.58); }
+  body.wide #hud .btn { opacity: .8; }
   .ver { text-align: right; margin: 8px 0 0; font-size: 11px; }
 </style>
 </head>
@@ -62,8 +69,8 @@
 </div>
 
 <div id="pad" hidden>
-  <div><button data-k="l" type="button">◀</button><button data-k="r" type="button">▶</button></div>
-  <div><button data-k="t" class="tongue" type="button">👅<small data-t="pf.tongue">TONGUE</small></button><button data-k="j" class="jump" type="button">⤒<small data-t="pf.jump">JUMP</small></button></div>
+  <div id="dpad"><button data-k="l" type="button">◀</button><button data-k="r" type="button">▶</button></div>
+  <div><button data-k="t" class="tongue act" type="button">👅<small data-t="pf.tongue">TONGUE</small></button><button data-k="j" class="jump act" type="button">⤒<small data-t="pf.jump">JUMP</small></button></div>
 </div>
 
 <!-- start menu + stage map -->
@@ -80,7 +87,7 @@
     <p class="hint" data-t-html="pf.howto"></p>
     <p class="hint" data-t-html="pf.controls"></p>
     <div class="btns"><a class="btn ghost" href="town.html" data-t="pf.back">Back to town</a><button class="btn" type="button" data-feedback="platform" data-t="pf.feedback">💬 Feedback</button></div>
-    <p class="hint ver">version 12-20a</p>
+    <p class="hint ver">version 12-21a</p>
   </div>
 </div>
 
@@ -116,7 +123,7 @@
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261220snd"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/platform_levels.js?v=20261220a"></script>
-<script src="js/platform.js?v=20261220a"></script>
+<script src="js/platform_levels.js?v=20261221a"></script>
+<script src="js/platform.js?v=20261221a"></script>
 </body>
 </html>

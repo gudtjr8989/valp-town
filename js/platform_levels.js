@@ -76,6 +76,50 @@ window.PF_LEVELS = (() => {
       '........................',
       '###~~~~~~~~~~~~~~~~~~###',
       '###~~~~~~~~~~~~~~~~~~###'],
+    // 2026-12-21: chunks that use the sky. The ground path below always stays open (thin ledges only),
+    // so they add a bonus route with clovers / a golden fly spot and can never block the way.
+    sky: [
+      '......................',
+      '..........g...........',
+      '.........o.o..........',
+      '........=====.........',
+      '......................',
+      '...o.o.......o.o......',
+      '..=====.....=====.....',
+      '......................',
+      '......................',
+      '..................o...',
+      '......................',
+      '.M....................',
+      '######################',
+      '######################'],
+    tower: [
+      '.......g.......',
+      '......===......',
+      '...............',
+      '...............',
+      '..o.===........',
+      '...............',
+      '...............',
+      '.......===.o...',
+      '...............',
+      '...............',
+      '...===.........',
+      '...............',
+      '...............',
+      '###############',
+      '###############'],
+    // three hooks in a row over a long pond: lick, fly, lick again before you fall
+    hook3: [
+      '........H.......H.......H.......',
+      '................................',
+      '............o.......o...........',
+      '................................',
+      '................................',
+      '................................',
+      '................................',
+      '###~~~~~~~~~~~~~~~~~~~~~~~~~####',
+      '###~~~~~~~~~~~~~~~~~~~~~~~~~####'],
     mush: [
       '..........................',
       '..............o.o.o.......',
@@ -236,14 +280,14 @@ window.PF_LEVELS = (() => {
   // [id, world, chunk list]. {s:'key'} inserts a short flat piece with a sign.
   const STAGES = [
     ['1-1', 1, ['start', { s: 'move' }, 'flat', 'gap', { s: 'clover' }, 'bugs', 'checkpoint', 'stairs', { s: 'gold' }, 'gapg', 'lily', 'flat', 'goal']],
-    ['1-2', 1, ['start', { s: 'hook' }, 'hook', 'bugs', 'flat', 'checkpoint', { s: 'mush' }, 'mush', 'lily2', 'gap', 'stairs', 'goal']],
-    ['1-3', 1, ['start', 'bugs', 'hook2', 'rest', 'lily', 'checkpoint', 'mush', 'gapg', 'hook', 'flat', 'lily2', 'goal']],
-    ['2-1', 2, ['start', { s: 'ice' }, 'ice', { s: 'crumble' }, 'crumble', 'snow', 'checkpoint', 'stairs', 'ice', 'gapg', 'goal']],
+    ['1-2', 1, ['start', { s: 'hook' }, 'hook', 'bugs', 'flat', 'checkpoint', { s: 'mush' }, 'mush', 'sky', 'lily2', 'gap', 'stairs', 'goal']],
+    ['1-3', 1, ['start', 'bugs', 'hook2', 'rest', 'lily', 'checkpoint', 'sky', 'gapg', 'hook3', 'flat', 'lily2', 'goal']],
+    ['2-1', 2, ['start', { s: 'ice' }, 'ice', { s: 'crumble' }, 'crumble', 'snow', 'checkpoint', 'stairs', 'tower', 'ice', 'gapg', 'goal']],
     ['2-2', 2, ['start', { s: 'icicle' }, 'icicle', 'hook', 'checkpoint', 'vert', 'crumble', 'snow', 'rest', 'flat', 'goal']],
-    ['2-3', 2, ['start', 'crumble', 'snow', 'icicle', 'checkpoint', 'hook2', 'vert', 'mush', 'lily2', 'gapg', 'goal']],
-    ['3-1', 3, ['start', { s: 'conv' }, 'conv', { s: 'zombie' }, 'zomb', 'checkpoint', { s: 'spike' }, 'spikes', { s: 'crush' }, 'crush', 'flat', 'goal']],
+    ['2-3', 2, ['start', 'crumble', 'snow', 'icicle', 'checkpoint', 'hook3', 'vert', 'sky', 'lily2', 'gapg', 'goal']],
+    ['3-1', 3, ['start', { s: 'conv' }, 'conv', { s: 'zombie' }, 'zomb', 'checkpoint', { s: 'spike' }, 'spikes', 'tower', { s: 'crush' }, 'crush', 'flat', 'goal']],
     ['3-2', 3, ['start', 'crush', 'movspike', 'checkpoint', 'convL', 'hook', 'rest', 'zomb', 'spikes', 'goal']],
-    ['3-3', 3, ['start', 'spikes', 'hook2', 'crush', 'checkpoint', 'movspike', 'vert', 'zomb', 'convL', 'gapg', 'goal']]
+    ['3-3', 3, ['start', 'spikes', 'hook3', 'crush', 'checkpoint', 'movspike', 'vert', 'tower', 'zomb', 'convL', 'gapg', 'goal']]
   ];
 
   // the boss room: one screen, walls on both sides, two ledges to hide on, one hook in the middle
