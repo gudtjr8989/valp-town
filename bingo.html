@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Bingo Night</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; min-height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #141824; }
+  body::before { display: none; }
+  .screen { max-width: 980px; margin: 0 auto; padding: 56px 12px calc(20px + env(safe-area-inset-bottom)); }
+  .screen.narrow { max-width: 620px; }
+  #topbar { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 5; display: flex; gap: 6px; align-items: center; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; }
+  #topbar .grow { flex: 1; }
+  .players { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .players li { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border: 3px solid var(--line); background: var(--card2); font-size: 13px; }
+  .players li .sprite { width: 32px; height: 32px; }
+  .players li i { font-style: normal; color: var(--gold); }
+  .players li.hot { border-color: #ff8a3d; }
+  .players li.won { background: #4b3d12; }
+  .rooms { list-style: none; padding: 0; margin: 8px 0 0; }
+  .rooms li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
+  .rooms li span { flex: 1; }
+  .rooms li .sprite { width: 40px; height: 40px; }
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .opts .btn { flex: 1; min-width: 56px; padding: 6px 4px; font-size: 14px; }
+  .opts .btn.on { background: var(--gold); color: #1d2340; }
+  .big { font-size: 20px; text-align: center; margin: 8px 0 14px; }
+  .code { font-size: 28px; color: var(--gold); letter-spacing: 2px; text-align: center; text-shadow: 3px 3px 0 var(--line); }
+
+  /* game layout: ball + card side by side when there is room */
+  .game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @media (min-width: 760px) { .game { grid-template-columns: 300px minmax(0, 1fr); } }
+  .panel { background: var(--card); border: 4px solid var(--line); box-shadow: 0 6px 0 var(--line); padding: 12px; }
+  .goal { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 6px; }
+  .goal b { color: var(--gold); }
+
+  /* the drawn ball */
+  .ballrow { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .ball { width: 112px; height: 112px; border-radius: 50%; border: 4px solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center;
+          color: #1d2340; background: radial-gradient(circle at 35% 30%, #fff 0 18%, var(--bc, #ffd166) 60%); box-shadow: 0 6px 0 var(--line); flex: none; }
+  .ball .l { font-size: 20px; line-height: 1; }
+  .ball .n { font-size: 46px; line-height: 1; font-family: monospace; font-weight: bold; }
+  .ball.empty { --bc: #4a5570; color: var(--muted); }
+  .ball.roll { animation: roll .55s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes roll { 0% { transform: scale(.2) rotate(-200deg); } 100% { transform: scale(1) rotate(0); } }
+  .recent { display: flex; flex-direction: column; gap: 4px; }
+  .mini { width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--line); display: flex; align-items: center; justify-content: center;
+          font-family: monospace; font-weight: bold; font-size: 14px; color: #1d2340; background: var(--bc, #ffd166); opacity: .9; }
+  .count { text-align: center; color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .c0 { --bc: #6fb4ff; } .c1 { --bc: #ff8f8f; } .c2 { --bc: #f3f1ea; } .c3 { --bc: #7ee08a; } .c4 { --bc: #ffd166; }
+
+  /* the 75-number board (host, and small for players) */
+  .board { display: grid; grid-template-columns: 22px repeat(15, 1fr); gap: 2px; margin-top: 10px; }
+  .board .h { font-size: 12px; color: var(--gold); display: flex; align-items: center; justify-content: center; }
+  .board .x { font-family: monospace; font-size: 11px; text-align: center; padding: 3px 0; background: #222838; color: #59627a; }
+  .board .x.on { background: var(--bc); color: #1d2340; font-weight: bold; }
+  .board .x.last { outline: 2px solid #fff; }
+
+  /* my card */
+  .card { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; max-width: 470px; margin: 0 auto; }
+  .card .hd { text-align: center; font-size: clamp(22px, 6vw, 32px); color: #1d2340; background: var(--bc); border: 3px solid var(--line); padding: 2px 0; }
+  .cell { position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; background: #f3f1ea; color: #1d2340;
+          border: 3px solid var(--line); font-family: monospace; font-weight: bold; font-size: clamp(20px, 6.4vw, 34px); overflow: hidden; }
+  .cell.free { font-size: clamp(11px, 3vw, 15px); font-family: inherit; font-weight: normal; }
+  .cell .st { position: absolute; inset: 9%; border-radius: 50%; background: rgba(214, 52, 90, .62); border: 3px solid rgba(140, 20, 50, .7); transform: scale(0); }
+  .cell.hit .st { transform: scale(1); }
+  .cell.new .st { animation: stamp .45s cubic-bezier(.3, 1.8, .5, 1); }
+  @keyframes stamp { 0% { transform: scale(2.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  .cell.line { background: #ffe9a8; }
+  .cell.line .st { background: rgba(240, 120, 20, .7); border-color: rgba(150, 60, 0, .8); }
+  .cell.need { box-shadow: inset 0 0 0 3px #ff8a3d; animation: need 1s infinite; }
+  @keyframes need { 50% { box-shadow: inset 0 0 0 5px #ff8a3d; } }
+  .status { text-align: center; margin: 12px 0 4px; font-size: 18px; min-height: 1.4em; }
+  .status.hot { color: #ffb066; } .status.good { color: #7ee08a; }
+  .winners { list-style: none; padding: 0; margin: 6px 0 0; }
+  .winners li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-bottom: 2px solid var(--card2); }
+  .winners li .sprite { width: 30px; height: 30px; }
+  .winners li b { color: var(--gold); min-width: 34px; }
+  .winners li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .winners li i { color: var(--muted); font-style: normal; font-size: 12px; }
+  .winners li.me { background: rgba(255, 209, 102, .14); }
+  .hostbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .hostbar .btn { flex: 1; }
+  #drawBtn { font-size: 20px; padding: 12px; flex: 2 1 100%; }
+  h3.sm { margin: 12px 0 2px; font-size: 15px; color: var(--gold); }
+  .banner { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(0); z-index: 30; pointer-events: none; font-size: clamp(54px, 16vw, 120px);
+            color: var(--gold); text-shadow: 5px 5px 0 var(--line), -2px -2px 0 var(--line); white-space: nowrap; }
+  .banner.go { animation: banner 2.2s ease-out forwards; }
+  @keyframes banner { 0% { transform: translate(-50%, -50%) scale(0) rotate(-12deg); } 18% { transform: translate(-50%, -50%) scale(1.15) rotate(3deg); }
+                      28%, 80% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+  .confetti { position: fixed; top: -20px; font-size: 22px; pointer-events: none; z-index: 20; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+  @media (max-width: 759px) {
+    .panel { padding: 8px; }
+    .ball { width: 84px; height: 84px; } .ball .l { font-size: 16px; } .ball .n { font-size: 36px; }
+    .recent { flex-direction: row; } .mini { width: 34px; height: 34px; font-size: 13px; }
+    .count { margin-top: 4px; } h3.sm { margin-top: 6px; } .winners li { padding: 2px 6px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .screen { padding-top: 44px; }
+    .game { grid-template-columns: 230px minmax(0, 1fr); }
+    .ball { width: 84px; height: 84px; } .ball .n { font-size: 34px; }
+    .card { max-width: calc((100vh - 96px) / 1.25); gap: 3px; } .card .hd { font-size: 18px; padding: 0; } .cell { font-size: 18px; border-width: 2px; }
+    .status { margin: 6px 0 0; font-size: 15px; } .cell.free { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+<div id="topbar">
+  <a class="btn red" id="exitBtn" href="town.html" data-t="bg.exit">✕ Town</a>
+  <span class="grow"></span>
+  <button class="btn ghost" id="voiceBtn" type="button" title="Voice">🗣</button>
+  <button class="btn ghost" id="soundBtn" type="button">🔊</button>
+  <button class="btn ghost" type="button" data-lang-btn>🌐</button>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="screen narrow">
+  <div class="box">
+    <h2 data-t="bg.title">🔢 VALP Bingo Night</h2>
+    <p class="hint" data-t-html="bg.intro">Bingo for events! The host draws the numbers; everyone gets their own card and it is checked automatically.</p>
+    <h3 data-t="bg.openTitle">Bingo rooms open now</h3>
+    <p class="hint" id="lobbyHint" data-t="bg.connecting">Connecting...</p>
+    <ul class="rooms" id="roomList"></ul>
+    <div id="hostBox">
+      <h3 data-t="bg.hostTitle">🎤 Host a bingo night</h3>
+      <p class="hint" id="hostNote" data-t="bg.hostNote">Open a room, wait for everyone, then draw the numbers.</p>
+      <button class="btn gold wide" id="hostBtn" type="button" data-t="bg.hostBtn">🎤 Open a bingo room</button>
+    </div>
+    <h3 data-t="bg.soloTitle">Try it alone</h3>
+    <button class="btn green wide" id="soloBtn" type="button" data-t="bg.soloBtn">▶ Practice (the computer draws)</button>
+    <p class="hint" id="bestLine"></p>
+    <div class="btns">
+      <a class="btn ghost" href="arcade.html" data-t="bg.arcade">🕹 Arcade</a>
+      <a class="btn ghost" href="town.html" data-t="bg.back">Back to town</a>
+      <button class="btn" type="button" data-feedback="town">💬 Feedback</button>
+    </div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<!-- waiting room -->
+<div id="wait" class="screen narrow" hidden>
+  <div class="box">
+    <div class="code" id="waitHost"></div>
+    <p class="big" id="waitText" data-t="bg.waiting">Waiting for the host to start...</p>
+    <div id="hostOpts" hidden>
+      <p class="hint" style="margin:0" data-t="bg.goalQ">To win you need:</p>
+      <div class="opts" id="goalOpts"></div>
+      <p class="hint" style="margin:0" data-t="bg.winQ">How many winners (prizes):</p>
+      <div class="opts" id="winOpts"></div>
+      <p class="hint" style="margin:0" data-t="bg.autoQ">Draw numbers:</p>
+      <div class="opts" id="autoOpts"></div>
+    </div>
+    <p class="hint" style="margin:6px 0 0" id="playerCount"></p>
+    <ul class="players" id="waitList"></ul>
+    <div class="btns">
+      <button class="btn gold" id="startBtn" type="button" hidden data-t="bg.start">▶ Start bingo</button>
+      <button class="btn ghost" id="waitCancel" type="button" data-t="bg.leave">Leave</button>
+    </div>
+  </div>
+</div>
+
+<!-- the game -->
+<div id="play" class="screen" hidden>
+  <div class="game">
+    <div class="panel">
+      <p class="goal" id="goalLine"></p>
+      <div class="ballrow">
+        <div class="ball empty" id="ball"><span class="l">?</span><span class="n">--</span></div>
+        <div class="recent" id="recent"></div>
+      </div>
+      <p class="count" id="countLine"></p>
+      <div class="hostbar" id="hostBar" hidden>
+        <button class="btn gold" id="drawBtn" type="button" data-t="bg.draw">🎱 Draw a number</button>
+        <button class="btn ghost" id="autoBtn" type="button"></button>
+        <button class="btn red" id="endBtn" type="button" data-t="bg.endNow">End</button>
+      </div>
+      <div id="winBox">
+        <h3 class="sm" data-t="bg.winners">🏆 Winners</h3>
+        <ol class="winners" id="winList"></ol>
+      </div>
+      <div id="boardBox"><div class="board" id="board"></div></div>
+    </div>
+    <div class="panel" id="cardPanel">
+      <div class="card" id="card"></div>
+      <p class="status" id="status"></p>
+    </div>
+    <div class="panel" id="hostPanel" hidden>
+      <h3 class="sm" style="margin-top:0" id="hostPlayers"></h3>
+      <p class="hint" data-t="bg.hostTip">Read each number out loud. Players' cards check themselves, and a BINGO is verified automatically.</p>
+      <ul class="players" id="hostList"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- results -->
+<div id="final" class="screen narrow" hidden>
+  <div class="box">
+    <h2 data-t="bg.finalTitle">🎉 Bingo results</h2>
+    <p class="big" id="finalMe"></p>
+    <ol class="winners" id="finalList"></ol>
+    <div class="btns">
+      <button class="btn gold" id="againBtn" type="button" data-t="bg.again">Play again</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="bg.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<div class="banner" id="banner">BINGO!</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/bingo.js?v=20261220a"></script>
+</body>
+</html>
