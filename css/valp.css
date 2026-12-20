@@ -1,4 +1,15 @@
-@import url('https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css');
+/* Galmuri11 (pixel font, SIL OFL, css/fonts/OFL-Galmuri.txt), served from our own site (css/fonts, galmuri 2.40.3).
+   It used to come from cdn.jsdelivr.net. When that CDN was slow or blocked, the rest of the text fell back to a
+   normal font while the Vietnamese letters below (our own file) stayed pixel, so one word mixed two fonts.
+   Same site = both files arrive together, so every letter in every language uses the same pixel font. */
+@font-face {
+  font-family: Galmuri11; font-style: normal; font-stretch: normal; font-weight: 400; font-display: swap;
+  src: local('Galmuri11 Regular'), url('fonts/Galmuri11.woff2') format('woff2');
+}
+@font-face {
+  font-family: Galmuri11; font-style: normal; font-stretch: normal; font-weight: 700; font-display: swap;
+  src: local('Galmuri11 Bold'), url('fonts/Galmuri11-Bold.woff2') format('woff2');
+}
 /* Tiếng Việt in bold: Galmuri11-Bold has no Vietnamese letters like ạ ế ữ đ (102 are missing), so those letters
    broke apart in bold buttons and canvas titles. css/fonts/Galmuri11-Bold-vi.woff2 holds just those letters, built
    from Galmuri11 (SIL OFL, css/fonts/OFL-Galmuri.txt) in the bold pixel style. It joins the same bold face, only for them. */
