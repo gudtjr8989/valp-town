@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>VALP Town - Word of the Day</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+         background: linear-gradient(#1b2a33, #14202a); }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+         padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+  #topbar { width: 100%; max-width: 520px; display: flex; gap: 6px; align-items: center; }
+  #topbar .btn { padding: 4px 9px; font-size: 13px; margin: 0; }
+  #topbar .sp { flex: 1; }
+  header { text-align: center; margin: 4px 0 2px; }
+  header h1 { margin: 0; font-size: clamp(20px, 5.5vw, 28px); color: var(--gold); text-shadow: 3px 3px 0 var(--line); letter-spacing: 1px; }
+  header p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+  header p b { color: #9fe3ff; }
+
+  /* the pond: 6 rows of 5 stones */
+  #pond { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; width: 100%; }
+  #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; padding: 10px; border: 4px solid var(--line);
+           background: radial-gradient(ellipse at 50% 40%, #2c6d80, #1d4a5c); box-shadow: 0 6px 0 var(--line);
+           border-radius: 18px; height: min(100%, 420px); aspect-ratio: 5 / 6.05; max-width: 96vw; box-sizing: border-box; }
+  .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .row.shake { animation: shake .45s; }
+  @keyframes shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .tile { display: flex; align-items: center; justify-content: center; font-size: clamp(20px, 6vw, 32px); font-weight: bold;
+          text-transform: uppercase; color: #fff; text-shadow: 2px 2px 0 var(--line); border: 3px solid var(--line);
+          border-radius: 50% 50% 46% 46%; background: rgba(255,255,255,.08); aspect-ratio: 1; }
+  .tile.full { background: #3d5866; animation: pop .1s; }
+  @keyframes pop { from { transform: scale(.85); } to { transform: scale(1); } }
+  .tile.hit  { background: #e9a72b; }   /* right letter, right place: gold star */
+  .tile.near { background: #3aa7d9; }   /* in the word, other place: water drop */
+  .tile.miss { background: #4a4f5c; color: #c9ccd6; }  /* not in the word: pebble */
+  .tile.flip { animation: flip .5s ease both; }
+  @keyframes flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+  .tile.jump { animation: hop .5s ease; }
+  @keyframes hop { 40% { transform: translateY(-14px); } 70% { transform: translateY(2px); } }
+
+  #msg { min-height: 22px; font-size: 14px; color: #fff; text-align: center; margin: 4px 0; text-shadow: 2px 2px 0 var(--line); }
+  #hintLine { min-height: 0; font-size: 13px; color: #ffe8a3; text-align: center; }
+
+  /* keyboard */
+  #keys { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 5px; }
+  .krow { display: flex; gap: 4px; justify-content: center; }
+  .key { flex: 1; min-width: 0; height: clamp(44px, 7.2vh, 56px); border: 3px solid var(--line); border-radius: 6px; background: #8a96ad;
+         color: #10131b; font: inherit; font-weight: bold; font-size: 16px; text-transform: uppercase; padding: 0; cursor: pointer; }
+  .key.wide { flex: 1.6; font-size: 13px; }
+  .key:active { transform: translateY(2px); }
+  .key.hit { background: #e9a72b; } .key.near { background: #3aa7d9; } .key.miss { background: #3b404c; color: #8b90a0; }
+
+  /* windows */
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .8); padding: 10px; }
+  .overlay .box { width: min(460px, 94vw); max-height: 92vh; overflow: auto; margin: 0; padding: 16px; box-sizing: border-box; position: relative; }
+  .close { position: absolute; top: 8px; right: 8px; margin: 0; padding: 2px 10px; }
+  .ex { display: flex; gap: 5px; margin: 6px 0 2px; }
+  .ex .tile { width: 38px; font-size: 20px; }
+  .help p { margin: 6px 0; line-height: 1.55; font-size: 14px; }
+  .help small { color: var(--muted); }
+  .answer { text-align: center; margin: 4px 0 10px; }
+  .answer .w { font-size: 34px; letter-spacing: 6px; color: var(--gold); text-shadow: 3px 3px 0 var(--line); text-transform: uppercase; }
+  .answer .ko { font-size: 16px; color: #ffe8a3; }
+  .answer .pic { width: 72px; height: 72px; margin: 0 auto 4px; background: url(images/character/fruckee_pixel.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; margin: 8px 0; }
+  .stats div { background: var(--card2); border: 3px solid var(--line); padding: 6px 2px; }
+  .stats b { display: block; font-size: 22px; color: var(--gold); }
+  .stats span { font-size: 11px; color: var(--muted); }
+  .dist { margin: 6px 0; }
+  .dist .dr { display: flex; align-items: center; gap: 6px; margin: 3px 0; font-size: 13px; }
+  .dist .bar { background: #4a4f5c; color: #fff; padding: 1px 6px; text-align: right; min-width: 22px; border: 2px solid var(--line); }
+  .dist .bar.me { background: #e9a72b; color: #10131b; }
+  .next { text-align: center; color: var(--muted); font-size: 13px; margin: 8px 0; }
+  .next b { color: #fff; font-size: 18px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .btns .btn { flex: 1; min-height: 46px; margin: 0; padding: 6px 4px; white-space: nowrap; font-size: 15px; }
+  #copyMsg { text-align: center; font-size: 12px; color: var(--muted); min-height: 1.3em; margin-top: 6px; white-space: pre-wrap; }
+  .tag { display: inline-block; background: #6a3fb0; color: #fff; font-size: 11px; padding: 1px 6px; border: 2px solid var(--line); margin-left: 4px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="wd.back">⬅ Town</a>
+    <a class="btn ghost" href="arcade.html" data-t="wd.arcade">🕹️</a>
+    <span class="sp"></span>
+    <button class="btn" type="button" id="helpBtn" aria-label="How to play">❓</button>
+    <button class="btn" type="button" id="statBtn" aria-label="Stats">📊</button>
+    <button class="btn" type="button" data-lang-btn>🌐 한국어</button>
+  </div>
+  <header>
+    <h1 data-t="wd.title">🔤 Word Pond</h1>
+    <p id="sub"></p>
+  </header>
+  <div id="pond"><div id="board"></div></div>
+  <div id="hintLine"></div>
+  <div id="msg"></div>
+  <div id="keys"></div>
+</div>
+
+<div id="help" class="overlay" hidden>
+  <div class="box help">
+    <button class="btn ghost close" type="button" data-close>✕</button>
+    <h2 data-t="wd.howTitle">How to play</h2>
+    <div id="helpBody"></div>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <button class="btn ghost close" type="button" data-close>✕</button>
+    <div id="resBody"></div>
+    <div class="btns" id="resBtns"></div>
+    <div id="copyMsg"></div>
+  </div>
+</div>
+
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/word_words.js?v=20261220a"></script>
+<script src="js/word.js?v=20261220a"></script>
+</body>
+</html>
