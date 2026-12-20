@@ -217,8 +217,8 @@ const TOWN_SPOT_KO = {
 
   // places you can interact with
   const spots = D.spots.map(s => ({ ...s, px: s.x * T, py: s.y * T, rad: s.r * T }));
-  spots.push({ id: 'arcade', name: 'ARCADE', px: (ARCADE.tx + 0.5) * T, py: (ARCADE.ty + 1.6) * T, rad: 1.4 * T });
-  spots.push({ id: 'fruckdoku', name: 'FRUCKDOKU', px: (FRUCK_POND.tx + 0.9) * T, py: (FRUCK_POND.ty + 1.6) * T, rad: 1.4 * T });
+  spots.push({ id: 'arcade', name: 'ARCADE', px: (ARCADE.tx + 0.5) * T, py: (ARCADE.ty + 1.6) * T, rad: 2 * T });   // wide: panel kids missed the 1.4 one
+  spots.push({ id: 'fruckdoku', name: 'FRUCKDOKU', px: (FRUCK_POND.tx + 0.9) * T, py: (FRUCK_POND.ty + 1.6) * T, rad: 1.8 * T });
   spots.push({ id: 'mailbox', name: 'FEEDBACK BOX', px: (MAILBOX.tx + 0.5) * T, py: (MAILBOX.ty + 1.5) * T, rad: 1.2 * T });
   spots.push({ id: 'tombstone', name: 'VALP MONUMENT', px: (TOMBSTONE.tx + 1) * T, py: (TOMBSTONE.ty + 1.6) * T, rad: 1.5 * T });
   for (const h of homes) {
@@ -825,24 +825,30 @@ const TOWN_SPOT_KO = {
     ['city_hall_plaza', '⛲', 'City Hall Plaza', '시청 광장', 'Where everyone arrives', '처음 도착하는 곳'],
     ['home', '🏠', 'My home', '우리 집', 'Decorate your room', '방 꾸미기']
   ];
+  if (window.VALPGoto) GUIDE.splice(4, 0, ...VALPGoto.GUIDE_ROWS);   // 📮 stamps, 🔤 word, 🥠 fortune, 🎄 tree, 🗺️ hunt (js/town_goto.js)
+  let walker = null;   // walk-to-place helper (js/town_goto.js), set up at the end
+  function goToSpot(sp, name) {   // arrow + walk there by itself; arriving shows a big Enter button
+    guide = { px: sp.px, py: sp.py, rad: sp.rad * 0.95, name: name || spotName(sp), spot: sp };
+    if (walker) walker.walkTo(sp, guide.name);
+  }
   let guide = null, guideDone = 0;   // guide = { px, py, rad, name }; guideDone = time the "you are here" note ends
   function openGuide() {
     const lg = VALPLang.get();   // [name, what is there] in the chosen language
     const words = g => (lg === 'vi' && window.TOWN_VI && TOWN_VI.guideRows[g[0]]) || (lg === 'ko' ? [g[3], g[5]] : [g[2], g[4]]);
-    const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : id === 'radio_station' ? !!(window.VALPRadio && VALPRadio.on) : !!spotById(id)).map(g =>
+    const rows = GUIDE.filter(([id]) => id.startsWith('page:') || (id === 'home' ? !!myHome : id === 'radio_station' ? !!(window.VALPRadio && VALPRadio.on) : !!spotById(id))).map(g =>
       `<button class="btn ghost wide" type="button" data-go="${g[0]}" style="text-align:left;margin:0 0 6px;display:block">${g[1]} <b>${esc(words(g)[0])}</b> <span class="hint">${esc(words(g)[1])}</span></button>`).join('');
     openPanel(GT().title, rows + (guide ? `<div class="btns"><button class="btn red" type="button" id="guideStop">${esc(GT().stop)}</button></div>` : '')
       + (window.VALPTutorial ? VALPTutorial.guideButton() : ''));   // 📖 replay the first-visit tour (js/town_tutorial.js)
     $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
       const id = b.dataset.go, g = GUIDE.find(r => r[0] === id);
-      const sp = id === 'home' ? { px: (myHome.x + 1.5) * T, py: (myHome.y + 3.5) * T, rad: 1.5 * T } : spotById(id);
-      guide = { px: sp.px, py: sp.py, rad: Math.max(sp.rad, 1.5 * T), name: words(g)[0] };
-      closePanel();
+      if (id.startsWith('page:')) { location.href = id.slice(5) + '.html'; return; }
+      const sp = id === 'home' ? spots.find(s => s.id === 'home' && s.home === myHome) : spotById(id);
+      closePanel(); goToSpot(sp, words(g)[0]);
     });
     if ($('guideStop')) $('guideStop').onclick = () => { guide = null; closePanel(); };
   }
   function updateGuide() {
-    if (guide && Math.hypot(guide.px - p.x, guide.py - p.y) < guide.rad) { guide = null; guideDone = t + 2.5; }
+    if (guide && Math.hypot(guide.px - p.x, guide.py - p.y) < guide.rad) { if (walker && guide.spot) walker.arrived(guide.spot, guide.name); guide = null; guideDone = t + 2.5; }
   }
   // arrow a little way from you, pointing at the place, with its name and distance
   function drawGuide(toS) {
@@ -1107,12 +1113,13 @@ const TOWN_SPOT_KO = {
       const jx = (joy.x - joy.bx) / 40, jy = (joy.y - joy.by) / 40;
       if (Math.hypot(jx, jy) > 0.25) { dx += jx; dy += jy; }
     }
+    if (walker) [dx, dy] = walker.steer(dx, dy, dt);   // walking to a Guide place by itself; your own input stops it
     let len = Math.hypot(dx, dy);
     p.moving = len > 0.05;
     if (!p.moving) p.vx = p.vy = 0;
     if (p.moving) {
       if (len > 1) { dx /= len; dy /= len; }
-      p.running = !!(keys['shift'] || runHeld);
+      p.running = !!(keys['shift'] || runHeld || (walker && walker.auto()));
       const speed = p.running ? RUN_SPEED : WALK_SPEED;
       p.anim += dt * (p.running ? 14 : 9);   // legs move faster when running
       const nx = p.x + dx * speed * dt, ny = p.y + dy * speed * dt;
@@ -1136,6 +1143,7 @@ const TOWN_SPOT_KO = {
       }
     }
     updateGuide();
+    if (walker) walker.update(nearest);
     if (nearest) { act.hidden = false; $('actLabel').textContent = (isTouch ? '' : '[E] ') + spotName(nearest); }
     else act.hidden = true;
   }
@@ -1409,7 +1417,10 @@ const TOWN_SPOT_KO = {
   // first-visit tour (js/town_tutorial.js): point(id, name) aims the Guide arrow at 'arcade' / 'home', null = off
   if (window.VALPTutorial) VALPTutorial.init({ T, isGuest, isTouch, hasHome: !!myHome, hasPot: potsOn && !isGuest && !!myHome, player: () => p, closePanel,
     point: (id, name) => { const sp = id === 'home' ? myHome && { px: (myHome.x + 1.5) * T, py: (myHome.y + 3.5) * T, rad: 1.5 * T } : id && spotById(id);
-      guide = sp ? { px: sp.px, py: sp.py, rad: Math.max(sp.rad, 1.5 * T), name } : null; } });
+      guide = sp ? { px: sp.px, py: sp.py, rad: sp.rad * 0.95, name, spot: id === 'home' ? spots.find(s => s.id === 'home' && s.home === myHome) : sp } : null; } });
+  // walk-to-place + big Enter button (js/town_goto.js) and the 📋 Today list under the top bar (js/town_today.js)
+  if (window.VALPGoto) walker = VALPGoto.init({ T, D, blocked, player: () => p, spots, interact: s => interact(s), spotName: s => spotName(s) }) ? VALPGoto : null;
+  if (window.VALPToday) VALPToday.init({ rpc, isGuest, spots, player: () => p, goTo: sp => goToSpot(sp), potDone: () => potOf(me.game_name).today });
   setupLive();
   if (!isGuest) loadChat();
   addEventListener('beforeunload', () => { if (live) sb.removeChannel(live); });
