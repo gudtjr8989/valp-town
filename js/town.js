@@ -15,6 +15,7 @@ VALPLang.add({
     'town.announcements': 'Announcements', 'town.rules': 'Rules', 'town.soon': 'Coming soon.',
     'town.playVolley': '🏐 Play Zombie Volley', 'town.playRaid': '🧟‍♂️ Frank Boss Raid', 'town.enterLibrary': '📚 Enter the Library',
     'town.enterArena': '⚔️ Enter the Arena', 'town.playScout': '🕹️ Play Scout Survivor', 'town.playPoker': "🃏 Sit at the poker table", 'town.playFruck': '🐸 Play Fruckdoku',
+    'town.enterArcade': '🕹️ Enter the VALP Arcade', 'town.arcadeBody': 'The VALP Arcade! Every minigame in one place: solo games, games with friends, daily puzzles and more. Scout Survivor is still on this machine too.',
     'town.goFishing': '🎣 Go fishing', 'town.enterTower': '🏰 Enter VALP Tower',
     'town.emptyLot': 'Empty lot', 'town.emptyHill': 'This lot on Honorary Hill is waiting for an honorary resident.',
     'town.emptyRes': 'This lot is waiting for a new VALP member.', 'town.noBio': 'No bio yet.',
@@ -52,6 +53,7 @@ VALPLang.add({
     'town.announcements': '공지', 'town.rules': '규칙', 'town.soon': '곧 나와요.',
     'town.playVolley': '🏐 좀비 배구 하기', 'town.playRaid': '🧟‍♂️ 프랭크 보스 레이드', 'town.enterLibrary': '📚 도서관 들어가기',
     'town.enterArena': '⚔️ 아레나 들어가기', 'town.playScout': '🕹️ 스카우트 서바이버 하기', 'town.playPoker': '🃏 포커 테이블에 앉기', 'town.playFruck': '🐸 프럭도쿠 하기',
+    'town.enterArcade': '🕹️ VALP 오락실 들어가기', 'town.arcadeBody': 'VALP 오락실! 혼자 하는 게임, 친구랑 하는 게임, 매일 퍼즐까지 모든 미니게임이 한곳에 있어요. 이 오락기로 스카우트 서바이버도 계속 할 수 있어요.',
     'town.goFishing': '🎣 낚시하러 가기', 'town.enterTower': '🏰 VALP 타워 들어가기',
     'town.emptyLot': '빈 집터', 'town.emptyHill': '명예의 언덕에 있는 이 집터는 명예 주민을 기다리고 있어요.',
     'town.emptyRes': '이 집터는 새 VALP 멤버를 기다리고 있어요.', 'town.noBio': '아직 소개가 없어요.',
@@ -613,8 +615,9 @@ const TOWN_SPOT_KO = {
         <a class="btn gold wide" href="poker.html">${esc(tr('town.playPoker'))}</a>`);
     }
     if (s.id === 'arcade') {
-      return openPanel(pk(TXT.spots.arcade.title), `<p>${esc(spotBody('arcade'))}</p>
-        <a class="btn gold wide" href="scout.html">${esc(tr('town.playScout'))}</a>`);
+      return openPanel(pk(TXT.spots.arcade.title), `<p>${esc(tr('town.arcadeBody'))}</p>
+        <a class="btn gold wide" href="arcade.html">${esc(tr('town.enterArcade'))}</a>
+        <a class="btn ghost wide" href="scout.html" style="margin-top:8px">${esc(tr('town.playScout'))}</a>`);
     }
     if (s.id === 'radio_station' && window.VALPRadio) {   // 📻 songs play only while this window is open (js/radio.js)
       openPanel(VALPRadio.title(), VALPRadio.html());
@@ -749,7 +752,7 @@ const TOWN_SPOT_KO = {
     ['rally_plaza', '🧟‍♂️', 'Rally Plaza', '모임 광장', 'Frank Boss Raid', '프랭크 보스 레이드'],
     ['stadium', '🏐', 'Stadium', '경기장', 'Zombie Volley', '좀비 배구'],
     ['arena', '🥊', 'Arena', '아레나', 'Fighting game', '격투 게임'],
-    ['arcade', '🕹️', 'Arcade', '오락기', 'Scout Survivor', '스카우트 서바이버'],
+    ['arcade', '🕹️', 'Arcade', '오락실', 'All minigames', '미니게임 모음'],
     ['tavern', '🃏', 'Tavern', '선술집', "VALP Hold'em (poker)", 'VALP 홀덤 (포커)'],
     ['fishing_spot', '🎣', 'Fishing Spot', '낚시터', 'Fishing', '낚시'],
     ['fruckdoku', '🐸', 'Fruckdoku Pond', '프럭도쿠 연못', '500-level puzzle', '퍼즐 500단계'],
