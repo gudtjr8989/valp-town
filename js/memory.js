@@ -1,7 +1,8 @@
 // VALP Town - Character Match (캐릭터 짝맞추기): flip two cards, find the same town resident.
 //   3 levels: Easy 6 pairs, Normal 8 pairs, Hard 15 pairs. A quick peek at all cards before the start.
 //   The clock starts on your first flip. Moves = pairs of cards turned over.
-//   Records (this device): best time and fewest moves per level, in localStorage 'valp_best_memory'.
+//   Records (this device): best time and fewest moves per level, in localStorage 'valp_memory_records'.
+//   'valp_best_memory' gets a short text for the Arcade hub card: the hardest level cleared + its best time, e.g. "🔥 41.2s".
 //   Stars: 3 if moves <= pairs x 1.5, 2 if <= pairs x 2.2, else 1.
 //   Pictures: the residents' 32px sprites (images/character/<id>_pixel.png). Sparks: js/juice.js (KDY's game-feel code).
 (() => {
@@ -63,10 +64,17 @@
   VALPLang.add({ en: pre(TXT.en), ko: pre(TXT.ko) });
 
   // ================== records ==================
-  const BEST_KEY = 'valp_best_memory';
+  const REC_KEY = 'valp_memory_records', HUB_KEY = 'valp_best_memory';
   let best = {};
-  try { best = JSON.parse(localStorage.getItem(BEST_KEY) || '{}') || {}; } catch (e) { best = {}; }
-  const saveBest = () => { try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch (e) { /* private mode */ } };
+  try { best = JSON.parse(localStorage.getItem(REC_KEY) || '{}') || {}; } catch (e) { best = {}; }
+  if (typeof best !== 'object') best = {};
+  const saveBest = () => {
+    try {
+      localStorage.setItem(REC_KEY, JSON.stringify(best));
+      const top = ['hard', 'normal', 'easy'].find(k => best[k]);
+      if (top) localStorage.setItem(HUB_KEY, `${LEVELS[top].icon} ${fmt(best[top].time)}`);
+    } catch (e) { /* private mode */ }
+  };
   const fmt = ms => {
     const s = ms / 1000;
     return s < 60 ? s.toFixed(1) + 's' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
