@@ -66,7 +66,7 @@ window.VALP_RHYTHM_TRACKS = [
     form: 'I V C B V C D O', leadOct: 0
   },
   {
-    id: 'snow', emoji: '❄️', bpm: 120, color: '#9fdcff',
+    id: 'snow', lift: 1, emoji: '❄️', bpm: 120, color: '#9fdcff',
     name: { en: 'Snowy Square Bells', ko: '눈 오는 광장의 종소리' }, genre: { en: 'Winter Pop', ko: '겨울 팝' },
     inst: { lead: 'bell', bass: 'synth', pad: 'strings', arp: 'bell' }, arpPat: '0122', arpRate: 2, arpVol: 0.35,
     bassPat: 'x...f...x...t...',
@@ -82,7 +82,7 @@ window.VALP_RHYTHM_TRACKS = [
     form: 'I V C B V C D O'
   },
   {
-    id: 'star', emoji: '✨', bpm: 128, color: '#ffd1f0', pump: 0.35,
+    id: 'star', lift: 1, emoji: '✨', bpm: 128, color: '#ffd1f0', pump: 0.35,
     name: { en: 'VALP Star', ko: '발프 스타' }, genre: { en: 'Dance Pop', ko: '댄스 팝' },
     inst: { lead: 'pluck', bass: 'synth', pad: 'strings', arp: 'bell' }, arpPat: '0120', arpVol: 0.3,
     bassPat: 'x.x.x.x.x.x.x.x.',
@@ -99,7 +99,7 @@ window.VALP_RHYTHM_TRACKS = [
     form: 'I V C B V C D O', inst2: null
   },
   {
-    id: 'anthem', emoji: '📣', bpm: 128, color: '#ff6b6b', pump: 0.55,
+    id: 'anthem', lift: 1, emoji: '📣', bpm: 128, color: '#ff6b6b', pump: 0.55,
     name: { en: 'Alliance Anthem', ko: '연맹의 함성' }, genre: { en: 'Big Room House', ko: '빅룸 하우스' },
     inst: { lead: 'supersaw', bass: 'synth', pad: 'strings', arp: 'pluck' }, arpPat: '0102', arpVol: 0.3,
     bassPat: '..x...x...x...x.',
@@ -165,7 +165,7 @@ window.VALP_RHYTHM_TRACKS = [
     form: 'I V C B V C D O', endChord: 'Bm'
   },
   {
-    id: 'tower', emoji: '🗼', bpm: 155, color: '#ffc94a', pump: 0.3,
+    id: 'tower', lift: 1, emoji: '🗼', bpm: 155, color: '#ffc94a', pump: 0.3,
     name: { en: 'Lighthouse Eurobeat', ko: '등대 유로비트' }, genre: { en: 'Eurobeat', ko: '유로비트' },
     inst: { lead: 'supersaw', bass: 'synth', pad: 'strings', arp: 'pluck' }, arpPat: '0121', arpVol: 0.3,
     bassPat: 'x.o.x.o.x.o.x.o.',
@@ -213,5 +213,89 @@ window.VALP_RHYTHM_TRACKS = [
               'E6 . E6 . G6 . B6 .', 'A6 - G6 . E6 . C6 .', 'E6 . C6 . A5 . C6 .', 'D#6 - - - F#6 - B6 -'] }
     },
     form: 'I V C B V C D O', endChord: 'Em'
+  },
+  {
+    id: 'tropic', emoji: '🏝️', bpm: 112, color: '#4fd1c5', pump: 0.4, reverb: 0.28,
+    name: { en: 'Sunrise Beach', ko: '해돋이 해변' }, genre: { en: 'Tropical House', ko: '트로피컬 하우스' },
+    inst: { lead: 'bell', bass: 'synth', pad: 'warm', arp: 'pluck' }, arpPat: '0120', arpRate: 2, arpVol: 0.35,
+    bassPat: 'x..x..x.x..x....',
+    drums: { main: { k: 'x...x...x...x...', c: '....x.......x...', h: '..x...x...x...x.' },
+             chorus: { k: 'x...x...x...x...', c: '....x.......x...', h: 'xgxgxgxgxgxgxgxg', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'Bb F Gm Eb Bb F Eb F',
+        mel: ['D5 . F5 . Bb5 . A5 .', 'A5 - F5 . C5 . F5 .', 'G5 . Bb5 . D6 . Bb5 .', 'G5 - - . Eb5 . G5 .',
+              'D6 . C6 . Bb5 . F5 .', 'C6 - A5 . F5 . A5 .', 'G5 . Bb5 . Eb6 . D6 .', 'C6 - - - . . . .'] },
+      C: { chords: 'Eb F Gm Gm Eb F Bb Bb',
+        mel: ['G5 . Bb5 . Eb6 - D6 .', 'C6 . A5 . F5 . A5 .', 'Bb5 . D6 . G6 - F6 .', 'D6 - - . Bb5 . G5 .',
+              'G5 . Bb5 . Eb6 . G6 .', 'F6 . C6 . A5 . C6 .', 'D6 . F6 . Bb6 . F6 .', 'Bb5 - - - . . . .'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Bb'
+  },
+  {
+    id: 'latin', emoji: '🌴', bpm: 98, color: '#ff8fb1', swing: 0,
+    name: { en: 'Fiesta Plaza', ko: '피에스타 광장' }, genre: { en: 'Latin Dance', ko: '라틴 댄스' },
+    inst: { lead: 'pluck', bass: '808', pad: 'warm', arp: 'bell' }, arpPat: '0121', arpRate: 2, arpVol: 0.3, kick808: true,
+    bassPat: 'x--o--x.x--o--x.',
+    drums: { main: { k: 'x...x...x...x...', s: '...x..x....x..x.', h: 'x.x.x.x.x.x.x.x.' },
+             chorus: { k: 'x...x...x...x...', s: '...x..x....x..x.', h: 'xgxgxgxgxgxgxgxg', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'Am F C G Am F C G',
+        mel: ['E5 . E5 . A5 . G5 E5', 'F5 - - . C5 . F5 .', 'E5 . G5 . C6 . B5 G5', 'B5 - - . D5 . G5 .',
+              'E5 . A5 . C6 . B5 A5', 'A5 - G5 . F5 . A5 .', 'G5 . E5 . C5 . E5 G5', 'B5 - - - . . . .'] },
+      C: { chords: 'F G Am Am F G E E',
+        mel: ['A5 . C6 . F6 . E6 .', 'D6 . B5 . G5 . B5 D6', 'C6 . . E6 . . A6 .', 'G6 . E6 . C6 . A5 .',
+              'F5 . A5 . C6 . F6 .', 'G6 . F6 . D6 . B5 .', 'G#5 . B5 . E6 . G#6 .', 'E6 - - - . . . .'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Am'
+  },
+  {
+    id: 'swing', emoji: '🎩', bpm: 128, color: '#e0b060', swing: 0.12,
+    name: { en: 'Electro Swing Party', ko: '일렉트로 스윙 파티' }, genre: { en: 'Electro Swing', ko: '일렉트로 스윙' },
+    inst: { lead: 'brass', bass: 'pluck', pad: 'epiano', arp: null },
+    bassPat: 'x...f...o...f...',
+    drums: { main: { k: 'x...x...x...x...', c: '....x.......x...', h: 'x.xgx.xgx.xgx.xg' },
+             chorus: { k: 'x...x...x...x...', c: '....x.......x...', r: 'x.x.x.x.x.x.x.x.', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'Dm7 G7 Cmaj7 A7 Dm7 G7 Cmaj7 Cmaj7',
+        mel: ['F5 . A5 . C6 . D6 .', 'B5 - G5 . F5 . D5 .', 'E5 . G5 . B5 . C6 .', 'C#6 - A5 . G5 . E5 .',
+              'F5 . A5 . D6 . F6 .', 'F6 - D6 . B5 . G5 .', 'G5 . C6 . E6 . G6 .', 'E6 - - - . . . .'] },
+      C: { chords: 'Fmaj7 Em7 Dm7 G7 Fmaj7 Em7 Dm7 G7',
+        mel: ['A5 . C6 . E6 - D6 C6', 'B5 - G5 . E5 . G5 .', 'A5 . F5 . D5 . F5 A5', 'B5 - - . D6 . F6 .',
+              'E6 . C6 . A5 . C6 E6', 'G6 - E6 . B5 . E6 .', 'F6 . D6 . A5 . F6 .', 'D6 - - - B5 - G5 -'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Cmaj7'
+  },
+  {
+    id: 'boss', emoji: '👾', bpm: 165, color: '#9cff57',
+    name: { en: 'Final Boss Frog', ko: '최종 보스 개구리' }, genre: { en: 'Chiptune Boss', ko: '칩튠 보스전' },
+    inst: { lead: 'square', bass: 'synth', pad: 'warm', arp: 'square' }, arpPat: '0120', arpVol: 0.25, padVol: 0.7,
+    bassPat: 'x.o.x.o.x.o.x.o.',
+    drums: { main: { k: 'x.x...x.x.x...x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' } },
+    sec: {
+      V: { chords: 'Em C D B7 Em C Am B7',
+        mel: ['E5 . G5 . B5 . E6 .', 'E6 . D6 . C6 . G5 .', 'F#5 . A5 . D6 . F#6 .', 'D#6 - - - B5 - - -',
+              'E6 . B5 . G5 . E5 .', 'G5 . C6 . E6 . G6 .', 'E6 . C6 . A5 . C6 .', 'B5 - D#6 - F#6 - B6 -'] },
+      C: { chords: 'C D Bm Em C D B7 B7',
+        mel: ['G6 - E6 . C6 . E6 .', 'F#6 - D6 . A5 . D6 .', 'F#6 . D6 . B5 . D6 .', 'E6 - - . B5 . E6 .',
+              'G6 . E6 . G6 . C7 .', 'A6 . F#6 . A6 . D7 .', 'B6 - A6 - F#6 - D#6 -', 'B5 - - - - - - -'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Em'
+  },
+  {
+    id: 'hyper', lift: 1, emoji: '🌈', bpm: 180, color: '#ff7ce0', pump: 0.3,
+    name: { en: 'Rainbow Hyper', ko: '무지개 하이퍼' }, genre: { en: 'Happy Hardcore', ko: '해피 하드코어' },
+    inst: { lead: 'supersaw', bass: 'synth', pad: 'strings', arp: 'pluck' }, arpPat: '0121', arpVol: 0.3,
+    bassPat: '..x...x...x...x.',
+    drums: { main: { k: 'x...x...x...x...', c: '....x.......x...', o: '..x...x...x...x.' },
+             chorus: { k: 'x...x...x...x...', c: '....x.......x...', h: 'xgxgxgxgxgxgxgxg', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'F C Dm Bb F C Bb C',
+        mel: ['A5 - C6 - F6 - E6 -', 'E6 - D6 - C6 - G5 -', 'F5 - A5 - D6 - C6 -', 'D6 - - - Bb5 - - -',
+              'A5 - C6 - F6 - A6 -', 'G6 - E6 - C6 - E6 -', 'D6 - F6 - Bb6 - A6 -', 'G6 - - - - - - -'] },
+      C: { chords: 'Bb C Am Dm Bb C F F',
+        mel: ['F6 . F6 . G6 . F6 D6', 'E6 - C6 - G6 - E6 -', 'E6 . E6 . F6 . E6 C6', 'D6 - A5 - F6 - D6 -',
+              'F6 . F6 . G6 . A6 Bb6', 'C7 - - - G6 - E6 -', 'F6 . G6 . A6 . C7 .', 'F6 - - - - - - -'] }
+    },
+    form: 'I V C B V C D O', endChord: 'F'
   }
 ];

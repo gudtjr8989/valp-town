@@ -42,6 +42,12 @@
   .song .pv { font-size: 18px; color: var(--sc); padding: 0 4px; }
   .song.sel { box-shadow: 0 0 0 3px var(--sc), 0 0 22px color-mix(in srgb, var(--sc) 55%, transparent); }
   .song .btn.pick { outline: 3px solid #fff; outline-offset: -3px; }
+  .song .rk { margin: 0 4px 0 0; padding: 2px 8px; min-height: 32px; }
+  .res.rank td { padding: 3px 6px; font-size: 14px; }
+  .res.rank tr.mine td { color: #7dffb0; }
+  .res.rank img { vertical-align: middle; }
+  #rankTabs { align-items: center; margin-bottom: 6px; }
+  #rankTabs .btn { flex: 1; min-height: 40px; }
   .keyhint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
   @media (pointer: coarse) { .keyhint { display: none; } }
   .song { border-left: 8px solid var(--sc, var(--line)); }
@@ -83,6 +89,9 @@
     <h3 data-t="rh.settings">Settings</h3>
     <div class="set"><span class="l" data-t="rh.keys">Keys</span>
       <button class="btn" type="button" id="keysBtn">5 keys</button></div>
+    <div class="set"><span class="l" data-t="rh.lanesMod">Lanes</span><button class="btn" type="button" id="laneModBtn">Normal</button>
+      <span class="l" data-t="rh.vision" style="min-width:auto">Notes</span><button class="btn" type="button" id="visModBtn">Normal</button></div>
+    <p class="hint" data-t-html="rh.modsHint"></p>
     <div class="set"><span class="l" data-t="rh.speed">Note speed</span>
       <button class="btn" type="button" id="spdDown">−</button><b id="spdVal">2.0</b><button class="btn" type="button" id="spdUp">+</button></div>
     <div class="set"><span class="l" data-t="rh.offset">Timing offset</span>
@@ -115,11 +124,21 @@
     <p class="newbest" id="resBest"></p>
     <table class="res" id="resTable"></table>
     <p class="hint" id="resTiming"></p>
+    <div id="resRank"></div>
     <div class="row" style="margin-bottom:8px"><button class="btn" id="fixBtn" type="button" hidden></button></div>
     <div class="row">
       <button class="btn gold" id="againBtn" type="button" data-t="rh.again">⟳ Play again</button>
       <button class="btn ghost" id="songsBtn" type="button" data-t="rh.songs">☰ Songs</button>
     </div>
+  </div>
+</div>
+
+<div id="rankBox" class="overlay" hidden>
+  <div class="box">
+    <h2 id="rankHead">🏆</h2>
+    <div class="row" id="rankTabs"></div>
+    <div id="rankList"></div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" id="rankClose" type="button" data-t="rh.close">Close</button></div>
   </div>
 </div>
 
@@ -150,12 +169,15 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209a"></script>
-<script src="js/rhythm_music.js?v=20261220c"></script>
-<script src="js/rhythm_tracks.js?v=20261220c"></script>
-<script src="js/rhythm_songs.js?v=20261220c"></script>
-<script src="js/rhythm.js?v=20261220c"></script>
+<script src="js/rhythm_music.js?v=20261220d"></script>
+<script src="js/rhythm_tracks.js?v=20261220d"></script>
+<script src="js/rhythm_songs.js?v=20261220d"></script>
+<script src="js/rhythm.js?v=20261220d"></script>
 </body>
 </html>

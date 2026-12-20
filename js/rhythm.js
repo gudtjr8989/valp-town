@@ -26,7 +26,7 @@
       'rh.keys4': '4 keys', 'rh.keys5': '5 keys + Space',
       'rh.offsetHint': 'Bluetooth earphones? Use "Fix my timing" after a song.',
       'rh.how': 'How to play', 'rh.howText': '<b>4 keys</b>: D F J K (or arrows). <b>5 keys</b>: D F <b>Space</b> J K, the wide gold lane in the middle is the BOOM lane for your thumbs. Phone: tap the lanes. <b>Esc</b> = pause.<br>Hit the notes as they touch the line. <b>Long notes</b>: keep holding until the tail reaches the line. Long combos fill the groove gauge, and a full combo gets a ⭐.',
-      'rh.back': '⬅ Back to town', 'rh.credit': 'All 13 songs are VALP Town originals, written and synthesised in code for this game.',
+      'rh.back': '⬅ Back to town', 'rh.credit': 'All the songs are VALP Town originals, written and synthesised in code for this game.',
       'rh.paused': '⏸ Paused', 'rh.resume': '▶ Continue', 'rh.restart': '⟳ Restart', 'rh.songs': '☰ Songs', 'rh.again': '⟳ Play again',
       'rh.easy': 'Easy', 'rh.normal': 'Normal', 'rh.hard': 'Hard', 'rh.notes': '{n} notes', 'rh.best': 'Best {s}',
       'rh.perfect': 'Perfect', 'rh.great': 'Great', 'rh.good': 'Good', 'rh.miss': 'Miss', 'rh.maxCombo': 'Max combo', 'rh.score': 'Score',
@@ -35,7 +35,7 @@
       'rh.fix': '🎧 Fix my timing ({ms} ms)', 'rh.fixed': 'Timing offset set to {ms} ms. Try again!',
       'rh.ready': 'Get ready...', 'rh.on': 'ON', 'rh.off': 'OFF', 'rh.EARLY': 'EARLY', 'rh.LATE': 'LATE', 'rh.combo': 'COMBO',
       'rh.tapStart': 'Tap to start the music',
-      'rh.keysMenu': '⌨️ ↑ ↓ choose a song (plays a preview) · ← → difficulty · Enter = start', 'rh.tabOrig': '🎹 VALP originals', 'rh.tabReal': '🎤 Real songs', 'rh.realIntro': 'These songs play in the creator\'s own YouTube video (it may start with an ad). Tap a title to open the original.',
+      'rh.keysMenu': '⌨️ ↑ ↓ choose a song (plays a preview) · ← → difficulty · Enter = start · R = ranking', 'rh.tabOrig': '🎹 VALP originals', 'rh.tabReal': '🎤 Real songs', 'rh.realIntro': 'These songs play in the creator\'s own YouTube video (it may start with an ad). Tap a title to open the original.',
       'rh.orig': 'Original song ↗', 'rh.auto': 'Auto', 'rh.mine': 'My chart', 'rh.official': 'Official',
       'rh.noChart': 'No chart yet. Press 🎙 Make a chart and tap the beat once: then Auto charts appear.',
       'rh.make': '🎙 Make a chart', 'rh.copy': '📋 Copy chart code', 'rh.copied': 'Copied! Send this code to Harry or paste it in js/rhythm_songs.js.',
@@ -52,7 +52,13 @@
       'rh.waitVid': 'Starting the video...', 'rh.waitVid2': 'If nothing plays, press ▶ on the video. An ad may play first: the notes wait for the song.',
       'rh.ytFail': 'The YouTube player could not load. Check the internet connection and try again.',
       'rh.loading': '🎵 Loading the song...', 'rh.loadFail': 'The song could not load. Check the internet connection and try again.',
-      'rh.groove': 'GROOVE', 'rh.fever': 'FEVER!', 'rh.clickGame': '⌨️ Click the stage so the keys work'
+      'rh.groove': 'GROOVE', 'rh.fever': 'FEVER!', 'rh.clickGame': '⌨️ Click the stage so the keys work',
+      'rh.mods': 'Effects', 'rh.lanesMod': 'Lanes', 'rh.vision': 'Notes', 'rh.modOff': 'Normal', 'rh.mirror': 'Mirror', 'rh.random': 'Random',
+      'rh.hidden': 'Hidden', 'rh.sudden': 'Sudden', 'rh.modsHint': 'Mirror flips the lanes, Random shuffles them. Hidden notes vanish before the line, Sudden notes appear late. While playing: <b>1</b> / <b>2</b> = slower / faster notes.',
+      'rh.speedNow': 'Speed {s}',
+      'rh.rank': '🏆 Ranking', 'rh.rankTitle': '🏆 Ranking · {song}', 'rh.rankEmpty': 'No records yet. Be the first!',
+      'rh.rankNotReady': 'The ranking opens after a leader finishes the server setup.', 'rh.rankOffline': 'The ranking could not load (offline?).',
+      'rh.rankLogin': 'Log in as a member and your best score goes on the ranking.', 'rh.rankYou': '🏆 You are #{n} on this chart!', 'rh.close': 'Close'
     },
     ko: {
       'rh.title': '🥁 리듬 탭', 'rh.intro': '노트가 선에 닿을 때 음악에 맞춰 치세요!',
@@ -60,7 +66,7 @@
       'rh.keys4': '4키', 'rh.keys5': '5키 + 스페이스',
       'rh.offsetHint': '블루투스 이어폰이면 곡이 끝난 뒤 "타이밍 맞추기"를 눌러 보세요.',
       'rh.how': '하는 법', 'rh.howText': '<b>4키</b>: D F J K (또는 방향키). <b>5키</b>: D F <b>스페이스</b> J K, 가운데 넓은 금색 줄은 엄지로 치는 BOOM 줄이에요. 폰: 줄을 탭. <b>Esc</b> = 일시정지.<br>노트가 선에 닿는 순간 누르세요. <b>롱노트</b>는 꼬리가 선에 닿을 때까지 꾹 누르고 있어야 해요. 콤보가 이어지면 그루브 게이지가 차오르고, 하나도 안 놓치면 ⭐ 풀콤보!',
-      'rh.back': '⬅ 마을로 돌아가기', 'rh.credit': '13곡 모두 이 게임을 위해 코드로 작곡하고 합성한 VALP 타운 오리지널 곡이에요.',
+      'rh.back': '⬅ 마을로 돌아가기', 'rh.credit': '모든 곡이 이 게임을 위해 코드로 작곡하고 합성한 VALP 타운 오리지널 곡이에요.',
       'rh.paused': '⏸ 일시정지', 'rh.resume': '▶ 계속하기', 'rh.restart': '⟳ 처음부터', 'rh.songs': '☰ 곡 고르기', 'rh.again': '⟳ 다시 하기',
       'rh.easy': '쉬움', 'rh.normal': '보통', 'rh.hard': '어려움', 'rh.notes': '노트 {n}개', 'rh.best': '최고 {s}',
       'rh.perfect': '퍼펙트', 'rh.great': '그레이트', 'rh.good': '굿', 'rh.miss': '미스', 'rh.maxCombo': '최대 콤보', 'rh.score': '점수',
@@ -69,7 +75,7 @@
       'rh.fix': '🎧 타이밍 맞추기 ({ms}ms)', 'rh.fixed': '타이밍 보정을 {ms}ms로 바꿨어요. 다시 해 보세요!',
       'rh.ready': '준비...', 'rh.on': '켜짐', 'rh.off': '꺼짐', 'rh.EARLY': '빠름', 'rh.LATE': '느림', 'rh.combo': '콤보',
       'rh.tapStart': '탭하면 음악이 시작돼요',
-      'rh.keysMenu': '⌨️ ↑ ↓ 곡 고르기 (미리듣기) · ← → 난이도 · Enter = 시작', 'rh.tabOrig': '🎹 VALP 오리지널', 'rh.tabReal': '🎤 진짜 노래', 'rh.realIntro': '만든 분의 YouTube 원곡 영상이 무대 옆에서 재생돼요 (광고가 먼저 나올 수 있어요). 제목을 누르면 원곡으로 가요.',
+      'rh.keysMenu': '⌨️ ↑ ↓ 곡 고르기 (미리듣기) · ← → 난이도 · Enter = 시작 · R = 랭킹', 'rh.tabOrig': '🎹 VALP 오리지널', 'rh.tabReal': '🎤 진짜 노래', 'rh.realIntro': '만든 분의 YouTube 원곡 영상이 무대 옆에서 재생돼요 (광고가 먼저 나올 수 있어요). 제목을 누르면 원곡으로 가요.',
       'rh.orig': '원곡 ↗', 'rh.auto': '자동', 'rh.mine': '내 채보', 'rh.official': '공식',
       'rh.noChart': '아직 채보가 없어요. 🎙 채보 만들기에서 박자를 한 번 쳐 주면 자동 채보가 생겨요.',
       'rh.make': '🎙 채보 만들기', 'rh.copy': '📋 채보 코드 복사', 'rh.copied': '복사했어요! 이 코드를 Claude에게 보내 주면 공식 채보로 넣어 줘요.',
@@ -86,13 +92,19 @@
       'rh.waitVid': '영상을 여는 중...', 'rh.waitVid2': '안 나오면 영상의 ▶를 눌러 주세요. 광고가 먼저 나오면 노트는 노래가 시작될 때까지 기다려요.',
       'rh.ytFail': 'YouTube 플레이어를 열 수 없어요. 인터넷 연결을 확인하고 다시 해 보세요.',
       'rh.loading': '🎵 곡을 불러오는 중...', 'rh.loadFail': '곡을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.',
-      'rh.groove': '그루브', 'rh.fever': '피버!', 'rh.clickGame': '⌨️ 무대를 한 번 클릭해야 키가 먹혀요'
+      'rh.groove': '그루브', 'rh.fever': '피버!', 'rh.clickGame': '⌨️ 무대를 한 번 클릭해야 키가 먹혀요',
+      'rh.mods': '이펙터', 'rh.lanesMod': '줄 배치', 'rh.vision': '노트 보기', 'rh.modOff': '기본', 'rh.mirror': '미러', 'rh.random': '랜덤',
+      'rh.hidden': '히든', 'rh.sudden': '서든', 'rh.modsHint': '미러는 줄을 좌우로 뒤집고, 랜덤은 섞어요. 히든은 노트가 선 앞에서 사라지고, 서든은 늦게 나타나요. 플레이 중 <b>1</b> / <b>2</b> = 노트 느리게 / 빠르게.',
+      'rh.speedNow': '속도 {s}',
+      'rh.rank': '🏆 랭킹', 'rh.rankTitle': '🏆 랭킹 · {song}', 'rh.rankEmpty': '아직 기록이 없어요. 첫 번째가 되어 보세요!',
+      'rh.rankNotReady': '운영진이 서버 설정을 마치면 랭킹이 열려요.', 'rh.rankOffline': '랭킹을 불러오지 못했어요 (인터넷 연결?).',
+      'rh.rankLogin': '멤버로 로그인하면 최고 점수가 랭킹에 올라가요.', 'rh.rankYou': '🏆 이 채보 {n}위예요!', 'rh.close': '닫기'
     }
   });
 
   // ================== songs ==================
   // VALP originals: the song text is in js/rhythm_tracks.js, the sound in audio/rhythm/<id>.mp3 (tools/rhythm_render.mjs).
-  const SONGS = window.VALP_RHYTHM_TRACKS || [];
+  const SONGS = (window.VALP_RHYTHM_TRACKS || []).slice().sort((a, b) => a.bpm - b.bpm);
   const DIFFS = ['easy', 'normal', 'hard'];
   const AUDIO_V = '20261220c';
   const FILE_LEAD = 0.05;                       // the first beat is 0.05 s into every rendered file
@@ -271,6 +283,16 @@
   let W = 0, H = 0, DPR = 1;
   let speed = store.get('valp_rhythm_speed', 2), offsetMs = store.get('valp_rhythm_offset', 0), tickOn = store.get('valp_rhythm_tick', true);
   let keysSet = store.get('valp_rhythm_keys', 5) === 4 ? 4 : 5;
+  let laneMod = store.get('valp_rhythm_lanemod', 'off'), visMod = store.get('valp_rhythm_vismod', 'off');
+  // Mirror / Random: the same chart, other lanes. On 5 keys the BOOM lane stays in the middle.
+  function applyLaneMod(notes, keys) {
+    if (laneMod === 'off') return notes;
+    const side = keys === 5 ? [0, 1, 3, 4] : [0, 1, 2, 3];
+    let map = side.slice();
+    if (laneMod === 'mirror') map = side.slice().reverse();
+    else { for (let i = map.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [map[i], map[j]] = [map[j], map[i]]; } }
+    return notes.map(n => { const k = side.indexOf(n.lane); return k < 0 ? n : Object.assign({}, n, { lane: map[k] }); });
+  }
   let tab = store.get('valp_rhythm_tab', 'real') === 'orig' ? 'orig' : 'real';
   let G = null;              // the song being played
   let lastPick = null;       // what to start again
@@ -339,7 +361,7 @@
     const si = SONGS.indexOf(song); if (si >= 0) { sel.s = si; sel.d = DIFFS.indexOf(diff); store.set('valp_rhythm_sel', si); }
     lastPick = { kind: 'synth', song, diff };
     stopAudio(); stopVideo();
-    const data = dataOf(song), notes = chartOf(song, diff, keysSet);
+    const data = dataOf(song), notes = applyLaneMod(chartOf(song, diff, keysSet), keysSet);
     const spb = 60 / song.bpm;
     const myG = G = baseState({ song, diff, data, notes, spb, keys: keysSet, start: Infinity, out: null, loading: true,
           endT: data.beats * spb, total: notes.length + notes.filter(n => n.end).length,
@@ -464,6 +486,39 @@
   const finalScore = () => Math.round(G.score / Math.max(1, G.total || G.notes.length) * 1000000);
   const gradeOf = s => s >= 950000 ? 'S' : s >= 900000 ? 'A' : s >= 800000 ? 'B' : s >= 700000 ? 'C' : 'D';
 
+  // ================== ranking (Supabase, members only; the page works without it) ==================
+  const RK = { me: null };
+  (async () => { try { if (window.VALP && VALP.getProfile) RK.me = await VALP.getProfile(); } catch (e) { RK.me = null; } })();
+  const rankMissing = m => /Could not find the function|schema cache|does not exist|PGRST202|404/i.test(String(m || ''));
+  async function rankTop(chart) {
+    if (!window.VALP || !VALP.sb) throw new Error('offline');
+    const { data, error } = await VALP.sb.rpc('rhythm_top', { p_chart: chart, p_limit: 10 });
+    if (error) throw new Error(error.message || error.code || 'error');
+    return data || [];
+  }
+  function rankTable(box, chart, note) {
+    box.innerHTML = `<p class="hint">…</p>`;
+    rankTop(chart).then(rows => {
+      const login = RK.me ? '' : `<p class="hint">${T('rh.rankLogin')}</p>`;
+      if (!rows.length) { box.innerHTML = (note || '') + `<p class="hint">${T('rh.rankEmpty')}</p>` + login; return; }
+      box.innerHTML = (note || '') + `<table class="res rank">${rows.map(r => `<tr class="${r.mine ? 'mine' : ''}"><td>${r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</td><td>${r.sprite_url && VALP.sprite ? VALP.sprite(r.sprite_url, 24, r.name) : ''} ${esc(r.name)}</td><td class="r"><b>${(+r.score).toLocaleString()}</b> ${esc(r.grade)}${r.fc ? ' ⭐' : ''}</td></tr>`).join('')}</table>` + login;
+    }).catch(e => { box.innerHTML = (note || '') + `<p class="hint">${T(rankMissing(e.message) ? 'rh.rankNotReady' : 'rh.rankOffline')}</p>`; });
+  }
+  async function rankSubmit(g) {
+    if (!RK.me || RK.me.is_guest || !window.VALP) return null;
+    try { return await VALP.rpc('rhythm_submit', { p_chart: g.key, p_score: g.s, p_grade: g.grade, p_fc: g.fc, p_combo: g.maxCombo }); } catch (e) { return null; }
+  }
+  function openRank(si, di) {
+    const song = SONGS[si]; let d = di;
+    const draw = () => {
+      $('rankHead').textContent = T('rh.rankTitle', { song: `${song.emoji} ${VALPLang.pick(song.name)}` });
+      $('rankTabs').innerHTML = DIFFS.map((x, i) => `<button class="btn ${i === d ? 'gold' : ''}" type="button" data-rd="${i}">${T('rh.' + x)}</button>`).join('') + `<span class="hint">${keysSet}K</span>`;
+      rankTable($('rankList'), `${song.id}_${DIFFS[d]}${keysSet === 5 ? '_5k' : ''}`);
+    };
+    $('rankTabs').onclick = e => { const b = e.target.closest('[data-rd]'); if (b) { d = +b.dataset.rd; draw(); } };
+    draw(); show('rankBox');
+  }
+
   function finish() {
     if (G.done) return;
     G.done = true; $('pauseBtn').hidden = true;
@@ -489,6 +544,11 @@
     fix.hidden = !(G.offs.length >= 10 && Math.abs(avg) >= 20);
     fix.textContent = T('rh.fix', { ms: (target > 0 ? '+' : '') + target });
     fix.onclick = () => { setOffset(target); fix.hidden = true; $('resTiming').textContent = T('rh.fixed', { ms: offsetMs }); };
+    $('resRank').innerHTML = '';
+    if (!G.yt && !G.rec) {
+      const box = $('resRank'), info = { key: G.key, s, grade: g, fc, maxCombo: G.maxCombo };
+      rankSubmit(info).then(rank => rankTable(box, info.key, rank ? `<p class="newbest">${T('rh.rankYou', { n: rank })}</p>` : ''));
+    }
     setTimeout(() => { show('result'); if (G && G.yt) showVideo(false); }, 700);
     if (g === 'S' || fc) fx.text(W / 2, H * 0.4, fc ? T('rh.fc') : 'S!', { color: '#ffd166', size: 36, life: 1.4 });
   }
@@ -547,6 +607,7 @@
   addEventListener('keydown', e => {
     if (e.code === 'Escape' || e.code === 'KeyP') { if (G && !G.done) { pause(!G.paused); e.preventDefault(); } return; }
     if (!G || G.done || e.repeat) return;
+    if ((e.code === 'Digit1' || e.code === 'Digit2') && !G.rec) { setSpeed(speed + (e.code === 'Digit2' ? 0.5 : -0.5)); fx.text(W / 2, H * 0.3, T('rh.speedNow', { s: speed.toFixed(1) }), { color: '#62e3ff', size: 22, life: 0.8 }); return; }
     if (G.rec === 'beat') { if (!/^(Tab|Alt|Control|Meta|Shift)/.test(e.code)) { e.preventDefault(); press(0); } return; }
     const l = KEYMAP[G.keys][e.code];
     if (l == null) return;
@@ -700,12 +761,17 @@
         const n = G.notes[n0], y = hitY - (n.time - now) * pps;
         if (y < top - 30) break;
         if (n.hit) continue;
+        const fr = (y - top) / (hitY - top);
+        const va = visMod === 'hidden' ? (fr < 0.45 ? 1 : fr > 0.68 ? 0 : 1 - (fr - 0.45) / 0.23) : visMod === 'sudden' ? (fr < 0.3 ? 0 : fr > 0.5 ? 1 : (fr - 0.3) / 0.2) : 1;
+        if (va <= 0) continue;
+        ctx.globalAlpha = va;
         if (n.end) holdBody(n, y);
         const w = ws[n.lane] - 8, x = xs[n.lane] + 4, h = Math.max(12, Math.min(20, ws[0] * 0.22)), col = L.col[n.lane];
         ctx.fillStyle = 'rgba(0,0,0,0.5)'; roundRect(x, y - h / 2 + 3, w, h, 5); ctx.fill();
         const ng = ctx.createLinearGradient(0, y - h / 2, 0, y + h / 2);
         ng.addColorStop(0, '#ffffff'); ng.addColorStop(0.35, col); ng.addColorStop(1, hexA(col, 0.75));
         ctx.fillStyle = ng; roundRect(x, y - h / 2, w, h, 5); ctx.fill();
+        ctx.globalAlpha = 1;
         if (fever) { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.5; ctx.stroke(); }
       }
     }
@@ -799,7 +865,7 @@
     if (tab === 'orig') {
       $('songs').innerHTML = SONGS.map((s, si) => {
         const secs = Math.round(dataOf(s).beats * 60 / s.bpm), len = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small>${esc(VALPLang.pick(s.genre))} · ${s.bpm} BPM · ${len}</small></div><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
+        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small>${esc(VALPLang.pick(s.genre))} · ${s.bpm} BPM · ${len}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
           <div class="diffs">${DIFFS.map((d, di) => {
             const b = bestTxt(`${s.id}_${d}${keysSet === 5 ? '_5k' : ''}`), lv = levelOf(s, d, keysSet);
             return `<button class="btn ${['green', '', 'red'][di]}${si === sel.s && di === sel.d ? ' pick' : ''}" type="button" data-s="${si}" data-d="${d}">${T('rh.' + d)} <span class="lv">Lv.${lv}</span><small>${b || T('rh.notes', { n: chartOf(s, d, keysSet).length })}</small></button>`;
@@ -819,6 +885,8 @@
     $('offVal').textContent = `${offsetMs > 0 ? '+' : ''}${offsetMs} ms`;
     $('tickBtn').textContent = T(tickOn ? 'rh.on' : 'rh.off');
     $('keysBtn').textContent = T(keysSet === 5 ? 'rh.keys5' : 'rh.keys4');
+    $('laneModBtn').textContent = T({ off: 'rh.modOff', mirror: 'rh.mirror', random: 'rh.random' }[laneMod]);
+    $('visModBtn').textContent = T({ off: 'rh.modOff', hidden: 'rh.hidden', sudden: 'rh.sudden' }[visMod]);
   }
   let recSong = null;
   // ---------- choosing songs with the keyboard, and 15-second previews ----------
@@ -858,10 +926,13 @@
     if (G || $('menu').hidden || tab !== 'orig' || e.repeat && e.code === 'Enter') return;
     if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { e.preventDefault(); select(sel.s + (e.code === 'ArrowDown' ? 1 : -1), sel.d, true); clearTimeout(pv.kt); pv.kt = setTimeout(() => preview(sel.s), 350); }
     else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); select(sel.s, sel.d + (e.code === 'ArrowRight' ? 1 : -1), false); }
-    else if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); start(SONGS[sel.s], DIFFS[sel.d]); }
+    else if (e.code === 'Enter' || e.code === 'Space') { if (!$('rankBox').hidden) return; e.preventDefault(); start(SONGS[sel.s], DIFFS[sel.d]); }
+    else if (e.code === 'KeyR') { if ($('rankBox').hidden) openRank(sel.s, sel.d); else hide('rankBox'); }
     else if (e.code === 'Tab' && !e.shiftKey && document.activeElement === document.body) { /* normal tab order */ }
   });
   $('songs').addEventListener('click', e => {
+    const rk = e.target.closest('[data-rank]');
+    if (rk) { openRank(+rk.dataset.rank, sel.d); return; }
     const p = e.target.closest('[data-pv]');
     if (p && !e.target.closest('a')) { const si = +p.dataset.pv; if (tab === 'orig') { select(si, sel.d, false); if (pv.s === si) stopPreview(); else preview(si); } return; }
     const b = e.target.closest('button'); if (!b) return;
@@ -884,6 +955,9 @@
   $('spdDown').onclick = () => setSpeed(speed - 0.5); $('spdUp').onclick = () => setSpeed(speed + 0.5);
   $('offDown').onclick = () => setOffset(offsetMs - 10); $('offUp').onclick = () => setOffset(offsetMs + 10);
   $('tickBtn').onclick = () => { tickOn = !tickOn; store.set('valp_rhythm_tick', tickOn); renderMenu(); };
+  $('laneModBtn').onclick = () => { laneMod = { off: 'mirror', mirror: 'random', random: 'off' }[laneMod]; store.set('valp_rhythm_lanemod', laneMod); renderMenu(); };
+  $('visModBtn').onclick = () => { visMod = { off: 'hidden', hidden: 'sudden', sudden: 'off' }[visMod]; store.set('valp_rhythm_vismod', visMod); renderMenu(); };
+  $('rankClose').onclick = () => hide('rankBox');
   $('keysBtn').onclick = () => { keysSet = keysSet === 5 ? 4 : 5; store.set('valp_rhythm_keys', keysSet); renderMenu(); };
   $('pauseBtn').onclick = () => pause(true);
   $('resumeBtn').onclick = () => pause(false);

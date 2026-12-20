@@ -37,14 +37,15 @@ window.VALPMusic = (() => {
     const getSec = n => song.sec[n] || auto[n];
     const form = split(song.form || 'I V C B V C D O');
     const D = song.drums;
-    let bar = 0, lastChord = null;
+    let bar = 0, lastChord = null, lift = 0;
     form.forEach((name, fi) => {
       const s = getSec(name), chords = split(s.chords), nb = s.bars || 8;
+      if (s.drop && song.lift) lift = song.lift;           // the last drop goes up a key, and stays there
       const melBars = s.mel ? s.mel : null;
       const dk = s.drums || (name === 'C' || name === 'D' ? (D.chorus ? 'chorus' : 'main') : 'main');
       secs.push({ name, from: bar * 4, to: (bar + nb) * 4, mel: !!melBars, drop: !!s.drop, build: !!s.build, intro: !!s.intro, outro: !!s.outro });
       for (let i = 0; i < nb; i++) {
-        const b0 = bar * 4, ch = chordOf(chords[i % chords.length]);
+        const b0 = bar * 4, ch = chordOf(chords[i % chords.length]); ch.root += lift;
         lastChord = chords[i % chords.length];
         const lastBar = i === nb - 1 && fi < form.length - 1;
         // ---- drums ----
@@ -107,7 +108,7 @@ window.VALPMusic = (() => {
             if (tok[e] === '.' || tok[e] === '-') continue;
             let len = 1; while (e + len < n && tok[e + len] === '-') len++;
             const sw = (n === 8 && e % 2 === 1) ? (song.swing || 0) : 0;
-            const m = midi(tok[e]) + 12 * (song.inst.leadOct || 0);
+            const m = midi(tok[e]) + 12 * (song.inst.leadOct || 0) + lift;
             const nt = { t: b0 + e * step + sw, m, d: len * step };
             mel.push(nt); ev.push({ t: nt.t, f: 'lead', m: nt.m, d: nt.d, v: s.drop ? 1.1 : 1 });
             if (s.drop && song.inst.dropOct !== false) ev.push({ t: nt.t, f: 'lead', m: nt.m - 12, d: nt.d, v: 0.55 });
@@ -117,7 +118,7 @@ window.VALPMusic = (() => {
       }
     });
     // ending: one big chord
-    const b0 = bar * 4, ch = chordOf(song.endChord || split(V.chords)[0] || lastChord);
+    const b0 = bar * 4, ch = chordOf(song.endChord || split(V.chords)[0] || lastChord); ch.root += lift;
     ev.push({ t: b0, f: 'kick', v: 1 }, { t: b0, f: 'crash', v: 1 }, { t: b0, f: 'bass', m: ch.root - 12, d: 3 }, { t: b0, f: 'pad', ms: ch.iv.map(iv => ch.root + 12 + iv), d: 4 });
     const home = ch.root + 24 + 12 * (song.inst.leadOct || 0);
     ev.push({ t: b0, f: 'lead', m: home, d: 2 });
