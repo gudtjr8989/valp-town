@@ -183,3 +183,12 @@ window.VALP = (() => {
 
   return { cfg, sb, esc, sprite, rpc, getProfile, getPlayer, getGuestProfile, createGuestProfile, clearGuestProfile, cleanError, randomLoginEmail, reportError };
 })();
+
+// "Who is online and where" (js/online_here.js): every page says which page it is on, for the town's 👥 list.
+(() => {
+  if (window.VALPOnline || document.querySelector('script[src*="online_here.js"]')) return;
+  const s = document.createElement('script');
+  const me = document.currentScript && document.currentScript.src;
+  s.src = me ? new URL('online_here.js?v=20261220a', me).href : 'js/online_here.js?v=20261220a'; s.async = true;
+  (document.head || document.documentElement).appendChild(s);
+})();

@@ -241,6 +241,9 @@ const TOWN_SPOT_KO = {
   // Weekly treasure hunt (js/town_hunt.js + supabase/hunt.sql): board on City Hall Plaza, 5 clue scrolls + a chest
   const hunt = window.VALPHunt && await VALPHunt.init({ rpc, esc, T, isGuest, loadImg, setSolid, spots, ctx, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t, zoom: () => zoom, player: () => p }) ? VALPHunt : null;
+  // 👥 who is online and where (js/town_online.js + js/online_here.js): top-bar list, 📍 find a friend, 🤝 join their game
+  const whoOn = window.VALPTownOnline && VALPTownOnline.init({ T, esc, me, spots, spotName: s => spotName(s), others: () => others,
+    openPanel: (a, b) => openPanel(a, b), setGuide: g => { guide = g; }, getGuide: () => guide, toast: m => sysLine(m) });
   if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
@@ -1276,6 +1279,7 @@ const TOWN_SPOT_KO = {
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     if (!paused && !chatOpen && !fbOpen()) { update(dt); if (xmas) xmas.update(p); if (hunt) hunt.update(p); } else { p.moving = false; p.vx = p.vy = 0; }
+    if (whoOn) whoOn.update();
     if (ghost) ghost.show(!joy.on && !paused && !chatOpen && !fbOpen());
     updateOthers(dt);
     sendPos(false);
