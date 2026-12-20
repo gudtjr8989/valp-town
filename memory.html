@@ -25,6 +25,8 @@
   .lvl .ic { font-size: 28px; }
   .lvl .nm { flex: 1; }
   .lvl .nm b { display: block; font-size: 18px; }
+  .lvl .nm b small { font-size: 11px; font-weight: normal; opacity: .8; }
+  .btn.gold.lvl .rec, .btn.gold.lvl .nm small { color: #1d2340; }
   .lvl .nm small { font-size: 12px; opacity: .9; }
   .lvl .rec { text-align: right; font-size: 12px; line-height: 1.5; white-space: nowrap; }
   .rules { margin-top: 14px; }
@@ -42,9 +44,20 @@
   .card.up .in, .card.done .in { transform: rotateY(180deg); }
   .card .f { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
              border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); display: flex; align-items: center; justify-content: center; }
-  .card .back { background: #3a4a7a; background-image:
-      repeating-linear-gradient(45deg, rgba(255, 209, 102, .16) 0 6px, transparent 6px 12px); }
-  .card .back span { font-size: clamp(14px, 4vw, 26px); color: var(--gold); text-shadow: 2px 2px 0 var(--line); font-weight: bold; }
+  .card .back { flex-direction: column; gap: 2px; background: #34467a; background-image:
+      radial-gradient(circle at 50% 42%, rgba(255, 209, 102, .28), transparent 58%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, .06) 0 5px, transparent 5px 10px);
+      outline: 2px solid rgba(255, 209, 102, .55); outline-offset: -7px; }
+  .card .back img { width: 46%; image-rendering: pixelated; filter: brightness(0) invert(1) opacity(.22); pointer-events: none; }
+  .card .back span { font-size: clamp(9px, 2.4vw, 14px); letter-spacing: 2px; color: var(--gold); text-shadow: 2px 2px 0 var(--line); font-weight: bold; }
+  @media (hover: hover) { .card:not(.up):not(.done):hover .in { transform: translateY(-4px); } .card:not(.up):not(.done):hover .back { filter: brightness(1.15); } }
+  .card.done .face::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .75) 45%, transparent 60%) -150% 0 / 250% 100% no-repeat; animation: shine .7s .1s; }
+  @keyframes shine { to { background-position: 150% 0; } }
+  .hud .goal { color: var(--gold); }
+  .hud .goal.s2 { color: #c9d3ea; } .hud .goal.s1 { color: #e3a27c; }
+  .hud .goal.warn { animation: blink .8s infinite alternate; }
+  @keyframes blink { to { border-color: #c0392b; } }
   .card .face { transform: rotateY(180deg); background: #f3f1ea; flex-direction: column; gap: 2px; }
   .card .face img { width: 78%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
   .card .face small { font-size: clamp(8px, 1.9vw, 11px); color: #2a2f40; max-width: 96%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -93,6 +106,6 @@
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/juice.js?v=20261209a"></script>
-<script src="js/memory.js?v=20261220a"></script>
+<script src="js/memory.js?v=20261220b"></script>
 </body>
 </html>

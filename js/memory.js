@@ -3,6 +3,9 @@
 //   The clock starts on your first flip. Moves = pairs of cards turned over.
 //   Records (this device): best time and fewest moves per level, in localStorage 'valp_memory_records'.
 //   'valp_best_memory' gets a short text for the Arcade hub card: the hardest level cleared + its best time, e.g. "🔥 41.2s".
+//   Daily board (오늘의 판): 10 pairs, the same cards in the same places for everyone on the same day (seeded by the date).
+//   Each resident has its own note: a flipped card sings it, so a pair sounds the same (an ear hint for young players).
+//   The HUD star chip says how many spare moves are left before the stars drop.
 //   Stars: 3 if moves <= pairs x 1.5, 2 if <= pairs x 2.2, else 1.
 //   Pictures: the residents' 32px sprites (images/character/<id>_pixel.png). Sparks: js/juice.js (KDY's game-feel code).
 (() => {
@@ -26,8 +29,18 @@
   const LEVELS = {
     easy:   { pairs: 6,  peek: 1800, icon: '🐣', cls: 'green' },
     normal: { pairs: 8,  peek: 1400, icon: '🐸', cls: '' },
-    hard:   { pairs: 15, peek: 1000, icon: '🔥', cls: 'red' }
+    hard:   { pairs: 15, peek: 1000, icon: '🔥', cls: 'red' },
+    daily:  { pairs: 10, peek: 1200, icon: '📅', cls: 'gold' }
   };
+  const ORDER = ['easy', 'normal', 'hard'];
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  // a small seeded random (mulberry32) so the daily board is the same on every device
+  function seeded(str) {
+    let h = 1779033703;
+    for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
+    let a = h >>> 0;
+    return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
 
   const TXT = {
     en: {
@@ -42,7 +55,9 @@
       peek: 'Remember them!', go: 'Go!', combo: 'Combo x{n}!',
       help: 'Tip: tap a third card to turn the wrong two back faster.',
       win: '🎉 All pairs found!', best: 'NEW BEST', again: '⟳ Play again', levels: '☰ Levels', next: 'Try {lvl} ▶',
-      guest: 'Records stay on this device.'
+      guest: 'Records stay on this device.',
+      daily: 'Daily Board', dailySub: '10 pairs · same cards for everyone today', dailyDone: 'Today: ⏱ {t} · 👆 {m}',
+      goal: '{s} spare {n}', goalLast: '{s} no spare', newDay: 'A new board every day!'
     },
     ko: {
       back: '⬅ 마을로 돌아가기', feedback: '💬 의견', title: '🃏 캐릭터 짝맞추기', sub: '발프 주민들의 짝을 모두 찾아보세요!',
@@ -56,7 +71,9 @@
       peek: '잘 기억하세요!', go: '시작!', combo: '{n}연속!',
       help: '팁: 틀린 두 장이 열려 있을 때 다른 카드를 탭하면 바로 닫혀요.',
       win: '🎉 짝을 모두 찾았어요!', best: '최고 기록', again: '⟳ 다시 하기', levels: '☰ 난이도', next: '{lvl} 도전 ▶',
-      guest: '기록은 이 기기에 저장돼요.'
+      guest: '기록은 이 기기에 저장돼요.',
+      daily: '오늘의 판', dailySub: '10쌍 · 오늘은 모두 같은 카드 배치', dailyDone: '오늘 기록: ⏱ {t} · 👆 {m}번',
+      goal: '{s} 여유 {n}번', goalLast: '{s} 여유 없음', newDay: '매일 새로운 판이 나와요!'
     }
   };
   // VALPLang keeps one flat table for the whole page, so every key gets the 'mm.' prefix
@@ -68,10 +85,11 @@
   let best = {};
   try { best = JSON.parse(localStorage.getItem(REC_KEY) || '{}') || {}; } catch (e) { best = {}; }
   if (typeof best !== 'object') best = {};
+  if (best.daily && best.daily.date !== today()) delete best.daily;
   const saveBest = () => {
     try {
       localStorage.setItem(REC_KEY, JSON.stringify(best));
-      const top = ['hard', 'normal', 'easy'].find(k => best[k]);
+      const top = ['hard', 'normal', 'easy'].find(k => best[k]);   // the daily board is not a level
       if (top) localStorage.setItem(HUB_KEY, `${LEVELS[top].icon} ${fmt(best[top].time)}`);
     } catch (e) { /* private mode */ }
   };
@@ -95,8 +113,15 @@
       o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
     } catch (e) { /* no audio */ }
   }
+  // one note per resident: 10 notes of a pentatonic scale over two octaves; residents 11-20 reuse them with a
+  // different sound (square instead of triangle), so a pair always sings the same note in the same voice
+  const PENTA = [0, 2, 4, 7, 9];
+  const voiceOf = id => {
+    const i = Math.max(0, CHARS.findIndex(c => c[0] === id)), k = i % 10;
+    return { f: 330 * Math.pow(2, (PENTA[k % 5] + 12 * Math.floor(k / 5)) / 12), w: i < 10 ? 'triangle' : 'square' };
+  };
   const sfx = {
-    flip: () => beep(660, 0.05, 'triangle', 0.05),
+    flip: id => { if (!id) return beep(660, 0.05, 'triangle', 0.05); const v = voiceOf(id); beep(v.f, 0.13, v.w, v.w === 'square' ? 0.035 : 0.07); },
     match: n => { beep(660 + n * 40, 0.09); beep(990 + n * 60, 0.12, 'square', 0.06, 0.08); },
     miss: () => { beep(220, 0.12, 'sawtooth', 0.04); beep(180, 0.14, 'sawtooth', 0.04, 0.1); },
     win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.16, 'square', 0.06, i * 0.11))
@@ -134,7 +159,7 @@
   // ================== game state ==================
   let G = null;        // { lvl, cards: [{id, el, done}], open: [idx], moves, found, start, end, timer, lock, combo, cols, rows }
 
-  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function shuffle(a, rnd = Math.random) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   // pick the column count that gives the biggest cards on this screen
   function layout() {
@@ -163,7 +188,11 @@
   function menu() {
     stopTimer(); G = null;
     const faces = ['fruckee', 'blue_rabbit', 'hohoia', 'gaebulbul', 'tamgu'].map(id => `<img src="${src(id)}" alt="">`).join('');
-    const rows = Object.keys(LEVELS).map(k => {
+    const d = best.daily;
+    const daily = `<button class="btn lvl gold" type="button" data-lvl="daily"><span class="ic">📅</span>
+        <span class="nm"><b>${T('daily')} <small>${today()}</small></b><small>${T('dailySub')}</small></span>
+        <span class="rec">${d ? T('dailyDone', { t: fmt(d.time), m: d.moves }) + '<br>' + '★'.repeat(d.stars || 1) : T('newDay')}</span></button>`;
+    const rows = daily + ORDER.map(k => {
       const L = LEVELS[k], b = best[k];
       const rec = b ? `${T('rec', { t: fmt(b.time), m: b.moves })}<br>${T('stars', { s: '★'.repeat(b.stars || 1) })}` : T('noRec');
       return `<button class="btn lvl ${L.cls}" type="button" data-lvl="${k}"><span class="ic">${L.icon}</span>
@@ -185,20 +214,30 @@
     el.querySelector('[data-k=time]').textContent = fmt(ms);
     el.querySelector('[data-k=moves]').textContent = G.moves;
     el.querySelector('[data-k=pairs]').textContent = `${G.found}/${G.cards.length / 2}`;
+    // stars you can still get: even perfect play needs one move per pair still hidden
+    const p = G.cards.length / 2, need = G.moves + (p - G.found);
+    const lim3 = Math.round(p * 1.5), lim2 = Math.round(p * 2.2);
+    const s = need <= lim3 ? 3 : need <= lim2 ? 2 : 1, spare = s === 3 ? lim3 - need : s === 2 ? lim2 - need : -1;
+    const stars = '★'.repeat(s) + '☆'.repeat(3 - s);
+    const g = el.querySelector('[data-k=goal]');
+    g.textContent = s === 1 ? stars : spare > 0 ? T('goal', { s: stars, n: spare }) : T('goalLast', { s: stars });
+    g.className = 'chip goal s' + s + (spare === 0 ? ' warn' : '');
   }
   function stopTimer() { if (G && G.timer) { clearInterval(G.timer); G.timer = null; } }
 
   function start(lvl) {
     stopTimer();
     const L = LEVELS[lvl];
-    const pick = shuffle(CHARS.slice()).slice(0, L.pairs);
-    const deck = shuffle(pick.concat(pick).map(c => ({ c, done: false })));
+    const rnd = lvl === 'daily' ? seeded('valp-memory-' + today()) : Math.random;
+    const pick = shuffle(CHARS.slice(), rnd).slice(0, L.pairs);
+    const deck = shuffle(pick.concat(pick).map(c => ({ c, done: false })), rnd);
     G = { lvl, cards: deck, open: [], moves: 0, found: 0, start: 0, end: 0, timer: null, lock: true, combo: 0 };
     $('view').innerHTML = `
       <div class="hud" id="hud">
         <span class="chip">⏱ ${T('time')} <b data-k="time">0.0s</b></span>
         <span class="chip">👆 ${T('moves')} <b data-k="moves">0</b></span>
         <span class="chip">🃏 ${T('pairs')} <b data-k="pairs">0/${L.pairs}</b></span>
+        <span class="chip goal" data-k="goal"></span>
         <span class="sp"></span>
         <button class="btn ghost" type="button" id="restartBtn">${T('restart')}</button>
         <button class="btn ghost" type="button" id="quitBtn">${T('quit')}</button>
@@ -210,7 +249,7 @@
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'card up';
       b.setAttribute('aria-label', 'card');
-      b.innerHTML = `<div class="in"><div class="f back"><span>V</span></div>
+      b.innerHTML = `<div class="in"><div class="f back"><img src="${src('fruckee')}" alt=""><span>VALP</span></div>
         <div class="f face"><img src="${src(d.c[0])}" alt=""><small>${cname(d.c)}</small></div></div>`;
       b.onclick = () => tap(i);
       d.el = b; board.appendChild(b);
@@ -248,7 +287,7 @@
       G.start = performance.now();
       G.timer = setInterval(hud, 100);
     }
-    d.el.classList.add('up'); sfx.flip();
+    d.el.classList.add('up'); sfx.flip(d.c[0]);
     G.open.push(i);
     if (G.open.length < 2) return;
 
@@ -280,18 +319,19 @@
     const old = best[g.lvl] || null;
     const newTime = !old || ms < old.time, newMoves = !old || g.moves < old.moves;
     best[g.lvl] = { time: newTime ? Math.round(ms) : old.time, moves: newMoves ? g.moves : old.moves, stars: Math.max(stars, (old && old.stars) || 0) };
+    if (g.lvl === 'daily') best.daily.date = today();
     saveBest();
     setTimeout(() => {
       if (G !== g) return;
       $('board').classList.add('won'); sfx.win(); vibrate([30, 40, 30]);
       if (fx) { const [x, y] = centerOf($('board')); for (let k = 0; k < 4; k++) fx.sparks(x + (k - 1.5) * 60, y, { n: 24, colors: ['#ffd166', '#f7a8c4', '#8fd0f0', '#9bd77a'], speed: 260, life: 0.9, up: 120 }); }
-      const order = Object.keys(LEVELS), nxt = order[order.indexOf(g.lvl) + 1];
+      const nxt = g.lvl === 'daily' ? null : ORDER[ORDER.indexOf(g.lvl) + 1];
       const tag = on => on ? `<span class="new">★ ${T('best')}</span>` : '';
       $('modalBox').innerHTML = `
         <h2>${T('win')}</h2>
         <div class="stars">${'★'.repeat(stars)}<i>${'★'.repeat(3 - stars)}</i></div>
         <table class="sc">
-          <tr><td>${LEVELS[g.lvl].icon} ${T(g.lvl)}</td><td class="r">${T('pairsN', { n: pairs })}</td></tr>
+          <tr><td>${LEVELS[g.lvl].icon} ${T(g.lvl)}${g.lvl === 'daily' ? ' ' + today() : ''}</td><td class="r">${T('pairsN', { n: pairs })}</td></tr>
           <tr><td>⏱ ${T('time')}</td><td class="r">${fmt(ms)}${tag(newTime)}</td></tr>
           <tr><td>👆 ${T('moves')}</td><td class="r">${g.moves}${tag(newMoves)}</td></tr>
         </table>
@@ -320,6 +360,7 @@
       $('restartBtn').textContent = T('restart'); $('quitBtn').textContent = T('quit');
       $('help').textContent = G.lock && !G.start ? T('peek') : T('help');
     }
+    hud();
   });
 
   menu();
