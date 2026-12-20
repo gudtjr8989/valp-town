@@ -20,6 +20,12 @@
 // (items from the last 7 days they have not seen yet). They can reread everything on the board on City Hall Plaza.
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_NEWS = [
+  { id: 'defense_week', day: '2026-12-21', emoji: '🛡️',
+    title: { en: 'VALP Defense: 3 new maps + weekly challenge', ko: '발프 디펜스: 새 맵 3개 + 주간 도전', vi: 'Phòng thủ VALP: 3 bản đồ mới + thử thách tuần' },
+    body: { en: 'Sunny Beach, Pumpkin Forest and Lava Mountain, ♾️ endless mode on every map, and one 🏆 weekly map with a ranking.',
+            ko: '햇살 해변, 호박 숲, 용암 산 추가! 모든 맵에 ♾️ 무한 모드, 그리고 순위가 있는 🏆 주간 도전 맵.',
+            vi: 'Bãi Biển Nắng, Rừng Bí Ngô, Núi Dung Nham, chế độ ♾️ vô tận cho mọi bản đồ và 🏆 bản đồ tuần có xếp hạng.' },
+    page: 'defense.html' },
   { id: 'news_board', day: '2026-12-20', emoji: '📰',
     title: { en: "What's new board", ko: '새 소식 게시판', vi: 'Bảng tin mới' },
     body: { en: 'This board on City Hall Plaza lists every new thing in town. Come back any time to reread it.',

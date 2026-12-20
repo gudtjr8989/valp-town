@@ -32,6 +32,14 @@
   .guide li { display: flex; gap: 8px; align-items: center; margin: 5px 0; }
   .guide img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
   details summary { cursor: pointer; color: var(--gold); margin: 8px 0; }
+  .weekcard { background: linear-gradient(135deg, #3b2f66, #23345a); border: 3px solid #ffd166; border-radius: 10px; padding: 8px 10px; margin: 8px 0; display: grid; gap: 3px; }
+  .weekcard .wk-h { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .weekcard .wk-h b { color: #ffd166; font-size: 16px; } .weekcard .wk-left { font-size: 12px; color: var(--muted); }
+  .weekcard small { font-size: 13px; line-height: 1.35; } .weekcard .wk-me { color: #9bd77a; }
+  .weekcard .row { margin-top: 4px; } .weekcard .row .btn { min-height: 40px; margin: 0; }
+  .tabs { display: flex; gap: 6px; margin: 8px 0 0; } .tabs .btn { flex: 1; margin: 0; min-height: 40px; opacity: .65; }
+  .tabs .btn.on { opacity: 1; outline: 3px solid var(--gold); }
+  .stars.txt { font-size: 30px; letter-spacing: 0; }
 
   /* top bar */
   #hud { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) 4px max(6px, env(safe-area-inset-left));
@@ -121,6 +129,9 @@
   <div class="box">
     <h2><span data-t="df.title">🛡️ VALP Defense</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
     <p class="hint" data-t-html="df.intro">Frank's zombie army is marching on VALP Town! Put <b>VALP friends</b> along the road. They attack by themselves. Do not let zombies reach the tower.</p>
+    <div class="weekcard" id="week"></div>
+    <div class="tabs" id="tabs"><button type="button" class="btn" data-tab="story" id="tabStory">⭐ Maps</button><button type="button" class="btn" data-tab="endless" id="tabEndless">♾️ Endless</button></div>
+    <p class="hint" id="endlessNote" hidden></p>
     <div class="maps" id="maps"></div>
     <p class="big"><span data-t="df.total">Stars</span>: <b id="starTotal">⭐ 0/9</b></p>
     <details>
@@ -129,7 +140,7 @@
       <p class="hint" data-t-html="df.howTips">Tap a friend at the bottom, then tap grass to place them. Tap a friend on the map to <b>upgrade</b> (up to ★★★) or sell. Start the next wave early for bonus gold.</p>
     </details>
     <div class="btns"><a class="btn ghost" href="town.html" data-t="df.back">Back to town</a><button class="btn" type="button" data-feedback="defense" data-t="df.feedback">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20c</p>
   </div>
 </div>
 
@@ -151,6 +162,7 @@
     <p class="big" id="resultTitle"></p>
     <p class="stars" id="resultStars"></p>
     <p class="rec" id="resultRec"></p>
+    <div id="resultScore"></div>
     <table class="sc">
       <tr><td data-t="df.rMap">Map</td><td class="r" id="rMap"></td></tr>
       <tr><td data-t="df.rWave">Waves cleared</td><td class="r" id="rWave">0</td></tr>
@@ -172,6 +184,7 @@
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/juice.js?v=20261209a"></script>
-<script src="js/defense.js?v=20261220b"></script>
+<script src="js/scores.js?v=20261220c"></script>
+<script src="js/defense.js?v=20261220c"></script>
 </body>
 </html>

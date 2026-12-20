@@ -327,7 +327,7 @@ VALPLang.add({
         { id: 'reaction', ic: '⚡', img: true, page: 'reaction.html', tags: ['solo'], name: L('Reaction Test', '반응속도', 'Thử phản xạ'),
           text: L('Wait while the screen is red. When it turns green, tap as fast as you can. Tapping too early = +50 ms.', '빨간 화면에서 기다리다가 초록으로 바뀌면 최대한 빨리 탭! 너무 빨리 누르면 +50ms.', 'Chờ khi màn hình đỏ. Khi chuyển xanh, chạm thật nhanh. Chạm sớm = +50 ms.') },
         { id: 'defense', ic: '🛡️', img: true, page: 'defense.html', tags: ['solo'], name: L('VALP Defense', '발프 디펜스', 'Phòng thủ VALP'),
-          text: L('Place VALP friends along the path to stop Frank\'s zombie army. Tap a friend to upgrade it up to ★★★.', '길가에 VALP 친구들을 세워 프랭크의 좀비 군단을 막아요. 친구를 눌러 ★★★까지 업그레이드!', 'Đặt các bạn VALP dọc đường để chặn đội quân zombie của Frank. Chạm một bạn để nâng cấp tới ★★★.') },
+          text: L('Place VALP friends along the path to stop Frank\'s zombie army. Tap a friend to upgrade it up to ★★★. 6 maps, ♾️ endless mode, and a 🏆 weekly challenge map with an online ranking.', '길가에 VALP 친구들을 세워 프랭크의 좀비 군단을 막아요. 친구를 눌러 ★★★까지 업그레이드! 맵 6개, ♾️ 무한 모드, 온라인 순위가 있는 🏆 주간 도전 맵도 있어요.', 'Đặt các bạn VALP dọc đường để chặn đội quân zombie của Frank. Chạm một bạn để nâng cấp tới ★★★. 6 bản đồ, chế độ ♾️ vô tận và 🏆 thử thách tuần có bảng xếp hạng online.') },
         { id: 'run', ic: '🏃', img: true, page: 'run.html', tags: ['solo'], name: L('VALP Dash', '발프 질주', 'VALP Lao Nhanh'),
           text: L('Run down a 3-lane road seen from behind. Swipe to change lanes, jump over hay bales, slide under bars, and grab coins and the letters V-A-L-P.',
                   '뒤에서 보는 3차선 길을 달려요. 밀어서 줄을 바꾸고, 건초는 점프, 막대는 미끄러져 지나가고, 동전과 V-A-L-P 글자를 모아요.',

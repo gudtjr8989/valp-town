@@ -24,7 +24,7 @@ window.VALPScores = (() => {
       'sc.err.name': 'That name belongs to a member. Pick another.', 'sc.err.len': 'Names are 2-16 letters.',
       'sc.err.range': 'That score could not be checked, so it stays on this device.', 'sc.err.busy': 'Too many players right now. Try again later.',
       'sc.err': 'Could not send the score.',
-      'sc.week': 'This week', 'sc.lastweek': 'Last week', 'sc.weekNote': 'A new week starts Monday 00:00 UTC (09:00 Korea).'
+      'sc.week': 'This week', 'sc.lastweek': 'Last week', 'sc.waves': '🌊 {w} · {k} KO', 'sc.rankWeek': '🏆 This week #{w}', 'sc.weekNote': 'A new week starts Monday 00:00 UTC (09:00 Korea).'
     },
     ko: {
       'sc.sending': '🏆 점수 올리는 중…', 'sc.rank': '🏆 오늘 {d}위 · 전체 {a}위', 'sc.board': '순위표',
@@ -35,7 +35,7 @@ window.VALPScores = (() => {
       'sc.err.name': '연맹원 이름이에요. 다른 이름을 골라 주세요.', 'sc.err.len': '이름은 2~16글자예요.',
       'sc.err.range': '확인할 수 없는 점수라서 이 기기에만 저장했어요.', 'sc.err.busy': '지금 사람이 너무 많아요. 잠시 뒤에 다시 해 주세요.',
       'sc.err': '점수를 보내지 못했어요.',
-      'sc.week': '이번 주', 'sc.lastweek': '지난주', 'sc.weekNote': '매주 월요일 오전 9시(한국, UTC 0시)에 새 주가 시작돼요.'
+      'sc.week': '이번 주', 'sc.lastweek': '지난주', 'sc.waves': '🌊 {w} · {k}마리', 'sc.rankWeek': '🏆 이번 주 {w}위', 'sc.weekNote': '매주 월요일 오전 9시(한국, UTC 0시)에 새 주가 시작돼요.'
     },
     vi: {
       'sc.sending': '🏆 Đang gửi điểm…', 'sc.rank': '🏆 Hôm nay #{d} · Mọi lúc #{a}', 'sc.board': 'Bảng xếp hạng',
@@ -46,7 +46,7 @@ window.VALPScores = (() => {
       'sc.err.name': 'Tên này là của thành viên. Hãy chọn tên khác.', 'sc.err.len': 'Tên dài 2-16 ký tự.',
       'sc.err.range': 'Không kiểm tra được điểm này, nên chỉ lưu trên máy.', 'sc.err.busy': 'Đang quá đông. Thử lại sau nhé.',
       'sc.err': 'Không gửi được điểm.',
-      'sc.week': 'Tuần này', 'sc.lastweek': 'Tuần trước', 'sc.weekNote': 'Tuần mới bắt đầu thứ Hai 00:00 UTC (09:00 Hàn Quốc).'
+      'sc.week': 'Tuần này', 'sc.lastweek': 'Tuần trước', 'sc.waves': '🌊 {w} · hạ {k}', 'sc.rankWeek': '🏆 Tuần này #{w}', 'sc.weekNote': 'Tuần mới bắt đầu thứ Hai 00:00 UTC (09:00 Hàn Quốc).'
     }
   });
   const t = (k, v) => L.t(k, v);
@@ -59,7 +59,8 @@ window.VALPScores = (() => {
     typing_ko: ['⌨️', 'Typing Race (Korean)', '타자 레이스 (한글)', 'spm'], typing_en: ['⌨️', 'Typing Race (English)', '타자 레이스 (영어)', 'spm'],
     typing_mix: ['⌨️', 'Typing Race (mixed)', '타자 레이스 (섞어서)', 'spm'],
     fish_derby: ['🎣', 'Weekly Fishing Derby', '주간 낚시 대회', 'fish'],
-    run: ['🏃', 'VALP Dash', '발프 질주']
+    run: ['🏃', 'VALP Dash', '발프 질주'],
+    defense_week: ['🛡️', 'Defense Weekly Challenge', '디펜스 주간 도전', 'wave']
   };
   // unit 'fish': score = size in mm * 100 + fish number. A page can set VALPScores.fishName = n => 'name' to show the fish.
   const fishText = v => {
@@ -72,6 +73,7 @@ window.VALPScores = (() => {
   const fmt = (g, v) => {
     const u = GAMES[g] && GAMES[g][3], n = Number(v).toLocaleString();
     if (u === 'fish') return fishText(Number(v));
+    if (u === 'wave') return t('sc.waves', { w: Math.floor(v / 1000), k: v % 1000 });   // waves * 1000 + KOs
     return u === 'ms' ? n + 'ms' : u === 'spm' ? (L.get() === 'ko' ? n + '타' : n + ' spm') : n;
   };
 
@@ -182,6 +184,7 @@ window.VALPScores = (() => {
 
   function errText(m) {
     m = String(m || '');
+    if (/No board for this game/i.test(m)) return t('sc.notReady');   // new board, scores.sql not re-run yet
     if (/belongs to a member/i.test(m)) return t('sc.err.name');
     if (/2-16/.test(m)) return t('sc.err.len');
     if (/out of range/i.test(m)) return t('sc.err.range');
@@ -206,10 +209,11 @@ window.VALPScores = (() => {
     const my = ++seq;
     el.classList.remove('dim'); el.textContent = t('sc.sending');
     const btn = () => `<button type="button" class="vs-btn">${esc(t('sc.board'))}</button>`;
-    const wire = () => { const b = el.querySelector('.vs-btn'); if (b) b.onclick = e => { e.stopPropagation(); open(game); }; };
+    // opts.week: weekly boards show this week's rank and open on the week tabs
+    const wire = () => { const b = el.querySelector('.vs-btn'); if (b) b.onclick = e => { e.stopPropagation(); opts.week ? open(game, 'week', { periods: ['week', 'lastweek'] }) : open(game); }; };
     submit(game, score).then(r => {
       if (my !== seq) return;
-      if (r && !r.error) { el.innerHTML = esc(t('sc.rank', { d: r.today, a: r.all })) + btn(); wire(); return; }
+      if (r && !r.error) { el.innerHTML = esc(opts.week && r.week ? t('sc.rankWeek', { w: r.week }) : t('sc.rank', { d: r.today, a: r.all })) + btn(); wire(); return; }
       el.classList.add('dim');
       if (r && r.error) { el.innerHTML = esc(errText(r.error)) + btn(); wire(); return; }
       el.textContent = state === 'missing' ? t('sc.notReady') : t('sc.offline');

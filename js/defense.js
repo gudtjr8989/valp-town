@@ -1,10 +1,14 @@
 // VALP Town - VALP Defense (defense.html): a solo tower defense game (2026-12-20).
 //   Frank's zombie army walks a road toward the VALP tower. The player places VALP friends next to the road
-//   and they attack by themselves. 3 maps (Town Road, Snowy Park with ice, Frank's Lab with two doors).
+//   and they attack by themselves. 6 maps (Town Road, Snowy Park with ice, Frank's Lab with two doors,
+//   Sunny Beach where the road crosses itself, Pumpkin Forest with quick zombies, Lava Mountain with a short road).
+//   Modes: story (15-20 waves, stars), ♾️ endless on any map (best waves in 'valp_defense_endless'),
+//   🏆 weekly challenge (one endless map + one rule for everybody, changes Monday 00:00 UTC; online board 'defense_week'
+//   via js/scores.js, score = waves * 1000 + KOs up to 999; device best in 'valp_defense_week').
 //   Friends: Blue Rabbit (fast carrots), Fruckee (slime = slow), Gaebulbul (bomb, splash),
 //            Hohoia (long range sniper), Dont Sleeping (flame ring around), Tamgu (coins + gold every wave).
 //   Zombies use the raid art (images/raid/*): walker, runner, healer (spitter), bike, Frank (boss, roars and stuns friends).
-//   Stars per map (3 = 18+ lives left) in localStorage 'valp_defense_stars'; hub shows 'valp_best_defense' ("⭐ n/9").
+//   Stars per map (3 = 18+ lives left) in localStorage 'valp_defense_stars'; hub shows 'valp_best_defense' ("⭐ n/18").
 //   Sound: tiny Web Audio blips (no files), mute in 'valp_defense_mute'.
 //   Test hook (?test=1): window.__defSim(mapIndex, runs) plays whole games with a simple bot, no drawing.
 (() => {
@@ -23,6 +27,16 @@
       'df.win': '🎉 VALP Town is safe!', 'df.lose': '🧟 The zombies got in...', 'df.newStars': '🏅 New star record!', 'df.tryStars': '3 stars = 18 or more lives left',
       'df.waves': '{n} waves', 'df.easy': 'Easy', 'df.normal': 'Normal', 'df.hard': 'Hard',
       'df.m.town': 'Town Road', 'df.m.snow': 'Snowy Park', 'df.m.lab': 'Frank\'s Lab',
+      'df.m.beach': 'Sunny Beach', 'df.m.forest': 'Pumpkin Forest', 'df.m.volcano': 'Lava Mountain', 'df.m.week': 'Weekly Challenge',
+      'df.md.beach': 'The road crosses itself. Friends at the crossing hit twice!', 'df.md.forest': 'A long zigzag road, but quick zombies!', 'df.md.volcano': 'Short road, lava everywhere. Build smart!',
+      'df.tabStory': '⭐ Maps', 'df.tabEndless': '♾️ Endless', 'df.endlessNote': 'Zombies never stop coming. How many waves can you hold?',
+      'df.bestW': 'Best: wave {w}', 'df.noBest': 'Not played yet', 'df.weekTitle': '🏆 Weekly Challenge', 'df.weekMap': 'Map: {m}', 'df.mirror': '(flipped)',
+      'df.weekRule': 'This week: {r}', 'df.weekMine': 'My best this week: wave {w}', 'df.weekNone': 'Not played this week', 'df.weekLeft': 'New map in {t}',
+      'df.weekInfo': 'Everyone plays the same endless map this week. Hold the most waves to top the ranking!',
+      'df.play': '▶ Play', 'df.rank': '🏆 Ranking', 'df.days': '{d}d {h}h', 'df.hours': '{h}h {m}m',
+      'df.mod.fast': '⚡ Fast zombies (+15% speed)', 'df.mod.tough': '🛡️ Tough zombies (+25% health, +2 gold each)', 'df.mod.rich': '💰 Rich start (+200 gold, half wave bonus)',
+      'df.mod.nocoin': '🚫 No Tamgu this week', 'df.mod.bikes': '🏍️ Bikers from wave 3',
+      'df.over': '🧟 The run is over', 'df.held': '🌊 {w} waves', 'df.newRec': '🏅 New record!', 'df.weekBest': 'Best this week: wave {w}',
       'df.md.town': 'A long road. Good for learning.', 'df.md.snow': 'Ice makes zombies slide faster!', 'df.md.lab': 'Two doors. Zombies come from both!',
       'df.start': '▶ Wave 1', 'df.next': '⏭ Now +{g}', 'df.wave': '🌊 {w}/{n}', 'df.boss': '⚠️ FRANK IS COMING!',
       'df.waveIn': 'Wave {w}!', 'df.cleared': 'Wave {w} clear! +{g} 💰', 'df.tamgu': '🪙 Tamgu +{g}',
@@ -52,6 +66,16 @@
       'df.win': '🎉 발프타운을 지켰어요!', 'df.lose': '🧟 좀비가 들어왔어요...', 'df.newStars': '🏅 별 신기록!', 'df.tryStars': '별 3개 = 생명 18개 이상 남기기',
       'df.waves': '{n} 웨이브', 'df.easy': '쉬움', 'df.normal': '보통', 'df.hard': '어려움',
       'df.m.town': '마을길', 'df.m.snow': '눈 덮인 공원', 'df.m.lab': 'Frank의 연구소',
+      'df.m.beach': '햇살 해변', 'df.m.forest': '호박 숲', 'df.m.volcano': '용암 산', 'df.m.week': '주간 도전',
+      'df.md.beach': '길이 서로 엇갈려요. 교차로 옆 친구는 두 번 공격해요!', 'df.md.forest': '꼬불꼬불 긴 길, 대신 좀비가 빨라요!', 'df.md.volcano': '짧은 길, 곳곳에 용암! 잘 생각해서 세워요.',
+      'df.tabStory': '⭐ 맵', 'df.tabEndless': '♾️ 무한 모드', 'df.endlessNote': '좀비가 끝없이 와요. 몇 웨이브까지 버틸 수 있을까요?',
+      'df.bestW': '최고: {w} 웨이브', 'df.noBest': '아직 안 해 봤어요', 'df.weekTitle': '🏆 주간 도전', 'df.weekMap': '맵: {m}', 'df.mirror': '(뒤집힘)',
+      'df.weekRule': '이번 주 규칙: {r}', 'df.weekMine': '이번 주 내 최고: {w} 웨이브', 'df.weekNone': '이번 주 아직 안 했어요', 'df.weekLeft': '새 맵까지 {t}',
+      'df.weekInfo': '이번 주는 모두 같은 무한 맵! 가장 많은 웨이브를 버티면 순위 1등!',
+      'df.play': '▶ 도전', 'df.rank': '🏆 순위표', 'df.days': '{d}일 {h}시간', 'df.hours': '{h}시간 {m}분',
+      'df.mod.fast': '⚡ 빠른 좀비 (속도 +15%)', 'df.mod.tough': '🛡️ 튼튼한 좀비 (체력 +25%, 처치 골드 +2)', 'df.mod.rich': '💰 부자 출발 (+200 골드, 웨이브 보너스 절반)',
+      'df.mod.nocoin': '🚫 이번 주는 탐구 없음', 'df.mod.bikes': '🏍️ 3웨이브부터 오토바이',
+      'df.over': '🧟 여기까지!', 'df.held': '🌊 {w} 웨이브', 'df.newRec': '🏅 신기록!', 'df.weekBest': '이번 주 최고: {w} 웨이브',
       'df.md.town': '긴 길이에요. 처음 하기 좋아요.', 'df.md.snow': '얼음 위에선 좀비가 미끄러져 빨라요!', 'df.md.lab': '문이 두 개! 양쪽에서 와요!',
       'df.start': '▶ 웨이브 1', 'df.next': '⏭ 바로 +{g}', 'df.wave': '🌊 {w}/{n}', 'df.boss': '⚠️ FRANK가 온다!',
       'df.waveIn': '웨이브 {w}!', 'df.cleared': '웨이브 {w} 통과! +{g} 💰', 'df.tamgu': '🪙 탐구 +{g}',
@@ -74,6 +98,16 @@
     // Tiếng Việt (no vi text = English)
     vi: {
       'df.title': '🛡️ Phòng thủ VALP', 'df.back': 'Về thị trấn', 'df.feedback': '💬 Góp ý', 'df.intro': 'Đội quân zombie của Frank đang tiến vào VALP Town! Đặt <b>các bạn VALP</b> dọc con đường. Họ tự tấn công. Đừng để zombie tới được tòa tháp.',
+      'df.m.beach': 'Bãi Biển Nắng', 'df.m.forest': 'Rừng Bí Ngô', 'df.m.volcano': 'Núi Dung Nham', 'df.m.week': 'Thử thách tuần',
+      'df.md.beach': 'Con đường tự cắt nhau. Bạn ở chỗ giao nhau đánh hai lần!', 'df.md.forest': 'Đường zigzag dài, nhưng zombie chạy nhanh!', 'df.md.volcano': 'Đường ngắn, dung nham khắp nơi. Đặt khéo nhé!',
+      'df.tabStory': '⭐ Bản đồ', 'df.tabEndless': '♾️ Vô tận', 'df.endlessNote': 'Zombie đến mãi không ngừng. Bạn giữ được bao nhiêu đợt?',
+      'df.bestW': 'Kỷ lục: đợt {w}', 'df.noBest': 'Chưa chơi', 'df.weekTitle': '🏆 Thử thách tuần', 'df.weekMap': 'Bản đồ: {m}', 'df.mirror': '(lật ngược)',
+      'df.weekRule': 'Tuần này: {r}', 'df.weekMine': 'Kỷ lục tuần này: đợt {w}', 'df.weekNone': 'Tuần này chưa chơi', 'df.weekLeft': 'Bản đồ mới sau {t}',
+      'df.weekInfo': 'Tuần này mọi người chơi cùng một bản đồ vô tận. Giữ được nhiều đợt nhất để đứng đầu!',
+      'df.play': '▶ Chơi', 'df.rank': '🏆 Xếp hạng', 'df.days': '{d} ngày {h} giờ', 'df.hours': '{h} giờ {m} phút',
+      'df.mod.fast': '⚡ Zombie nhanh (+15% tốc độ)', 'df.mod.tough': '🛡️ Zombie lì đòn (+25% máu, +2 vàng mỗi con)', 'df.mod.rich': '💰 Khởi đầu giàu (+200 vàng, nửa thưởng đợt)',
+      'df.mod.nocoin': '🚫 Tuần này không có Tamgu', 'df.mod.bikes': '🏍️ Xe máy từ đợt 3',
+      'df.over': '🧟 Hết lượt rồi', 'df.held': '🌊 {w} đợt', 'df.newRec': '🏅 Kỷ lục mới!', 'df.weekBest': 'Kỷ lục tuần này: đợt {w}',
       'df.total': 'Sao', 'df.howTitle': '📖 Bạn bè và zombie', 'df.howTips': 'Chạm vào một bạn ở dưới, rồi chạm vào bãi cỏ để đặt. Chạm vào bạn trên bản đồ để <b>nâng cấp</b> (tới ★★★) hoặc bán. Bắt đầu đợt tiếp theo sớm để được thêm vàng.',
       'df.paused': '⏸ Tạm dừng', 'df.resume': '▶ Tiếp tục', 'df.restart': '🔄 Chơi lại từ đầu', 'df.menu': 'Menu', 'df.again': 'Chơi lại',
       'df.rMap': 'Bản đồ', 'df.rWave': 'Số đợt vượt qua', 'df.rLives': 'Mạng còn lại', 'df.rKills': 'Zombie bị chặn', 'df.rMvp': 'Bạn giỏi nhất',
@@ -108,9 +142,32 @@
       paths: [[[-1, 1], [3, 1], [3, 6], [7, 6], [7, 2], [11, 2], [11, 7], [16, 7]]] },
     { id: 'snow', emoji: '⛄', diff: 'normal', waves: 20, gold: 230, hp: 1.25, theme: 'snow', ice: 1.18,
       paths: [[[-1, 4], [4, 4], [4, 1], [9, 1], [9, 7], [13, 7], [13, 3], [16, 3]]] },
-    { id: 'lab', emoji: '🧪', diff: 'hard', waves: 20, gold: 260, hp: 1.12, theme: 'lab',
-      paths: [[[-1, 1], [5, 1], [5, 4], [10, 4], [10, 7], [16, 7]], [[-1, 7], [3, 7], [3, 4], [5, 4], [10, 4], [10, 7], [16, 7]]] }
+    { id: 'lab', emoji: '🧪', diff: 'hard', waves: 20, gold: 260, hp: 1.12, theme: 'lab', extra: 0.3,
+      paths: [[[-1, 1], [5, 1], [5, 4], [10, 4], [10, 7], [16, 7]], [[-1, 7], [3, 7], [3, 4], [5, 4], [10, 4], [10, 7], [16, 7]]] },
+    // 2026-12-20 new maps
+    { id: 'beach', emoji: '🏖️', diff: 'normal', waves: 20, gold: 230, hp: 1.7, theme: 'sand',   // the road crosses itself
+      paths: [[[7, -1], [7, 7], [13, 7], [13, 4], [2, 4], [2, 9]]] },
+    { id: 'forest', emoji: '🎃', diff: 'normal', waves: 20, gold: 240, hp: 1.6, theme: 'forest', fast: 1.22,  // long zigzag, quick zombies
+      paths: [[[-1, 1], [2, 1], [2, 7], [5, 7], [5, 1], [8, 1], [8, 7], [11, 7], [11, 1], [14, 1], [14, 9]]] },
+    { id: 'volcano', emoji: '🌋', diff: 'hard', waves: 20, gold: 300, hp: 1.85, theme: 'lava', deco: 15,     // short road, lava rocks
+      paths: [[[-1, 4], [4, 4], [4, 2], [11, 2], [11, 6], [16, 6]]] }
   ];
+  // Weekly challenge: everybody plays the same endless map for a week (Monday 00:00 UTC).
+  // Layout = one of the 6 maps (mirrored every other cycle), plus one rule that changes the game.
+  const MODS = {
+    fast: { speed: 1.15 }, tough: { hp: 1.25, kill: 2 }, rich: { gold: 200, bonus: 0.5 },
+    nocoin: { ban: 'coin' }, bikes: { bikes: true }
+  };
+  const MOD_IDS = ['fast', 'tough', 'rich', 'nocoin', 'bikes'];
+  const weekNo = (ms = Date.now()) => Math.floor((Math.floor(ms / 86400000) + 3) / 7);   // day 0 (1970-01-01) was a Thursday
+  function weekMap(wk = weekNo()) {
+    const base = MAPS[wk % MAPS.length], mirror = Math.floor(wk / MAPS.length) % 2 === 1;
+    const modId = MOD_IDS[wk % MOD_IDS.length];
+    const paths = base.paths.map(p => p.map(([x, y]) => mirror ? [COLS - 1 - x, y] : [x, y]));
+    return Object.assign({}, base, { id: 'week', layout: base.id, emoji: '🏆', waves: Infinity, endless: true, week: wk, mirror, modId, mod: MODS[modId], paths, seed: 500 + wk });
+  }
+  function endlessMap(mi) { return Object.assign({}, MAPS[mi], { waves: Infinity, endless: true }); }
+  const getMap = key => key === 'week' ? weekMap() : typeof key === 'string' && key.startsWith('e') ? endlessMap(+key.slice(1)) : MAPS[key];
   // per level: dmg, range (tiles), rate (s between attacks), extra
   const TOWERS = {
     rabbit: { img: 'blue_rabbit', cost: 50, up: [55, 95], color: '#ff9f43',
@@ -138,6 +195,9 @@
   const ELIST = ['walker', 'runner', 'healer', 'bike', 'frank'];
   const hpScale = w => 1 + 0.2 * (w - 1) + 0.017 * (w - 1) * (w - 1);
   const BEST_KEY = 'valp_best_defense', STARS_KEY = 'valp_defense_stars', MUTE_KEY = 'valp_defense_mute', TUT_KEY = 'valp_defense_tut';
+  const ENDLESS_KEY = 'valp_defense_endless', WEEK_KEY = 'valp_defense_week';   // {mapId: best waves}, {wk, best (score), waves}
+  const WEEK_BOARD = 'defense_week';
+  const weekScore = (waves, kills) => waves * 1000 + Math.min(999, kills);       // same as scores_rule 'defense_week'
 
   // ---------- small helpers ----------
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -206,8 +266,7 @@
   const fx = window.VALPFx ? VALPFx.create() : null;
   let G = { sim: false };
 
-  function buildMap(mi, portrait) {
-    const m = MAPS[mi];
+  function buildMap(m, seed, portrait) {
     const cols = portrait ? ROWS : COLS, rows = portrait ? COLS : ROWS;
     const grid = Array.from({ length: rows }, () => new Array(cols).fill(0)); // 0 free, 1 road, 2 decoration
     const paths = m.paths.map(p => p.map(([x, y]) => portrait ? [y, x] : [x, y]));
@@ -226,9 +285,9 @@
       return { pts, seg, total };
     });
     // a few trees / rocks that block building (same every game)
-    const r = seeded(mi * 97 + 13);
+    const r = seeded(seed * 97 + 13), want = m.deco || 7;
     let deco = 0, tries = 0;
-    while (deco < 7 && tries++ < 400) {
+    while (deco < want && tries++ < 600) {
       const x = Math.floor(r() * cols), y = Math.floor(r() * rows);
       if (grid[y][x] !== 0) continue;
       let near = false;
@@ -244,12 +303,14 @@
     return { cols, rows, grid, lines, base, portrait };
   }
 
-  function newGame(mi, opts = {}) {
-    const m = MAPS[mi];
+  function newGame(key, opts = {}) {
+    const m = getMap(key);
+    const mi = m.seed != null ? m.seed : MAPS.findIndex(o => o.id === m.id);
     const portrait = opts.portrait != null ? opts.portrait : innerHeight > innerWidth * 1.1;
+    const mod = m.mod || {};
     G = Object.assign({
-      sim: !!opts.sim, mi, map: m, ...buildMap(mi, portrait),
-      gold: m.gold, lives: 20, wave: 0, state: 'build', // build | wave | won | lost
+      sim: !!opts.sim, key, mi, map: m, mod, order: TORDER.filter(id => id !== mod.ban), ...buildMap(m, mi, portrait),
+      gold: m.gold + (mod.gold || 0), lives: 20, wave: 0, state: 'build', // build | wave | won | lost
       towers: [], enemies: [], shots: [], queue: [], waveT: 0, breakT: 0,
       kills: 0, banner: null, baseHit: 0, bad: null, tut: 0, speed: G.speed || 1, paused: false, sel: null, placing: null, hover: null, time: 0, nextId: 1, bossAlive: false
     }, {});
@@ -257,37 +318,41 @@
   }
 
   // ---------- waves ----------
-  function waveList(mi, w) {
-    const m = MAPS[mi], list = [], last = w === m.waves;
+  function waveList(m, w) {
+    const list = [], last = w === m.waves, mod = m.mod || {};
     const nPaths = m.paths.length;
-    const count = Math.round(6 + w * 1.5 + (mi === 2 ? w * 0.3 : 0));
+    const count = Math.min(110, Math.round(6 + w * 1.5 + (m.extra || 0) * w));
     const gap = Math.max(0.42, 0.95 - w * 0.025);
     let t = 0;
     for (let i = 0; i < count; i++) {
       let type = 'walker';
       const r = (i * 7 + w * 3) % 10;
-      if (w >= 3 && r < 3) type = 'runner';
+      if (w >= 3 && r < (m.fast ? 4 : 3)) type = 'runner';
       if (w >= 5 && r === 5) type = 'healer';
-      if (w >= 8 && (r === 8 || (w >= 14 && r === 9))) type = 'bike';
+      if (w >= (mod.bikes ? 3 : 8) && (r === 8 || ((mod.bikes || w >= 14) && r === 9))) type = 'bike';
       if (w % 5 === 4 && i % 2 === 0) type = 'runner';      // a "rush" wave before each boss
       list.push({ t, type, path: i % nPaths });
       t += type === 'runner' ? gap * 0.6 : gap;
     }
-    if (w % 5 === 0) {   // Frank: small one on waves 5/10/15, the real one on the last wave
-      const big = last ? 1 : 0.22 + 0.06 * (w / 5);
+    if (w % 5 === 0) {   // Frank: small one on waves 5/10/15, the real one on the last wave (endless: every 10th wave)
+      // endless: a big Frank on waves 20, 30, 40... (a bit smaller than the story finale, the wave hp keeps growing anyway)
+      const full = last || (m.endless && w >= 20 && w % 10 === 0);
+      const big = last ? 1 : full ? 0.75 : Math.min(0.6, 0.22 + 0.06 * (w / 5));
       list.push({ t: t + 1.2, type: 'frank', path: 0, boss: big });
-      if (last && nPaths > 1) list.push({ t: t + 6, type: 'frank', path: 1, boss: 0.5 });
+      if (full && nPaths > 1) list.push({ t: t + 6, type: 'frank', path: 1, boss: 0.5 });
     }
     return list;
   }
 
   function spawn(item) {
     const e = ENEMIES[item.type];
-    const hp = Math.round(e.hp * hpScale(G.wave) * G.map.hp * (item.boss || 1));
+    const hp = Math.round(e.hp * hpScale(G.wave) * G.map.hp * (G.mod.hp || 1) * (item.boss || 1));
     const line = G.lines[item.path];
-    G.enemies.push({ id: G.nextId++, type: item.type, hp, max: hp, speed: e.speed, d: 0, path: item.path, line,
+    const fast = (G.mod.speed || 1) * (G.map.fast && !item.boss ? G.map.fast : 1);
+    G.enemies.push({ id: G.nextId++, type: item.type, hp, max: hp, speed: e.speed * fast, d: 0, path: item.path, line,
       x: line.pts[0].x, y: line.pts[0].y, slowT: 0, slowF: 0, burn: 0, heal: 2.5, roar: 4, rage: false, anim: Math.random() * 3,
-      hit: 0, boss: item.type === 'frank', gold: e.gold + Math.floor(G.wave / 4) });
+      hit: 0, boss: item.type === 'frank', gold: e.gold + Math.floor(G.wave / 4) + (G.mod.kill || 0),
+      leak: item.type === 'frank' && G.map.endless ? 5 : e.leak });   // endless runs: Frank takes 5 lives, not 10
     if (item.type === 'frank') {
       G.bossAlive = true;
       banner(T('boss'), '', '#ff6b6b'); SFX.roar(); vib([60, 40, 60]);
@@ -301,7 +366,7 @@
     if (G.wave > 0 && G.breakT > 0) bonus = Math.ceil(G.breakT) * 2;
     G.gold += bonus;
     G.wave++;
-    G.queue = waveList(G.mi, G.wave);
+    G.queue = waveList(G.map, G.wave);
     G.waveT = 0; G.state = 'wave'; G.breakT = 0;
     for (const t of G.towers) t.fresh = false;
     if (!G.sim) {
@@ -314,7 +379,7 @@
   }
 
   function waveDone() {
-    const bonus = 20 + G.wave * 2;
+    const bonus = Math.round((20 + Math.min(G.wave, 40) * 2) * (G.mod.bonus || 1));
     let tam = 0;
     for (const t of G.towers) if (t.type === 'coin') tam += TOWERS.coin.lv[t.lv].gold;
     G.gold += bonus + tam;
@@ -349,7 +414,7 @@
       if (!G.sim) { banner(T('rage'), T('summon'), '#ff3b3b'); SFX.roar(); vib(120); if (fx) { fx.shake(8, 0.6); fx.flash('#ff3b3b', 0.25, 0.25); } }
       // calls three runners right where he stands
       for (let i = 0; i < 3; i++) {
-        const hp = Math.round(ENEMIES.runner.hp * hpScale(G.wave) * G.map.hp);
+        const hp = Math.round(ENEMIES.runner.hp * hpScale(G.wave) * G.map.hp * (G.mod.hp || 1));
         G.enemies.push({ id: G.nextId++, type: 'runner', hp, max: hp, speed: ENEMIES.runner.speed, d: Math.max(0, e.d - 0.3 - i * 0.35), path: e.path, line: e.line,
           x: e.x, y: e.y, slowT: 0, slowF: 0, burn: 0, heal: 9, roar: 9, rage: false, anim: i, hit: 0, boss: false, gold: 3 });
       }
@@ -452,7 +517,7 @@
         e.roar -= dt;
         if (e.roar <= 0) {
           e.roar = e.rage ? 5 : 7;
-          const R = 2.3, stun = G.mi === 0 ? 1.5 : 2.2;
+          const R = 2.3, stun = G.map.diff === 'easy' ? 1.5 : 2.2;
           let n = 0;
           for (const t of G.towers) if (dist(t.x, t.y, e.x, e.y) <= R) { t.stun = stun; n++; }
           if (n && !G.sim) setTimeout(SFX.stun, 250);
@@ -461,7 +526,7 @@
       }
       if (e.d >= e.line.total) {
         e.hp = 0; e.leaked = true;
-        G.lives = Math.max(0, G.lives - ENEMIES[e.type].leak);
+        G.lives = Math.max(0, G.lives - (e.leak || ENEMIES[e.type].leak));
         if (!G.sim) { SFX.leak(); vib(40); G.baseHit = 0.45; if (fx) { fx.flash('#ff2020', 0.25, 0.3); fx.shake(5, 0.3); fx.sparks(G.base.x * TS, G.base.y * TS, { n: 10, color: '#ff5a5a' }); } bumpLives(); }
       }
     }
@@ -511,25 +576,48 @@
   }
 
   // ---------- finishing ----------
+  const mapName = m => m.id === 'week' ? `🏆 ${T('m.week')} · ${T('m.' + m.layout)}` : `${m.emoji} ${T('m.' + m.id)}` + (m.endless ? ' ♾️' : '');
   function finish(won) {
     G.state = won ? 'won' : 'lost';
     if (G.sim) return;
-    const stars = won ? (G.lives >= 18 ? 3 : G.lives >= 10 ? 2 : 1) : 0;
-    const all = getStars(), before = all[G.map.id] || 0;
-    if (stars > before) { all[G.map.id] = stars; store.set(STARS_KEY, all); }
-    saveBest();
+    const endless = !!G.map.endless, held = won ? G.wave : G.wave - 1;
+    let stars = 0, before = 0, rec = '', big = '';
+    if (endless) {
+      // endless and weekly runs always end with a loss: the score is how many waves you held
+      if (G.map.id === 'week') {
+        const wk = store.get(WEEK_KEY, {}) || {}, score = weekScore(held, G.kills);
+        const old = wk.wk === G.map.week ? wk.best || 0 : 0;
+        if (score > old) store.set(WEEK_KEY, { wk: G.map.week, best: score, waves: held });
+        rec = score > old && held > 0 ? T('newRec') : T('weekBest', { w: Math.floor(Math.max(old, score) / 1000) });
+      } else {
+        const all = store.get(ENDLESS_KEY, {}) || {}, old = all[G.map.id] || 0;
+        if (held > old) { all[G.map.id] = held; store.set(ENDLESS_KEY, all); }
+        rec = held > old && held > 0 ? T('newRec') : T('bestW', { w: Math.max(old, held) });
+      }
+      big = T('held', { w: held });
+    } else {
+      stars = won ? (G.lives >= 18 ? 3 : G.lives >= 10 ? 2 : 1) : 0;
+      const all = getStars(); before = all[G.map.id] || 0;
+      if (stars > before) { all[G.map.id] = stars; store.set(STARS_KEY, all); }
+      saveBest();
+      rec = stars > before ? T('newStars') : (won && stars < 3 ? T('tryStars') : '');
+    }
     (won ? SFX.win : SFX.lose)();
     let mvp = null;
     for (const t of G.towers) if (!mvp || t.dealt > mvp.dealt) mvp = t;
+    const m = G.map, kills = G.kills;
     setTimeout(() => {
-      $('resultTitle').textContent = won ? T('win') : T('lose');
-      $('resultStars').textContent = won ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '💀';
-      $('resultRec').textContent = stars > before ? T('newStars') : (won && stars < 3 ? T('tryStars') : '');
-      $('rMap').textContent = G.map.emoji + ' ' + T('m.' + G.map.id);
-      $('rWave').textContent = `${won ? G.wave : G.wave - 1}/${G.map.waves}`;
+      $('resultTitle').textContent = endless ? T('over') : won ? T('win') : T('lose');
+      $('resultStars').textContent = endless ? big : won ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '💀';
+      $('resultStars').classList.toggle('txt', endless);
+      $('resultRec').textContent = rec;
+      $('rMap').textContent = mapName(m);
+      $('rWave').textContent = endless ? `${held}` : `${held}/${m.waves}`;
       $('rLives').textContent = '❤️ ' + G.lives;
-      $('rKills').textContent = G.kills;
+      $('rKills').textContent = kills;
       $('rMvp').textContent = mvp ? `${L.t('t.' + mvp.type)} (${Math.round(mvp.dealt)})` : '-';
+      const sl = $('resultScore'); sl.innerHTML = '';
+      if (m.id === 'week' && held > 0 && window.VALPScores) VALPScores.show(WEEK_BOARD, weekScore(held, kills), sl, { inside: true, week: true });
       $('result').hidden = false;
       paintMenu();
     }, won ? 900 : 700);
@@ -562,7 +650,10 @@
   const THEMES = {
     grass: { a: '#71c25c', b: '#69b955', road: '#dcbb7f', edge: '#b48d55', dots: '#5aa648' },
     snow: { a: '#eef4fa', b: '#e3ecf5', road: '#a9d3ef', edge: '#7fb2d6', dots: '#cfdbe8' },
-    lab: { a: '#3c424c', b: '#363b44', road: '#262a31', edge: '#5fd36a', dots: '#4a515c' }
+    lab: { a: '#3c424c', b: '#363b44', road: '#262a31', edge: '#5fd36a', dots: '#4a515c' },
+    sand: { a: '#f2dca0', b: '#ecd393', road: '#b98a52', edge: '#7d5530', dots: '#d9bd7c' },
+    forest: { a: '#2f4a3a', b: '#2a4334', road: '#7a6148', edge: '#3e3326', dots: '#3d5d48' },
+    lava: { a: '#4b3b3b', b: '#453535', road: '#2b2323', edge: '#ff6b2b', dots: '#5c4646' }
   };
   function drawBg() {
     const c = document.createElement('canvas');
@@ -582,6 +673,17 @@
     if (G.map.theme === 'snow') { // ice sparkles
       g.fillStyle = 'rgba(255,255,255,.7)';
       for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) if (G.grid[y][x] === 1) g.fillRect(x * s + r() * s * 0.6 + s * 0.2, y * s + r() * s * 0.6 + s * 0.2, s / 8, s / 16);
+    }
+    if (G.map.theme === 'sand') { // planks on the boardwalk + sea foam along the top
+      g.fillStyle = 'rgba(80,50,25,.35)';
+      for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) if (G.grid[y][x] === 1) { g.fillRect(x * s, y * s + s * 0.48, s, Math.max(1, s / 18)); g.fillRect(x * s + s * 0.48, y * s, Math.max(1, s / 18), s); }
+    }
+    if (G.map.theme === 'lava') { // glowing cracks
+      g.strokeStyle = 'rgba(255,120,40,.55)'; g.lineWidth = Math.max(1, s / 16);
+      for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) if (G.grid[y][x] === 0 && r() < 0.18) { g.beginPath(); g.moveTo(x * s + r() * s, y * s + r() * s); g.lineTo(x * s + r() * s, y * s + r() * s); g.lineTo(x * s + r() * s, y * s + r() * s); g.stroke(); }
+    }
+    if (G.map.theme === 'forest') { // fallen leaves
+      for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) if (r() < 0.25) { g.fillStyle = r() < 0.5 ? '#c8651e' : '#a8431a'; g.fillRect(x * s + r() * s * 0.8, y * s + r() * s * 0.8, s / 8, s / 12); }
     }
     if (G.map.theme === 'lab') { // goo puddles
       g.fillStyle = 'rgba(95,211,106,.35)';
@@ -605,6 +707,33 @@
           g.beginPath(); g.arc(cx, cy - s * 0.18, s * 0.16, 0, 7); g.fill(); g.stroke();
           g.fillStyle = '#222'; g.fillRect(cx - s * 0.07, cy - s * 0.22, s * 0.04, s * 0.04); g.fillRect(cx + s * 0.03, cy - s * 0.22, s * 0.04, s * 0.04);
           g.fillStyle = '#ff8c1a'; g.fillRect(cx - s * 0.02, cy - s * 0.17, s * 0.1, s * 0.04);
+        }
+      } else if (G.map.theme === 'sand') {
+        if ((x + y) % 2) { // palm tree
+          g.fillStyle = '#8a5a2b'; g.fillRect(cx - s * 0.05, cy - s * 0.15, s * 0.1, s * 0.5);
+          g.fillStyle = '#2f9a4a';
+          for (const a of [-2.6, -1.9, -1.2, -0.5]) { g.beginPath(); g.ellipse(cx + Math.cos(a) * s * 0.2, cy - s * 0.2 + Math.sin(a) * s * 0.08, s * 0.22, s * 0.07, a + 1.57 * 0, 0, 7); g.fill(); }
+          g.fillStyle = '#6b3f1d'; g.beginPath(); g.arc(cx, cy - s * 0.15, s * 0.06, 0, 7); g.fill();
+        } else { // beach umbrella
+          g.fillStyle = '#ddd'; g.fillRect(cx - s * 0.03, cy - s * 0.2, s * 0.06, s * 0.55);
+          g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(cx, cy - s * 0.15, s * 0.34, Math.PI, 0); g.fill();
+          g.fillStyle = '#fff'; g.beginPath(); g.moveTo(cx, cy - s * 0.15); g.arc(cx, cy - s * 0.15, s * 0.34, Math.PI * 1.33, Math.PI * 1.66); g.fill();
+        }
+      } else if (G.map.theme === 'forest') {
+        if ((x + y) % 2) { // dark pine
+          g.fillStyle = '#1b3324'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(cx, cy - s * 0.44 + k * s * 0.2); g.lineTo(cx - s * (0.2 + k * 0.08), cy - s * 0.12 + k * s * 0.2); g.lineTo(cx + s * (0.2 + k * 0.08), cy - s * 0.12 + k * s * 0.2); g.fill(); }
+        } else { // pumpkin lantern
+          g.fillStyle = '#ff8c1a'; g.beginPath(); g.ellipse(cx, cy + s * 0.08, s * 0.3, s * 0.24, 0, 0, 7); g.fill();
+          g.fillStyle = '#3f7a2b'; g.fillRect(cx - s * 0.04, cy - s * 0.24, s * 0.08, s * 0.1);
+          g.fillStyle = '#ffe14d'; g.fillRect(cx - s * 0.15, cy, s * 0.08, s * 0.06); g.fillRect(cx + s * 0.07, cy, s * 0.08, s * 0.06); g.fillRect(cx - s * 0.1, cy + s * 0.14, s * 0.2, s * 0.05);
+        }
+      } else if (G.map.theme === 'lava') {
+        if ((x * 3 + y) % 3) { // lava pool
+          g.fillStyle = '#ff6b2b'; g.beginPath(); g.ellipse(cx, cy + s * 0.05, s * 0.4, s * 0.28, 0, 0, 7); g.fill();
+          g.fillStyle = '#ffd166'; g.beginPath(); g.ellipse(cx - s * 0.08, cy, s * 0.16, s * 0.09, 0, 0, 7); g.fill();
+        } else { // rock
+          g.fillStyle = '#2a2020'; g.beginPath(); g.moveTo(cx - s * 0.36, cy + s * 0.3); g.lineTo(cx - s * 0.12, cy - s * 0.32); g.lineTo(cx + s * 0.2, cy - s * 0.18); g.lineTo(cx + s * 0.36, cy + s * 0.3); g.fill();
+          g.fillStyle = '#ff6b2b'; g.fillRect(cx - s * 0.04, cy - s * 0.1, s * 0.06, s * 0.3);
         }
       } else {
         g.fillStyle = '#2b5e33'; g.fillRect(cx - s * 0.24, cy - s * 0.3, s * 0.48, s * 0.62);
@@ -739,7 +868,7 @@
     // next wave preview (+ countdown)
     if (G.state === 'build') {
       if (!G.preview || G.preview.w !== G.wave + 1) {
-        const cnt = {}; for (const it of waveList(G.mi, G.wave + 1)) cnt[it.type] = (cnt[it.type] || 0) + 1;
+        const cnt = {}; for (const it of waveList(G.map, G.wave + 1)) cnt[it.type] = (cnt[it.type] || 0) + 1;
         G.preview = { w: G.wave + 1, cnt };
       }
       const items = ELIST.filter(k => G.preview.cnt[k]);
@@ -835,7 +964,7 @@
     if (G.gold >= (G.lastGold || 0) + 20) { const el = $('hGold'); el.classList.remove('gain'); void el.offsetWidth; el.classList.add('gain'); }
     G.lastGold = G.gold;
     $('hLives').classList.toggle('danger', G.lives <= 5);
-    $('hWave').textContent = T('wave', { w: Math.max(1, G.wave), n: G.map.waves });
+    $('hWave').textContent = T('wave', { w: Math.max(1, G.wave), n: G.map.endless ? '∞' : G.map.waves });
     const wb = $('waveBtn');
     wb.hidden = G.state !== 'build';
     wb.textContent = waveTxt;
@@ -846,7 +975,7 @@
   }
   function paintCards() {
     const box = $('cards'); box.innerHTML = '';
-    TORDER.forEach((id, i) => {
+    G.order.forEach((id, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'tcard'; b.dataset.id = id;
       b.innerHTML = `<span class="key">${i + 1}</span><img alt="" src="${towerImg(id).src}"><span class="nm"></span><span class="c">💰${TOWERS[id].cost}</span>`;
@@ -877,7 +1006,7 @@
   });
   addEventListener('pointercancel', () => { drag = null; });
   function choose(id) {
-    if (!G.map || G.state === 'won' || G.state === 'lost') return;
+    if (!G.map || G.state === 'won' || G.state === 'lost' || !G.order.includes(id)) return;
     unselect();
     if (G.placing === id) { G.placing = null; } else {
       G.placing = id;
@@ -920,9 +1049,9 @@
   $('speedBtn').onclick = () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 3 : 1; paintHud(); $('speedBtn').blur(); };
   $('pauseBtn').onclick = () => { if (G.state === 'wave' || G.state === 'build') { G.paused = true; $('pause').hidden = false; } };
   $('resumeBtn').onclick = () => { G.paused = false; $('pause').hidden = true; };
-  $('restartBtn').onclick = () => { $('pause').hidden = true; begin(G.mi); };
+  $('restartBtn').onclick = () => { $('pause').hidden = true; begin(G.key); };
   $('quitBtn').onclick = () => { $('pause').hidden = true; G.paused = false; showMenu(); };
-  $('againBtn').onclick = () => { $('result').hidden = true; begin(G.mi); };
+  $('againBtn').onclick = () => { $('result').hidden = true; begin(G.key); };
   $('menuBtn').onclick = () => { $('result').hidden = true; showMenu(); };
 
   // ---------- input ----------
@@ -956,23 +1085,49 @@
   addEventListener('keydown', ev => {
     if (!G.map || $('menu').hidden === false) return;
     const n = parseInt(ev.key, 10);
-    if (n >= 1 && n <= TORDER.length) choose(TORDER[n - 1]);
+    if (n >= 1 && n <= G.order.length) choose(G.order[n - 1]);
     else if (ev.key === 'Escape') { unselect(); G.placing = null; for (const el of document.querySelectorAll('.tcard')) el.classList.remove('sel'); }
     else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); $('waveBtn').click(); }
     else if (ev.key === 'u' && G.sel) $('upBtn').click();
   });
 
   // ---------- menu ----------
+  let menuTab = store.get('valp_defense_tab', 'story') === 'endless' ? 'endless' : 'story';
+  function timeLeft(wk) {
+    const ms = Math.max(0, ((wk + 1) * 7 - 3) * 86400000 - Date.now());
+    const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, mi = Math.floor(ms / 60000) % 60;
+    return d ? T('days', { d, h }) : T('hours', { h, m: mi });
+  }
+  function paintWeek() {
+    const m = weekMap(), box = $('week'), wk = store.get(WEEK_KEY, {}) || {};
+    const mine = wk.wk === m.week ? Math.floor((wk.best || 0) / 1000) : 0;
+    box.innerHTML = `<div class="wk-h"><b></b><span class="wk-left"></span></div><small class="wk-map"></small><small class="wk-rule"></small>
+      <small class="wk-me"></small><div class="row"><button class="btn gold" type="button" id="weekPlay"></button><button class="btn" type="button" id="weekRank"></button></div>`;
+    box.querySelector('b').textContent = T('weekTitle');
+    box.querySelector('.wk-left').textContent = '⏳ ' + T('weekLeft', { t: timeLeft(m.week) });
+    box.querySelector('.wk-map').textContent = T('weekMap', { m: `${MAPS.find(o => o.id === m.layout).emoji} ${T('m.' + m.layout)}${m.mirror ? ' ' + T('mirror') : ''}` });
+    box.querySelector('.wk-rule').textContent = T('weekRule', { r: T('mod.' + m.modId) });
+    box.querySelector('.wk-me').textContent = mine ? T('weekMine', { w: mine }) : T('weekNone') + ' · ' + T('weekInfo');
+    $('weekPlay').textContent = T('play'); $('weekRank').textContent = T('rank');
+    $('weekPlay').onclick = () => begin('week');
+    $('weekRank').hidden = !window.VALPScores;
+    $('weekRank').onclick = () => VALPScores.open(WEEK_BOARD, 'week', { periods: ['week', 'lastweek'] });
+  }
   function paintMenu() {
-    const all = getStars(), box = $('maps'); box.innerHTML = '';
+    const all = getStars(), ends = store.get(ENDLESS_KEY, {}) || {}, box = $('maps'); box.innerHTML = '';
+    paintWeek();
+    for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === menuTab);
+    $('tabStory').textContent = T('tabStory'); $('tabEndless').textContent = T('tabEndless');
+    $('endlessNote').hidden = menuTab !== 'endless'; $('endlessNote').textContent = T('endlessNote');
     MAPS.forEach((m, i) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'btn mapcard' + (i === 0 ? ' gold' : '');
-      const st = all[m.id] || 0;
-      b.innerHTML = `<span class="em">${m.emoji}</span><span class="t"><b></b><small></small></span><span class="st">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
+      b.type = 'button'; b.className = 'btn mapcard' + (i === 0 && menuTab === 'story' ? ' gold' : '');
+      const st = all[m.id] || 0, best = ends[m.id] || 0;
+      const right = menuTab === 'endless' ? (best ? `🌊 ${best}` : '') : `${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}`;
+      b.innerHTML = `<span class="em">${m.emoji}</span><span class="t"><b></b><small></small></span><span class="st">${right}</span>`;
       b.querySelector('b').textContent = `${T('m.' + m.id)} · ${T(m.diff)}`;
-      b.querySelector('small').textContent = `${T('md.' + m.id)} ${T('waves', { n: m.waves })}`;
-      b.onclick = () => begin(i);
+      b.querySelector('small').textContent = menuTab === 'endless' ? (best ? T('bestW', { w: best }) : T('noBest')) + ' · ' + T('md.' + m.id) : `${T('md.' + m.id)} ${T('waves', { n: m.waves })}`;
+      b.onclick = () => begin(menuTab === 'endless' ? 'e' + i : i);
       box.appendChild(b);
     });
     $('starTotal').textContent = `⭐ ${saveBest()}/${MAPS.length * 3}`;
@@ -1000,15 +1155,17 @@
     $('menu').hidden = false; $('hud').style.visibility = 'hidden'; $('bar').style.visibility = 'hidden';
     paintMenu();
   }
-  function begin(mi) {
-    newGame(mi);
+  function begin(key) {
+    newGame(key);
     $('menu').hidden = true; $('result').hidden = true; $('pause').hidden = true;
     $('hud').style.visibility = ''; $('bar').style.visibility = '';
     unselect(); paintCards(); lastHud = ''; paintHud(); layout();
     G.lastGold = G.gold;
     $('tip').hidden = true;
     if (!store.get(TUT_KEY, false)) { G.tutSpot = bestSpot('rabbit'); setTut(1); } else setTut(-1);
+    if (G.map.modId) toast(T('mod.' + G.map.modId), 3.5);
   }
+  for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => { menuTab = b.dataset.tab; store.set('valp_defense_tab', menuTab); paintMenu(); };
   L.onChange(() => { lastHud = ''; if ($('menu').hidden === false) paintMenu(); if (G.map) { paintCards(); paintHud(); } });
   addEventListener('resize', () => { if (G.map) layout(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && G.map && (G.state === 'wave' || G.state === 'build') && !G.paused) $('pauseBtn').click(); });
@@ -1039,7 +1196,9 @@
   // ---------- test hook: a simple bot plays whole games without drawing ----------
   if (TEST) {
     window.__def = () => G;
-    window.__defSim = (mi, runs = 3, plan = 'mixed') => {
+    window.__defMaps = MAPS;   // for balance tuning
+    // key: 0-5 = story map, 'e0'..'e5' = endless on that map, 'week' = this week's challenge
+    window.__defSim = (mi, runs = 3, plan = 'mixed', maxWave = 200) => {
       const out = [];
       const savedG = G;
       for (let r = 0; r < runs; r++) {
@@ -1048,7 +1207,7 @@
         const samples = [];
         for (const ln of G.lines) for (let d = 0; d < ln.total; d += 0.25) samples.push(posAt(ln, d));
         const cover = (x, y, R) => samples.filter(p => dist(x + 0.5, y + 0.5, p.x, p.y) <= R).length;
-        const order = plan === 'rabbit' ? ['rabbit'] : ['rabbit', 'fruckee', 'rabbit', 'bomb', 'coin', 'snipe', 'flame', 'bomb', 'rabbit', 'snipe', 'flame', 'bomb'];
+        const order = (plan === 'rabbit' ? ['rabbit'] : ['rabbit', 'fruckee', 'rabbit', 'bomb', 'coin', 'snipe', 'flame', 'bomb', 'rabbit', 'snipe', 'flame', 'bomb']).filter(id => G.order.includes(id));
         let k = r;   // different runs start at a different spot in the list
         const think = () => {
           for (let guard = 0; guard < 30; guard++) {
@@ -1063,12 +1222,12 @@
           }
         };
         let guard = 0;
-        while (G.state !== 'won' && G.state !== 'lost' && guard++ < 200000) {
+        while (G.state !== 'won' && G.state !== 'lost' && G.wave <= maxWave && guard++ < 2000000) {
           if (G.state === 'build') { think(); startWave(); }
           step(1 / 30);
           if (guard % 30 === 0) think();
         }
-        out.push({ won: G.state === 'won', wave: G.wave, lives: G.lives, towers: G.towers.length, gold: G.gold });
+        out.push({ won: G.state === 'won', wave: G.wave, lives: G.lives, towers: G.towers.length, gold: G.gold, kills: G.kills });
       }
       G = savedG;
       return out;
