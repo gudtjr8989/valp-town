@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>VALP Town - Balloon Rabbit</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #8fd3ff; touch-action: none; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .6); z-index: 10; padding: 10px; }
+  .overlay .box { width: min(440px, 94vw); max-height: 90vh; overflow: auto; margin: 0; text-align: center; }
+  .overlay h2 { margin: 0 0 6px; color: var(--gold); }
+  .overlay .hero { width: 96px; height: 96px; image-rendering: pixelated; }
+  .overlay ul { text-align: left; line-height: 1.7; margin: 8px 0; padding-left: 22px; font-size: 14px; }
+  .overlay .btn { min-height: 48px; font-size: 16px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .row .btn { flex: 1; margin: 0; }
+  .big { font-size: 26px; margin: 6px 0; }
+  .best { color: var(--gold); }
+  .newrec { color: #ff7b9c; font-weight: bold; animation: pulse .7s ease-in-out infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.08); } }
+  #hud { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 5; display: flex; gap: 6px; pointer-events: none; }
+  #hud span { background: rgba(20, 24, 36, .82); border: 3px solid var(--line); padding: 3px 9px; font-size: 15px; color: #fff; }
+  #hud b { color: var(--gold); }
+  #muteBtn { position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); left: max(8px, env(safe-area-inset-left)); z-index: 6; width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
+  .ver { font-size: 11px; color: var(--muted); text-align: right; margin: 6px 0 0; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" hidden><span>📏 <b id="hudDist">0</b>m</span><span>🥕 <b id="hudCarrot">0</b></span><span id="hudLife">🎈</span></div>
+<button class="btn ghost" id="muteBtn" type="button" title="Sound">🔊</button>
+
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="bl.title">🎈 Balloon Rabbit</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <img class="hero" src="images/character/blue_rabbit_pixel_preview.png" alt="">
+    <p data-t="bl.story">Blue Rabbit grabbed a balloon and floated away over VALP Town!</p>
+    <ul>
+      <li data-t-html="bl.how1"><b>Hold</b> the screen (or Space) to puff the balloon and rise.</li>
+      <li data-t-html="bl.how2"><b>Let go</b> to float down slowly.</li>
+      <li data-t="bl.how3">Avoid trees, thorny clouds and crows. Don't touch the ground!</li>
+      <li data-t="bl.how4">🥕 carrots = +10 points · 🎈 spare balloon = one more try</li>
+    </ul>
+    <p class="best"><span data-t="bl.best">Best</span>: <b id="menuBest">0</b></p>
+    <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="bl.start">▶ Fly!</button></div>
+    <div class="row"><a class="btn ghost" href="town.html" data-t="bl.back">Back to town</a></div>
+    <p class="ver">version 12-20a · KR/EN</p>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <h2 id="resTitle" data-t="bl.over">Pop! 💥</h2>
+    <p class="big"><span data-t="bl.score">Score</span>: <b id="resScore">0</b></p>
+    <p id="resDetail"></p>
+    <p id="resNew" class="newrec" hidden data-t="bl.newBest">🏆 New best!</p>
+    <p class="best"><span data-t="bl.best">Best</span>: <b id="resBest">0</b></p>
+    <div class="row"><button class="btn gold" id="againBtn" type="button" data-t="bl.again">↻ Fly again</button></div>
+    <div class="row"><button class="btn" id="menuBtn" type="button" data-t="bl.menu">Menu</button><a class="btn ghost" href="town.html" data-t="bl.back">Back to town</a></div>
+  </div>
+</div>
+
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209a"></script>
+<script src="js/balloon.js?v=20261220a"></script>
+</body>
+</html>
