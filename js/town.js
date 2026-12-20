@@ -324,6 +324,8 @@ const TOWN_SPOT_KO = {
   // New Year fireworks Dec 31 + Jan 1, each viewer's own midnight (js/town_newyear.js): launcher on the tower plaza
   const ny = window.VALPNewYear && VALPNewYear.init({ T, ctx, spots, setSolid, tag: (...a) => tag(...a), zoom: () => zoom, player: () => p, isGuest,
     send: pl => { if (live && liveReady) live.send({ type: 'broadcast', event: 'ny', payload: { n: me.game_name, ...pl } }); } }) ? VALPNewYear : null;
+  // 🏮 Lunar New Year / Tết festival week (js/town_lunar.js): lanterns, daily 🧧 envelope, yut mat on the tower plaza
+  const lunar = window.VALPLunar && VALPLunar.init({ T, ctx, spots, esc, openPanel: (a, b) => openPanel(a, b), tag: (...a) => tag(...a), zoom: () => zoom, player: () => p }) ? VALPLunar : null;
   const photo = window.VALPPhoto && VALPPhoto.init({}) ? VALPPhoto : null;   // 📸 photo mode (js/town_photo.js)
   if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
@@ -332,6 +334,7 @@ const TOWN_SPOT_KO = {
     : s.id === 'pot' && s.friend ? tr(iWatered(s.friend) ? 'town.potFriendDone' : 'town.potFriend', { name: s.friend })
     : s.xmas ? xmas.spotName(s)
     : s.newyear ? ny.spotName(s)
+    : s.lunar ? lunar.spotName(s)
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
     : s.polls ? (polls ? polls.spotName(s) : s.name)
     : s.news ? (news ? news.spotName(s) : s.name)
@@ -718,6 +721,7 @@ const TOWN_SPOT_KO = {
     if (s.id === 'pot') return waterPot(s);
     if (s.xmas) return xmas.interact(s);
     if (s.newyear) return ny.interact(s);
+    if (s.lunar && lunar) return lunar.interact(s);
     if (s.hunt && hunt) return hunt.interact(s);
     if (s.polls && polls) return polls.interact(s);
     if (s.news && news) return news.interact(s);
@@ -1304,6 +1308,7 @@ const TOWN_SPOT_KO = {
     if (news) news.draw(list);
     if (recapB) recapB.draw(list);
     if (ny) ny.draw(list);
+    if (lunar) lunar.draw(list);
     if (letters) letters.draw(list);
     if (houseStyle) houseStyle.draw(list);
     if (garden) garden.draw(list);
@@ -1388,6 +1393,7 @@ const TOWN_SPOT_KO = {
     if (news) news.drawScreen(toS);
     if (recapB) recapB.drawScreen(toS);
     if (ny) ny.drawScreen(toS);
+    if (lunar) lunar.drawScreen(toS);
     if (letters) letters.drawScreen(toS);
     if (garden) garden.drawScreen(toS);
     if (houseStyle) houseStyle.drawScreen(toS);

@@ -48,6 +48,7 @@ window.VALPWear = (() => {
     needHunt:{ en: 'Find a treasure chest', ko: '보물상자 찾기', vi: 'Tìm rương kho báu' },
     needDec: { en: 'December only', ko: '12월 한정', vi: 'Chỉ tháng 12' },
     needSanta:{ en: "Santa's gift (Dec 24-25)", ko: '산타 선물 (12/24-25)', vi: 'Quà ông già Noel (24-25/12)' },
+    needLunar:{ en: 'Lunar New Year envelope (Feb)', ko: '설날 세뱃돈 봉투 (2월)', vi: 'Lì xì Tết (tháng 2)' },
     needStory:{ en: "Hear {who}'s 7-day story", ko: '{who} 7일 이야기 다 듣기', vi: 'Nghe hết chuyện 7 ngày của {who}' },
     needWb:  { en: 'Hit the weekend Giant Frank before he falls', ko: '주말 거대 프랭크 처치에 참여', vi: 'Cùng hạ Frank khổng lồ cuối tuần' },
     needGotw:{ en: 'Game of the Week: top {n}', ko: '이번 주 게임 {n}위 안', vi: 'Trò của tuần: top {n}' },
@@ -76,6 +77,11 @@ window.VALPWear = (() => {
     ['deer',   '🦌', 'hat',  { en: 'Reindeer pal', ko: '루돌프 친구', vi: 'Bạn tuần lộc' }, { santa: 1 }],
     ['snowman','⛄', 'hat',  { en: 'Snowman', ko: '눈사람', vi: 'Người tuyết' }, { santa: 1 }],
     ['bell',   '🔔', 'hat',  { en: 'Jingle bell', ko: '징글벨', vi: 'Chuông leng keng' }, { santa: 1 }],
+    // Lunar New Year lucky envelopes (js/town_lunar.js, festival week): only ever given with give()
+    ['lantern',  '🏮', 'hat', { en: 'Red lantern', ko: '청사초롱', vi: 'Đèn lồng đỏ' }, { lunar: 1 }],
+    ['lamb',     '🐑', 'hat', { en: 'Lucky lamb', ko: '복덩이 양', vi: 'Cừu may mắn' }, { lunar: 1 }],
+    ['kite',     '🪁', 'hat', { en: 'New Year kite', ko: '설날 연', vi: 'Diều năm mới' }, { lunar: 1 }],
+    ['blossom',  '🌼', 'hat', { en: 'Apricot blossom', ko: '매화 꽃', vi: 'Hoa mai' }, { lunar: 1 }],
     // the townsfolk's 7-day stories (js/town_npc.js): heard all 7 chapters of that NPC's story
     ['quill',    '🪶', 'hat', { en: 'Grandma\'s feather', ko: '할머니의 깃털', vi: 'Lông vũ của bà' }, { story: 'pip', who: { en: 'Pip', ko: '피피', vi: 'Pip' } }],
     ['sunflower','🌻', 'hat', { en: 'Winter sunflower', ko: '겨울 해바라기', vi: 'Hướng dương mùa đông' }, { story: 'mina', who: { en: 'Mina', ko: '미나', vi: 'Mina' } }],
@@ -116,7 +122,7 @@ window.VALPWear = (() => {
   let lastNew = [];
   const has = id => list(GOT).includes(id);
   const needText = u => u.free ? L(TX.free) : u.st ? L(TX.needSt).replace('{n}', u.st) : u.bd ? L(TX.needBd).replace('{n}', u.bd)
-    : u.hunt ? L(TX.needHunt) : u.story ? L(TX.needStory).replace('{who}', L(u.who)) : u.wb ? L(TX.needWb) : u.gotw ? (u.gotw === 1 ? L(TX.needGotw1) : L(TX.needGotw).replace('{n}', u.gotw)) : u.santa ? L(TX.needSanta) : L(TX.needDec);
+    : u.hunt ? L(TX.needHunt) : u.story ? L(TX.needStory).replace('{who}', L(u.who)) : u.wb ? L(TX.needWb) : u.gotw ? (u.gotw === 1 ? L(TX.needGotw1) : L(TX.needGotw).replace('{n}', u.gotw)) : u.santa ? L(TX.needSanta) : u.lunar ? L(TX.needLunar) : L(TX.needDec);
 
   // ---------- the item pictures ----------
   // Each emoji is drawn once onto a 16x16 canvas, then scaled up without smoothing => chunky pixels like the sprites.
