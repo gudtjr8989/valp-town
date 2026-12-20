@@ -250,6 +250,9 @@ const TOWN_SPOT_KO = {
   // Wardrobe: hats/accessories on characters, unlocked by stamps/badges/hunt, others see it via presence 'w' (js/town_wear.js)
   const wear = window.VALPWear && VALPWear.init({ F, ctx, openPanel: (a, b) => openPanel(a, b), mySprite: () => mySprite,
     retrack: () => live && liveReady && live.track(liveMeta()) }) ? VALPWear : null;
+  // Town NPCs (js/town_npc.js): 4 townsfolk walking around, daily lines, small errands
+  const npc = window.VALPNpc && await VALPNpc.init({ esc, T, loadImg, spots, ctx, openPanel: (a, b) => openPanel(a, b),
+    tag: (...a) => tag(...a), time: () => t, player: () => p }) ? VALPNpc : null;
   if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
@@ -257,6 +260,7 @@ const TOWN_SPOT_KO = {
     : s.id === 'pot' && s.friend ? tr(iWatered(s.friend) ? 'town.potFriendDone' : 'town.potFriend', { name: s.friend })
     : s.xmas ? xmas.spotName(s)
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
+    : s.npc ? (npc ? npc.spotName(s) : s.name)
     : s.id === 'pot' ? (potOf(me.game_name).today ? tr('town.potAlready') : tr('town.potMine'))
     : s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
     : placeName(s.id) || (VALPLang.get() === 'ko' && TOWN_SPOT_KO[s.id]) || (VALPLang.get() === 'vi' && window.TOWN_VI && TOWN_VI.spots[s.id]) || s.name;
@@ -625,6 +629,7 @@ const TOWN_SPOT_KO = {
     if (s.id === 'pot') return waterPot(s);
     if (s.xmas) return xmas.interact(s);
     if (s.hunt && hunt) return hunt.interact(s);
+    if (s.npc && npc) return npc.interact(s);
     if (s.id === 'alliance_hall') {
       return openPanel(pk(TXT.spots.alliance_hall.title),
         `<h3>${esc(tr('town.announcements'))}</h3><ul>${TXT.announcements.map(a => `<li>${esc(VALPLang.pick(a))}</li>`).join('')}</ul>
@@ -1176,6 +1181,7 @@ const TOWN_SPOT_KO = {
     list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y - emoHop(me.game_name), p.dir, p.moving ? frame : 0, wear && wear.mine()), name: me.game_name, me: true });
     if (xmas) xmas.draw(list);
     if (hunt) hunt.draw(list);
+    if (npc) npc.draw(list);
     list.sort((a, b) => a.y - b.y);
     list.forEach(o => o.draw());
 
@@ -1251,6 +1257,7 @@ const TOWN_SPOT_KO = {
     if (xmas) xmas.drawScreen(toS);
     if (hunt) hunt.drawScreen(toS);
     if (friends) friends.drawScreen(toS, list);
+    if (npc) npc.drawScreen(toS);
     drawGuide(toS);
     drawMinimap();
     if (joy.on) {
@@ -1273,6 +1280,7 @@ const TOWN_SPOT_KO = {
     ctx.fillStyle = '#e0483e'; ctx.fillRect(mx + MAILBOX.tx * T * s - 1, my + MAILBOX.ty * T * s - 1, 3, 3);   // feedback mailbox
     if (xmas) xmas.minimap(ctx, mx, my, s);
     if (hunt) hunt.minimap(ctx, mx, my, s);
+    if (npc) npc.minimap(ctx, mx, my, s);
     if (guide) {                                    // where the guide is taking you
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(mx + guide.px * s, my + guide.py * s, 5 + Math.sin(t * 6) * 1.5, 0, Math.PI * 2); ctx.stroke();
@@ -1290,7 +1298,7 @@ const TOWN_SPOT_KO = {
 
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-    if (!paused && !chatOpen && !fbOpen()) { update(dt); if (xmas) xmas.update(p); if (hunt) hunt.update(p); } else { p.moving = false; p.vx = p.vy = 0; }
+    if (!paused && !chatOpen && !fbOpen()) { update(dt); if (xmas) xmas.update(p); if (hunt) hunt.update(p); if (npc) npc.update(p); } else { p.moving = false; p.vx = p.vy = 0; }
     if (whoOn) whoOn.update();
     if (ghost) ghost.show(!joy.on && !paused && !chatOpen && !fbOpen());
     updateOthers(dt);
