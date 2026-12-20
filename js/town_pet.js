@@ -234,7 +234,7 @@ window.VALPPet = (() => {
       document.querySelectorAll('.petCell.on').forEach(x => x.classList.remove('on')); b.classList.add('on');
     }));
     const go = document.getElementById('petGo');
-    if (go) go.addEventListener('click', () => onPick(pick, String(document.getElementById('petName').value || '').trim().slice(0, 10)));
+    if (go) go.addEventListener('click', () => onPick(pick, (window.VALPFilter ? VALPFilter.clean : String)(String(document.getElementById('petName').value || '').trim().slice(0, 10))));
     const inp = document.getElementById('petName');
     if (inp) inp.addEventListener('keydown', e => {   // typing a name: Enter saves; the town (Enter/Esc closes the window) never sees it
       if (e.key === 'Escape') return;

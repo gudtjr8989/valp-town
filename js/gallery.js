@@ -115,7 +115,7 @@
     return;
   }
   if (isMember) {
-    try { ((await VALP.rpc('get_member_bios')) || []).forEach(b => { bios[lower(b.game_name)] = b.bio || ''; }); } catch (e) { console.warn(e); }
+    try { ((await VALP.rpc('get_member_bios')) || []).forEach(b => { bios[lower(b.game_name)] = (window.VALPFilter ? VALPFilter.clean(b.bio || '') : b.bio || ''); }); } catch (e) { console.warn(e); }
   }
   const names = new Set(residents.map(r => lower(r.game_name)));
   const byName = Object.fromEntries(residents.map(r => [lower(r.game_name), r]));

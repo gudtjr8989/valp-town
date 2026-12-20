@@ -387,7 +387,7 @@ window.VALPPhoto = (() => {
     } else if (tab === 'text') {
       const r = row();
       const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = L(TX.textPh); inp.id = 'tpTextIn';
-      const go = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } addItem({ k: 't', s: v, size: 0.07, c: tcolor }); inp.value = ''; inp.blur(); };
+      const go = () => { const v = (window.VALPFilter ? VALPFilter.clean(inp.value) : inp.value).trim();   /* 🙊 word filter */ if (!v) { inp.focus(); return; } addItem({ k: 't', s: v, size: 0.07, c: tcolor }); inp.value = ''; inp.blur(); };
       inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); go(); } });   // the town never sees these keys
       r.append(inp, btn(L(TX.add), 'gold', go));
       const r2 = row();

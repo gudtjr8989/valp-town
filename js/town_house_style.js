@@ -105,7 +105,8 @@ window.VALPHouseStyle = (() => {
   const eaves = [];             // per shape: [[x, y], ...] points along the roof's lower edge (for lights)
   const T = () => o.T;
   const low = s => String(s || '').toLowerCase();
-  const cleanPlate = s => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').trim().slice(0, PLATE_MAX);
+  const wf = s => window.VALPFilter ? VALPFilter.clean(s) : s;   // 🙊 kid-safe word filter (js/word_filter.js)
+  const cleanPlate = s => wf(String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').trim().slice(0, PLATE_MAX));
   const blank = () => ({ shape: null, roof: null, wall: null, door: null, front: null, lights: false, plate: '' });
   function norm(r) {
     const s = blank();

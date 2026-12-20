@@ -997,12 +997,13 @@ VALPLang.add({
     const v = $('chatIn').value.replace(/\s+/g, ' ').trim().slice(0, 60);
     if (!v) return;
     $('chatIn').value = '';
-    sendChat({ t: v });
+    sendChat({ t: window.VALPFilter ? VALPFilter.clean(v) : v });   // 🙊 word filter
   };
   function gotChat(m) {
     let text = '';
     if (m && typeof m.q === 'string' && QUICK.includes(m.q)) text = tr('es.' + m.q);
     else if (m && typeof m.t === 'string') text = m.t.replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (text && window.VALPFilter) text = VALPFilter.clean(text);   // 🙊 word filter
     if (!text) return;
     addChat(friend.name, text);
     friend.say = text; friend.sayT = performance.now() / 1000;

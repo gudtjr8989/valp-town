@@ -638,7 +638,7 @@ async function showProfile() {
 }
 
 $('saveBio').onclick = async () => {
-  try { await VALP.rpc('update_my_bio', { p_bio: $('pBio').value }); setMsg(tr('login.bioSaved'), 'ok', $('pMsg')); }
+  try { await VALP.rpc('update_my_bio', { p_bio: window.VALPFilter ? VALPFilter.clean($('pBio').value) : $('pBio').value }); setMsg(tr('login.bioSaved'), 'ok', $('pMsg')); }
   catch (err) { setMsg(err.message, 'err', $('pMsg')); }
 };
 $('logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };

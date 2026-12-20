@@ -551,7 +551,7 @@ VALPLang.add({
         if (view && view.dr === ME) VALPParty.pop('+50 🎨', $('cv'), 'gold');
       }
     } else if (m.near) chatLine(esc(tr('dr.near', { t: m.t })), 'near');
-    else if (typeof m.t === 'string') chatLine(`<b>${esc(m.n)}:</b> ${esc(m.t)}`);
+    else if (typeof m.t === 'string') chatLine(`<b>${esc(m.n)}:</b> ${esc(window.VALPFilter ? VALPFilter.clean(m.t) : m.t)}`);   // 🙊 word filter
   }
   let lastGuessAt = 0;
   $('guessForm').onsubmit = e => {

@@ -141,17 +141,18 @@
     c.classList.toggle('over', n > MAX);
   }
 
+  const wf = s => window.VALPFilter ? VALPFilter.clean(s) : s;   // 🙊 kid-safe word filter (js/word_filter.js)
   function noteHtml(n) {
     const pic = n.sprite_url && window.VALP ? window.VALP.sprite(n.sprite_url, 44, n.name) : esc(n.sticker);
     const canDel = state === 'ready' && (n.mine || (me && me.role === 'leader'));
     return '<div class="note' + (n.id === newId ? ' new' : '') + '" data-id="' + n.id + '">' +
       '<div class="pic">' + pic + '</div>' +
-      '<div class="head"><b>' + esc(n.name) + '</b>' +
+      '<div class="head"><b>' + esc(wf(n.name)) + '</b>' +
         (n.is_guest ? '<span class="badge">🧳 ' + esc(T('gb.visitor')) + '</span>' : '') +
         (n.sprite_url ? '<span class="stk">' + esc(n.sticker) + '</span>' : '') +
         '<span class="when" title="' + esc(new Date(n.created_at).toLocaleString()) + '">' + esc(ago(n.created_at)) + '</span></div>' +
       (canDel ? '<button class="del" type="button" data-del="' + n.id + '" aria-label="delete">' + T('gb.del') + '</button>' : '') +
-      '<div class="body">' + esc(n.body) + '</div>' +
+      '<div class="body">' + esc(wf(n.body)) + '</div>' +
     '</div>';
   }
 
@@ -228,9 +229,9 @@
     const body = $('body').value.trim();
     if (!body) { toast(T('gb.needBody')); $('body').focus(); return; }
     if ([...body].length > MAX) { toast(T('gb.needBody')); return; }
-    const args = { p_body: body, p_sticker: sticker };
+    const args = { p_body: wf(body), p_sticker: sticker };
     if (!me) {
-      const nick = $('nick').value.trim().replace(/\s+/g, ' ');
+      const nick = wf($('nick').value.trim().replace(/\s+/g, ' '));
       if ([...nick].length < 2 || [...nick].length > 16) { toast(T('gb.needNick')); $('nick').focus(); return; }
       store.set('valp_gb_nick', nick);
       args.p_guest_name = nick; args.p_guest_token = token();

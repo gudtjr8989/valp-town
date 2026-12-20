@@ -113,6 +113,7 @@
   let inbox = [], sent = [], blocked = [], people = null;
   let moreIn = false, moreSent = false;
   let openLetter = null;          // { box: 'in'|'sent', l }
+  const wf = s => window.VALPFilter ? VALPFilter.clean(s) : s;   // 🙊 kid-safe word filter (js/word_filter.js)
   const draft = { to: '', body: store.get('valp_lt_draft') || '', paper: paperOk(store.get('valp_lt_paper')) };
   let busy = false;
 
@@ -159,7 +160,7 @@
       '<div class="who">' + (box === 'in' ? '' : '→ ') + '<b>' + esc(name) + '</b> <span class="seal">' + PAPERS[paperOk(l.paper)] + '</span>' +
         (isNew ? '<span class="new">' + esc(T('lt.new')) + '</span>' : '') + '</div>' +
       '<div class="meta">' + esc(ago(l.created_at)) + (meta ? '<br>' + esc(meta) : '') + '</div>' +
-      '<div class="prev">' + (isNew ? '✉️ …' : esc(l.body.replace(/\s+/g, ' '))) + '</div>' +
+      '<div class="prev">' + (isNew ? '✉️ …' : esc(wf(l.body).replace(/\s+/g, ' '))) + '</div>' +
     '</button>';
   }
   function drawLetter() {
@@ -169,7 +170,7 @@
     $('view').innerHTML =
       '<div class="paper open ' + p + '"><span class="deco">' + PAPERS[p] + '</span>' +
         '<div class="to">' + (box === 'in' ? T('lt.dear', { name: esc(me.game_name) }) : T('lt.to', { name: esc(other) })) + '</div>' +
-        '<div class="text">' + esc(l.body) + '</div>' +
+        '<div class="text">' + esc(wf(l.body)) + '</div>' +
         (box === 'in' ? '<div class="from">' + T('lt.from', { name: esc(other) }) + '</div>' : '') +
         '<div class="date">' + esc(fullDate(l.created_at)) + (box === 'sent' ? ' · ' + esc(l.is_read ? T('lt.read') : T('lt.unread')) : '') + '</div>' +
       '</div>' +
@@ -382,7 +383,7 @@
     if ([...body].length > MAX) { toast(T('lt.tooLong')); return; }
     busy = true; $('wSend').disabled = true;
     try {
-      await rpc('letters_send', { p_to: draft.to, p_body: body, p_paper: draft.paper });
+      await rpc('letters_send', { p_to: draft.to, p_body: wf(body), p_paper: draft.paper });
       flyEnvelope($('wSend'));
       toast(T('lt.sent', { name: draft.to }));
       draft.body = ''; draft.to = ''; store.set('valp_lt_draft', '');

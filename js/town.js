@@ -178,7 +178,7 @@ const TOWN_SPOT_KO = {
   }
   if (potsOn) potsAtMidnight();
   if (!isGuest) {
-    try { (await rpc('get_member_bios')).forEach(b => { bios[b.game_name.toLowerCase()] = b.bio; }); } catch (e) { console.warn(e); }
+    try { (await rpc('get_member_bios')).forEach(b => { bios[b.game_name.toLowerCase()] = window.VALPFilter ? VALPFilter.clean(b.bio) : b.bio; }); } catch (e) { console.warn(e); }
   }
 
   const isMe = name => name && name.toLowerCase() === me.game_name.toLowerCase();
@@ -412,8 +412,10 @@ const TOWN_SPOT_KO = {
   const chatBar = $('chatBar'), chatInput = $('chatInput');
   const bubbles = {};                                       // lower-case name -> { text, until }
   let lastChatAt = 0;
+  const wf = s => window.VALPFilter ? VALPFilter.clean(s) : s;   // 🙊 kid-safe word filter (js/word_filter.js)
   function say(name, text) {
     if (prof && prof.muted(name)) return;                   // 🔇 hidden on my screen (town_profile.js)
+    text = wf(text);
     bubbles[name.toLowerCase()] = { text, until: t + Math.min(10, 4 + text.length * 0.08) };
   }
   // ---------- emotes: 8 emoji anyone (guests too) can pop over their head ----------
@@ -530,7 +532,7 @@ const TOWN_SPOT_KO = {
     const rows = prof ? chatRows.filter(r => r.sys || !prof.muted(r.game_name)) : chatRows;   // 🔇 hidden people's lines
     chatList.innerHTML = rows.length ? rows.map(r => r.sys
       ? `<div class="cl sys">${esc(r.message)}</div>`
-      : `<div class="cl"><span class="tm">${esc(fmtTime(r.created_at))}</span><b class="${isMe(r.game_name) ? 'mine' : ''}">${esc(r.game_name)}</b>: ${esc(r.message)}${isLeader ? ` <button class="del" type="button" data-id="${r.id}" title="${esc(tr('town.delete'))}">🗑</button>` : ''}</div>`
+      : `<div class="cl"><span class="tm">${esc(fmtTime(r.created_at))}</span><b class="${isMe(r.game_name) ? 'mine' : ''}">${esc(r.game_name)}</b>: ${esc(wf(r.message))}${isLeader ? ` <button class="del" type="button" data-id="${r.id}" title="${esc(tr('town.delete'))}">🗑</button>` : ''}</div>`
     ).join('') : `<div class="cl empty">${esc(tr('town.chatEmpty'))}</div>`;
     if (atBottom || !renderLog.done) chatList.scrollTop = chatList.scrollHeight;
     renderLog.done = true;
@@ -571,7 +573,7 @@ const TOWN_SPOT_KO = {
   chatBar.addEventListener('submit', async e => {
     e.preventDefault();
     if (isGuest) { closeChat(); return; }
-    const text = chatInput.value.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const text = wf(chatInput.value.replace(/\s+/g, ' ').trim().slice(0, 80));
     closeChat();
     if (!text || t - lastChatAt <= 0.8) return;
     lastChatAt = t;

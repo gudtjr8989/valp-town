@@ -316,7 +316,7 @@
     }
 
     // 3) caption + stamp
-    const cap = st.cap.trim();
+    const cap = (window.VALPFilter ? VALPFilter.clean(st.cap) : st.cap).trim();   // 🙊 word filter
     if (cap) {
       c.textAlign = 'center'; c.textBaseline = 'middle';
       if (st.frame === 'polaroid') {

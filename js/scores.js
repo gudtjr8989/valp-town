@@ -257,7 +257,7 @@ window.VALPScores = (() => {
       const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r;
       list.innerHTML = rows.map(r => `<li class="${r.mine ? 'me' : ''}"><span class="rk">${medal(r.rank)}</span>
         ${r.sprite_url ? `<img src="${esc(r.sprite_url)}" alt="">` : `<span>${r.is_guest ? '🧳' : '🙂'}</span>`}
-        <span class="nm">${esc(r.name)}${r.mine ? `<small>(${esc(t('sc.you'))})</small>` : r.is_guest ? `<small>${esc(t('sc.guest'))}</small>` : ''}</span>
+        <span class="nm">${esc(window.VALPFilter ? VALPFilter.clean(r.name) : r.name)}${r.mine ? `<small>(${esc(t('sc.you'))})</small>` : r.is_guest ? `<small>${esc(t('sc.guest'))}</small>` : ''}</span>
         <span class="sc">${esc(fmt(game, r.score))}</span></li>`).join('');
     }
     tabs.forEach(b => { b.onclick = () => load(b.dataset.p); });
@@ -268,7 +268,8 @@ window.VALPScores = (() => {
       foot.innerHTML = `<div class="vs-nick"><span>${esc(t('sc.nick'))}</span><input maxlength="16" value="${esc(nick())}"><button type="button">${esc(t('sc.save'))}</button><span class="vs-err"></span></div>`;
       const inp = foot.querySelector('input'), err = foot.querySelector('.vs-err');
       foot.querySelector('button').onclick = async () => {
-        const v = inp.value.replace(/\s+/g, ' ').trim();
+        let v = inp.value.replace(/\s+/g, ' ').trim();
+        if (window.VALPFilter) v = VALPFilter.clean(v);   // 🙊 word filter
         if (v.length < 2 || v.length > 16) { err.textContent = t('sc.err.len'); return; }
         const r = await call('scores_rename', { p_guest_name: v, p_guest_token: token() });
         if (r.error) { err.textContent = errText(r.error); return; }

@@ -259,3 +259,14 @@ window.VALP = (() => {
   s.src = me ? new URL('quests.js?v=20261220b', me).href : 'js/quests.js?v=20261220b'; s.async = true;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+// 🙊 Kid-safe word filter (js/word_list.js + js/word_filter.js -> window.VALPFilter): hides bad words, phone numbers, e-mails.
+(() => {
+  if (window.VALPFilter || document.querySelector('script[src*="word_filter.js"]')) return;
+  const me = document.currentScript && document.currentScript.src;
+  for (const f of ['word_list.js?v=20261221a', 'word_filter.js?v=20261221a']) {
+    const s = document.createElement('script');
+    s.src = me ? new URL(f, me).href : 'js/' + f; s.async = false;   // in order: the list first
+    (document.head || document.documentElement).appendChild(s);
+  }
+})();
