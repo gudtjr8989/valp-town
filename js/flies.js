@@ -180,7 +180,7 @@
     if (!G.on) return;
     G.elapsed += dt; G.timeLeft -= dt;
     // the aim swings faster as time goes on
-    const w = 1.9 + Math.min(1.6, G.elapsed / 40);
+    const w = 1.1 + Math.min(0.8, G.elapsed / 70);   // slow at first (one full swing ~5.7 s), a bit faster later (~3.3 s)
     G.phase += w * dt; G.aim = Math.sin(G.phase) * SWING;
 
     // bugs
