@@ -22,7 +22,9 @@
       'jp.start': '▶ Jump!', 'jp.back': 'Back to town', 'jp.feedback': '💬 Feedback', 'jp.paused': '⏸ Paused', 'jp.resume': '▶ Keep going',
       'jp.quit': 'Menu', 'jp.again': '↻ Again', 'jp.best': '🏆 Best: {n}', 'jp.noBest': 'No best score yet. Be the first!',
       'jp.splash': 'Splash!', 'jp.newBest': '🎉 New best!', 'jp.score': '{n} points', 'jp.height': 'Height {h} m · flies {f} · bees {b}',
-      'jp.bestMark': 'BEST', 'jp.left': '◀ hold', 'jp.right': 'hold ▶', 'jp.z0': 'Pond', 'jp.z1': 'Sky', 'jp.z2': 'Sunset', 'jp.z3': 'Night', 'jp.z4': 'Space'
+      'jp.bestMark': 'BEST', 'jp.lg6': '🫧 Bubble: blocks one bee · 🪽 Dragonfly: carries you up fast',
+      'jp.combo': 'combo x{n}', 'jp.mile': '{n} m!', 'jp.toBest': '{n} m short of your best. So close!', 'jp.keys': '← → to move',
+      'jp.zi1': '☁️ Up in the sky!', 'jp.zi2': '🌅 Sunset!', 'jp.zi3': '🌙 Night sky!', 'jp.zi4': '🚀 Space!', 'jp.shieldPop': 'Bubble saved you!', 'jp.left': '◀ hold', 'jp.right': 'hold ▶', 'jp.z0': 'Pond', 'jp.z1': 'Sky', 'jp.z2': 'Sunset', 'jp.z3': 'Night', 'jp.z4': 'Space'
     },
     ko: {
       'jp.title': '🐸 프럭키 점프', 'jp.intro': '연잎을 밟고 통통 튀어서 최대한 높이 올라가세요. 물에 빠지면 끝!',
@@ -33,7 +35,9 @@
       'jp.start': '▶ 점프!', 'jp.back': '마을로', 'jp.feedback': '💬 의견', 'jp.paused': '⏸ 일시정지', 'jp.resume': '▶ 계속하기',
       'jp.quit': '메뉴', 'jp.again': '↻ 다시', 'jp.best': '🏆 최고: {n}', 'jp.noBest': '아직 최고 기록이 없어요. 첫 기록을 세워 보세요!',
       'jp.splash': '풍덩!', 'jp.newBest': '🎉 최고 기록!', 'jp.score': '{n}점', 'jp.height': '높이 {h}m · 파리 {f} · 벌 {b}',
-      'jp.bestMark': '최고', 'jp.left': '◀ 누르기', 'jp.right': '누르기 ▶', 'jp.z0': '연못', 'jp.z1': '하늘', 'jp.z2': '노을', 'jp.z3': '밤하늘', 'jp.z4': '우주'
+      'jp.bestMark': '최고', 'jp.lg6': '🫧 비눗방울: 벌을 한 번 막아줘요 · 🪽 잠자리: 위로 휙 태워줘요',
+      'jp.combo': '콤보 x{n}', 'jp.mile': '{n}m!', 'jp.toBest': '최고 기록까지 {n}m 남았어요. 아깝다!', 'jp.keys': '← → 키로 움직여요',
+      'jp.zi1': '☁️ 하늘 도착!', 'jp.zi2': '🌅 노을 도착!', 'jp.zi3': '🌙 밤하늘 도착!', 'jp.zi4': '🚀 우주 도착!', 'jp.shieldPop': '비눗방울이 지켜줬어요!', 'jp.left': '◀ 누르기', 'jp.right': '누르기 ▶', 'jp.z0': '연못', 'jp.z1': '하늘', 'jp.z2': '노을', 'jp.z3': '밤하늘', 'jp.z4': '우주'
     }
   });
   const t = (k, v) => VALPLang.t(k, v);
@@ -88,6 +92,10 @@
     else if (k === 'hurt') tone(500, 80, 0.4, 'sawtooth', 0.06);
     else if (k === 'splash') { tone(400, 60, 0.5, 'triangle', 0.08); tone(1200, 200, 0.3, 'sine', 0.03, 0.05); }
     else if (k === 'best') [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.14, 'square', 0.045, i * 0.1));
+    else if (k === 'mile') [659, 880, 1175].forEach((f, i) => tone(f, f * 1.01, 0.1, 'square', 0.04, i * 0.07));
+    else if (k === 'power') { tone(500, 1500, 0.18, 'triangle', 0.06); tone(750, 2000, 0.15, 'sine', 0.04, 0.06); }
+    else if (k === 'pop') { tone(900, 200, 0.12, 'sine', 0.08); tone(300, 120, 0.2, 'triangle', 0.05, 0.03); }
+    else if (k === 'ride') tone(200, 700, 0.5, 'sawtooth', 0.025);
     else if (k === 'pick') tone(660, 660, 0.05, 'square', 0.03);
   }
   const muteBtn = $('muteBtn');
@@ -118,6 +126,7 @@
   // ---------- game state ----------
   let state = 'menu';            // menu | play | paused | over
   let bestHeightRun = 0;
+  let items, shield, ride, combo, comboT, nextMile, zoneShown, banner, trailT;
   let frog, pads, flies, bees, cam, startY, topGen, score, bonus, nFly, nBee, hurt, newBestShown, time, hintT;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -127,7 +136,8 @@
   function reset() {
     startY = 560;
     frog = { x: W / 2, y: startY, vx: 0, vy: JUMP, face: 0, squash: 0, dead: false };
-    pads = []; flies = []; bees = [];
+    pads = []; flies = []; bees = []; items = [];
+    shield = false; ride = 0; combo = 0; comboT = 0; nextMile = 100; zoneShown = 0; banner = null; trailT = 0;
     cam = 0; topGen = startY; score = 0; bonus = 0; nFly = 0; nBee = 0; hurt = false; newBestShown = false; time = 0; hintT = 4;
     pads.push({ x: W / 2, y: startY, w: 120, type: 'start', vx: 0, sink: 0 });
     fx.clear();
@@ -138,7 +148,7 @@
   function gen() {
     while (topGen > cam - H) {
       const d = diff();
-      const gap = rnd(52, 70 + 85 * d);                              // a normal jump reaches ~190 px
+      const gap = rnd(55 + 20 * d, 85 + 75 * d);                     // a normal jump reaches ~190 px, so 160 is the most
       const y = topGen - gap;
       const w = Math.round(rnd(62, 70) - 16 * d);
       const r = Math.random();
@@ -156,11 +166,15 @@
       if (startY - y > 2500 && Math.random() < 0.05 + 0.1 * d) {
         bees.push({ x: rnd(30, W - 30), y: y + gap * 0.5, vx: (Math.random() < 0.5 ? -1 : 1) * rnd(50, 90 + 50 * d), ph: Math.random() * 6, dead: false, vy: 0 });
       }
+      if (type !== 'lotus' && startY - y > 1500 && Math.random() < 0.03 + 0.02 * d) {
+        items.push({ x: clamp(p.x + rnd(-30, 30), 20, W - 20), y: y - 55, kind: Math.random() < 0.55 ? 'bubble' : 'wing', ph: Math.random() * 6 });
+      }
       topGen = y;
     }
     const cut = cam + H + 80;
     pads = pads.filter(p => p.y < cut && p.sink < 1.5);
     flies = flies.filter(f => f.y < cut && !f.got);
+    items = items.filter(it => it.y < cut && !it.got);
     bees = bees.filter(b => b.y < cut + 200);
   }
 
@@ -206,6 +220,9 @@
       if (b.x < 18 || b.x > W - 18) { b.vx *= -1; b.x = clamp(b.x, 18, W - 18); }
     }
     for (const f of flies) f.ph += dt * 5;
+    for (const it of items) it.ph += dt * 3;
+    if (comboT > 0) { comboT -= dt; if (comboT <= 0) combo = 0; }
+    if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
 
     // frog
     const s = frog.dead ? 0 : steer();
@@ -213,12 +230,16 @@
     else frog.vx *= Math.pow(0.004, dt);
     frog.vx = clamp(frog.vx, -MAXVX, MAXVX);
     const prevY = frog.y;
-    frog.vy += GRAV * dt;
+    if (ride > 0 && !frog.dead) {
+      ride -= dt; frog.vy = ride > 0.25 ? -950 : Math.max(frog.vy, JUMP);
+      trailT -= dt;
+      if (trailT <= 0) { trailT = 0.04; fx.sparks(frog.x, frog.y - 8, { n: 2, colors: ['#9be7ff', '#fff'], speed: 60, gravity: 200, life: 0.4 }); }
+    } else frog.vy += GRAV * dt;
     frog.x += frog.vx * dt; frog.y += frog.vy * dt;
     if (frog.x < -16) frog.x += W + 32; else if (frog.x > W + 16) frog.x -= W + 32;   // wrap around the sides
     if (frog.squash > 0) frog.squash = Math.max(0, frog.squash - dt * 5);
 
-    if (!frog.dead && frog.vy > 0) {
+    if (!frog.dead && frog.vy > 0 && ride <= 0) {
       for (const p of pads) {
         if (p.sink > 0.25) continue;
         if (prevY <= p.y && frog.y >= p.y && Math.abs(frog.x - p.x) < p.w / 2 + 10) { land(p); break; }
@@ -227,14 +248,29 @@
     if (!frog.dead) {
       for (const f of flies) {
         if (!f.got && Math.abs(frog.x - f.x) < 22 && Math.abs(frog.y - 18 - f.y) < 26) {
-          f.got = true; nFly++; bonus += 50; sfx('fly'); fx.text(f.x, f.y - 8, '+50', { color: '#ffd166', size: 14 }); fx.sparks(f.x, f.y, { n: 6, colors: ['#ffd166', '#fff'], speed: 120 });
+          f.got = true; nFly++;
+          combo = comboT > 0 ? combo + 1 : 1; comboT = 3;
+          const pts = Math.min(150, 50 + 25 * (combo - 1)); bonus += pts; sfx('fly');
+          fx.text(f.x, f.y - 8, combo > 1 ? `+${pts} ${t('jp.combo', { n: combo })}` : `+${pts}`, { color: combo > 1 ? '#ff9cc4' : '#ffd166', size: combo > 1 ? 16 : 14 });
+          fx.sparks(f.x, f.y, { n: 6 + combo * 2, colors: ['#ffd166', '#fff'], speed: 120 });
         }
+      }
+      for (const it of items) {
+        if (it.got || Math.abs(frog.x - it.x) > 26 || Math.abs(frog.y - 18 - it.y) > 30) continue;
+        it.got = true; sfx('power'); VALPTouch.buzz(30); fx.ring(it.x, it.y, { color: it.kind === 'bubble' ? '#9be7ff' : '#7ee0a0', r: 36 });
+        if (it.kind === 'bubble') shield = true;
+        else { ride = 2.2; sfx('ride'); fx.zoom(0.05, 0.3, frog.x, frog.y); }
       }
       for (const b of bees) {
         if (b.dead) continue;
         const dx = frog.x - b.x, dy = (frog.y - 16) - b.y;
         if (Math.abs(dx) < 24 && Math.abs(dy) < 26) {
-          if (frog.vy > 0 && prevY <= b.y - 4) {
+          if (ride > 0 || shield) {
+            b.dead = true; b.vy = -260; nBee++; bonus += 100;
+            if (ride <= 0) { shield = false; frog.vy = JUMP; sfx('pop'); fx.ring(frog.x, frog.y - 18, { color: '#9be7ff', r: 44 }); fx.text(frog.x, frog.y - 60, t('jp.shieldPop'), { color: '#9be7ff', size: 14, life: 1.2 }); }
+            else sfx('stomp');
+            fx.burst(b.x, b.y - 6, 'small', '#ffd166'); fx.text(b.x, b.y - 18, '+100', { color: '#ffd166', size: 16 }); fx.shake(4, 0.15); VALPTouch.buzz(30);
+          } else if (frog.vy > 0 && prevY <= b.y - 4) {
             b.dead = true; b.vy = -200; nBee++; bonus += 100; frog.vy = JUMP * 1.05; frog.squash = 1;
             sfx('stomp'); fx.burst(b.x, b.y - 6, 'small', '#ffd166'); fx.text(b.x, b.y - 18, '+100', { color: '#ffd166', size: 16 }); fx.shake(4, 0.15);
             VALPTouch.buzz(25);
@@ -253,6 +289,12 @@
 
     bestHeightRun = Math.max(bestHeightRun, heightOf(frog.y));
     score = bestHeightRun + bonus;
+    if (bestHeightRun >= nextMile) {
+      banner = { text: t('jp.mile', { n: nextMile }), t: 1.3, col: '#ffffff' }; nextMile += 100;
+      sfx('mile'); fx.sparks(frog.x, frog.y - 20, { n: 12, colors: ['#ffd166', '#fff', '#7ee0a0'], up: true, speed: 220 });
+    }
+    let zi = 0; while (zi < ZONES.length - 1 && bestHeightRun >= ZONES[zi + 1][0]) zi++;
+    if (zi > zoneShown) { zoneShown = zi; banner = { text: t('jp.zi' + zi), t: 2, col: '#ffd166', big: true }; sfx('best'); }
     if (!newBestShown && best > 0 && score > best) {
       newBestShown = true; sfx('best'); fx.text(frog.x, frog.y - 50, t('jp.newBest'), { color: '#ffd166', size: 18, life: 1.4 });
     }
@@ -275,13 +317,19 @@
     if (state !== 'play') return;
     state = 'over';
     sfx('splash'); VALPTouch.buzz(120);
+    if (!hurt || frog.y > cam + H) {
+      const wy = cam + H - 18;
+      fx.sparks(clamp(frog.x, 10, W - 10), wy, { n: 22, colors: ['#bfefff', '#ffffff', '#6cc4e8'], up: true, speed: 320, gravity: 700, life: 0.8, size: 4 });
+      fx.ring(clamp(frog.x, 10, W - 10), wy, { color: '#bfefff', r: 50 }); fx.shake(5, 0.25);
+    }
     const isBest = score > best;
     if (isBest) { best = score; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ } }
     if (bestHeightRun > bestHeight) { bestHeight = bestHeightRun; try { localStorage.setItem(BEST_KEY + '_h', String(bestHeight)); } catch (e) { /* ignore */ } }
     $('overTitle').textContent = isBest ? t('jp.newBest') : (hurt ? '🐝 ' + t('jp.splash') : '💦 ' + t('jp.splash'));
     $('overScore').textContent = t('jp.score', { n: score });
     $('overBest').textContent = t('jp.best', { n: best });
-    $('overNote').textContent = t('jp.height', { h: bestHeightRun, f: nFly, b: nBee });
+    const short = bestHeight - bestHeightRun;
+    $('overNote').textContent = t('jp.height', { h: bestHeightRun, f: nFly, b: nBee }) + (!isBest && short > 0 && short <= 60 ? '\n' + t('jp.toBest', { n: short }) : '');
     $('pauseBtn').hidden = true;
     setTimeout(() => { if (state === 'over') $('over').hidden = false; }, 700);
   }
@@ -407,6 +455,26 @@
     ctx.fillStyle = '#e04040'; ctx.fillRect(x - 3, y - 3, 2, 2); ctx.fillRect(x + 1, y - 3, 2, 2);
   }
 
+  function drawItem(it) {
+    const x = it.x, y = it.y + Math.sin(it.ph) * 4;
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.arc(x, y, 17 + Math.sin(time * 6) * 1.5, 0, 7); ctx.fill();
+    if (it.kind === 'bubble') {
+      ctx.fillStyle = 'rgba(155,231,255,.35)'; ctx.strokeStyle = '#d8f6ff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 12, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - 4, y - 5, 3, 0, 7); ctx.fill();
+    } else drawDragonfly(x, y, 1);
+  }
+  function drawDragonfly(x, y, sc) {
+    const w = Math.sin(time * 40) > 0 ? 1 : 0.4;
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+    ctx.fillStyle = 'rgba(220,245,255,.8)';
+    ctx.beginPath(); ctx.ellipse(-9, -3, 10, 3.5 * w + 1, 0.25, 0, 7); ctx.ellipse(9, -3, 10, 3.5 * w + 1, -0.25, 0, 7);
+    ctx.ellipse(-8, 2, 8, 3 * w + 1, -0.2, 0, 7); ctx.ellipse(8, 2, 8, 3 * w + 1, 0.2, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2fa3c8'; ctx.fillRect(-1.5, -6, 3, 18); ctx.fillStyle = '#1d6f8a'; for (let i = 0; i < 4; i++) ctx.fillRect(-1.5, 0 + i * 3, 3, 1);
+    ctx.fillStyle = '#7ee0a0'; ctx.beginPath(); ctx.arc(0, -7, 3.5, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
   function drawBee(b) {
     const x = b.x, y = b.y, dir = b.vx < 0 ? -1 : 1, w = Math.sin(time * 45) > 0 ? 7 : 3;
     ctx.save(); ctx.translate(x, y); if (b.dead) ctx.rotate(time * 8); ctx.scale(dir, 1);
@@ -433,7 +501,13 @@
       else { ctx.fillStyle = '#7ed957'; ctx.fillRect(-14, -30, 28, 28); }
       ctx.restore();
     };
+    if (ride > 0) drawDragonfly(frog.x, frog.y - 52, 1.6);
     draw(frog.x);
+    if (shield) {
+      ctx.strokeStyle = 'rgba(216,246,255,.9)'; ctx.fillStyle = 'rgba(155,231,255,.18)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(frog.x, frog.y - 20, 30 + Math.sin(time * 5) * 1.5, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(frog.x - 12, frog.y - 36, 4, 0, 7); ctx.fill();
+    }
     if (frog.x < 24) draw(frog.x + W + 32); else if (frog.x > W - 24) draw(frog.x - W - 32);   // half on each side while wrapping
   }
 
@@ -445,6 +519,39 @@
     ctx.font = '11px Galmuri11, monospace'; ctx.fillStyle = 'rgba(255,255,255,.85)';
     ctx.fillText(`${t('jp.z' + zi)} · ${heightOf(frog.y)}m`, W / 2, 50);
     ctx.textAlign = 'left';
+    // bees coming from above: a "!" at the top edge
+    for (const b of bees) {
+      if (b.dead || b.y > cam + 8 || b.y < cam - 260) continue;
+      const a = 0.5 + 0.5 * Math.sin(time * 12);
+      ctx.globalAlpha = a; ctx.fillStyle = '#ffcc33';
+      ctx.beginPath(); ctx.moveTo(b.x, 60); ctx.lineTo(b.x - 10, 78); ctx.lineTo(b.x + 10, 78); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#20242e'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.fillText('!', b.x, 76); ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+    }
+    // how close am I to my best: a thin bar on the right
+    if (bestHeight > 0) {
+      const k = clamp(bestHeightRun / bestHeight, 0, 1), bx = W - 10, by0 = 90, bh = 200;
+      ctx.fillStyle = 'rgba(16,19,27,.45)'; ctx.fillRect(bx, by0, 5, bh);
+      ctx.fillStyle = k >= 1 ? '#ffd166' : '#7ee0a0'; ctx.fillRect(bx, by0 + bh * (1 - k), 5, bh * k);
+      ctx.fillStyle = '#ffd166'; ctx.font = '12px sans-serif'; ctx.textAlign = 'right'; ctx.fillText('🏆', bx + 6, by0 - 4); ctx.textAlign = 'left';
+    }
+    // combo timer under the score
+    if (combo > 1 && comboT > 0) {
+      ctx.fillStyle = '#ff9cc4'; ctx.fillRect(W / 2 - 30, 56, 60 * (comboT / 3), 3);
+    }
+    // milestone / new zone banner
+    if (banner) {
+      const life = banner.big ? 2 : 1.3, k = banner.t / life, pop = Math.min(1, (life - banner.t) * 6);
+      ctx.save(); ctx.globalAlpha = Math.min(1, k * 3); ctx.textAlign = 'center';
+      ctx.translate(W / 2, H * 0.3); ctx.scale(0.6 + 0.4 * pop, 0.6 + 0.4 * pop);
+      ctx.font = `bold ${banner.big ? 26 : 30}px Galmuri11, monospace`;
+      ctx.fillStyle = '#10131b'; ctx.fillText(banner.text, 2, 3); ctx.fillStyle = banner.col; ctx.fillText(banner.text, 0, 0);
+      ctx.restore();
+    }
+    if (hintT > 0 && !VALPTouch.isTouch) {
+      ctx.globalAlpha = clamp(hintT, 0, 1); ctx.font = 'bold 16px Galmuri11, monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#10131b'; ctx.fillText(t('jp.keys'), W / 2 + 2, H - 38); ctx.fillStyle = '#fff'; ctx.fillText(t('jp.keys'), W / 2, H - 40);
+      ctx.textAlign = 'left'; ctx.globalAlpha = 1;
+    }
     if (hintT > 0 && VALPTouch.isTouch) {
       ctx.globalAlpha = clamp(hintT, 0, 1) * 0.8; ctx.fillStyle = 'rgba(16,19,27,.55)';
       ctx.fillRect(0, H - 70, W / 2 - 2, 70); ctx.fillRect(W / 2 + 2, H - 70, W / 2 - 2, 70);
@@ -463,6 +570,7 @@
     drawWorldBack();
     for (const p of pads) drawPad(p);
     for (const f of flies) if (!f.got) drawFly(f);
+    for (const it of items) if (!it.got) drawItem(it);
     for (const b of bees) drawBee(b);
     drawFrog();
     fx.drawWorld(ctx);
@@ -505,5 +613,5 @@
   requestAnimationFrame(loop);
 
   // test hook (used by the screenshot script only)
-  window.__jump = { get state() { return state; }, start, step, frog: () => frog, setCam: v => { cam = v; }, gen, render, pads: () => pads, gameOver };
+  window.__jump = { get state() { return state; }, start, step, frog: () => frog, setCam: v => { cam = v; }, gen, render, pads: () => pads, gameOver, give: k => { if (k === 'bubble') shield = true; else ride = 2.2; }, bees: () => bees };
 })();
