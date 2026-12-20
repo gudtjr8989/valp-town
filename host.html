@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VALP Town - VALP Night Host Kit</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  .hk { max-width: 860px; margin: 0 auto; padding: 10px 10px 60px; box-sizing: border-box; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  #topbar .btn { padding: 5px 11px; font-size: 14px; margin: 0; min-height: 40px; }
+  .title { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; }
+  .title .ico { font-size: 46px; line-height: 1; }
+  .title h1 { margin: 0; font-size: 28px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .clocks { display: flex; gap: 6px 16px; flex-wrap: wrap; background: var(--card2); border: 3px solid var(--line); padding: 6px 12px; font-size: 14px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .clocks b { color: var(--gold); }
+
+  .tabs { position: sticky; top: 0; z-index: 6; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; background: var(--bg); margin: 0 -10px 10px; padding: 8px 10px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: 1 0 auto; font: inherit; font-size: 15px; padding: 7px 12px; min-height: 44px; cursor: pointer; color: var(--muted); background: var(--card2); border: 3px solid var(--line); white-space: nowrap; }
+  .tabs button.on { color: #1d2340; background: var(--gold); }
+
+  .box { background: var(--card); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 12px; margin-bottom: 14px; }
+  .box h2 { margin: 0 0 8px; font-size: 18px; color: var(--gold); }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .row label { font-size: 14px; color: var(--muted); }
+  input, select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 2px solid var(--line); padding: 6px 8px; min-height: 38px; box-sizing: border-box; }
+  input[type=number] { width: 64px; }
+  input[type=checkbox] { width: 20px; height: 20px; min-height: 0; padding: 0; vertical-align: -4px; }
+  .btn { min-height: 40px; }
+
+  /* now card */
+  .now { display: grid; grid-template-columns: 56px 1fr; gap: 2px 12px; align-items: center; background: linear-gradient(135deg, #3a2f6b, #23304f); }
+  .now .emo { font-size: 46px; grid-row: span 2; text-align: center; }
+  .now .lab { font-size: 12px; color: var(--muted); }
+  .now .name { font-size: 20px; color: #fff; }
+  .now .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .now .acts .btn { margin: 0; }
+
+  /* run sheet */
+  .steps { list-style: none; margin: 8px 0 0; padding: 0; }
+  .step { display: grid; grid-template-columns: 30px 64px 1fr auto; gap: 4px 8px; align-items: center; background: var(--card2); border: 2px solid var(--line); padding: 7px 8px; margin-bottom: 6px; }
+  .step.cur { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold) inset; }
+  .step.done { opacity: .55; }
+  .step.done .nm { text-decoration: line-through; }
+  .step .chk { width: 30px; height: 30px; min-height: 30px; padding: 0; font-size: 16px; cursor: pointer; background: var(--bg); border: 2px solid var(--line); color: var(--ink); }
+  .step .tm { font-size: 13px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .step .tm b { color: var(--gold); font-size: 15px; }
+  .step .nm { font-size: 15px; }
+  .step .nm small { color: var(--muted); }
+  .step .ctl { display: flex; gap: 4px; align-items: center; }
+  .step .ctl input { width: 54px; min-height: 34px; padding: 3px 5px; }
+  .step .ctl button { min-width: 34px; min-height: 34px; font-size: 14px; cursor: pointer; background: var(--card); color: var(--ink); border: 2px solid var(--line); padding: 0 6px; }
+  .step .extra { grid-column: 2 / -1; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .step .extra input { min-height: 34px; padding: 3px 6px; font-size: 14px; }
+  .step .extra .code { width: 92px; text-transform: uppercase; letter-spacing: 2px; }
+  .step .extra .lbl { width: 170px; }
+  .step .extra .btn { margin: 0; padding: 3px 9px; font-size: 13px; min-height: 34px; }
+  .total { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+  /* links */
+  .links { list-style: none; margin: 0; padding: 0; }
+  .links li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: var(--card2); border: 2px solid var(--line); padding: 7px 8px; margin-bottom: 6px; }
+  .links li .nm { flex: 1 1 160px; font-size: 15px; }
+  .links li .url { flex: 1 1 100%; font-size: 12px; color: var(--muted); word-break: break-all; }
+  .links li .btn { margin: 0; padding: 3px 9px; font-size: 13px; min-height: 34px; }
+  .links li .code { width: 92px; text-transform: uppercase; letter-spacing: 2px; min-height: 34px; padding: 3px 6px; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border: 2px solid var(--line); background: var(--bg); color: var(--gold); margin-left: 4px; vertical-align: 1px; }
+
+  /* timer */
+  .timer { text-align: center; }
+  .timer .big { font-size: clamp(64px, 20vw, 150px); line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 4px 4px 0 var(--line); margin: 6px 0; }
+  .timer .big.warn { color: #ff8a5c; }
+  .timer .big.end { color: #ff5c7a; animation: tBlink .5s steps(2) infinite; }
+  @keyframes tBlink { 50% { opacity: .35; } }
+  .timer .what { font-size: 16px; color: var(--muted); min-height: 22px; }
+  .timer .bar { height: 10px; background: var(--bg); border: 2px solid var(--line); margin: 8px auto; max-width: 520px; }
+  .timer .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .25s linear; }
+  .timer .row { justify-content: center; }
+  .timer:fullscreen { background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding: 20px; }
+  .timer:fullscreen .big { font-size: 30vh; }
+
+  /* announcements */
+  .tpl { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tpl button { font: inherit; font-size: 14px; padding: 6px 10px; min-height: 40px; cursor: pointer; background: var(--card2); color: var(--ink); border: 2px solid var(--line); }
+  .tpl button.on { background: var(--gold); color: #1d2340; }
+  .ann { display: grid; gap: 10px; }
+  .ann .lang { background: var(--card2); border: 2px solid var(--line); padding: 8px; }
+  .ann .lang .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 14px; color: var(--gold); }
+  .ann .lang .hd .btn { margin: 0; padding: 3px 10px; font-size: 13px; min-height: 34px; }
+  .ann textarea { width: 100%; min-height: 104px; resize: vertical; font-size: 14px; line-height: 1.45; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 10px; margin-bottom: 10px; }
+  .fields label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--muted); }
+
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--card2); border: 3px solid var(--line); padding: 8px 14px; font-size: 14px; z-index: 60; max-width: 90vw; }
+  #toast[hidden] { display: none; }
+  .pane[hidden] { display: none; }
+  @media (max-width: 520px) {
+    .title h1 { font-size: 22px; } .title .ico { font-size: 38px; }
+    .step { grid-template-columns: 30px 56px 1fr; }
+    .tabs button { font-size: 14px; padding: 6px 8px; }
+    .step .ctl { grid-column: 2 / -1; }
+    .step .extra .lbl { width: 140px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .timer .big.end { animation: none; } }
+</style>
+</head>
+<body>
+<div class="hk">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="hk.back">⬅ Town</a>
+    <a class="btn ghost" href="arcade.html" data-t="hk.arcade">🕹️ Arcade</a>
+    <a class="btn ghost" href="calendar.html" data-t="hk.cal">📅 Calendar</a>
+    <button class="btn" type="button" data-lang-btn>🌐 EN</button>
+  </div>
+
+  <div class="title">
+    <div class="ico">🎤</div>
+    <div><h1 data-t="hk.title">VALP Night Host Kit</h1><p data-t="hk.tagline">For R4/R5 who run an event: the plan, room links, a timer and ready-made announcements.</p></div>
+  </div>
+
+  <div class="clocks" id="clocks"></div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" data-tab="plan" class="on" data-t="hk.tPlan">📋 Plan</button>
+    <button type="button" data-tab="links" data-t="hk.tLinks">🔗 Room links</button>
+    <button type="button" data-tab="timer" data-t="hk.tTimer">⏱️ Timer</button>
+    <button type="button" data-tab="ann" data-t="hk.tAnn">📣 Announce</button>
+  </div>
+
+  <!-- PLAN -->
+  <section class="pane" id="pane-plan">
+    <div class="box now" id="nowBox"></div>
+
+    <div class="box">
+      <h2 data-t="hk.planTitle">Tonight's plan</h2>
+      <div class="row">
+        <label for="evName" data-t="hk.evName">Event name</label>
+        <input id="evName" maxlength="40" style="flex:1 1 180px">
+      </div>
+      <div class="row">
+        <label for="evDate" data-t="hk.start">Start (Korea time)</label>
+        <input id="evDate" type="date">
+        <input id="evTime" type="time" step="300">
+        <span class="hint" id="startLocal" style="margin:0"></span>
+      </div>
+      <div class="row">
+        <span class="hint" style="margin:0" data-t="hk.templates">Start from:</span>
+        <button class="btn small ghost" type="button" data-tpl="quick" data-t="hk.tplQuick">⚡ 30 min</button>
+        <button class="btn small ghost" type="button" data-tpl="full" data-t="hk.tplFull">🌙 60 min</button>
+        <button class="btn small ghost" type="button" data-tpl="kids" data-t="hk.tplKids">🧒 Kids 45 min</button>
+      </div>
+      <ul class="steps" id="steps"></ul>
+      <div class="total" id="total"></div>
+      <div class="row">
+        <select id="addSel" style="flex:1 1 200px"></select>
+        <button class="btn small gold" type="button" id="addBtn" data-t="hk.add">➕ Add</button>
+      </div>
+      <p class="hint" data-t="hk.planHint">Times follow each other from the start time. ▲▼ to move, ✕ to remove. Everything is saved on this device only.</p>
+    </div>
+  </section>
+
+  <!-- LINKS -->
+  <section class="pane" id="pane-links" hidden>
+    <div class="box">
+      <h2 data-t="hk.linksTitle">Game room links</h2>
+      <p class="hint" data-t-html="hk.linksHint"></p>
+      <ul class="links" id="links"></ul>
+      <div class="row">
+        <button class="btn gold" type="button" id="copyAllKo">📋 한국어</button>
+        <button class="btn gold" type="button" id="copyAllEn">📋 English</button>
+        <button class="btn gold" type="button" id="copyAllVi">📋 Tiếng Việt</button>
+        <button class="btn" type="button" id="copyAll3" data-t="hk.copy3">📋 All 3</button>
+      </div>
+      <p class="hint" data-t="hk.copyAllHint">Copies the whole plan with times and links, ready to paste in the alliance chat.</p>
+    </div>
+  </section>
+
+  <!-- TIMER -->
+  <section class="pane" id="pane-timer" hidden>
+    <div class="box timer" id="timerBox">
+      <div class="what" id="tWhat"></div>
+      <div class="big" id="tBig">05:00</div>
+      <div class="bar"><i id="tBar"></i></div>
+      <div class="row">
+        <button class="btn gold" type="button" id="tStart" data-t="hk.tGo">▶ Start</button>
+        <button class="btn ghost" type="button" id="tReset" data-t="hk.tReset">↺ Reset</button>
+        <button class="btn ghost" type="button" id="tPlus" data-t="hk.tPlus">+1 min</button>
+        <button class="btn ghost" type="button" id="tFull" data-t="hk.tFull">⛶ Big screen</button>
+      </div>
+      <div class="row">
+        <button class="btn small ghost" type="button" data-min="1">1′</button>
+        <button class="btn small ghost" type="button" data-min="3">3′</button>
+        <button class="btn small ghost" type="button" data-min="5">5′</button>
+        <button class="btn small ghost" type="button" data-min="10">10′</button>
+        <button class="btn small ghost" type="button" data-min="15">15′</button>
+        <input type="number" id="tCustom" min="1" max="180" value="7" aria-label="minutes">
+        <button class="btn small ghost" type="button" id="tSet" data-t="hk.tSet">Set</button>
+        <button class="btn small ghost" type="button" id="tStep" data-t="hk.tStep">= this step</button>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="tSound" checked> <span data-t="hk.tSound">Beep at the end</span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANNOUNCE -->
+  <section class="pane" id="pane-ann" hidden>
+    <div class="box">
+      <h2 data-t="hk.annTitle">Announcements</h2>
+      <div class="tpl" id="annTpl"></div>
+      <div class="fields" id="annFields"></div>
+      <div class="ann">
+        <div class="lang"><div class="hd"><span>🇰🇷 한국어</span><button class="btn small gold" type="button" data-copy="ko">📋 Copy</button></div><textarea id="annKo"></textarea></div>
+        <div class="lang"><div class="hd"><span>🇺🇸 English</span><button class="btn small gold" type="button" data-copy="en">📋 Copy</button></div><textarea id="annEn"></textarea></div>
+        <div class="lang"><div class="hd"><span>🇻🇳 Tiếng Việt</span><button class="btn small gold" type="button" data-copy="vi">📋 Copy</button></div><textarea id="annVi"></textarea></div>
+      </div>
+      <div class="row">
+        <button class="btn" type="button" data-copy="all" data-t="hk.copy3">📋 All 3</button>
+        <span class="hint" style="margin:0" data-t="hk.annHint">You can edit the text before copying. Changing a field above writes it again.</span>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="toast" hidden></div>
+
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/host.js?v=20261220a"></script>
+</body>
+</html>

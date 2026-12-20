@@ -96,6 +96,7 @@ VALPLang.add({
     ['calendar', 'calendar.html', '📅', 'Event Calendar', '행사 달력', 'What is happening when', '언제 무슨 행사?', 'tool', 'tool', 0],
     ['me', 'me.html', '🏅', 'My Badges', '내 배지', 'Collect 30 badges', '배지 30개 모으기', 'tool', 'tool', 20261220],
     ['stamps', 'stamps.html', '📮', 'Stamp Card', '출석 도장', 'One stamp a day, earn badges', '하루 한 번 도장 쾅', 'tool', 'tool', 20261220],
+    ['host', 'host.html', '🎤', 'VALP Night Host Kit', 'VALP 나이트 진행 도구', 'Plan, room links, timer, announcements', '순서표, 방 링크, 타이머, 공지', 'tool', 'tool', 20261220],
     // games that already have a place in town (also playable from here)
     ['scout', 'scout.html', '🕹️', 'Scout Survivor', '스카우트 서바이버', 'Survive the bug swarm', '벌레 떼에서 살아남기', 'town', 'solo', 0],
     ['fruckdoku', 'fruckdoku.html', '🐸', 'Fruckdoku', '프럭도쿠', '500-level puzzle', '퍼즐 500단계', 'town', 'solo', 0],
