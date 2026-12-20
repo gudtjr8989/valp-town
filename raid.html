@@ -22,7 +22,7 @@
   .cls b { display: block; color: var(--gold); font-size: 16px; margin: 2px 0 4px; }
   .cls small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
   .cls .st { margin-top: 6px; font-size: 12px; color: var(--ink); }
-  @media (max-width: 520px) { .classes { grid-template-columns: 1fr; } .cls { display: grid; grid-template-columns: 44px 1fr; text-align: left; gap: 2px 8px; } .cls .ic { grid-row: span 3; } }
+  @media (max-width: 520px) { .classes { grid-template-columns: 1fr; } .cls { display: grid; grid-template-columns: 44px 1fr; text-align: left; gap: 2px 8px; } .cls .ic { grid-row: 1 / span 4; } .cls > :not(.ic) { grid-column: 2; } }
   .res { width: 100%; border-collapse: collapse; margin: 8px 0; }
   .res td { padding: 5px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
   .res td.r { text-align: right; color: var(--gold); font-weight: bold; }
@@ -108,7 +108,7 @@
   </div>
 </div>
 
-<script src="js/sound_master.js?v=20261220a"></script>
+<script src="js/sound_master.js?v=20261220b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>

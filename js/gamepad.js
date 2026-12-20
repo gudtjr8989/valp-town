@@ -9,6 +9,7 @@
 //      therefore works with a controller, with no change to the game.
 //   2. Button picker: when a key is not used by the page (menus, result boxes, the town's panels), the D-pad
 //      moves a yellow ring over the buttons on screen and Ⓐ presses the ringed button. Ⓑ closes the ring.
+//      On a game menu Ⓐ / Start ring the main button at once, and press it too when it is a Start / Play / Again button.
 //      The Select / View / Share button opens or closes the ring at any time (e.g. the town's ☰ menu).
 //   3. A small hint card shows this page's buttons when the controller connects (🎮 chip opens it again).
 //   4. VALPTouch.buzz() also rumbles the controller (if vibration is on).
@@ -229,8 +230,9 @@ window.VALPPad = window.VALPPad || (() => {
     const r = big.getBoundingClientRect();
     const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
     if (!hit) return false;
-    if (hit === big || hit.tagName === 'CANVAS') return true;
-    // something on top of the picture: a menu if it holds buttons, otherwise just a label over the game
+    if (hit === big) return true;
+    // something on top of the picture: a menu if it holds buttons (a world-map canvas inside a menu counts as menu),
+    // otherwise just a label or an effect layer over the game
     for (let n = hit; n && n !== document.body; n = n.parentElement) {
       if (n.contains(big)) break;
       if (n.matches(SEL) || n.querySelector(SEL)) return false;
@@ -326,9 +328,21 @@ window.VALPPad = window.VALPPad || (() => {
       if (name === 'A') { press(); return; }
       if (name === 'B') { picker(false); return; }
     }
-    const key = map[name]; if (!key) return;
-    const used = send('keydown', key);
-    if (!used && name === 'A' && !pickerOn() && !playing()) picker(true);
+    const key = map[name];
+    const used = key ? send('keydown', key) : false;
+    // On a menu or result box (no game running), Ⓐ / Start the page did not use: ring the main button at once, and
+    // press it straight away when it is clearly a start / play / again button (one press starts the game).
+    // Start (outside the town) presses the ringed main button in any case, e.g. the first open stage.
+    if (!used && (name === 'A' || name === 'Start') && !pickerOn() && !playing() && picker(true)
+      && (startish(target) || (name === 'Start' && pageId() !== 'town' && !locked(target)))) press();
+  }
+  const START_RE = /^\s*[▶►⏵]|\b(start|play|again|retry|fight|let'?s go)\b|시작|도전|다시 하기|한 판 더|출발|bắt đầu|chơi ngay|chơi lại|thử lại/i;
+  const locked = el => !el || el.matches('input, textarea, select') || el.getAttribute('aria-disabled') === 'true' || /🔒/.test(el.textContent || '');
+  function startish(el) {
+    if (!el || el.matches('input, textarea, select, a[href]:not([role="button"])') || el.getAttribute('aria-disabled') === 'true') return false;
+    const txt = (el.textContent || '').trim();
+    if (/🔒/.test(txt) || txt.length > 40) return false;
+    return el.matches('[autofocus], [id*="start" i], [id*="play" i], [id*="again" i], [id*="retry" i]') || START_RE.test(txt);
   }
   function btnUp(name, map) { const key = map[name]; if (key && held.has(key)) send('keyup', key); }
 

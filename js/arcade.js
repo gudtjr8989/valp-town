@@ -274,13 +274,19 @@ VALPLang.add({
     return html;
   }
 
+  // '📅 Mỗi ngày' -> emoji + words in their own spans, so the phone tab row can put the emoji above one unbroken line
+  function tabLabel(label) {
+    const m = /^(\S+)\s+(.+)$/u.exec(label || '');
+    return m && !/[\p{L}\p{N}]/u.test(m[1]) ? `<i class="em">${esc(m[1])}</i> <span class="tx">${esc(m[2])}</span>` : esc(label);
+  }
+
   function render() {
     const last = ls(LAST_KEY);
     const tabsLive = TABS.filter(tb => tb === 'home' || live.some(g => inTab(g, tb)));
     if (!tabsLive.includes(tab)) tab = 'home';
     $('filters').innerHTML = tabsLive.map(tb => {
       const n = tb === 'home' ? 0 : live.filter(g => inTab(g, tb)).length;
-      return `<button type="button" role="tab" aria-selected="${tb === tab}" data-tab="${tb}" class="${tb === tab ? 'on' : ''}">${esc(t('ar.' + tb))}${n ? ` <b>${n}</b>` : ''}</button>`;
+      return `<button type="button" role="tab" aria-selected="${tb === tab}" data-tab="${tb}" class="${tb === tab ? 'on' : ''}">${tabLabel(t('ar.' + tb))}${n ? ` <b>${n}</b>` : ''}</button>`;
     }).join('');
     let html = '';
     if (!live.length) html = '';

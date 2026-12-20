@@ -487,7 +487,7 @@ window.VALPAccess = window.VALPAccess || (() => {
   const load = () => {
     if (done || window.VALPPad) return; done = true;
     const s = document.createElement('script');
-    s.src = me ? new URL('gamepad.js?v=20261220a', me).href : 'js/gamepad.js?v=20261220a'; s.async = true;
+    s.src = me ? new URL('gamepad.js?v=20261220b', me).href : 'js/gamepad.js?v=20261220b'; s.async = true;
     (document.head || document.documentElement).appendChild(s);
   };
   addEventListener('gamepadconnected', load);

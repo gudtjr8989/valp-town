@@ -24,6 +24,7 @@
   .filters button { flex: 0 0 auto; font: inherit; font-size: 15px; cursor: pointer; padding: 7px 12px; min-height: 42px; color: var(--muted);
                     background: var(--card2); border: 3px solid var(--line); white-space: nowrap; }
   .filters button b { font-size: 11px; padding: 0 5px; margin-left: 2px; background: var(--line); color: var(--muted); border-radius: 8px; }
+  .filters button .em { font-style: normal; }
   .filters button.on { background: var(--gold); color: #1d2340; }
   .filters button.on b { background: #1d2340; color: var(--gold); }
   .hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 10px; }
@@ -69,6 +70,9 @@
     .filters { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 -10px 10px; padding: 6px 10px; gap: 4px; }
     .filters button { font-size: 12px; line-height: 1.25; padding: 4px 2px; min-height: 46px; border-width: 2px; white-space: normal; word-break: keep-all; }
     .filters button b { display: none; }
+    .filters button .em { display: block; font-style: normal; font-size: 15px; line-height: 1.2; }
+    .filters button .tx { display: block; white-space: nowrap; letter-spacing: -0.3px; }
+    :lang(vi) .filters button, :lang(en) .filters button { font-size: 11px; padding: 4px 1px; }
     .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .card { min-height: 112px; padding: 10px 4px 7px; gap: 3px; border-width: 3px; box-shadow: 0 4px 0 var(--line); }
     .card .ic { font-size: 32px; }
@@ -110,12 +114,12 @@
   <p class="foot" data-t="ar.foot">More games are coming soon. Your best scores are saved on this device.</p>
 </div>
 
-<script src="js/sound_master.js?v=20261220a"></script>
+<script src="js/sound_master.js?v=20261220b"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/lang.js?v=20261220v"></script>
 <script src="js/scores.js?v=20261220run"></script>
-<script src="js/arcade.js?v=20261220esc"></script>
+<script src="js/arcade.js?v=20261220tabs"></script>
 </body>
 </html>
