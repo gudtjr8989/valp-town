@@ -241,6 +241,9 @@ const TOWN_SPOT_KO = {
   // Weekly treasure hunt (js/town_hunt.js + supabase/hunt.sql): board on City Hall Plaza, 5 clue scrolls + a chest
   const hunt = window.VALPHunt && await VALPHunt.init({ rpc, esc, T, isGuest, loadImg, setSolid, spots, ctx, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t, zoom: () => zoom, player: () => p }) ? VALPHunt : null;
+  // 🗳️ Town polls board on City Hall Plaza (js/town_polls.js + supabase/polls.sql): leader makes polls, 1 vote per member
+  const polls = window.VALPPolls && await VALPPolls.init({ rpc, esc, T, isGuest, isLeader: me.role === 'leader', loadImg, setSolid, spots, ctx,
+    openPanel: (a, b) => openPanel(a, b), time: () => t }) ? VALPPolls : null;
   // House mailboxes for letters (js/town_letters.js + letters.html + supabase/letters.sql)
   const letters = window.VALPLetters && await VALPLetters.init({ rpc, esc, T, isGuest, spots, ctx, homes, livesHere, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t }) ? VALPLetters : null;
@@ -277,6 +280,7 @@ const TOWN_SPOT_KO = {
     : s.xmas ? xmas.spotName(s)
     : s.newyear ? ny.spotName(s)
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
+    : s.polls ? (polls ? polls.spotName(s) : s.name)
     : s.letters ? (letters ? letters.spotName(s) : s.name)
     : s.npc ? (npc ? npc.spotName(s) : s.name)
     : s.id === 'pot' ? (potOf(me.game_name).today ? tr('town.potAlready') : tr('town.potMine'))
@@ -650,6 +654,7 @@ const TOWN_SPOT_KO = {
     if (s.xmas) return xmas.interact(s);
     if (s.newyear) return ny.interact(s);
     if (s.hunt && hunt) return hunt.interact(s);
+    if (s.polls && polls) return polls.interact(s);
     if (s.letters && letters) return letters.interact(s);
     if (s.npc && npc) return npc.interact(s);
     if (s.id === 'alliance_hall') {
@@ -1218,6 +1223,7 @@ const TOWN_SPOT_KO = {
     list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y - emoHop(me.game_name), p.dir, p.moving ? frame : 0, wear && wear.mine()), name: me.game_name, me: true });
     if (xmas) xmas.draw(list);
     if (hunt) hunt.draw(list);
+    if (polls) polls.draw(list);
     if (ny) ny.draw(list);
     if (letters) letters.draw(list);
     if (npc) npc.draw(list);
@@ -1297,6 +1303,7 @@ const TOWN_SPOT_KO = {
     }
     if (xmas) xmas.drawScreen(toS);
     if (hunt) hunt.drawScreen(toS);
+    if (polls) polls.drawScreen(toS);
     if (ny) ny.drawScreen(toS);
     if (letters) letters.drawScreen(toS);
     if (friends) friends.drawScreen(toS, list);
@@ -1332,6 +1339,7 @@ const TOWN_SPOT_KO = {
     ctx.fillStyle = '#e0483e'; ctx.fillRect(mx + MAILBOX.tx * T * s - 1, my + MAILBOX.ty * T * s - 1, 3, 3);   // feedback mailbox
     if (xmas) xmas.minimap(ctx, mx, my, s);
     if (hunt) hunt.minimap(ctx, mx, my, s);
+    if (polls) polls.minimap(ctx, mx, my, s);
     if (npc) npc.minimap(ctx, mx, my, s);
     if (guide) {                                    // where the guide is taking you
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
