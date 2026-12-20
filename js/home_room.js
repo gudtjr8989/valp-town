@@ -122,9 +122,36 @@ window.HomeRoom = (() => {
   };
   // furniture pictures made with PixelLab (images/home/<id>.png). x,y of an item = bottom centre (floor/small) or centre (wall/rug).
   //   { id, kind: 'floor' | 'small' | 'wall' | 'rug', w, h (size in room pixels), en, ko, vi }
-  const ART = window.HOME_ART || [];
+  const ART = [   // made with PixelLab 2026-12-20 (art/pixellab/home in the backup repo)
+    { id: 'sofa', kind: 'floor', w: 54, h: 26, en: 'Sofa', ko: '소파', vi: 'Ghế sofa' },
+    { id: 'armchair', kind: 'floor', w: 25, h: 29, en: 'Armchair', ko: '안락의자', vi: 'Ghế bành' },
+    { id: 'beanbag', kind: 'floor', w: 25, h: 28, en: 'Bean bag', ko: '빈백', vi: 'Ghế lười' },
+    { id: 'round_table', kind: 'floor', w: 20, h: 25, en: 'Round table', ko: '둥근 탁자', vi: 'Bàn tròn' },
+    { id: 'low_table', kind: 'floor', w: 38, h: 27, en: 'Tea table', ko: '찻상', vi: 'Bàn trà' },
+    { id: 'chair', kind: 'floor', w: 19, h: 31, en: 'Chair', ko: '의자', vi: 'Ghế' },
+    { id: 'bookshelf', kind: 'floor', w: 26, h: 48, en: 'Bookshelf', ko: '책장', vi: 'Kệ sách' },
+    { id: 'wardrobe', kind: 'floor', w: 36, h: 57, en: 'Wardrobe', ko: '옷장', vi: 'Tủ quần áo' },
+    { id: 'tv_stand', kind: 'floor', w: 37, h: 42, en: 'TV', ko: 'TV', vi: 'TV' },
+    { id: 'piano', kind: 'floor', w: 40, h: 34, en: 'Piano', ko: '피아노', vi: 'Đàn piano' },
+    { id: 'floor_lamp', kind: 'floor', w: 19, h: 52, en: 'Floor lamp', ko: '스탠드 조명', vi: 'Đèn cây' },
+    { id: 'aquarium', kind: 'floor', w: 36, h: 32, en: 'Aquarium', ko: '수족관', vi: 'Bể cá' },
+    { id: 'palm', kind: 'floor', w: 29, h: 48, en: 'Palm plant', ko: '야자 화분', vi: 'Chậu cọ' },
+    { id: 'xmas_tree', kind: 'floor', w: 28, h: 51, en: 'Christmas tree', ko: '크리스마스 트리', vi: 'Cây thông Noel' },
+    { id: 'fireplace', kind: 'floor', w: 40, h: 37, en: 'Fireplace', ko: '벽난로', vi: 'Lò sưởi' },
+    { id: 'gifts', kind: 'small', w: 29, h: 26, en: 'Presents', ko: '선물 더미', vi: 'Quà tặng' },
+    { id: 'snowman', kind: 'small', w: 22, h: 28, en: 'Snowman doll', ko: '눈사람 인형', vi: 'Búp bê người tuyết' },
+    { id: 'frog_doll', kind: 'small', w: 14, h: 18, en: 'Frog doll', ko: '개구리 인형', vi: 'Búp bê ếch' },
+    { id: 'mirror', kind: 'wall', w: 26, h: 32, en: 'Mirror', ko: '거울', vi: 'Gương' },
+    { id: 'wall_clock', kind: 'wall', w: 24, h: 25, en: 'Wall clock', ko: '벽시계', vi: 'Đồng hồ treo' },
+    { id: 'wall_shelf', kind: 'wall', w: 35, h: 23, en: 'Wall shelf', ko: '벽 선반', vi: 'Kệ treo' },
+    { id: 'frog_poster', kind: 'wall', w: 24, h: 31, en: 'Frog poster', ko: '개구리 포스터', vi: 'Tranh ếch' },
+    { id: 'string_lights', kind: 'wall', w: 54, h: 19, en: 'String lights', ko: '꼬마전구', vi: 'Dây đèn' },
+    { id: 'rug_oval', kind: 'rug', w: 60, h: 34, en: 'Oval rug', ko: '타원 러그', vi: 'Thảm bầu dục' },
+    { id: 'rug_stripe', kind: 'rug', w: 64, h: 34, en: 'Striped rug', ko: '줄무늬 러그', vi: 'Thảm sọc' }
+  ];
   for (const a of ART) {
-    const img = new Image(); img.src = 'images/home/' + a.id + '.png';
+    const img = new Image(); img.src = 'images/home/' + a.id + '.png?v=1';
+    img.onload = () => { if (st) draw(); };
     ITEMS[a.id] = { name: a.en, kinds: [a.kind], img, w: a.w, h: a.h, art: a, draw(R, x, y) {
       if (!img.complete || !img.naturalWidth) return;
       const top = a.kind === 'wall' || a.kind === 'rug' ? y - a.h / 2 : y - a.h;
@@ -540,7 +567,7 @@ window.HomeRoom = (() => {
     $('roomFlip').onclick = () => { const t = st.layout[st.sel]; if (!t) return; t.f = t.f ? 0 : 1; placeThing(t); changed(); };
     $('roomDel').onclick = () => { if (st.sel == null) return; st.layout.splice(st.sel, 1); st.sel = null; changed(); };
     const grid = side.querySelector('.picks');
-    for (const id of Object.keys(ITEMS)) {
+    for (const id of Object.keys(ITEMS).sort((a, b) => (ITEMS[b].art ? 1 : 0) - (ITEMS[a].art ? 1 : 0))) {   // new pictures first
       if (tab !== 'all' && kindOf(id) !== tab) continue;
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'btn ghost pick';
