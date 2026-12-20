@@ -237,6 +237,7 @@ const TOWN_SPOT_KO = {
   // Christmas tree event (js/town_xmas.js + supabase/xmas.sql): tree below VALP Tower, ornaments around town
   const xmas = window.VALPXmas && await VALPXmas.init({ rpc, esc, T, isGuest, loadImg, setSolid, spots, ctx, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t, zoom: () => zoom, player: () => p }) ? VALPXmas : null;
+  if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
   const spotName = s => s.id === 'imposter_fruckee' ? imposterTag()
@@ -1158,6 +1159,7 @@ const TOWN_SPOT_KO = {
     // screen-space text
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const toS = (wx, wy) => [(wx - camX) * zoom, (wy - camY) * zoom];
+    if (window.VALPSky) VALPSky.draw(ctx, { camX, camY, zoom, t, people: list.filter(o => o.me || o.live) });
     for (const h of homes) {                       // home name signs
       if (!h.owner) continue;
       const sc = h.style && h.style.native32 ? 1 : HS;
