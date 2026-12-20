@@ -68,10 +68,15 @@
   /* ---------- phones (body.compact): a short top bar + ☰ menu, chat log under it, tips in the middle ---------- */
   #menuBtn { position: relative; }
   #menuDot { position: absolute; top: -5px; right: -5px; width: 12px; height: 12px; border-radius: 50%; background: #ff5d5d; border: 2px solid var(--line); }
-  #hudMenu { position: fixed; top: 54px; left: 10px; z-index: 9; display: flex; flex-direction: column; gap: 6px; min-width: 210px; max-width: 80vw;
+  #hudMenu { position: fixed; top: 54px; left: 10px; z-index: 9; display: flex; flex-direction: column; gap: 8px; width: min(380px, calc(100vw - 20px)); box-sizing: border-box;
+             max-height: calc(100dvh - 64px); overflow-y: auto; touch-action: pan-y;
              background: rgba(20, 24, 36, .96); border: 3px solid var(--line); box-shadow: 0 5px 0 var(--line); padding: 8px; }
   #hudMenu[hidden] { display: none; }
-  #hudMenu .btn { margin: 0; text-align: left; padding: 9px 12px; font-size: 15px; text-decoration: none; }
+  #hudMenu .menuSec { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #hudMenu .menuH { grid-column: 1 / -1; color: #8a93ad; font-size: 12px; font-weight: bold; letter-spacing: .5px; padding: 0 2px; }
+  #hudMenu .btn { margin: 0; text-align: left; padding: 8px 10px; font-size: 14px; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  #hudMenu .btn.iconOnly::after { content: ' ' attr(title); }
+  @media (orientation: landscape) and (max-height: 520px) { #hudMenu { width: min(560px, calc(100vw - 20px)); gap: 6px; } #hudMenu .menuSec { grid-template-columns: repeat(3, 1fr); } #hudMenu .btn { padding: 6px 9px; } }
   body.compact #hud { gap: 6px; flex-wrap: nowrap; max-width: calc(100vw - 150px); }
   body.compact #hud .who { padding: 4px 8px; max-width: 32vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
   body.compact #hud .who .tw { display: none; }
@@ -80,6 +85,7 @@
   body.compact #chatLog { top: 54px; bottom: auto; width: min(300px, 58vw); }
   body.compact #chatList { max-height: 120px; }
   @media (orientation: portrait) { body.compact #hud .who { display: none; } }
+  @media (max-width: 380px) { body.compact #hud { gap: 4px; } body.compact #hud .btn, body.compact #emoBtn, body.compact #chatBtn { padding: 5px 7px; font-size: 14px; } }
   #hudMenu .menuName { color: var(--gold); padding: 2px 4px 4px; border-bottom: 2px solid var(--line); margin-bottom: 2px; overflow-wrap: anywhere; }
   body.compact #hint { bottom: auto; top: 24%; white-space: normal; text-align: center; max-width: 86vw; width: max-content; line-height: 1.5; padding: 8px 14px; z-index: 7; }
   #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px; background: var(--bg); z-index: 20; color: var(--gold); }
@@ -107,7 +113,7 @@
   <button class="btn red more" id="logoutBtn" type="button">Log out</button>
   <button class="btn ghost more" type="button" data-lang-btn>🌐</button>
   <button class="btn ghost more" id="soundBtn" type="button" data-vsound="label">🔊</button>
-  <button class="btn" id="menuBtn" type="button" hidden>☰<span id="menuDot" hidden></span></button>
+  <button class="btn" id="menuBtn" type="button" hidden aria-label="Menu">☰<span id="menuTx"></span><span id="menuDot" hidden></span></button>
 </div>
 <div id="hudMenu" hidden></div>
 
@@ -173,6 +179,6 @@
 <script src="js/town_photo.js?v=20261220a"></script>
 <script src="js/town_pet.js?v=20261220a"></script>
 <script src="js/town_worldboss.js?v=20261220a"></script>
-<script src="js/town.js?v=20261220garden"></script>
+<script src="js/town.js?v=20261220menu"></script>
 </body>
 </html>

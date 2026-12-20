@@ -1376,37 +1376,97 @@ const TOWN_SPOT_KO = {
     requestAnimationFrame(loop);
   }
 
-  // ---------- phones: a short top bar (name, Bag, guide, chat, ☰) and the rest in the ☰ menu ----------
+  // ---------- top bar: only a few buttons outside (🎒 🧭 👥 / 💬 😊 on phones), everything else in one ☰ menu ----------
+  // Other town modules keep adding their buttons to #hud; a watcher moves each into its menu group (play / settings / me).
   const compact = isTouch || innerWidth < 720;
   const ghost = isTouch ? VALPTouch.ghost() : null;       // "drag to move" circle, bottom left (bottom right in left-hand mode)
-  if (compact) {
-    document.body.classList.add('compact');
-    const menu = $('hudMenu'), mb = $('menuBtn');
-    const nm = document.createElement('div'); nm.className = 'menuName'; nm.textContent = '👤 ' + me.game_name; menu.appendChild(nm);   // the top bar hides the name on an upright phone
-    document.querySelectorAll('#hud .more').forEach(el => menu.appendChild(el));
-    const extra = (id, fn) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.id = id; b.onclick = fn; menu.appendChild(b); };
-    if (isTouch) extra('ctlBtn', () => VALPTouch.openSettings());
-    if (VALPTouch.canFull) extra('fsBtn', () => VALPTouch.fullscreen());
-    if (!isGuest) $('hud').insertBefore($('chatBtn'), mb);
-    $('hud').insertBefore(emoBtn, mb);
+  let fbUnread = 0;
+  const hudMenu = (() => {
+    const hud = $('hud'), menu = $('hudMenu'), mb = $('menuBtn');
+    const MT = { play: { en: 'Play', ko: '놀기', vi: 'Chơi' }, set: { en: 'Settings', ko: '설정', vi: 'Cài đặt' }, me: { en: 'Me', ko: '내 정보', vi: 'Của tôi' },
+      menu: { en: 'Menu', ko: '메뉴', vi: 'Menu' } };
+    const mt = k => MT[k][VALPLang.get()] || MT[k].en;
+    const KEEP = new Set(['bagBtn', 'guideBtn', 'chatBtn', 'emoBtn', 'menuBtn'].concat(compact ? [] : ['whoBtn']));
+    const ORDER = ['photoBtn', 'wearBtn', 'petBtn', 'friendsBtn', 'huntBtn', 'whoBtn',
+      'soundBtn', 'lang', 'perfBtn', 'snowBtn', 'ctlBtn', 'fsBtn', 'fpsBtn', 'profileLink', 'leaderBtn', 'fbBtn', 'logoutBtn'];
+    const GROUP = { soundBtn: 1, lang: 1, perfBtn: 1, snowBtn: 1, ctlBtn: 1, fsBtn: 1, fpsBtn: 1, profileLink: 2, leaderBtn: 2, fbBtn: 2, logoutBtn: 2 };
+    const key = el => el.id || (el.hasAttribute('data-lang-btn') ? 'lang' : '');
+    const rank = el => { const i = ORDER.indexOf(key(el)); return i < 0 ? 5.5 : i; };   // unknown new buttons: end of "play"
+    const nm = document.createElement('div'); nm.className = 'menuName'; menu.appendChild(nm);
+    const secs = ['play', 'set', 'me'].map(k => {
+      const d = document.createElement('div'); d.className = 'menuSec'; d.dataset.k = k;
+      const h = document.createElement('div'); h.className = 'menuH'; d.appendChild(h); menu.appendChild(d); return d;
+    });
+    const put = el => {
+      el.classList.remove('more', 'gold', 'red'); if (!el.classList.contains('btn')) el.classList.add('btn');
+      if (!/\bghost\b/.test(el.className) && !el.style.background) el.classList.add('ghost');
+      const sec = secs[GROUP[key(el)] || 0], r = rank(el);
+      const before = [...sec.children].find(c => c.classList.contains('btn') && rank(c) > r);
+      sec.insertBefore(el, before || null);
+    };
+    const LETTER = /[A-Za-z\u00C0-\u1EF9\uAC00-\uD7A3]/;
+    let busy = false;
+    function sweep() {
+      if (busy) return; busy = true;
+      [...hud.children].forEach(el => { if (!el.classList.contains('who') && !KEEP.has(el.id)) put(el); });
+      [...menu.children].forEach(el => { if (el !== nm && !el.classList.contains('menuSec')) put(el); });
+      let alert = fbUnread > 0;
+      menu.querySelectorAll('.btn').forEach(b => {
+        const t = b.textContent;
+        b.classList.toggle('iconOnly', !LETTER.test(t) && !!b.title);   // 👒 / 💞 / 🐾 alone: the title shows as its name in the menu
+        if (!b.hidden && /✨|🍖/.test(t)) alert = true;                // something new inside the menu: red dot on ☰
+      });
+      secs.forEach(s => { const h = ![...s.children].some(c => c.classList.contains('btn') && !c.hidden); if (s.hidden !== h) s.hidden = h; });
+      if ($('menuDot') && $('menuDot').hidden !== !alert) $('menuDot').hidden = !alert;
+      busy = false;
+    }
+    const watch = new MutationObserver(() => sweep());
+    watch.observe(hud, { childList: true });
+    watch.observe(menu, { childList: true, subtree: true, characterData: true, attributeFilter: ['hidden'] });
+    function texts() {
+      nm.textContent = '👤 ' + me.game_name;
+      secs.forEach(s => { s.firstChild.textContent = mt(s.dataset.k); });
+      $('menuTx').textContent = compact ? '' : ' ' + mt('menu');
+    }
+    function place() {   // under the ☰ button, kept on screen
+      const r = mb.getBoundingClientRect(), w = menu.offsetWidth;
+      menu.style.top = Math.round(r.bottom + 6) + 'px';
+      menu.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - w - 8))) + 'px';
+    }
     mb.hidden = false;
-    mb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+    mb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; if (!menu.hidden) { sweep(); place(); } };
     menu.addEventListener('click', e => { if (e.target.closest('.btn') && !e.target.closest('[data-lang-btn]')) menu.hidden = true; });
     document.addEventListener('pointerdown', e => { if (!menu.hidden && !menu.contains(e.target) && !mb.contains(e.target)) menu.hidden = true; });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) menu.hidden = true; });
+    return { sweep, texts };
+  })();
+  const extra = (id, fn) => { const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.id = id; b.onclick = fn; $('hudMenu').appendChild(b); };
+  if (isTouch) extra('ctlBtn', () => VALPTouch.openSettings());
+  if (compact && VALPTouch.canFull) extra('fsBtn', () => VALPTouch.fullscreen());
+  if (compact) {
+    document.body.classList.add('compact');
+    if (!isGuest) $('hud').insertBefore($('chatBtn'), $('menuBtn'));
+    $('hud').insertBefore(emoBtn, $('menuBtn'));
+    // phones: the chat log goes under the 📋 Today chip (both sit under the top bar)
+    setInterval(() => {
+      const tb = $('todayBox'), hb = $('hud').getBoundingClientRect().bottom;
+      const top = Math.round(Math.max(hb, tb && !tb.hidden ? tb.getBoundingClientRect().bottom : 0) + 6);
+      if ($('chatLog').style.top !== top + 'px') $('chatLog').style.top = top + 'px';
+    }, 400);
   }
+  hudMenu.sweep();
 
   // ---------- start ----------
   $('meName').textContent = me.game_name;
   $('leaderBtn').hidden = me.role !== 'leader';
   if (window.VALPWallet) VALPWallet.mount($('bagBtn'));   // gold in the top bar; opens the Bag (guests: "join to earn")
   $('guideBtn').onclick = () => { if (!paused) openGuide(); };
-  let fbUnread = 0;
   // texts that depend on who you are (the rest are data-t in town.html and switch by themselves)
   function hudText() {
     $('guideBtn').textContent = compact ? '🧭' : GT().btn;
     $('guideBtn').title = GT().btn;
     $('fbBtn').textContent = tr('town.feedback') + (fbUnread ? ` (${fbUnread})` : '');
-    if ($('menuDot')) $('menuDot').hidden = !fbUnread;
+    hudMenu.texts(); hudMenu.sweep();
     if ($('ctlBtn')) $('ctlBtn').textContent = tr('town.controls');
     if ($('fsBtn')) $('fsBtn').textContent = tr('town.fullscreen');
     $('profileLink').textContent = tr(isGuest ? 'town.changeGuest' : 'town.profile');
