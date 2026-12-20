@@ -813,7 +813,8 @@ const TOWN_SPOT_KO = {
     const words = g => (lg === 'vi' && window.TOWN_VI && TOWN_VI.guideRows[g[0]]) || (lg === 'ko' ? [g[3], g[5]] : [g[2], g[4]]);
     const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : id === 'radio_station' ? !!(window.VALPRadio && VALPRadio.on) : !!spotById(id)).map(g =>
       `<button class="btn ghost wide" type="button" data-go="${g[0]}" style="text-align:left;margin:0 0 6px;display:block">${g[1]} <b>${esc(words(g)[0])}</b> <span class="hint">${esc(words(g)[1])}</span></button>`).join('');
-    openPanel(GT().title, rows + (guide ? `<div class="btns"><button class="btn red" type="button" id="guideStop">${esc(GT().stop)}</button></div>` : ''));
+    openPanel(GT().title, rows + (guide ? `<div class="btns"><button class="btn red" type="button" id="guideStop">${esc(GT().stop)}</button></div>` : '')
+      + (window.VALPTutorial ? VALPTutorial.guideButton() : ''));   // 📖 replay the first-visit tour (js/town_tutorial.js)
     $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
       const id = b.dataset.go, g = GUIDE.find(r => r[0] === id);
       const sp = id === 'home' ? { px: (myHome.x + 1.5) * T, py: (myHome.y + 3.5) * T, rad: 1.5 * T } : spotById(id);
@@ -1382,6 +1383,10 @@ const TOWN_SPOT_KO = {
     setTimeout(() => { hint.style.opacity = '0'; }, compact ? 8000 : 6000);
     setTimeout(() => { hint.hidden = true; }, compact ? 9000 : 7000);
   }
+  // first-visit tour (js/town_tutorial.js): point(id, name) aims the Guide arrow at 'arcade' / 'home', null = off
+  if (window.VALPTutorial) VALPTutorial.init({ T, isGuest, isTouch, hasHome: !!myHome, hasPot: potsOn && !isGuest && !!myHome, player: () => p, closePanel,
+    point: (id, name) => { const sp = id === 'home' ? myHome && { px: (myHome.x + 1.5) * T, py: (myHome.y + 3.5) * T, rad: 1.5 * T } : id && spotById(id);
+      guide = sp ? { px: sp.px, py: sp.py, rad: Math.max(sp.rad, 1.5 * T), name } : null; } });
   setupLive();
   if (!isGuest) loadChat();
   addEventListener('beforeunload', () => { if (live) sb.removeChannel(live); });
