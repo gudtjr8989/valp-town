@@ -12,6 +12,20 @@
   const BEST_KEY = 'valp_best_jump', CHAR_KEY = 'valp_jump_char', MUTE_KEY = 'valp_jump_mute';
   const $ = id => document.getElementById(id);
 
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'jp.title': '🐸 Fruckee Nhảy', 'jp.intro': 'Nhảy từ lá sen này sang lá sen khác và leo cao nhất có thể. Đừng rơi xuống nước!',
+      'jp.pick': 'Ai sẽ nhảy?', 'jp.lg1': '🟢 Lá sen: nảy bình thường', 'jp.lg2': '↔️ Lá trôi: di chuyển sang hai bên',
+      'jp.lg3': '🟤 Lá cũ: nảy một lần rồi chìm', 'jp.lg4': '🌸 Hoa sen: siêu nhảy!',
+      'jp.lg5': '🪰 Ruồi: +50 · 🐝 Ong: dẫm từ trên xuống (+100), không thì bạn bị hất rơi',
+      'jp.controls': 'Máy tính: <b>← →</b> hoặc <b>A D</b> (P = tạm dừng). Điện thoại: giữ bên <b>trái</b> hoặc <b>phải</b> màn hình.',
+      'jp.start': '▶ Nhảy thôi!', 'jp.back': 'Về làng', 'jp.feedback': '💬 Góp ý', 'jp.paused': '⏸ Tạm dừng', 'jp.resume': '▶ Chơi tiếp',
+      'jp.quit': 'Menu', 'jp.again': '↻ Chơi lại', 'jp.best': '🏆 Kỷ lục: {n}', 'jp.noBest': 'Chưa có kỷ lục. Hãy là người đầu tiên!',
+      'jp.splash': 'Tõm!', 'jp.newBest': '🎉 Kỷ lục mới!', 'jp.score': '{n} điểm', 'jp.height': 'Độ cao {h} m · ruồi {f} · ong {b}',
+      'jp.bestMark': 'KỶ LỤC', 'jp.lg6': '🫧 Bong bóng: chặn một con ong · 🪽 Chuồn chuồn: chở bạn bay lên thật nhanh',
+      'jp.combo': 'combo x{n}', 'jp.mile': '{n} m!', 'jp.toBest': 'Còn {n} m nữa là bằng kỷ lục. Tiếc quá!', 'jp.keys': '← → để di chuyển',
+      'jp.zi1': '☁️ Lên trời rồi!', 'jp.zi2': '🌅 Hoàng hôn!', 'jp.zi3': '🌙 Trời đêm!', 'jp.zi4': '🚀 Vũ trụ!', 'jp.shieldPop': 'Bong bóng đã cứu bạn!', 'jp.left': '◀ giữ', 'jp.right': 'giữ ▶', 'jp.z0': 'Ao', 'jp.z1': 'Bầu trời', 'jp.z2': 'Hoàng hôn', 'jp.z3': 'Ban đêm', 'jp.z4': 'Vũ trụ'
+    } });
   VALPLang.add({
     en: {
       'jp.title': '🐸 Fruckee Jump', 'jp.intro': 'Bounce from lily pad to lily pad and climb as high as you can. Don\'t fall into the water!',

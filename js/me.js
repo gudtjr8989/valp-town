@@ -12,6 +12,20 @@
   const $ = id => document.getElementById(id);
   const ko = () => VALPLang.get() === 'ko';
 
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'me.back': '⬅ Làng', 'me.title': '🏅 Huy Hiệu Của Tôi',
+      'me.sub': 'Huy hiệu đến từ kỷ lục trò chơi lưu trên điện thoại hoặc máy tính này.',
+      'me.all': 'Tất cả', 'me.got': 'Đã có', 'me.todo': 'Chưa có',
+      'me.count': '{n} / {t} huy hiệu', 'me.new': 'MỚI',
+      'me.toast': '🎉 {n} huy hiệu mới!',
+      'me.howTitle': 'Cách nhận', 'me.progress': 'Tiến độ', 'me.earned': '✅ Đã nhận!',
+      'me.go': '▶ Chơi {g}', 'me.close': 'Đóng',
+      'me.tier1': 'Đồng', 'me.tier2': 'Bạc', 'me.tier3': 'Vàng',
+      'me.empty': 'Chưa có gì. Đi chơi một trò nào!',
+      'me.device': '💡 Kỷ lục chỉ lưu trên thiết bị này. Điện thoại khác sẽ bắt đầu từ số 0.',
+      'me.next': 'Sắp được rồi: {b}'
+    } });
   VALPLang.add({
     en: {
       'me.back': '⬅ Town', 'me.title': '🏅 My Badges',
@@ -120,8 +134,43 @@
     return { got, p: Math.min(1, v / b.goal), txt: `${fmtN(shown)} / ${fmtN(b.goal)}` };
   }
   const fmtN = n => (Math.round(n * 10) / 10).toLocaleString('en-US');
-  const name = b => ko() ? b.kn : b.en;
-  const how = b => ko() ? b.kh : b.eh;
+  // Tiếng Việt (vi) badge names / how-to (2026-12-20). A badge missing here shows English.
+  const VI = {
+    first: ["Đồng xu đầu tiên", "Chơi một trò bất kỳ ở khu trò chơi"],
+    five: ["Nhà thám hiểm", "Lập kỷ lục ở 5 trò chơi khác nhau"],
+    fifteen: ["Toàn năng", "Lập kỷ lục ở 15 trò chơi khác nhau"],
+    twentyfive: ["Bậc thầy trò chơi", "Lập kỷ lục ở 25 trò chơi khác nhau"],
+    flies: ["Thợ săn ruồi", "Bắt 30 con ruồi trong Bắt Ruồi"],
+    jump: ["Vận động viên nhảy cao", "Đạt 100 điểm trong Fruckee Nhảy"],
+    balloon: ["Du hành bầu trời", "Bay 200 m trong Thỏ Bóng Bay"],
+    reaction: ["Tay tia chớp", "Trung bình nhanh hơn 300 ms trong Thử Phản Xạ"],
+    typing: ["Vua gõ phím", "Gõ 200 phím mỗi phút trong Đua Gõ Phím"],
+    memory: ["Trùm trí nhớ", "Hoàn thành mức Khó (15 cặp) trong Lật Hình Tìm Cặp"],
+    merge: ["Cao thủ ghép", "Đạt 2,000 điểm trong VALP Gộp"],
+    breaker: ["Phá gạch", "Qua màn 3 trong Phá Tháp"],
+    rhythm: ["Ngôi sao nhịp điệu", "Đạt 900,000 điểm trong Gõ Theo Nhịp"],
+    word: ["Chuỗi từ vựng", "Đoán đúng Từ của ngày 3 ngày liên tiếp"],
+    fortune: ["Fan bánh may mắn", "Mở 7 chiếc bánh may mắn"],
+    four: ["Tướng quân ếch", "Thắng 10 ván Bốn Chú Ếch"],
+    omok: ["Cao thủ Omok", "Thắng máy mức Khó trong Cờ Omok"],
+    yut: ["Vua Yut", "Thắng Yut Nori 3 lần"],
+    fishing: ["Chuyên gia cá", "Điền 10 ô trong sổ cá"],
+    volley: ["Vô địch bóng chuyền", "Thắng zombie ở mức Khó trong Bóng Chuyền Zombie"],
+    arena: ["Kẻ thách đấu", "Hạ 3 võ sĩ trong chế độ thách đấu của Đấu Trường"],
+    raid: ["Thợ săn trùm", "Đạt hạng S (100%) trong Đánh Boss Frank"],
+    defense: ["Vệ binh của làng", "Thu thập 6 ngôi sao trong Phòng Thủ VALP"],
+    kart: ["Nhà vô địch kart", "Về nhất trong VALP Kart"],
+    redlight: ["Bậc thầy đứng hình", "Về nhất trong Đèn Đỏ, Đèn Xanh"],
+    match: ["Vương quốc kẹo", "Đến màn 10 trong VALP Ghép 3"],
+    fruckdoku: ["Tiến sĩ giải đố", "Qua màn 50 trong Fruckdoku"],
+    imposter: ["Thám tử", "Bắt 1 kẻ giả mạo trong làng"],
+    coop: ["Đồng đội", "Chơi Ném Tuyết hoặc Bảo Vệ Ao một ván"],
+    party: ["Khách dự tiệc", "Ghi điểm trong Đố Vui VALP, Vẽ Và Đoán hoặc Bingo"]
+  };
+  const TITLES_VI = {"flies.html": "Bắt Ruồi", "jump.html": "Fruckee Nhảy", "balloon.html": "Thỏ Bóng Bay", "reaction.html": "Thử Phản Xạ", "typing.html": "Đua Gõ Phím", "memory.html": "Lật Hình Tìm Cặp", "merge.html": "VALP Gộp", "breaker.html": "Phá Tháp", "rhythm.html": "Gõ Theo Nhịp", "word.html": "Từ của ngày", "fortune.html": "Vận May Hôm Nay", "four.html": "Bốn Chú Ếch", "omok.html": "Cờ Omok", "yut.html": "Yut Nori", "fishing.html": "Câu Cá", "volley.html": "Bóng Chuyền Zombie", "fight.html": "Đấu Trường", "raid.html": "Đánh Boss Frank", "defense.html": "Phòng Thủ VALP", "kart.html": "VALP Kart", "redlight.html": "Đèn Đỏ, Đèn Xanh", "match.html": "VALP Ghép 3", "fruckdoku.html": "Fruckdoku"};
+  const vi = () => VALPLang.get() === 'vi';
+  const name = b => ko() ? b.kn : (vi() && VI[b.id]) ? VI[b.id][0] : b.en;
+  const how = b => ko() ? b.kh : (vi() && VI[b.id]) ? VI[b.id][1] : b.eh;
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   // ---------- state ----------
@@ -168,7 +217,7 @@
   function openBadge(id) {
     const b = B.find(x => x.id === id); if (!b) return;
     const r = results[b.id];
-    const gameName = b.page === 'arcade.html' ? (ko() ? '오락실' : 'Arcade') : b.page === 'town.html' ? (ko() ? '마을' : 'Town') : pageTitle(b.page);
+    const gameName = b.page === 'arcade.html' ? (ko() ? '오락실' : vi() ? 'Khu trò chơi' : 'Arcade') : b.page === 'town.html' ? (ko() ? '마을' : vi() ? 'Làng' : 'Town') : pageTitle(b.page);
     $('detail').dataset.id = id;
     $('dIc').textContent = b.ic;
     $('dIc').className = 'dic t' + b.tier + (r.got ? ' got' : ' lock');
@@ -194,7 +243,7 @@
     'kart.html': ['발프 카트', 'VALP Kart'], 'redlight.html': ['무궁화 꽃', 'Red Light'], 'match.html': ['발프 3매치', 'VALP Match 3'],
     'fruckdoku.html': ['프럭도쿠', 'Fruckdoku']
   };
-  const pageTitle = p => TITLES[p] ? TITLES[p][ko() ? 0 : 1] : p;
+  const pageTitle = p => vi() && TITLES_VI[p] ? TITLES_VI[p] : TITLES[p] ? TITLES[p][ko() ? 0 : 1] : p;
 
   // little confetti for new badges
   function confetti() {

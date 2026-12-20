@@ -3,6 +3,23 @@
 // Avoid pine trees, chimneys, thorny storm clouds and crows; grab carrots (+5, combos) and spare balloons (one more try).
 // 12-20b: waits for the first touch, BEST flag in the sky, carrot combos, close-call +5, crow warnings, medals, music loop.
 // Best score is kept on this device only: localStorage 'valp_best_balloon'. No server, guests can play.
+// Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+VALPLang.add({ vi: {
+    'bl.title': '🎈 Thỏ Bóng Bay', 'bl.story': 'Blue Rabbit nắm lấy quả bóng bay và bay lơ lửng qua Làng VALP!',
+    'bl.how1': '<b>Giữ</b> màn hình (hoặc Space) để thổi bóng và bay lên.',
+    'bl.how2': '<b>Thả tay</b> để từ từ hạ xuống.',
+    'bl.how3': 'Tránh cây, ống khói, mây gai và quạ. Đừng chạm đất!',
+    'bl.how4': '🥕 cà rốt = +5 (ăn liền nhiều củ = combo!) · 🎈 bóng dự phòng = thêm một lần thử · lướt sát qua = +5',
+    'bl.best': 'Kỷ lục', 'bl.start': '▶ Bay thôi!', 'bl.back': 'Về làng', 'bl.over': 'Bụp! 💥', 'bl.score': 'Điểm',
+    'bl.newBest': '🏆 Kỷ lục mới!', 'bl.again': '↻ Bay lại', 'bl.menu': 'Menu',
+    'bl.ready': 'Giữ = bay lên · Thả = hạ xuống', 'bl.detail': '{m} m đã bay + {c} cà rốt × 10',
+    'bl.paused': 'Tạm dừng · chạm để bay tiếp', 'bl.spare': 'Bóng dự phòng!', 'bl.saved': 'Phù! Còn một quả bóng',
+    'bl.ground': 'Rơi vào bụi cây rồi!', 'bl.sunset': 'Trời hoàng hôn', 'bl.night': 'Bay đêm', 'bl.morning': 'Chào buổi sáng!',
+    'bl.tapStart': 'Giữ để cất cánh!', 'bl.tapSub': 'Giữ = bay lên · Thả = hạ xuống', 'bl.bestFlag': 'KỶ LỤC', 'bl.bestBroke': 'Chuyến bay kỷ lục mới!',
+    'bl.close': 'Suýt nữa! +5', 'bl.combo': 'Combo cà rốt ×{n}', 'bl.detail2': '{m} m đã bay + {b} điểm thưởng ({c} cà rốt)',
+    'bl.medal': 'Huy chương', 'bl.nextMedal': 'Thêm {n} điểm để có {m}', 'bl.allMedals': 'Bạn có đủ mọi huy chương!',
+    'bl.m1': '🥉 Đồng', 'bl.m2': '🥈 Bạc', 'bl.m3': '🥇 Vàng', 'bl.m4': '💎 Kim cương', 'bl.m0': 'Chưa có huy chương', 'bl.medals': 'Huy chương: 🥉 150 · 🥈 400 · 🥇 800 · 💎 1500'
+  } });
 VALPLang.add({
   en: {
     'bl.title': '🎈 Balloon Rabbit', 'bl.story': 'Blue Rabbit grabbed a balloon and floated away over VALP Town!',

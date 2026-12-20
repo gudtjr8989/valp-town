@@ -9,6 +9,17 @@
 //   (so a phone call or closing the tab does not lose it). Sound: tiny Web Audio blips, mute in 'valp_blocks_mute'.
 (() => {
   const L = window.VALPLang;
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'bk.title': '🟦 Khối VALP', 'bk.start': '▶ Ván mới', 'bk.resume': '⏯ Chơi tiếp', 'bk.back': 'Về làng', 'bk.feedback': '💬 Góp ý',
+      'bk.intro': 'Kéo các khối vào bàn 8×8. Lấp đầy cả một <b>hàng hoặc cột</b> là nó nổ! Không giới hạn thời gian. Trò chơi kết thúc khi không còn khối nào vừa chỗ.',
+      'bk.tips': 'Phá hàng ở các lượt liên tiếp để nhận <b>thưởng chuỗi</b>. Dọn sạch cả bàn để được <b>+300</b>!',
+      'bk.best': 'Kỷ lục', 'bk.over': 'Hết chỗ rồi!', 'bk.lines': 'Hàng đã phá', 'bk.maxStreak': 'Chuỗi dài nhất', 'bk.placed': 'Khối đã đặt',
+      'bk.again': 'Chơi lại', 'bk.menu': 'Menu', 'bk.newBest': '🎉 Kỷ lục mới!', 'bk.score': 'ĐIỂM',
+      'bk.c1': 'Tốt!', 'bk.c2': 'Tuyệt!', 'bk.c3': 'Xuất sắc!', 'bk.c4': 'KHÔNG THỂ TIN NỔI!', 'bk.clean': 'SẠCH BONG! +300',
+      'bk.streak': 'CHUỖI ×{n}', 'bk.noFit': 'Hết chỗ rồi...', 'bk.drag': 'Kéo một khối vào bàn',
+      'bk.rank0': 'Đang khởi động', 'bk.rank1': 'Xếp khéo đấy!', 'bk.rank2': 'Thợ xây khối!', 'bk.rank3': 'Bậc thầy xếp khối!', 'bk.rank4': 'Huyền thoại VALP!'
+    } });
   L.add({
     en: {
       'bk.title': '🟦 VALP Blocks', 'bk.start': '▶ New game', 'bk.resume': '⏯ Continue', 'bk.back': 'Back to town', 'bk.feedback': '💬 Feedback',

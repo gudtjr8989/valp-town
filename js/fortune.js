@@ -8,6 +8,30 @@
 //     valp_best_fortune  "📜 12/100" (collection count), shown on the Arcade card
 (() => {
   const T = (k, v) => VALPLang.t(k, v);
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'fc.back': '⬅ Làng', 'fc.title': '🥠 Vận May Hôm Nay',
+      'fc.sub': 'Mỗi ngày một chiếc bánh · 🔥 chuỗi {s} ngày', 'fc.subNew': 'Một chiếc bánh mới đang chờ bạn!',
+      'fc.tap': 'Chạm vào bánh để bẻ!', 'fc.tapMore': 'Rắc... chạm tiếp!', 'fc.tapLast': 'Một lần nữa!',
+      'fc.opened': 'Đây là lời chúc của bạn hôm nay ✨',
+      'fc.num': 'Số may mắn', 'fc.color': 'Màu may mắn', 'fc.friend': 'Bạn may mắn',
+      'fc.info': '📜 Bộ sưu tập <b>{c}/{t}</b> · 🔥 Chuỗi <b>{s}</b>',
+      'fc.next': 'Bánh tiếp theo sau', 'fc.newReady': 'Bánh mới đã sẵn sàng!', 'fc.newBtn': '🥠 Mở bánh mới',
+      'fc.share': '📋 Sao chép', 'fc.coll': '📜 Bộ sưu tập',
+      'fc.copied': 'Đã sao chép! Dán vào khung chat nhé.', 'fc.copyFail': 'Không sao chép được. Nội dung:\n{text}',
+      'fc.shareHead': '🥠 Vận may Làng VALP của tôi hôm nay',
+      'fc.shareLucky': '🍀 Số {n} · 🎨 {c} · 🤝 {f}',
+      'fc.collTitle': '📜 Lời chúc của tôi ({c}/{t})', 'fc.locked': '??? Mở thêm bánh để tìm',
+      'fc.howTitle': 'Cách chơi',
+      'fc.how1': 'Chạm vào bánh may mắn <b>3 lần</b> để bẻ ra và đọc lời chúc.',
+      'fc.how2': 'Bạn có <b>một chiếc bánh mỗi ngày</b>. Bánh mới đến lúc <b>9 giờ sáng (giờ Hàn Quốc)</b>, tức 7 giờ sáng giờ Việt Nam.',
+      'fc.how3': 'Có <b>100 lời chúc khác nhau</b>. Bạn sẽ không gặp lại lời chúc cũ cho đến khi đọc hết. Sưu tập chúng trong 📜!',
+      'fc.how4': 'Bạn còn nhận được số may mắn, màu may mắn và một người bạn VALP may mắn. Mở bánh mỗi ngày để tăng 🔥 chuỗi!',
+      'fc.how5': 'Lời chúc chỉ để vui thôi. Kỷ lục được lưu trên thiết bị này.',
+      'fc.card': '🖼 Hình ảnh', 'fc.cardTitle': 'Thẻ vận may của tôi', 'fc.dl': '⬇ Tải xuống', 'fc.shareImg': '📤 Chia sẻ',
+      'fc.cardHelp': 'Nếu không tải xuống được (trình duyệt KakaoTalk hoặc Discord), hãy nhấn giữ hình và chọn "Lưu hình ảnh".',
+      'fc.shareBtn': '📤 Chia sẻ', 'fc.cardHead': 'Vận May Hôm Nay', 'fc.streakShort': '🔥 chuỗi {s} ngày'
+    } });
   VALPLang.add({
     en: {
       'fc.back': '⬅ Town', 'fc.title': '🥠 Today\'s Fortune',
@@ -63,6 +87,12 @@
   const KEY = 'valp_fortune';
   const $ = id => document.getElementById(id);
   const ko = () => VALPLang.get() === 'ko';
+  const vi = () => VALPLang.get() === 'vi';
+  // the fortune in the page language, and the second line under it (Korean under English, English under Korean or Vietnamese)
+  const fMain = f => ko() ? f[0] : (vi() && F.VI && F.VI[F.LIST.indexOf(f)]) || f[1];
+  const fOther = f => ko() || vi() ? f[1] : f[0];
+  const colName = c => ko() ? c[2] : (vi() && F.COLORS_VI && F.COLORS_VI[F.COLORS.indexOf(c)]) || c[1];
+  const frName = fr => ko() ? fr[2] : fr[1];
   const buzz = ms => { if (window.VALPTouch) VALPTouch.buzz(ms); };
   const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
   const save = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* private mode */ } };
@@ -115,14 +145,14 @@
     const t = S.today; if (!t) return;
     const f = F.LIST[t.idx], c = F.COLORS[t.color], fr = F.FRIENDS[t.friend];
     $('fNum').textContent = `#${t.idx + 1}`;
-    $('fMain').textContent = ko() ? f[0] : f[1];
-    $('fOther').textContent = ko() ? f[1] : f[0];
+    $('fMain').textContent = fMain(f);
+    $('fOther').textContent = fOther(f);
     $('lNum').textContent = t.num;
     $('lSw').style.background = c[0];
-    $('lColor').textContent = ko() ? c[2] : c[1];
+    $('lColor').textContent = colName(c);
     $('lPic').src = `images/character/${fr[0]}_pixel.png`;
     $('lPic').alt = fr[1];
-    $('lFriend').textContent = ko() ? fr[2] : fr[1];
+    $('lFriend').textContent = frName(fr);
     $('info').innerHTML = `<span>${T('fc.info', { c: S.seen.length, t: TOTAL, s: streakNow() })}</span>`;
     paintClock();
   }
@@ -211,7 +241,7 @@
 
   function shareText() {
     const t = S.today, f = F.LIST[t.idx], c = F.COLORS[t.color], fr = F.FRIENDS[t.friend];
-    return `${T('fc.shareHead')}\n"${ko() ? f[0] : f[1]}"\n${T('fc.shareLucky', { n: t.num, c: ko() ? c[2] : c[1], f: ko() ? fr[2] : fr[1] })}\n${SITE}`;
+    return `${T('fc.shareHead')}\n"${fMain(f)}"\n${T('fc.shareLucky', { n: t.num, c: colName(c), f: frName(fr) })}\n${SITE}`;
   }
   $('shareBtn').onclick = async () => {
     if (!S.today) return;
@@ -255,12 +285,12 @@
     c.fillStyle = '#ffd166'; c.fillText(T('fc.cardHead'), W / 2, 142);
     const d = new Date();
     c.font = `18px ${FONT}`; c.fillStyle = '#e8d9ff';
-    c.fillText(new Intl.DateTimeFormat(ko() ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(d), W / 2, 182);
+    c.fillText(new Intl.DateTimeFormat(ko() ? 'ko-KR' : vi() ? 'vi-VN' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(d), W / 2, 182);
     // paper slip
     c.font = `bold 28px ${FONT}`;
-    const main = wrapLines(c, ko() ? f[0] : f[1], 460);
+    const main = wrapLines(c, fMain(f), 460);
     c.font = `18px ${FONT}`;
-    const other = wrapLines(c, ko() ? f[1] : f[0], 460);
+    const other = wrapLines(c, fOther(f), 460);
     const ph = 60 + main.length * 40 + other.length * 26, py = 214;
     c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(46, py + 8, 516, ph);
     c.fillStyle = '#fffdf4'; c.fillRect(40, py, 516, ph);
@@ -285,12 +315,12 @@
     c.font = `bold 64px ${FONT}`; c.fillStyle = '#1b1f2a'; c.fillText(String(t.num), x + 3, by + 98); c.fillStyle = '#ffd166'; c.fillText(String(t.num), x, by + 95);
     x = box(1, T('fc.color'));
     c.beginPath(); c.arc(x, by + 88, 34, 0, Math.PI * 2); c.fillStyle = col[0]; c.fill(); c.lineWidth = 4; c.strokeStyle = '#1b1f2a'; c.stroke();
-    c.font = `16px ${FONT}`; c.fillStyle = '#fff'; c.fillText(ko() ? col[2] : col[1], x, by + 148, bw - 12);
+    c.font = `16px ${FONT}`; c.fillStyle = '#fff'; c.fillText(colName(col), x, by + 148, bw - 12);
     x = box(2, T('fc.friend'));
     const pic = await loadImg(`images/character/${fr[0]}_pixel.png`);
     c.imageSmoothingEnabled = false;
     if (pic) { const s = 80; c.drawImage(pic, x - s / 2, by + 44, s, s * pic.height / pic.width); }
-    c.font = `16px ${FONT}`; c.fillStyle = '#fff'; c.fillText(ko() ? fr[2] : fr[1], x, by + 148, bw - 12);
+    c.font = `16px ${FONT}`; c.fillStyle = '#fff'; c.fillText(frName(fr), x, by + 148, bw - 12);
     // footer
     const fy = by + bh + 46, endH = fy + 64;
     c.font = `20px ${FONT}`; c.fillStyle = '#ffe8a3';
@@ -324,7 +354,7 @@
     $('collTitle').textContent = T('fc.collTitle', { c: S.seen.length, t: TOTAL });
     const seen = new Set(S.seen);
     $('collList').innerHTML = F.LIST.map((f, i) => seen.has(i)
-      ? `<li><span class="n">#${i + 1}</span><span>${esc(ko() ? f[0] : f[1])}</span></li>`
+      ? `<li><span class="n">#${i + 1}</span><span>${esc(fMain(f))}</span></li>`
       : `<li class="no"><span class="n">#${i + 1}</span><span>${T('fc.locked')}</span></li>`).join('');
     $('collWin').hidden = false;
   }

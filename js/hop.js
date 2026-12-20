@@ -8,6 +8,15 @@
 //   Controls: tap = forward, swipe = left / right / back, arrows / WASD.
 (() => {
   const L = window.VALPLang;
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'hp.title': '🐸 Nhảy Qua Đường', 'hp.start': '▶ Bắt đầu', 'hp.back': 'Về làng', 'hp.feedback': '💬 Góp ý',
+      'hp.intro': 'Nhảy qua đường, sông và đường ray càng xa càng tốt! <b>Chạm</b> để nhảy tới, <b>vuốt</b> trái / phải / lùi. Bàn phím: phím mũi tên hoặc WASD.',
+      'hp.tips': 'Đứng trên khúc gỗ và lá sen để qua sông. Đừng chần chừ: <b>Frank</b> đang từ từ đuổi theo phía sau!',
+      'hp.pick': 'Ai sẽ nhảy?', 'hp.best': 'Kỷ lục', 'hp.steps': 'Số bước tiến', 'hp.clovers': 'Cỏ bốn lá', 'hp.again': 'Chơi lại', 'hp.menu': 'Menu',
+      'hp.newBest': '🎉 Kỷ lục mới!', 'hp.car': 'Bíp bíp! Bị xe tông', 'hp.train': 'Tu tu! Tàu hỏa tông rồi', 'hp.water': 'Tõm! Rơi xuống sông',
+      'hp.drift': 'Bị nước cuốn trôi', 'hp.frank': 'Frank bắt được bạn rồi!', 'hp.tap': 'Chạm để nhảy!', 'hp.hurry': 'Frank đang tới!'
+    } });
   L.add({
     en: {
       'hp.title': '🐸 Road Hop', 'hp.start': '▶ Start', 'hp.back': 'Back to town', 'hp.feedback': '💬 Feedback',

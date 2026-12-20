@@ -19,6 +19,47 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ================== texts ==================
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'rh.title': '🥁 Gõ Theo Nhịp', 'rh.intro': 'Gõ các nốt khi chúng chạm vạch, theo đúng nhịp nhạc!',
+      'rh.settings': 'Cài đặt', 'rh.speed': 'Tốc độ nốt', 'rh.offset': 'Lệch thời gian', 'rh.tick': 'Tiếng gõ', 'rh.keys': 'Phím',
+      'rh.keys4': '4 phím', 'rh.keys5': '5 phím + Space',
+      'rh.offsetHint': 'Dùng tai nghe Bluetooth? Sau một bài hãy bấm "Chỉnh nhịp cho tôi".',
+      'rh.how': 'Cách chơi', 'rh.howText': '<b>4 phím</b>: D F J K (hoặc phím mũi tên). <b>5 phím</b>: D F <b>Space</b> J K, làn vàng rộng ở giữa là làn BOOM cho ngón cái. Điện thoại: chạm vào các làn. <b>Esc</b> = tạm dừng.<br>Gõ nốt khi nốt chạm vạch. <b>Nốt dài</b>: giữ cho đến khi đuôi nốt chạm vạch. Combo dài làm đầy thanh groove, và full combo được ⭐.',
+      'rh.back': '⬅ Về làng', 'rh.credit': 'Tất cả bài hát là nhạc gốc của Làng VALP, được viết và tổng hợp bằng code cho trò chơi này.',
+      'rh.paused': '⏸ Tạm dừng', 'rh.resume': '▶ Chơi tiếp', 'rh.restart': '⟳ Chơi lại', 'rh.songs': '☰ Bài hát', 'rh.again': '⟳ Chơi lại',
+      'rh.easy': 'Dễ', 'rh.normal': 'Thường', 'rh.hard': 'Khó', 'rh.notes': '{n} nốt', 'rh.best': 'Kỷ lục {s}',
+      'rh.perfect': 'Hoàn hảo', 'rh.great': 'Tuyệt', 'rh.good': 'Tốt', 'rh.miss': 'Trượt', 'rh.maxCombo': 'Combo cao nhất', 'rh.score': 'Điểm',
+      'rh.newBest': '🎉 Kỷ lục mới!', 'rh.fc': '⭐ Full combo!', 'rh.ap': '🌟 Hoàn hảo tất cả!',
+      'rh.avg': 'Trung bình bạn gõ {dir} {ms} ms.', 'rh.early': 'sớm', 'rh.late': 'muộn', 'rh.onTime': 'Bạn gõ rất đúng nhịp!',
+      'rh.fix': '🎧 Chỉnh nhịp cho tôi ({ms} ms)', 'rh.fixed': 'Đã đặt lệch thời gian {ms} ms. Thử lại nhé!',
+      'rh.ready': 'Chuẩn bị...', 'rh.on': 'BẬT', 'rh.off': 'TẮT', 'rh.EARLY': 'SỚM', 'rh.LATE': 'MUỘN', 'rh.combo': 'COMBO',
+      'rh.tapStart': 'Chạm để bật nhạc',
+      'rh.keysMenu': '⌨️ ↑ ↓ chọn bài (phát thử) · ← → độ khó · Enter = bắt đầu · R = bảng xếp hạng', 'rh.tabOrig': '🎹 Nhạc gốc VALP', 'rh.tabReal': '🎤 Bài hát thật', 'rh.realIntro': 'Các bài này phát trong video YouTube của chính tác giả (có thể có quảng cáo trước). Chạm vào tên bài để mở bản gốc.',
+      'rh.orig': 'Bài gốc ↗', 'rh.auto': 'Tự động', 'rh.mine': 'Bản của tôi', 'rh.official': 'Chính thức',
+      'rh.noChart': 'Chưa có bản nốt. Bấm 🎙 Tạo bản nốt và gõ theo nhịp một lần: bản Tự động sẽ xuất hiện.',
+      'rh.make': '🎙 Tạo bản nốt', 'rh.copy': '📋 Sao chép mã bản nốt', 'rh.copied': 'Đã sao chép! Gửi mã này cho Harry hoặc dán vào js/rhythm_songs.js.',
+      'rh.copyHere': 'Sao chép mã này:', 'rh.bpm': '{bpm} BPM',
+      'rh.recTitle': '🎙 Tạo bản nốt', 'rh.recIntro': 'Bài hát phát từ đầu. Chọn cách gõ:',
+      'rh.recBeat': '🥁 Gõ theo nhịp', 'rh.recBeatTxt': 'Nhấn phím bất kỳ (hoặc chạm màn hình) ở mỗi nhịp, như vỗ tay theo. 16 nhịp là đủ; trò chơi sẽ tìm tempo và tạo bản Tự động.',
+      'rh.recNotes': '🎹 Gõ theo giai điệu', 'rh.recNotesTxt': 'Gõ các làn theo giọng hát và tiếng trống. Nếu bạn đã gõ nhịp trước đó, các nốt sẽ khớp theo nhịp.',
+      'rh.recCancel': 'Hủy',
+      'rh.recBeatHud': '🥁 Gõ mỗi nhịp · {n} nhịp', 'rh.recNoteHud': '🎹 Đang ghi · {n} nốt', 'rh.stop': '⏹ Xong',
+      'rh.recDone': '🎙 Đã lưu!', 'rh.recBeatRes': 'Tìm được tempo: {bpm} BPM ({n} nhịp). Bản Tự động đã sẵn sàng.',
+      'rh.recBeatBad': 'Chỉ có {n} nhịp, hoặc nhịp không đều. Hãy gõ ít nhất 8 nhịp đều và thử lại.',
+      'rh.recNoteRes': 'Đã lưu {n} nốt làm bản nốt của bạn.', 'rh.recSnap': 'Các nốt đã được khớp theo nhịp ({bpm} BPM).',
+      'rh.playMine': '▶ Chơi bản của tôi', 'rh.again2': '🎙 Ghi lại',
+      'rh.waitVid': 'Đang mở video...', 'rh.waitVid2': 'Nếu không có gì phát, hãy bấm ▶ trên video. Có thể có quảng cáo trước: các nốt sẽ đợi bài hát.',
+      'rh.ytFail': 'Không tải được trình phát YouTube. Kiểm tra kết nối mạng và thử lại.',
+      'rh.loading': '🎵 Đang tải bài hát...', 'rh.loadFail': 'Không tải được bài hát. Kiểm tra kết nối mạng và thử lại.',
+      'rh.groove': 'GROOVE', 'rh.fever': 'FEVER!', 'rh.clickGame': '⌨️ Nhấp vào sân khấu để dùng phím',
+      'rh.mods': 'Hiệu ứng', 'rh.lanesMod': 'Làn', 'rh.vision': 'Nốt', 'rh.modOff': 'Bình thường', 'rh.mirror': 'Gương', 'rh.random': 'Ngẫu nhiên',
+      'rh.hidden': 'Ẩn', 'rh.sudden': 'Bất ngờ', 'rh.modsHint': 'Gương đảo ngược các làn, Ngẫu nhiên xáo trộn chúng. Nốt Ẩn biến mất trước vạch, nốt Bất ngờ hiện ra muộn. Khi đang chơi: <b>1</b> / <b>2</b> = nốt chậm hơn / nhanh hơn.',
+      'rh.speedNow': 'Tốc độ {s}',
+      'rh.rank': '🏆 Xếp hạng', 'rh.rankTitle': '🏆 Xếp hạng · {song}', 'rh.rankEmpty': 'Chưa có kỷ lục. Hãy là người đầu tiên!',
+      'rh.rankNotReady': 'Bảng xếp hạng sẽ mở sau khi thủ lĩnh cài đặt xong máy chủ.', 'rh.rankOffline': 'Không tải được bảng xếp hạng (mất mạng?).',
+      'rh.rankLogin': 'Đăng nhập bằng tài khoản thành viên để điểm cao nhất của bạn lên bảng xếp hạng.', 'rh.rankYou': '🏆 Bạn đứng hạng #{n} ở bản nốt này!', 'rh.close': 'Đóng'
+    } });
   VALPLang.add({
     en: {
       'rh.title': '🥁 Rhythm Tap', 'rh.intro': 'Hit the notes when they reach the line, in time with the music!',

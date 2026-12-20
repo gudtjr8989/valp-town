@@ -10,6 +10,29 @@
 //     valp_best_word    best streak as text (e.g. "🔥3"), shown on the Arcade card
 (() => {
   const T = (k, v) => VALPLang.t(k, v);
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'wd.back': '⬅ Làng', 'wd.arcade': '🕹️', 'wd.title': '🔤 Từ Của Ngày',
+      'wd.sub': 'Từ của ngày <b>#{n}</b> · 🔥 chuỗi {s}', 'wd.subPractice': '<b>Luyện tập</b> · từ ngẫu nhiên, không tính chuỗi',
+      'wd.howTitle': 'Cách chơi',
+      'wd.how1': 'Đoán <b>từ tiếng Anh 5 chữ cái</b> bí mật của hôm nay trong 6 lần. Cả Làng VALP có cùng một từ!',
+      'wd.how2': 'Gõ một từ có thật và nhấn <b>ENTER</b>. Các viên đá sẽ đổi màu:',
+      'wd.howHit': '<b>⭐ Vàng</b>: đúng chữ, đúng chỗ.', 'wd.howNear': '<b>💧 Xanh</b>: chữ có trong từ, nhưng ở chỗ khác.',
+      'wd.howMiss': '<b>🪨 Xám</b>: chữ không có trong từ.',
+      'wd.how3': 'Bí rồi? Bấm <b>💡 Gợi ý</b> để xem nghĩa tiếng Hàn. Từ mới xuất hiện mỗi ngày lúc 9 giờ sáng (giờ Hàn Quốc), tức 7 giờ sáng giờ Việt Nam.',
+      'wd.howSmall': 'Kỷ lục được lưu trên thiết bị này. Thắng mỗi ngày để tăng 🔥 chuỗi!',
+      'wd.hint': '💡 Gợi ý (nghĩa tiếng Hàn)', 'wd.hintShown': '💡 Nghĩa: {ko}',
+      'wd.short': 'Hãy điền đủ 5 chữ cái trước', 'wd.notWord': 'Không có trong danh sách từ. Thử từ khác nhé!',
+      'wd.win1': '🐸 Ếch thiên tài!', 'wd.win2': '🌟 Tuyệt vời!', 'wd.win3': '🎉 Giỏi lắm!', 'wd.win4': '👍 Làm tốt lắm!', 'wd.win5': '😅 Phù, đoán được rồi!', 'wd.win6': '😮 Vừa kịp!',
+      'wd.lose': '🥲 Tiếc quá! Từ đó là', 'wd.winTitle': 'Bạn đoán đúng sau {n} lần!', 'wd.loseTitle': 'Chúc may mắn ngày mai',
+      'wd.played': 'Đã chơi', 'wd.winPct': '% Thắng', 'wd.streak': 'Chuỗi', 'wd.maxStreak': 'Chuỗi dài nhất', 'wd.dist': 'Số lần đoán',
+      'wd.next': 'Từ tiếp theo sau', 'wd.newReady': 'Từ mới đã sẵn sàng!', 'wd.share': '📤 Chia sẻ kết quả', 'wd.practice': '🎲 Từ luyện tập',
+      'wd.newPractice': '🎲 Từ khác', 'wd.backDaily': '📅 Từ hôm nay', 'wd.close': 'Đóng',
+      'wd.copied': 'Đã sao chép! Dán vào khung chat nhé.', 'wd.copyFail': 'Không sao chép được. Nội dung:\n{text}',
+      'wd.shareHead': '🔤 Từ Làng VALP #{n} {score}', 'wd.practiceTag': 'luyện tập', 'wd.done': 'Đã xong từ hôm nay. Hẹn gặp lại ngày mai!',
+      'wd.gotIt': '▶ Chơi thôi!', 'wd.shared': 'Đã chia sẻ!', 'wd.firstTip': 'Mẹo: bắt đầu bằng từ có nhiều nguyên âm, như ADIEU hoặc OCEAN!',
+      'wd.korKeys': 'Bàn phím đang ở chế độ tiếng Hàn, nhưng vẫn dùng được!'
+    } });
   VALPLang.add({
     en: {
       'wd.back': '⬅ Town', 'wd.arcade': '🕹️', 'wd.title': '🔤 Word Pond',

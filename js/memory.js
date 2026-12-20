@@ -79,6 +79,23 @@
   // VALPLang keeps one flat table for the whole page, so every key gets the 'mm.' prefix
   const pre = o => Object.fromEntries(Object.entries(o).map(([k, v]) => ['mm.' + k, v]));
   VALPLang.add({ en: pre(TXT.en), ko: pre(TXT.ko) });
+  // Tiếng Việt (vi) texts (2026-12-20)
+  VALPLang.add({ vi: pre({
+      back: '⬅ Về làng', feedback: '💬 Góp ý', title: '🃏 Lật Hình Tìm Cặp', sub: 'Tìm cặp sinh đôi của mọi cư dân VALP!',
+      easy: 'Dễ', normal: 'Thường', hard: 'Khó', pairsN: '{n} cặp', noRec: 'Chưa có kỷ lục',
+      rec: '⏱ {t} · 👆 {m} lượt', stars: 'Tốt nhất ★ {s}',
+      rulesT: '📖 Cách chơi',
+      r1: 'Chạm một thẻ để lật, rồi chạm thẻ khác.', r2: 'Cùng cư dân? Hai thẻ ở lại. Khác nhau? Chúng úp lại.',
+      r3: 'Trước khi bắt đầu, bạn được xem nhanh tất cả thẻ. Hãy nhớ kỹ!',
+      r4: 'Đồng hồ chạy từ lần chạm đầu tiên. Ít lượt hơn = nhiều sao ★ hơn.',
+      time: 'Thời gian', moves: 'Lượt', pairs: 'Cặp', quit: '☰ Cấp độ', restart: '⟳ Chơi lại',
+      peek: 'Nhớ kỹ nhé!', go: 'Bắt đầu!', combo: 'Combo x{n}!',
+      help: 'Mẹo: chạm thẻ thứ ba để úp hai thẻ sai lại nhanh hơn.',
+      win: '🎉 Tìm hết các cặp rồi!', best: 'KỶ LỤC MỚI', again: '⟳ Chơi lại', levels: '☰ Cấp độ', next: 'Thử {lvl} ▶',
+      guest: 'Kỷ lục được lưu trên thiết bị này.',
+      daily: 'Bàn chơi hôm nay', dailySub: '10 cặp · hôm nay mọi người có cùng bộ thẻ', dailyDone: 'Hôm nay: ⏱ {t} · 👆 {m}',
+      goal: '{s} dư {n} lượt', goalLast: '{s} không dư lượt', newDay: 'Mỗi ngày một bàn chơi mới!'
+    }) });
 
   // ================== records ==================
   const REC_KEY = 'valp_memory_records', HUB_KEY = 'valp_best_memory';

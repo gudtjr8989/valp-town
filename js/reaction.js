@@ -7,6 +7,28 @@
 //     valp_reaction_today                            { day: 'YYYY-MM-DD', classic: [runs], trap: [runs] } today's top runs
 (() => {
   const T = (k, v) => VALPLang.t(k, v);
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'rx.back': '⬅ Làng', 'rx.title': 'Thử Phản Xạ', 'rx.tagline': 'Ngón tay bạn nhanh đến đâu?',
+      'rx.classic': 'Cổ điển', 'rx.classicSub': 'Chạm khi chuyển xanh', 'rx.trap': 'Bẫy kẻ giả mạo', 'rx.trapSub': 'Đừng chạm vào kẻ giả màu tím!',
+      'rx.start': '▶ Bắt đầu (5 lượt)',
+      'rx.help': 'Chờ khi màn hình màu đỏ. Khi chuyển sang xanh lá, chạm thật nhanh (hoặc nhấn Space). Chạm quá sớm là phạm lỗi: +50 ms.',
+      'rx.helpTrap': 'Chờ khi màn hình màu đỏ. Chỉ chạm khi một người bạn MÀU XANH xuất hiện. Kẻ giả mạo MÀU TÍM là bẫy: chờ nó đi mất. Mỗi lỗi cộng +50 ms.',
+      'rx.today': '📅 Tốt nhất hôm nay ({mode})', 'rx.allTime': '🏆 Kỷ lục mọi thời', 'rx.fastest': '⚡ Lần chạm nhanh nhất hôm nay',
+      'rx.none': 'Chưa có kỷ lục. Hãy là người đầu tiên hôm nay!', 'rx.runs': 'Top 5 hôm nay trên thiết bị này', 'rx.plays': 'Số ván hôm nay',
+      'rx.ready': 'Chạm để bắt đầu', 'rx.readySub': 'Lượt {n} / {total}', 'rx.wait': 'Chờ đã...', 'rx.waitSub': 'Chạm khi chuyển xanh',
+      'rx.go': 'CHẠM!', 'rx.fake': 'Kẻ giả mạo!', 'rx.fakeSub': 'Đừng chạm... chờ đi',
+      'rx.early': 'Sớm quá!', 'rx.earlySub': 'Lỗi +50 ms. Chạm để thử lại.', 'rx.fooled': 'Bị kẻ giả mạo lừa rồi!',
+      'rx.ms': '{ms} ms', 'rx.next': 'Chạm để thử lượt tiếp', 'rx.last': 'Chạm để xem kết quả', 'rx.dodged': 'Giỏi lắm, bạn không bị lừa!',
+      'rx.resultTitle': 'Kết quả', 'rx.avg': 'Trung bình', 'rx.fouls': 'Lỗi: {n} (+{ms} ms)', 'rx.newBest': '🎉 Kỷ lục mọi thời mới!',
+      'rx.newToday': '✨ Tốt nhất hôm nay!', 'rx.again': '↻ Lại nào', 'rx.share': '📤 Chia sẻ', 'rx.menu': 'Menu',
+      'rx.copied': 'Đã sao chép! Dán vào khung chat nhé.', 'rx.copyFail': 'Không sao chép được. Nội dung: {text}',
+      'rx.shareText': '⚡ Thử phản xạ Làng VALP ({mode}): {ms} ms, {rank}', 'rx.cleanBest': 'Lần chạm tốt nhất {ms} ms',
+      'rx.r0': '⚡ Tia chớp!', 'rx.r1': '🐆 Báo săn', 'rx.r2': '🐇 Thỏ', 'rx.r3': '🐸 Fruckee', 'rx.r4': '🐱 Mèo', 'rx.r5': '🐢 Rùa',
+      'rx.howBtn': '❓ Cách chơi', 'rx.howTitle': 'Cách chơi', 'rx.how1': 'ĐỎ: chờ...', 'rx.how2': 'XANH: chạm nhanh!', 'rx.how3': 'TÍM giả: đừng chạm!',
+      'rx.howText': 'Chạm bất kỳ đâu trên màn hình (hoặc nhấn Space). 5 lượt: thời gian trung bình là điểm của bạn. Càng thấp càng tốt!', 'rx.howOk': '▶ Hiểu rồi!',
+      'rx.shared': 'Đã chia sẻ!', 'rx.wow': v => ['Wow!', 'Siêu nhanh!', 'Tốt lắm!', 'Khá', 'Được', 'Buồn ngủ à?'][v.t] || ''
+    } });
   VALPLang.add({
     en: {
       'rx.back': '⬅ Town', 'rx.title': 'Reaction Speed', 'rx.tagline': 'How fast are your fingers?',

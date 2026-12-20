@@ -27,6 +27,34 @@
   const SK = { best: 'valp_best_merge', save: 'valp_merge_save', seen: 'valp_merge_seen', sound: 'valp_merge_sound', hints: 'valp_merge_hints' };
   const CROWN_BONUS = 50000;
 
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'mg.arcade': '🕹️ Khu trò chơi', 'mg.town': '⬅ Làng', 'mg.howBtn': '❓ Cách chơi',
+      'mg.title': '🧩 VALP Gộp', 'mg.sub': 'Gộp 3 người bạn giống nhau, họ sẽ lớn thành người bạn tiếp theo!',
+      'mg.now': 'Bây giờ', 'mg.next': 'tiếp', 'mg.pocket': 'Túi', 'mg.score': 'Điểm', 'mg.best': 'Kỷ lục', 'mg.ladder': 'Bậc thang bạn bè',
+      'mg.undo': '↩ Hoàn tác ({n})', 'mg.new': '🔄 Ván mới', 'mg.ladderBtn': '📜 Bậc thang',
+      'mg.help': 'Chạm ô trống để đặt. 3 bạn giống nhau trở lên chạm nhau = gộp! Chạm Túi để cất một bạn dùng sau.',
+      'mg.top': 'Cao nhất: {name}', 'mg.chain': 'Chuỗi x{n}!', 'mg.crown': '👑 Vương miện VALP!',
+      'mg.rainbow': 'Cầu vồng', 'mg.broom': 'Chổi', 'mg.empty': 'trống',
+      'mg.broomHint': '🧹 Chạm một ô để quét đi', 'mg.full': 'Ô đó đã có người',
+      'mg.howTitle': '❓ Cách chơi',
+      'mg.how': '<ul><li>Chạm một <b>ô trống</b> để đặt người bạn ở mục <b>Bây giờ</b> vào đó.</li>'
+        + '<li><b>3 bạn giống nhau trở lên</b> chạm nhau (trên/dưới/trái/phải) sẽ gộp thành <b>người bạn tiếp theo</b> ở ô bạn vừa chạm.</li>'
+        + '<li>Người bạn mới có thể gộp tiếp: <b>chuỗi</b> được gấp đôi, gấp ba điểm...</li>'
+        + '<li>🌈 <b>Cầu vồng</b> biến thành người bạn tạo ra lần gộp tốt nhất.</li>'
+        + '<li>🧹 <b>Chổi</b>: chạm bất kỳ ô nào để quét đi.</li>'
+        + '<li><b>Túi</b>: chạm vào để đổi quân của bạn với quân đang cất trong túi.</li>'
+        + '<li>Ba <b>Dunkin</b> thành 👑 <b>Vương miện VALP</b> (+50,000) và giải phóng các ô.</li>'
+        + '<li>Trò chơi kết thúc khi khu vườn đầy. Hãy tính trước!</li></ul>',
+      'mg.ok': 'OK!', 'mg.overTitle': '🌱 Khu vườn đã đầy!', 'mg.final': 'Điểm', 'mg.reached': 'Người bạn cao nhất ván này: {name}',
+      'mg.newBest': '🎉 Kỷ lục mới!', 'mg.again': '🔄 Chơi lại', 'mg.close': 'Đóng', 'mg.toTown': '⬅ Làng',
+      'mg.ladderTitle': '📜 Bậc thang bạn bè', 'mg.ladderNote': 'Gộp 3 bạn cùng bậc để có bậc tiếp theo. ??? = chưa tìm thấy.',
+      'mg.newConfirm': 'Bắt đầu ván mới? Ván này sẽ mất.', 'mg.yes': 'Có, ván mới', 'mg.no': 'Chơi tiếp',
+      'mg.newFriend': 'Bạn mới: {name}!',
+      'mg.tut1': 'Chạm vào đây! 3 Tamgu sẽ ôm nhau.', 'mg.tut2': 'Chuỗi! Giờ hãy chơi theo cách của bạn. Ô lấp lánh là ô sẽ gộp được.',
+      'mg.hintsOn': '💡 Bật gợi ý', 'mg.hintsOff': '💡 Tắt gợi ý', 'mg.left': '⚠️ Còn {n} ô!',
+      'mg.statMerges': 'Lần gộp', 'mg.statChain': 'Chuỗi dài nhất', 'mg.statCrowns': 'Vương miện', 'mg.statMoves': 'Lượt đi'
+    } });
   VALPLang.add({
     en: {
       'mg.arcade': '🕹️ Arcade', 'mg.town': '⬅ Town', 'mg.howBtn': '❓ How to play',

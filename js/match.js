@@ -9,6 +9,17 @@
 //   'valp_best_match' (text "Lv n" shown in the arcade). Mute: 'valp_match_mute'. Test hook: window.__match.
 (() => {
   const L = window.VALPLang;
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'm3.title': '🍬 VALP Ghép 3', 'm3.play': '▶ Chơi', 'm3.back': 'Về làng', 'm3.feedback': '💬 Góp ý', 'm3.menu': 'Menu',
+      'm3.intro': 'Đổi chỗ hai người bạn cạnh nhau để xếp <b>3 khuôn mặt giống nhau trở lên</b> thành hàng. Đạt điểm mục tiêu trước khi hết lượt!',
+      'm3.p4': '4 thành hàng: <b>nổ hàng</b> (xóa cả một hàng)', 'm3.pL': 'Hình L hoặc T: <b>bom</b> (xóa xung quanh)',
+      'm3.p5': '5 thành hàng: <b>ngôi sao cầu vồng</b> (đổi chỗ nó để xóa mọi khuôn mặt cùng loại)',
+      'm3.level': 'Màn {n}', 'm3.moves': 'LƯỢT', 'm3.score': 'Điểm', 'm3.target': 'Mục tiêu', 'm3.bestCombo': 'Chuỗi dài nhất',
+      'm3.win': '🎉 Qua màn {n}!', 'm3.lose': 'Hết lượt rồi...', 'm3.next': '▶ Màn tiếp theo', 'm3.retry': '↻ Thử lại',
+      'm3.bonus': 'Thưởng lượt còn lại!', 'm3.shuffle': 'Hết nước đi - xáo lại!', 'm3.chain': 'CHUỖI ×{n}', 'm3.go': 'Đạt {s} điểm trong {m} lượt',
+      'm3.c2': 'Ngọt ngào!', 'm3.c3': 'Ngon tuyệt!', 'm3.c4': 'Siêu đỉnh!', 'm3.c5': 'VALP-TUYỆT-VỜI!', 'm3.close': 'Suýt nữa! {p}%', 'm3.newLv': 'Màn {n} đã mở!'
+    } });
   L.add({
     en: {
       'm3.title': '🍬 VALP Match 3', 'm3.play': '▶ Play', 'm3.back': 'Back to town', 'm3.feedback': '💬 Feedback', 'm3.menu': 'Menu',

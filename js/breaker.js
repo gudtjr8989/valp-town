@@ -2,6 +2,23 @@
 // A brick-breaking game: the bricks are laid out in the shape of the VALP Tower (lantern dome, stone tower,
 // blue roofs with gold trim, marble pillars, banners and the big door). Solo, works for guests, no server.
 // Best score: localStorage 'valp_best_breaker'.  Effects: js/juice.js (VALPFx).  Controls: mouse / keys / finger.
+// Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+VALPLang.add({ vi: {
+    'bk.title': '🧱 Phá Tháp',
+    'bk.intro': 'Tháp VALP được xây bằng gạch! Nảy bóng và phá <b>hết mọi viên gạch</b>. Hãy hứng các vật phẩm rơi xuống.',
+    'bk.pick': 'Ai sẽ cầm ván?', 'bk.start': '▶ Bắt đầu', 'bk.controls': 'Điều khiển',
+    'bk.controlsText': 'Di chuyển: chuột, hoặc ← → / A D · Bắn bóng: nhấp chuột hoặc Space · Tạm dừng: P<br>Điện thoại: trượt ngón tay ở bất kỳ đâu, chạm để bắn bóng.',
+    'bk.arcade': '🕹️ Khu trò chơi', 'bk.back': 'Về làng', 'bk.best': '🏆 Kỷ lục: {score} (màn {lv})', 'bk.noBest': 'Chưa có kỷ lục. Hãy là người đầu tiên!',
+    'bk.level': 'MÀN {n}', 'bk.tapLaunch': 'Chạm để bắn bóng!', 'bk.clickLaunch': 'Nhấp chuột hoặc Space để bắn bóng!',
+    'bk.paused': '⏸ Tạm dừng', 'bk.resume': '▶ Chơi tiếp', 'bk.menu': 'Menu', 'bk.again': '🔁 Chơi lại', 'bk.next': '▶ Màn tiếp theo',
+    'bk.clear': '🎉 Qua màn {n}!', 'bk.over': '💥 Thua rồi', 'bk.score': 'Điểm: <b>{score}</b>', 'bk.newBest': '🏆 Kỷ lục mới!',
+    'bk.bonus': 'Thưởng mạng còn lại: +{n}', 'bk.ready1': 'Phá hết gạch của Tháp VALP!', 'bk.ready2': '3 mạng · hứng ⚡🔥➕🐢❤️',
+    'bk.combo': 'COMBO x{n}', 'bk.stage1': 'Tháp ngày nắng', 'bk.stage2': 'Tháp ban đêm', 'bk.stage3': 'Đỉnh ngọn hải đăng',
+    'bk.loop': 'Vòng {r}: nhanh hơn!',
+    'bk.it.wide': '➕ Ván rộng (15 giây)', 'bk.it.multi': '⚡ Ba quả bóng', 'bk.it.fire': '🔥 Bóng lửa: xuyên qua gạch (7 giây)',
+    'bk.it.slow': '🐢 Bóng chậm (10 giây)', 'bk.it.life': '❤️ Thêm một mạng', 'bk.it.shield': '🛡️ Khiên: cứu một quả bóng',
+    'bk.aim': 'Ngắm rồi bắn!', 'bk.slide': 'Trượt ngón tay', 'bk.lastOnes': 'Chỉ còn {n} viên!'
+  } });
 VALPLang.add({
   en: {
     'bk.title': '🧱 Tower Breaker',

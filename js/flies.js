@@ -7,6 +7,17 @@
 //   Best score: localStorage 'valp_best_flies'. Sound: tiny Web Audio blips (no files), mute in 'valp_flies_mute'.
 (() => {
   const L = window.VALPLang;
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'fl.title': '🪰 Bắt Ruồi', 'fl.start': '▶ Bắt đầu', 'fl.back': 'Về làng', 'fl.feedback': '💬 Góp ý',
+      'fl.intro': 'Lưỡi của Fruckee tự đung đưa qua lại. <b>Chạm</b> (hoặc nhấn <b>Space</b>) đúng lúc để phóng lưỡi bắt ruồi. Bạn có <b>60 giây</b>!',
+      'fl.kFly': 'Ruồi: 10 điểm', 'fl.kGold': 'Ruồi vàng: 50 điểm (bay nhanh!)', 'fl.kClock': 'Bọ đồng hồ: +5 giây',
+      'fl.kBee': 'Ong: đau quá! −5 giây, mất combo', 'fl.combo': 'Bắt liên tiếp để có combo (tối đa ×5). Phóng lưỡi trượt là mất combo.',
+      'fl.best': 'Kỷ lục', 'fl.timeUp': 'Hết giờ!', 'fl.caught': 'Ruồi bắt được', 'fl.maxCombo': 'Combo cao nhất', 'fl.aim': 'Tỉ lệ trúng',
+      'fl.again': 'Chơi lại', 'fl.menu': 'Menu', 'fl.newBest': '🎉 Kỷ lục mới!', 'fl.ready': 'Chạm đúng lúc nhé!',
+      'fl.time': 'GIỜ', 'fl.score': 'ĐIỂM', 'fl.miss': 'trượt', 'fl.ouch': 'ÁI! −5s', 'fl.plus5': '+5s', 'fl.hurry': 'NHANH LÊN!',
+      'fl.rank0': 'Ếch còn đói...', 'fl.rank1': 'Bữa phụ ngon!', 'fl.rank2': 'No căng bụng!', 'fl.rank3': 'Bậc thầy bắt ruồi!', 'fl.rank4': 'Chiếc lưỡi huyền thoại!'
+    } });
   L.add({
     en: {
       'fl.title': '🪰 Fly Catcher', 'fl.start': '▶ Start', 'fl.back': 'Back to town', 'fl.feedback': '💬 Feedback',

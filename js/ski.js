@@ -9,6 +9,16 @@
 //   Score = metres + flag points + trick points + snowflakes. Best: 'valp_best_ski'. Skier: 'valp_ski_char'. Mute: 'valp_ski_mute'.
 (() => {
   const L = window.VALPLang;
+  // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
+  VALPLang.add({ vi: {
+      'sk.title': '⛷️ Dốc Tuyết', 'sk.start': '▶ Bắt đầu', 'sk.back': 'Về làng', 'sk.arcade': '🕹️ Khu trò chơi', 'sk.feedback': '💬 Góp ý',
+      'sk.intro': 'Trượt xuống núi càng xa càng tốt! <b>Giữ bên trái hoặc bên phải</b> màn hình để rẽ. Bàn phím: ← →.',
+      'sk.tips': 'Đi <b>giữa hai lá cờ</b> để ghi điểm (liên tiếp = thưởng). Né cây, đá và người tuyết. Lao lên <b>dốc nhảy</b> rồi <b>chạm</b> trên không (Space / ↑) để xoay, nhưng phải xoay xong trước khi tiếp đất!',
+      'sk.pick': 'Ai sẽ trượt?', 'sk.best': 'Kỷ lục', 'sk.dist': 'Quãng đường', 'sk.gates': 'Số cờ đã qua', 'sk.combo': 'Chuỗi cờ dài nhất', 'sk.trick': 'Pha nhào lộn hay nhất',
+      'sk.again': 'Chơi lại', 'sk.menu': 'Menu', 'sk.newBest': '🎉 Kỷ lục mới!', 'sk.over': 'Hết tim rồi!',
+      'sk.hold': 'Giữ trái / phải để rẽ', 'sk.tapAir': 'CHẠM = XOAY!', 'sk.miss': 'Trượt cờ!', 'sk.wipe': 'Ngã rồi!', 'sk.ouch': 'Ái!',
+      'sk.ramp': 'Dốc nhảy phía trước!', 'sk.land': 'Tiếp đất đẹp', 'sk.big': 'Bay cao quá!', 'sk.faster': 'Nhanh hơn!', 'sk.go': 'ĐI!'
+    } });
   L.add({
     en: {
       'sk.title': '⛷️ Snow Slope', 'sk.start': '▶ Start', 'sk.back': 'Back to town', 'sk.arcade': '🕹️ Arcade', 'sk.feedback': '💬 Feedback',
