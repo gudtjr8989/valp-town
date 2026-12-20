@@ -223,5 +223,14 @@ window.VALPTutorial = (() => {
 
   const guideButton = () => `<div class="btns" style="margin-top:4px"><button class="btn ghost wide" type="button" data-tour-start style="margin:0">${L(TX.replay)}</button></div>`;
 
-  return { init, start, guideButton, isOn: () => step >= 0 };
+  // true while the card is up, and also before init() when the tour is about to start (so early pop-up notes wait too)
+  function isOn() {
+    if (step >= 0) return true;
+    if (o) return false;
+    let resume = -1;
+    try { resume = parseInt(sessionStorage.getItem(STEP_KEY), 10); } catch (e) { /* ignore */ }
+    return forced || firstVisit || (resume >= 0 && resume < STEPS.length);
+  }
+
+  return { init, start, guideButton, isOn };
 })();

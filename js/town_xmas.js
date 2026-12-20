@@ -411,7 +411,7 @@ window.VALPXmas = (() => {
     const wrap = document.getElementById('xgWrap'), out = document.getElementById('xgOut'), esc = o.esc;
     if (wrap) wrap.innerHTML = `<div class="xgRay"></div><div class="xgItem">${it ? it[1] : '🍪'}</div>`;
     if (out) out.innerHTML = it
-      ? `<p style="text-align:center;font-size:17px;margin:4px 0"><b>${esc(L(SX.got).replace('{e}', it[1]).replace('{name}', L(it[3])))}</b></p>
+      ? `<p style="text-align:center;font-size:17px;margin:4px 0"><b>${esc((window.VALPJosa || (x => x))(L(SX.got).replace('{e}', it[1]).replace('{name}', L(it[3]))))}</b></p>
          <p class="hint" style="text-align:center">${esc(L(SX.gotSub))}</p>
          <div class="xgBtns"><button type="button" class="btn" id="xgWear">${esc(L(SX.wearNow))}</button><button type="button" class="btn ghost" id="xgLater">${esc(L(SX.later))}</button></div>`
       : `<p style="text-align:center">${esc(L(SX.cookie))}</p>`;

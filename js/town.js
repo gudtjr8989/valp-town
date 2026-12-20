@@ -106,11 +106,30 @@ const TOWN_SPOT_KO = {
   const cv = $('game'), ctx = cv.getContext('2d');
   // localStorage can throw (storage blocked by the browser): never let that stop the town
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } } };
-  // pop-up notes from the town modules (.townToast): one under the other instead of on top of each other
-  new MutationObserver(() => {
+  // pop-up notes from the town modules (.townToast) wait in line: none while the first-visit tour card is up,
+  // and one at a time after it (each waiting note gets its own 8 s on screen; tapping it still does what it did).
+  const toastQ = [];
+  const tourOn = () => !!(window.VALPTutorial && VALPTutorial.isOn && VALPTutorial.isOn());
+  const shownToasts = () => [...document.querySelectorAll('.townToast')];
+  function nextToast() {
+    if (!toastQ.length || tourOn() || shownToasts().length) return;
+    const o = toastQ.shift(), c = o.cloneNode(true);   // a copy: the module's own fade/remove timers keep acting on the original
+    c._valpQ = true; c.style.opacity = ''; c.style.top = '64px';
+    c.onclick = e => { if (o.onclick) o.onclick.call(o, e); c.remove(); };
+    document.body.appendChild(c);
+    setTimeout(() => { c.style.opacity = '0'; }, 8000);
+    setTimeout(() => c.remove(), 8700);
+  }
+  new MutationObserver(muts => {
+    const added = [];
+    for (const m of muts) for (const n of m.addedNodes) if (n.classList && n.classList.contains('townToast') && !n._valpQ) added.push(n);
+    let busy = tourOn() || shownToasts().some(d => !added.includes(d)) || toastQ.length > 0;
+    for (const n of added) { if (busy) { n.remove(); toastQ.push(n); } busy = true; }   // the first one may stay, the rest wait
     let y = 64;
-    document.querySelectorAll('.townToast').forEach(d => { if (d.style.top !== y + 'px') d.style.top = y + 'px'; y += d.offsetHeight + 8; });
+    shownToasts().forEach(d => { if (d.style.top !== y + 'px') d.style.top = y + 'px'; y += d.offsetHeight + 8; });
+    setTimeout(nextToast, 600);
   }).observe(document.body, { childList: true });
+  setInterval(nextToast, 1000);
 
   // ---------- who am I ----------
   const guestVisit = new URLSearchParams(location.search).get('guest') === '1';
@@ -1176,10 +1195,13 @@ const TOWN_SPOT_KO = {
       p.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? DIR.left : DIR.right) : (dy < 0 ? DIR.up : DIR.down);
     }
     updateImposter(dt);
+    // hand button target: people first (NPCs, the imposter), then small things (boards, pots, doors), and wide areas
+    // (plazas, stadium: radius 2.4+ tiles) only when nothing else is in reach. Inside a group the closest one wins.
     nearest = null; let best = Infinity;
+    const rank = s => (s.npc ? 0 : s.rad >= 2.4 * T ? 2 : 1), score = (r, d) => r * 1e6 + d;
     for (const s of spots) {
       const d = Math.hypot(s.px - p.x, s.py - p.y);
-      if (d < s.rad && d < best) { best = d; nearest = s; }
+      if (d < s.rad && score(rank(s), d) < best) { best = score(rank(s), d); nearest = s; }
     }
     if (imposter.active && imposter.state !== 'flee') {
       const idist = Math.hypot(imposter.x - p.x, imposter.y - p.y);

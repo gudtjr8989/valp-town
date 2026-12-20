@@ -13,7 +13,8 @@
 //   Test: town.html?hour=23 (night), VALPNpc._debug() (state), VALPNpc._debug('2026-12-25') (that day's errands).
 window.VALPNpc = (() => {
   const L = v => VALPLang.pick(v);
-  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
+  const J = t => (window.VALPJosa ? VALPJosa(t) : t);   // 을(를) -> 을 or 를 (js/ko_josa.js)
+  const fill = (s, v) => J(s.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m)));
   const TX = {
     sleepy:   { en: '💤 Zzz… see you in the morning!', ko: '💤 쿨쿨… 아침에 만나요!', vi: '💤 Khò khò… sáng mai gặp nhé!' },
     comeHere: { en: '👋 Come closer to talk!', ko: '👋 가까이 와서 말 걸어줘요!', vi: '👋 Lại gần để nói chuyện nhé!' },
@@ -281,7 +282,7 @@ window.VALPNpc = (() => {
         route: [], wait: 1 + Math.random() * 4, hold: 0,
         lines: [], line: 0, bubble: '', bubbleUntil: 0, nextBubble: 3 + Math.random() * 6, zz: false
       };
-      n.spot = { id: 'npc', npc: def.id, px: n.x, py: n.y, rad: 1.3 * T(), name: def.short.en };
+      n.spot = { id: 'npc', npc: def.id, px: n.x, py: n.y, rad: 1.7 * T(), name: def.short.en };
       o.spots.push(n.spot);
       people.push(n);
     }

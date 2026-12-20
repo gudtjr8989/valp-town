@@ -21,6 +21,7 @@
 //   Key: valp_pet = { k: kind id, n: name, fed: 'YYYY-MM-DD', days, streak, since }
 window.VALPPet = (() => {
   const L = v => VALPLang.pick(v);
+  const J = t => (window.VALPJosa ? VALPJosa(t) : t);   // {name}(이)가 -> 이 or 가 (js/ko_josa.js)
   const KEY = 'valp_pet';
   const store = {
     get() { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } },
@@ -256,7 +257,7 @@ window.VALPPet = (() => {
     const now = ref.time ? ref.time() : 0;
     hearts = [-1, 0, 1].map((dx, i) => ({ dx, at: now + i * 0.15 }));
     if (window.VALPFx && VALPFx.beep) try { VALPFx.beep(); } catch (e) { /* no sound */ }
-    open(L(TX.fedOk).replace('{name}', esc(petName())));
+    open(J(L(TX.fedOk).replace('{name}', esc(petName()))));
   }
   function open(msg) {
     if (!me) return adopt();
@@ -266,7 +267,7 @@ window.VALPPet = (() => {
       ${L(TX.days).replace('{n}', me.days || 0)} · ${L(TX.streak).replace('{n}', fed ? me.streak || 0 : 0)}<br>
       <small>${L(TX.since).replace('{d}', esc(me.since || today()))}</small></div></div>
       ${msg ? `<p class="petMsg">${msg}</p>` : ''}
-      ${me.away ? `<p>${L(TX.atHome).replace('{name}', esc(petName()))}</p>` : ''}
+      ${me.away ? `<p>${J(L(TX.atHome).replace('{name}', esc(petName())))}</p>` : ''}
       <div class="petRow">${fed ? `<span>${L(TX.fedDone)}</span>` : `<button type="button" class="btn gold big" id="petFeed">${L(TX.feed)}</button>`}</div>
       <div class="petRow"><button type="button" class="btn small" id="petRename">${L(TX.rename)}</button>
       <button type="button" class="btn small" id="petChange">${L(TX.change)}</button>
@@ -318,7 +319,7 @@ window.VALPPet = (() => {
       let nag = ''; try { nag = localStorage.getItem('valp_pet_nag') || ''; } catch (e) { /* private mode */ }
       if (me && !fedToday() && !me.away && ref.toast && nag !== today()) {   // once a day: "waiting for breakfast"
         try { localStorage.setItem('valp_pet_nag', today()); } catch (e) { /* private mode */ }
-        setTimeout(() => ref.toast(L(TX.newDay).replace('{name}', petName())), 2500);
+        setTimeout(() => ref.toast(J(L(TX.newDay).replace('{name}', petName()))), 2500);
       }
       return true;
     }

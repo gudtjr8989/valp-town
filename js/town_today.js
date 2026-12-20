@@ -47,7 +47,11 @@ window.VALPToday = (() => {
     list = document.createElement('div');
     list.style.cssText = 'margin-top:4px;background:rgba(20,24,36,.94);border:3px solid var(--line,#3a4266);padding:6px;display:flex;flex-direction:column;gap:4px';
     box.append(chip, list); document.body.appendChild(box);
-    open = get('valp_today_open') === '1';
+    // phones start with the list closed (an open list from last time covered half the screen); wide screens remember it
+    open = get('valp_today_open') === '1' && innerWidth >= 700 && innerHeight >= 520;
+    // the ☰ menu sits on top of this list: while the menu is open the list hides, so it never shows through
+    const menu = document.getElementById('hudMenu');
+    if (menu) new MutationObserver(place).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
     chip.onclick = () => { open = !open; set('valp_today_open', open ? '1' : '0'); paint(); };
     if (!o.isGuest) {   // members: the stamp lives on the server once stamps.sql is run; until then this device's list
       try { const r = await o.rpc('my_stamps'); const row = (r && r[0]) || null; if (row) serverStamp = (row.days || []).map(String).includes(String(row.today || utcDay())); } catch (e) { serverStamp = null; }
@@ -123,6 +127,7 @@ window.VALPToday = (() => {
   let tip = null;
   function introTip(has) {
     const seen = get('valp_quests_intro') === '1';
+    if (window.VALPTutorial && VALPTutorial.isOn && VALPTutorial.isOn()) { if (tip) { tip.remove(); tip = null; } return; }   // not during the first-visit tour
     if (!has || seen || open) { if (tip) { tip.remove(); tip = null; } if (has && open && !seen) set('valp_quests_intro', '1'); return; }
     if (tip) return;
     tip = document.createElement('div'); tip.id = 'questTip';
@@ -159,7 +164,8 @@ window.VALPToday = (() => {
   // just under the top bar (it wraps to two lines on some screens)
   function place() {
     const hud = document.getElementById('hud');
-    if (!hud || hud.hidden) { box.hidden = true; return; }
+    const menu = document.getElementById('hudMenu');
+    if (!hud || hud.hidden || (menu && !menu.hidden)) { box.hidden = true; return; }
     box.hidden = false;
     const r = hud.getBoundingClientRect();
     box.style.top = Math.round(r.bottom + 6) + 'px'; box.style.left = Math.round(Math.max(6, r.left)) + 'px';
