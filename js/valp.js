@@ -192,3 +192,12 @@ window.VALP = (() => {
   s.src = me ? new URL('online_here.js?v=20261220a', me).href : 'js/online_here.js?v=20261220a'; s.async = true;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+// App mode (js/pwa.js): installable app, faster revisits, "add to home screen" hint in town.
+(() => {
+  if (window.VALPApp || document.querySelector('script[src*="pwa.js"]')) return;
+  const s = document.createElement('script');
+  const me = document.currentScript && document.currentScript.src;
+  s.src = me ? new URL('pwa.js', me).href : 'js/pwa.js'; s.async = true;
+  (document.head || document.documentElement).appendChild(s);
+})();

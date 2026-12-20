@@ -1,0 +1,24 @@
+{
+  "name": "VALP Town",
+  "short_name": "VALP Town",
+  "description": "VALP alliance village: walk around, meet friends, play mini games together.",
+  "id": "./login.html",
+  "start_url": "./login.html?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b1f2a",
+  "theme_color": "#1b1f2a",
+  "lang": "ko",
+  "categories": ["games", "social"],
+  "icons": [
+    { "src": "images/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "images/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/app/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "images/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Town", "short_name": "Town", "url": "./town.html", "icons": [{ "src": "images/app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Arcade", "short_name": "Arcade", "url": "./arcade.html", "icons": [{ "src": "images/app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

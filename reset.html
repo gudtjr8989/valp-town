@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VALP Town – reset app cache</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1b1f2a; color: #f3f1ea;
+    font: 17px/1.5 system-ui, sans-serif; text-align: center; padding: 20px; box-sizing: border-box; }
+  .card { background: #2a3040; border: 4px solid #10131b; box-shadow: 0 6px 0 #10131b; border-radius: 14px; padding: 22px; max-width: 380px; }
+  a, button { display: inline-block; margin: 6px; font: inherit; padding: 10px 20px; border: 3px solid #10131b; border-radius: 10px;
+    background: #f6c445; color: #1d2340; text-decoration: none; cursor: pointer; font-weight: 700; }
+  .ghost { background: #353c50; color: #f3f1ea; }
+  small { color: #aab3c8; }
+</style>
+</head>
+<body>
+<!-- Self-service fix: removes VALP Town's app worker and saved files on THIS device only.
+     Login, records and settings are kept (they live in localStorage, which is not touched). -->
+<div class="card">
+  <div style="font-size:48px">🧹</div>
+  <p id="msg">앱 저장 파일을 지우는 중… <br><small>Clearing saved app files…</small></p>
+  <div id="btns" hidden>
+    <a href="login.html">마을로 · Go to town</a><br>
+    <button class="ghost" id="keepOff">이 기기에서 앱 기능 끄기 · Keep app mode off</button>
+  </div>
+</div>
+<script>
+(async () => {
+  let n = 0;
+  try {
+    if ('serviceWorker' in navigator) {
+      for (const r of await navigator.serviceWorker.getRegistrations()) { await r.unregister(); n++; }
+    }
+    if (window.caches) for (const k of await caches.keys()) if (k.startsWith('valp-')) { await caches.delete(k); n++; }
+  } catch (e) { console.warn(e); }
+  document.getElementById('msg').innerHTML = '완료! 저장 파일을 지웠어요 (' + n + ').<br><small>Done! Saved app files cleared. Your login and records are kept.</small>';
+  document.getElementById('btns').hidden = false;
+  document.getElementById('keepOff').onclick = () => {
+    try { localStorage.setItem('valp_sw_off', '1'); } catch (e) {}
+    document.getElementById('msg').innerHTML = '이 기기에서는 앱 기능이 꺼졌어요. (다시 켜기: 주소 끝에 ?nosw=0)<br><small>App mode is off on this device. Turn on again: add ?nosw=0 to any page address.</small>';
+  };
+})();
+</script>
+</body>
+</html>
