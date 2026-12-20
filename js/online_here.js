@@ -33,7 +33,7 @@ window.VALPOnline = (() => {
     fortune: ['🥠', "Today's Fortune", '오늘의 운세', '', 'tool'], photo: ['📸', 'Photo Booth', '포토부스', '', 'tool'],
     guestbook: ['📖', 'Guestbook', '방명록', 'Sổ lưu bút', 'tool'], gallery: ['👥', 'Resident Book', '주민 도감', '', 'tool'],
     calendar: ['📅', 'Event Calendar', '행사 달력', 'Lịch sự kiện', 'tool'], me: ['🏅', 'My Badges', '내 배지', 'Huy hiệu của tôi', 'tool'],
-    stamps: ['📮', 'Stamp Card', '출석 도장', '', 'tool'], host: ['🎤', 'Host Kit', 'VALP 나이트 진행 도구', '', 'tool'],
+    stamps: ['📮', 'Stamp Card', '출석 도장', '', 'tool'], host: ['🎤', 'Host Kit', 'VALP 나이트 진행 도구', '', 'tool'], tournament: ['🏆', 'Tournament', '토너먼트', '', 'tool'],
     scout: ['🕹️', 'Scout Survivor', '스카우트 서바이버', '', 'solo'], fruckdoku: ['🐸', 'Fruckdoku', '프럭도쿠', '', 'solo'],
     volley: ['🏐', 'Zombie Volley', '좀비 배구', '', 'together'], fishing: ['🎣', 'Fishing', '낚시', 'Câu cá', 'solo'],
     fight: ['🥊', 'Arena', '아레나', 'Đấu trường', 'together'], raid: ['🧟‍♂️', 'Frank Boss Raid', '프랭크 보스 레이드', '', 'together'],

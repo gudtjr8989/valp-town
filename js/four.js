@@ -836,6 +836,8 @@ VALPLang.add({
   VALPLang.onChange(() => { if (mode === 'menu') { renderLobby(); showRecord(); } peekBtn(lookMode); updateTools(); });
   showRecord();
   if (!TEST || params.get('online')) setupLobby(); else $('lobbyHint').textContent = '';
+  // 🏆 tournament link four.html?room=CODE&vs=A|B (js/room_link.js)
+  if (window.VALPRoomLink) VALPRoomLink.auto({ me: () => me.game_name, ready: () => lobbyReady, rooms: () => lobby ? Object.values(lobby.presenceState()).map(a => a[a.length - 1]) : [], idle: () => mode === 'menu', host: c => startOnline(true, c, me.game_name), join: (c, h) => startOnline(false, c, h) });
   if (TEST) window.__fourDbg = () => ({ mode, g, myColor, names, started, gameNo, otherName });
   if (TEST && params.get('auto')) { mode = 'cpu'; level = params.get('auto'); newRound(1); }
 })();

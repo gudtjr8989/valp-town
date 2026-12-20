@@ -16,7 +16,7 @@
 
   L.add({
     en: {
-      'hk.back': '⬅ Town', 'hk.arcade': '🕹️ Arcade', 'hk.cal': '📅 Calendar',
+      'hk.back': '⬅ Town', 'hk.arcade': '🕹️ Arcade', 'hk.cal': '📅 Calendar', 'hk.tour': '🏆 Tournament',
       'hk.title': 'VALP Night Host Kit', 'hk.tagline': 'For R4/R5 who run an event: the plan, room links, a timer and ready-made announcements.',
       'hk.you': '🕒 You', 'hk.kst': '🇰🇷 KST', 'hk.utc': '🌐 UTC',
       'hk.tPlan': '📋 Plan', 'hk.tLinks': '🔗 Room links', 'hk.tTimer': '⏱️ Timer', 'hk.tAnn': '📣 Announce',
@@ -40,7 +40,7 @@
       'hk.copied': 'Copied! Paste it in the chat.', 'hk.copyFail': 'Could not copy. Select the text and copy it by hand.'
     },
     ko: {
-      'hk.back': '⬅ 마을', 'hk.arcade': '🕹️ 오락실', 'hk.cal': '📅 달력',
+      'hk.back': '⬅ 마을', 'hk.arcade': '🕹️ 오락실', 'hk.cal': '📅 달력', 'hk.tour': '🏆 토너먼트',
       'hk.title': 'VALP 나이트 진행 도구', 'hk.tagline': '행사를 진행하는 R4/R5용이에요: 순서표, 게임 방 링크, 타이머, 공지 문구.',
       'hk.you': '🕒 내 시간', 'hk.kst': '🇰🇷 한국', 'hk.utc': '🌐 UTC',
       'hk.tPlan': '📋 순서표', 'hk.tLinks': '🔗 방 링크', 'hk.tTimer': '⏱️ 타이머', 'hk.tAnn': '📣 공지',
@@ -64,7 +64,7 @@
       'hk.copied': '복사했어요! 채팅에 붙여 넣으세요.', 'hk.copyFail': '복사가 안 됐어요. 글을 직접 선택해서 복사해 주세요.'
     },
     vi: {
-      'hk.back': '⬅ Thị trấn', 'hk.arcade': '🕹️ Trò chơi', 'hk.cal': '📅 Lịch',
+      'hk.back': '⬅ Thị trấn', 'hk.arcade': '🕹️ Trò chơi', 'hk.cal': '📅 Lịch', 'hk.tour': '🏆 Giải đấu',
       'hk.title': 'Bộ dẫn chương trình VALP Night', 'hk.tagline': 'Dành cho R4/R5 tổ chức sự kiện: lịch trình, link phòng chơi, đồng hồ và thông báo soạn sẵn.',
       'hk.you': '🕒 Giờ của bạn', 'hk.kst': '🇰🇷 KST', 'hk.utc': '🌐 UTC',
       'hk.tPlan': '📋 Lịch trình', 'hk.tLinks': '🔗 Link phòng', 'hk.tTimer': '⏱️ Đồng hồ', 'hk.tAnn': '📣 Thông báo',

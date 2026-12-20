@@ -791,6 +791,8 @@ VALPLang.add({ vi: {
   fillHelp();
   renderMenu();
   if (!TEST || params.get('online')) setupLobby(); else $('lobbyHint').textContent = '';
+  // 🏆 tournament link cards.html?room=CODE&vs=A|B (js/room_link.js)
+  if (window.VALPRoomLink) VALPRoomLink.auto({ me: () => me.game_name, ready: () => lobbyReady && !!sb, rooms: () => lobby ? Object.values(lobby.presenceState()).map(a => a[a.length - 1]) : [], idle: () => mode === 'menu', host: c => startOnline(true, c, me.game_name), join: (c, h) => startOnline(false, c, h) });
   if (TEST) {
     window.__cards = { get g() { return g; }, get mode() { return mode; }, get myIdx() { return myIdx; }, get busy() { return busy; }, have, give: id => { have[id] = (have[id] || 0) + 1; save(); renderMenu(); }, startCpu, E };
     if (params.get('auto')) startCpu(params.get('auto'));

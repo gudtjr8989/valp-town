@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VALP Town - Tournament</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  .tn { max-width: 1100px; margin: 0 auto; padding: 10px 10px 70px; box-sizing: border-box; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  #topbar .btn { padding: 5px 11px; font-size: 14px; margin: 0; min-height: 40px; }
+  .title { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
+  .title .ico { font-size: 46px; line-height: 1; }
+  .title h1 { margin: 0; font-size: 28px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .box { background: var(--card); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 12px; margin-bottom: 14px; }
+  .box h2 { margin: 0 0 8px; font-size: 18px; color: var(--gold); }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  .row label { font-size: 14px; color: var(--muted); }
+  input, select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 2px solid var(--line); padding: 6px 8px; min-height: 40px; box-sizing: border-box; }
+  input[type=checkbox] { width: 22px; height: 22px; min-height: 0; padding: 0; vertical-align: -5px; }
+  textarea { width: 100%; min-height: 220px; resize: vertical; line-height: 1.45; }
+  .btn { min-height: 40px; }
+  .games { display: flex; gap: 6px; flex-wrap: wrap; }
+  .games button { font: inherit; font-size: 15px; padding: 7px 12px; min-height: 44px; cursor: pointer; color: var(--ink); background: var(--card2); border: 3px solid var(--line); }
+  .games button.on { color: #1d2340; background: var(--gold); }
+  .count { font-size: 14px; color: var(--muted); }
+  .count.bad { color: #ff8a7a; }
+  .count.ok { color: #8fe3a5; }
+
+  .head { display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; }
+  .head h2 { margin: 0; flex: 1 1 200px; }
+  .prog { height: 10px; background: var(--bg); border: 2px solid var(--line); margin: 8px 0 2px; }
+  .prog i { display: block; height: 100%; background: var(--gold); width: 0; transition: width .3s; }
+
+  /* match card */
+  .mt { background: var(--card2); border: 2px solid var(--line); padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .mt.ready { border-color: var(--gold); }
+  .mt .mh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); }
+  .mt .pl { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; font: inherit; font-size: 15px; min-height: 38px; padding: 4px 8px; cursor: pointer; color: var(--ink); background: var(--bg); border: 2px solid var(--line); overflow: hidden; }
+  .mt .pl span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mt .pl.win { background: #2f5c3b; border-color: #8fe3a5; font-weight: bold; }
+  .mt .pl.lose { opacity: .45; text-decoration: line-through; }
+  .mt .pl.tbd, .mt .pl.bye { color: var(--muted); font-style: italic; cursor: default; }
+  .mt .pl:disabled { cursor: default; }
+  .mt .ma { display: flex; gap: 4px; flex-wrap: wrap; }
+  .mt .ma .btn { margin: 0; padding: 3px 9px; font-size: 13px; min-height: 34px; }
+
+  /* up next */
+  .next { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .next .mt { padding: 8px; }
+  .next .mt .pl { font-size: 17px; min-height: 46px; }
+
+  /* bracket */
+  .bracket { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; -webkit-overflow-scrolling: touch; }
+  .col { flex: 0 0 180px; display: flex; flex-direction: column; }
+  .col h3 { margin: 0 0 6px; font-size: 14px; color: var(--gold); text-align: center; white-space: nowrap; }
+  .col .ms { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 8px; }
+  .col .mt .pl { font-size: 14px; min-height: 34px; }
+  .col.champ { flex-basis: 150px; justify-content: center; align-items: center; text-align: center; }
+  .champBox { font-size: 15px; padding: 10px; border: 3px solid var(--gold); background: #3a2f6b; }
+  .champBox .cup { font-size: 40px; }
+
+  /* celebration */
+  #party { position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 50% 35%, #3a2f6b, #111522 75%); display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; box-sizing: border-box; }
+  #party[hidden] { display: none; }
+  #confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .pbox { position: relative; max-width: 560px; width: 100%; }
+  .pbox .cup { font-size: 96px; line-height: 1.15; animation: cupIn .8s ease-out both; }
+  .pbox .lab { color: var(--gold); letter-spacing: 3px; font-size: 16px; margin-top: 18px; }
+  .pbox .who { font-size: clamp(34px, 9vw, 60px); color: #fff; text-shadow: 4px 4px 0 var(--line); margin: 4px 0 10px; word-break: break-word; animation: whoIn .6s .5s ease-out both; }
+  .pbox .tname { color: var(--muted); font-size: 14px; }
+  .podium { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .podium div { background: var(--card); border: 3px solid var(--line); padding: 6px 12px; font-size: 16px; }
+  .pbox .row { justify-content: center; }
+  @keyframes cupIn { from { transform: scale(.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes whoIn { from { transform: translateY(20px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--card2); border: 3px solid var(--line); padding: 8px 14px; font-size: 14px; z-index: 60; max-width: 90vw; }
+  #toast[hidden] { display: none; }
+  @media (max-width: 520px) {
+    .title h1 { font-size: 23px; }
+    .title .ico { font-size: 38px; }
+    .col { flex-basis: 156px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pbox .cup, .pbox .who { animation: none; } }
+</style>
+</head>
+<body>
+<div class="tn">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="tn.back">⬅ Town</a>
+    <a class="btn ghost" href="host.html" data-t="tn.host">🎤 Host Kit</a>
+    <a class="btn ghost" href="arcade.html" data-t="tn.arcade">🕹️ Arcade</a>
+    <button class="btn" type="button" data-lang-btn>🌐 EN</button>
+  </div>
+
+  <div class="title">
+    <div class="ico">🏆</div>
+    <div><h1 data-t="tn.title">VALP Tournament</h1><p data-t="tn.tagline">Make a bracket for 4 to 32 players, send each match its own room link, tap the winners, and crown the champion.</p></div>
+  </div>
+
+  <!-- SETUP -->
+  <section id="setup" hidden>
+    <div class="box">
+      <h2 data-t="tn.setupTitle">1. Tournament</h2>
+      <div class="row">
+        <label for="tName" data-t="tn.name">Name</label>
+        <input id="tName" maxlength="40" style="flex:1 1 200px">
+      </div>
+      <div class="hint" data-t="tn.gameHint">Game for every match (each match gets its own room link):</div>
+      <div class="games" id="games"></div>
+      <div class="row">
+        <label><input type="checkbox" id="tThird"> <span data-t="tn.third">Play a match for 3rd place</span></label>
+      </div>
+    </div>
+    <div class="box">
+      <h2 data-t="tn.playersTitle">2. Players</h2>
+      <p class="hint" data-t="tn.playersHint">One name per line, 4 to 32 players. Write each player's town name exactly, so the room link knows who is who. The order is the seeding: the first names meet each other last. If the number is not 8, 16 or 32, the first names get a free pass (bye) in round 1.</p>
+      <textarea id="tPlayers" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row">
+        <span class="count" id="tCount"></span>
+        <button class="btn small ghost" type="button" id="tShuffle" data-t="tn.shuffle">🔀 Shuffle</button>
+        <button class="btn small ghost" type="button" id="tClear" data-t="tn.clear">🧹 Clear</button>
+      </div>
+      <div class="row">
+        <button class="btn gold" type="button" id="tMake" data-t="tn.make">🏆 Make the bracket</button>
+        <button class="btn ghost" type="button" id="tBackPlay" data-t="tn.backPlay" hidden>↩ Back to the bracket</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" hidden>
+    <div class="box">
+      <div class="head">
+        <h2 id="pTitle"></h2>
+        <label for="pLang" class="hint" style="margin:0" data-t="tn.copyLang">Copy in</label>
+        <select id="pLang" style="flex:0 0 auto;width:auto">
+          <option value="ko">한국어</option><option value="en">English</option><option value="vi">Tiếng Việt</option><option value="all">한/EN/VI</option>
+        </select>
+      </div>
+      <div class="hint" id="pSub" style="margin:4px 0 0"></div>
+      <div class="prog"><i id="pBar"></i></div>
+      <div class="row">
+        <button class="btn small ghost" type="button" id="pEdit" data-t="tn.edit">✏️ Players / game</button>
+        <button class="btn small ghost" type="button" id="pNew" data-t="tn.new">🆕 New tournament</button>
+        <button class="btn small ghost" type="button" id="pParty" data-t="tn.party" hidden>🎉 Winner screen</button>
+        <button class="btn small ghost" type="button" id="pCopyRes" data-t="tn.copyRes">📋 Results so far</button>
+      </div>
+    </div>
+
+    <div class="box" id="nextBox">
+      <div class="head">
+        <h2 data-t="tn.next">▶ Ready to play</h2>
+        <button class="btn small gold" type="button" id="pCopyNext" data-t="tn.copyNext">📋 All room links</button>
+      </div>
+      <p class="hint" id="nextHint"></p>
+      <div class="next" id="next"></div>
+    </div>
+
+    <div class="box">
+      <h2 data-t="tn.bracket">🗂️ Bracket</h2>
+      <div class="bracket" id="bracket"></div>
+      <div id="thirdWrap"></div>
+    </div>
+  </section>
+</div>
+
+<div id="party" hidden>
+  <canvas id="confetti"></canvas>
+  <div class="pbox">
+    <div class="cup">🏆</div>
+    <div class="lab" data-t="tn.champ">CHAMPION</div>
+    <div class="who" id="partyWho"></div>
+    <div class="tname" id="partyName"></div>
+    <div class="podium" id="podium"></div>
+    <div class="row">
+      <button class="btn gold" type="button" id="partyCopy" data-t="tn.copyWin">📋 Copy results</button>
+      <button class="btn" type="button" id="partyAgain" data-t="tn.again">🎉 Again</button>
+      <button class="btn ghost" type="button" id="partyClose" data-t="tn.close">✕ Close</button>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="js/sound_master.js?v=20261220b"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/tournament.js?v=20261221a"></script>
+</body>
+</html>

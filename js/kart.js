@@ -33,7 +33,7 @@
       'kt.online': '🌐 Race with members (2-6)', 'kt.make': '➕ Make a room', 'kt.connecting': 'Connecting...',
       'kt.offline': 'Online rooms are not available right now. CPU races still work!',
       'kt.openRooms': 'Open rooms:', 'kt.noRooms': 'No open rooms yet. Make one!', 'kt.nobody': 'Nobody else is here right now. Make a room and wait, or race the CPU.',
-      'kt.roomOf': "{name}'s garage", 'kt.roomNote': '{n} waiting', 'kt.playing': 'racing', 'kt.looking': 'looking around', 'kt.join': 'Join',
+      'kt.roomOf': "{name}'s garage", 'kt.roomNote': '{n} waiting', 'kt.playing': 'racing', 'kt.looking': 'looking around', 'kt.join': 'Join', 'kt.tourHost': '🏆 Tournament room made. When your opponent is in the list, press Start.',
       'kt.controls': 'Keys: ← → steer · ↓ brake · Space item. Phone: ◀ ▶ buttons + 🎁.',
       'kt.rec': 'Best time: Frog Pond {a} · Snowflake {b} · Wins {w}',
       'kt.fill': 'Fill empty spots with CPU racers (6 karts)', 'kt.start': '▶ Start', 'kt.leave': 'Leave',
@@ -62,7 +62,7 @@
       'kt.online': '🌐 멤버들이랑 경주 (2~6명)', 'kt.make': '➕ 방 만들기', 'kt.connecting': '연결 중...',
       'kt.offline': '지금은 온라인 방을 쓸 수 없어요. 컴퓨터랑은 경주할 수 있어요!',
       'kt.openRooms': '열린 방:', 'kt.noRooms': '아직 열린 방이 없어요. 하나 만들어 보세요!', 'kt.nobody': '지금 다른 사람이 없어요. 방을 만들고 기다리거나 컴퓨터랑 경주해요.',
-      'kt.roomOf': '{name}의 차고', 'kt.roomNote': '{n}명 대기', 'kt.playing': '경주 중', 'kt.looking': '둘러보는 중', 'kt.join': '참가',
+      'kt.roomOf': '{name}의 차고', 'kt.roomNote': '{n}명 대기', 'kt.playing': '경주 중', 'kt.looking': '둘러보는 중', 'kt.join': '참가', 'kt.tourHost': '🏆 경기 방을 만들었어요. 상대가 목록에 보이면 시작을 눌러 주세요.',
       'kt.controls': '키보드: ← → 방향 · ↓ 브레이크 · 스페이스 아이템. 휴대폰: ◀ ▶ 버튼 + 🎁.',
       'kt.rec': '최고 기록: 개구리 연못 {a} · 눈꽃 언덕 {b} · 우승 {w}번',
       'kt.fill': '빈 자리는 컴퓨터 레이서로 채우기 (카트 6대)', 'kt.start': '▶ 시작', 'kt.leave': '나가기',
@@ -90,7 +90,7 @@
       'kt.make': '➕ Tạo phòng', 'kt.connecting': 'Đang kết nối...', 'kt.offline': 'Hiện chưa thể chơi phòng online. Vẫn đua với máy được!',
       'kt.openRooms': 'Phòng đang mở:', 'kt.noRooms': 'Chưa có phòng nào. Hãy tạo một phòng!', 'kt.nobody': 'Hiện không có ai khác ở đây. Tạo phòng rồi chờ, hoặc đua với máy.',
       'kt.roomOf': 'Gara của {name}', 'kt.roomNote': '{n} người chờ', 'kt.playing': 'đang đua', 'kt.looking': 'đang dạo quanh',
-      'kt.join': 'Vào', 'kt.controls': 'Phím: ← → lái · ↓ phanh · Space dùng vật phẩm. Điện thoại: nút ◀ ▶ + 🎁.', 'kt.rec': 'Thời gian tốt nhất: Ao Ếch {a} · Bông Tuyết {b} · Thắng {w}',
+      'kt.join': 'Vào', 'kt.tourHost': '🏆 Đã tạo phòng thi đấu. Khi đối thủ có trong danh sách, hãy bấm Bắt đầu.', 'kt.controls': 'Phím: ← → lái · ↓ phanh · Space dùng vật phẩm. Điện thoại: nút ◀ ▶ + 🎁.', 'kt.rec': 'Thời gian tốt nhất: Ao Ếch {a} · Bông Tuyết {b} · Thắng {w}',
       'kt.fill': 'Thêm xe máy vào chỗ trống (6 xe)', 'kt.start': '▶ Bắt đầu', 'kt.leave': 'Rời đi', 'kt.open': 'Phòng của bạn đã mở! Bấm Bắt đầu khi mọi người đã đến (tối đa 6 người).',
       'kt.joining': 'Đang vào phòng của {name}...', 'kt.inRoom': 'Đang chờ {name} bắt đầu...', 'kt.you': ' (bạn)', 'kt.host': '👑 chủ phòng',
       'kt.hostLeft': 'Chủ phòng đã rời phòng.', 'kt.cantJoin': 'Không vào được phòng đó. Thử lại nhé.', 'kt.full': 'Phòng đó đã đủ người.',
@@ -1291,5 +1291,7 @@
   L.onChange(() => { renderLobby(); if (!$('wait').hidden) paintWait(); paintRecords(); paintOpts(); });
   if (params.get('offline') !== '1') setupLobby(); else $('lobbyHint').textContent = t('kt.offline');
   toMenu();
+  // 🏆 tournament link kart.html?room=CODE&vs=A|B (js/room_link.js); the room maker still presses Start
+  if (window.VALPRoomLink) VALPRoomLink.auto({ me: () => me.game_name, ready: () => lobbyReady && !!sb, rooms: () => lobby ? Object.values(lobby.presenceState()).map(a => a[a.length - 1]) : [], idle: () => mode === 'menu', host: c => joinRoom('host', c, me.game_name), join: (c, h) => joinRoom('guest', c, h), hostHint: t('kt.tourHost') });
   window.__kart = { get R() { return R; }, set auto(v) { autoDrive = v; }, keys, pad, buildTrack, useItem: () => { const m = mine(); if (m) useItem(m); }, startSolo, hostStart, get mode() { return mode; } };
 })();

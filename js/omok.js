@@ -669,6 +669,8 @@ VALPLang.add({
   VALPLang.onChange(() => { if (mode === 'menu') renderLobby(); showRec(); if (mode !== 'menu') updateUi(); });
   if (canOnline && (!TEST || params.get('online'))) setupLobby();
   else if (!canOnline) { $('createRoom').disabled = true; $('lobbyHint').innerHTML = `<a href="login.html">${esc(tr('om.loginOnline'))}</a>`; }
+  // 🏆 tournament link omok.html?room=CODE&vs=A|B (js/room_link.js)
+  if (window.VALPRoomLink) VALPRoomLink.auto({ canOnline, me: () => me.game_name, ready: () => lobbyReady, rooms: () => lobby ? Object.values(lobby.presenceState()).map(a => a[a.length - 1]) : [], idle: () => mode === 'menu', host: c => startOnline('host', c, me.game_name), join: (c, h) => startOnline('guest', c, h) });
   else $('lobbyHint').textContent = '';
   if (TEST) window.__omokDbg = () => ({ mode, g, myColor, gameNo, ended, opponent, pendingN, danger, hintsLeft });
 })();

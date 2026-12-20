@@ -103,6 +103,7 @@ VALPLang.add({
     ['me', 'me.html', '🏅', 'My Badges', '내 배지', 'Collect 30 badges', '배지 30개 모으기', 'tool', 'tool', 20261220],
     ['stamps', 'stamps.html', '📮', 'Stamp Card', '출석 도장', 'One stamp a day, earn badges', '하루 한 번 도장 쾅', 'tool', 'tool', 20261220],
     ['host', 'host.html', '🎤', 'VALP Night Host Kit', 'VALP 나이트 진행 도구', 'Plan, room links, timer, announcements', '순서표, 방 링크, 타이머, 공지', 'tool', 'tool', 20261220],
+    ['tournament', 'tournament.html', '🏆', 'Tournament Bracket', '토너먼트 대진표', '4-32 players, room links, champion', '4~32명 대진표, 방 링크, 우승자', 'tool', 'tool', 20261221],
     ['guide', 'guide.html', '📖', 'Player Guide', '마을 안내서', 'Everything in VALP Town, with pictures', 'VALP 마을의 모든 것, 그림으로', 'tool', 'tool', 20261220],
     // games that already have a place in town (also playable from here)
     ['scout', 'scout.html', '🕹️', 'Scout Survivor', '스카우트 서바이버', 'Survive the bug swarm', '벌레 떼에서 살아남기', 'town', 'solo', 0],
@@ -128,7 +129,7 @@ VALPLang.add({
     draw: ['Vẽ và đoán', 'Vẽ đi, đoán đi'], bingo: ['Đêm Bingo', 'Chơi bingo với mọi người'],
     word: ['Từ của ngày', 'Mỗi ngày một câu đố'], fortune: ['Vận may hôm nay', 'Mở bánh may mắn'],
     photo: ['Buồng chụp ảnh', 'Chụp ảnh cùng bạn bè'], guestbook: ['Sổ lưu bút', 'Để lại lời nhắn'],
-    gallery: ['Sổ cư dân', 'Gặp gỡ mọi cư dân'], calendar: ['Lịch sự kiện', 'Khi nào có gì?'], stamps: ['Thẻ tem', 'Mỗi ngày một tem, nhận huy hiệu'], guide: ['Hướng dẫn thị trấn', 'Mọi thứ ở Thị trấn VALP, kèm hình'], me: ['Huy hiệu của tôi', 'Sưu tầm 30 huy hiệu'],
+    gallery: ['Sổ cư dân', 'Gặp gỡ mọi cư dân'], calendar: ['Lịch sự kiện', 'Khi nào có gì?'], stamps: ['Thẻ tem', 'Mỗi ngày một tem, nhận huy hiệu'], guide: ['Hướng dẫn thị trấn', 'Mọi thứ ở Thị trấn VALP, kèm hình'], me: ['Huy hiệu của tôi', 'Sưu tầm 30 huy hiệu'], tournament: ['Nhánh đấu giải', '4-32 người, link phòng, nhà vô địch'],
     scout: ['Scout Survivor', 'Sống sót trước bầy bọ'], fruckdoku: ['Fruckdoku', 'Câu đố 500 màn'],
     volley: ['Bóng chuyền Zombie', 'Bóng chuyền với zombie'], fishing: ['Câu cá', 'Câu cá bên ao'],
     fight: ['Đấu trường', 'Đấu với bạn bè'], raid: ['Đánh Boss Frank', 'Cùng nhau hạ boss'], worldboss: ['Trùm cuối tuần', 'Cả thị trấn hạ Frank khổng lồ (cuối tuần)']
