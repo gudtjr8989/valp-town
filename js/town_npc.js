@@ -407,7 +407,7 @@ window.VALPNpc = (() => {
   // ---------- talking ----------
   const spotName = s => {
     const n = byId(s.npc); if (!n) return s.name;
-    return n.def.emoji + ' ' + L(n.def.short) + (n.zz ? ' 💤' : (hasErrand(n.def.id) ? ' ❗' : '') + (storyWaiting(n.def.id) ? ' 📖' : ''));
+    return n.def.emoji + ' ' + L(n.def.short) + (n.zz ? ' 💤' : (hasErrand(n.def.id) ? ' ❗' : '') + (storyWaiting(n.def.id) ? ' 📖' : '')) + (window.VALPMystery && VALPMystery.hasClue(n.def.id) ? ' 🔍' : '');
   };
   function interact(s) {
     const n = byId(s.npc); if (!n) return;
@@ -423,12 +423,15 @@ window.VALPNpc = (() => {
       + `<div>`;
     if (extra) html += `<p style="margin:0 0 4px"><b>${esc(extra)}</b></p>`;
     if (n.zz) html += `<p style="margin:0">${esc(L(TX.sleeping))}</p></div></div>`;
+    const mys = window.VALPMystery ? VALPMystery.npcHtml(id, n.zz) : '';   // 🕵️ daily mystery clue (js/town_mystery.js)
+    if (n.zz) html += mys;
     else {
       const h = hourNow(), ls = todaysLines(def, today), nl = nowLines(def, today);
       const greet = nl.length ? '' : h < 10 ? L(MORNING) + ' ' : h >= 19 ? L(EVENING) + ' ' : '';
       const base = ls.filter(x => !nl.includes(x)), said = L(base[(n.line + base.length - 1) % base.length] || ls[0]);
       const nowSay = nl.length ? L(nl[(n.line + nl.length - 1) % nl.length]) : '';
       html += `<p style="margin:0">"${esc(greet + said)}"</p>` + (nowSay && nowSay !== said ? `<p style="margin:4px 0 0">"${esc(nowSay)}"</p>` : '') + `</div></div>`;
+      html += mys;
       html += storyHtml(n);
       html += errandHtml(n);
       html += `<div style="background:#2a2f45;border-radius:8px;padding:8px 10px;margin-top:8px"><b>${esc(L(TX.tipHead))}</b><br>${esc(L(tipOf(today)))}</div>`;

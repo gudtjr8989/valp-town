@@ -80,6 +80,8 @@ window.VALPToday = (() => {
       const n = mine ? (h.d ? 5 : Math.min(5, +h.s || 0)) : 0;
       out.push({ id: 'hunt', text: L(TX.hunt).replace('{n}', n), done: !!(mine && h.d), go: () => { const hb = document.getElementById('huntBtn'); if (mine && h.on && !h.d && hb) hb.click(); else o.goTo(board); } });
     }
+    const mys = window.VALPMystery && VALPMystery.todayRow();   // 🕵️ daily mystery (js/town_mystery.js)
+    if (mys) out.push(mys);
     return out;
   }
 

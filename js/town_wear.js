@@ -52,6 +52,7 @@ window.VALPWear = (() => {
     needStory:{ en: "Hear {who}'s 7-day story", ko: '{who} 7일 이야기 다 듣기', vi: 'Nghe hết chuyện 7 ngày của {who}' },
     needWb:  { en: 'Hit the weekend Giant Frank before he falls', ko: '주말 거대 프랭크 처치에 참여', vi: 'Cùng hạ Frank khổng lồ cuối tuần' },
     needGotw:{ en: 'Game of the Week: top {n}', ko: '이번 주 게임 {n}위 안', vi: 'Trò của tuần: top {n}' },
+    needMys: { en: 'Solve {n} daily mysteries', ko: '오늘의 수수께끼 {n}번 풀기', vi: 'Giải {n} bí ẩn hằng ngày' },
     needGotw1:{ en: 'Game of the Week: #1', ko: '이번 주 게임 1위', vi: 'Trò của tuần: hạng 1' }
   };
 
@@ -90,7 +91,9 @@ window.VALPWear = (() => {
     // 🏆 game of the week (js/gotw.js): top 3 of a week's game. gotw: n = finished #n or better (valp_gotw_best)
     ['gold',     '🥇', 'hat', { en: 'Gold medal', ko: '금메달', vi: 'Huy chương vàng' }, { gotw: 1 }],
     ['silver',   '🥈', 'hat', { en: 'Silver medal', ko: '은메달', vi: 'Huy chương bạc' }, { gotw: 2 }],
-    ['bronze',   '🥉', 'hat', { en: 'Bronze medal', ko: '동메달', vi: 'Huy chương đồng' }, { gotw: 3 }]
+    ['bronze',   '🥉', 'hat', { en: 'Bronze medal', ko: '동메달', vi: 'Huy chương đồng' }, { gotw: 3 }],
+    // 🕵️ daily mystery (js/town_mystery.js): solved 3 times (valp_mystery_solved)
+    ['sleuth',   '🔍', 'face', { en: 'Detective magnifier', ko: '탐정 돋보기', vi: 'Kính lúp thám tử' }, { mys: 3 }]
   ];
   const BY = Object.fromEntries(ITEMS.map(i => [i[0], i]));
   const ART = {};   // id -> true when images/wear/<id>.png exists (pixel art replaces the emoji)
@@ -105,6 +108,7 @@ window.VALPWear = (() => {
     if (u.bd) return badges() >= u.bd;
     if (u.hunt) return huntDone();
     if (u.wb) return store.get('valp_wb_slayer') === '1';
+    if (u.mys) return num('valp_mystery_solved') >= u.mys;
     if (u.gotw) { const r = num('valp_gotw_best'); return r >= 1 && r <= u.gotw; }
     if (u.story) { try { return (+(JSON.parse(store.get('valp_npc_story') || '{}')[u.story] || {}).c || 0) >= 7; } catch (e) { return false; } }
     if (u.dec) return new Date().getMonth() === 11;
@@ -122,7 +126,7 @@ window.VALPWear = (() => {
   let lastNew = [];
   const has = id => list(GOT).includes(id);
   const needText = u => u.free ? L(TX.free) : u.st ? L(TX.needSt).replace('{n}', u.st) : u.bd ? L(TX.needBd).replace('{n}', u.bd)
-    : u.hunt ? L(TX.needHunt) : u.story ? L(TX.needStory).replace('{who}', L(u.who)) : u.wb ? L(TX.needWb) : u.gotw ? (u.gotw === 1 ? L(TX.needGotw1) : L(TX.needGotw).replace('{n}', u.gotw)) : u.santa ? L(TX.needSanta) : u.lunar ? L(TX.needLunar) : L(TX.needDec);
+    : u.hunt ? L(TX.needHunt) : u.story ? L(TX.needStory).replace('{who}', L(u.who)) : u.mys ? L(TX.needMys).replace('{n}', u.mys) : u.wb ? L(TX.needWb) : u.gotw ? (u.gotw === 1 ? L(TX.needGotw1) : L(TX.needGotw).replace('{n}', u.gotw)) : u.santa ? L(TX.needSanta) : u.lunar ? L(TX.needLunar) : L(TX.needDec);
 
   // ---------- the item pictures ----------
   // Each emoji is drawn once onto a 16x16 canvas, then scaled up without smoothing => chunky pixels like the sprites.

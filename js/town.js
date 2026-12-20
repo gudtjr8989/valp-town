@@ -331,6 +331,7 @@ const TOWN_SPOT_KO = {
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
   const spotName = s => s.id === 'imposter_fruckee' ? imposterTag()
+    : s.mystery ? VALPMystery.spotName(s)
     : s.id === 'pot' && s.friend ? tr(iWatered(s.friend) ? 'town.potFriendDone' : 'town.potFriend', { name: s.friend })
     : s.xmas ? xmas.spotName(s)
     : s.newyear ? ny.spotName(s)
@@ -717,6 +718,7 @@ const TOWN_SPOT_KO = {
 
   function interact(s) {
     if (s.id === 'imposter_fruckee') return openImposterDialog();
+    if (s.mystery) return VALPMystery.interact(s);
     if (s.id === 'home') return openHome(s.home);
     if (s.id === 'pot') return waterPot(s);
     if (s.xmas) return xmas.interact(s);
@@ -1069,6 +1071,11 @@ const TOWN_SPOT_KO = {
     }));
   })();
 
+  // 🕵️ daily mystery (js/town_mystery.js): 4 lookalike Fruckees, 3 clues from the townsfolk; the roaming imposter waits while it is open
+  const mystery = window.VALPMystery && await VALPMystery.init({ T, spots, esc, ctx, getSprite, loadImg, drawChar: (...a) => drawChar(...a),
+    tag: (...a) => tag(...a), bubble: (...a) => bubble(...a), openPanel: (a, b) => openPanel(a, b), closePanel: () => closePanel(),
+    blocked: (x, y) => blocked(x, y), walkableNear: (x, y, r) => pickWalkableNear(x, y, r), WALK: WALK_SPEED, RUN: RUN_SPEED,
+    blip: () => playBlip(), time: () => t, player: () => p }) ? VALPMystery : null;
   const imposter = {
     active: false, firstVisit: true, variant: IMPOSTER_VARIANTS[0],
     state: 'idle', x: 46 * T, y: 57 * T, dir: DIR.down, anim: 0,
@@ -1136,7 +1143,9 @@ const TOWN_SPOT_KO = {
   }
 
   function updateImposter(dt) {
+    if (mystery) mystery.update(dt);
     if (!imposter.active) {
+      if (mystery && mystery.busy()) return;
       imposter.nextVisit -= dt;
       if (imposter.nextVisit <= 0) { spawnImposter(imposter.firstVisit); imposter.firstVisit = false; }
       return;
@@ -1301,6 +1310,7 @@ const TOWN_SPOT_KO = {
         }
       });
     }
+    if (mystery) mystery.draw(list);
     list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y - emoHop(me.game_name), p.dir, p.moving ? frame : 0, wear && wear.mine()), name: me.game_name, me: true });
     if (xmas) xmas.draw(list);
     if (hunt) hunt.draw(list);
@@ -1399,6 +1409,7 @@ const TOWN_SPOT_KO = {
     if (houseStyle) houseStyle.drawScreen(toS);
     if (friends) friends.drawScreen(toS, list);
     if (npc) npc.drawScreen(toS);
+    if (mystery) mystery.drawScreen(toS);
     if (prof) prof.frame(toS, list);   // where people are, for tap -> profile card
     if (photo) photo.grab(cv, 1);                  // 📸 picture with names (no minimap/joystick)
     drawGuide(toS);
@@ -1441,6 +1452,7 @@ const TOWN_SPOT_KO = {
     if (myHome) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.strokeRect(mx + myHome.x * T * s, my + myHome.y * T * s, 3 * T * s, 3 * T * s); }
     ctx.fillStyle = '#7ad3ff';
     for (const o of others.values()) if (o.known) { ctx.beginPath(); ctx.arc(mx + o.x * s, my + o.y * s, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    if (mystery) mystery.minimap(ctx, mx, my, s);
     if (imposter.active) {
       ctx.fillStyle = '#ff8fa3';
       ctx.beginPath(); ctx.arc(mx + imposter.x * s, my + imposter.y * s, 3, 0, Math.PI * 2); ctx.fill();

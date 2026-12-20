@@ -134,6 +134,7 @@
     ['match', '🍬', 2, 'match.html', '사탕 왕국', 'Candy Kingdom', '발프 3매치 10레벨까지 가기', 'Reach level 10 in VALP Match 3', 10, () => num('valp_match_level')],
     ['fruckdoku', '🧠', 3, 'fruckdoku.html', '퍼즐 박사', 'Puzzle Doctor', '프럭도쿠 50단계 깨기', 'Clear level 50 in Fruckdoku', 50, fruckMax],
     ['imposter', '🕵️', 1, 'town.html', '탐정', 'Detective', '마을에서 가짜 주민 1명 잡기', 'Catch 1 imposter in town', 1, () => num('valp_imposter_caught')],
+    ['mystery', '🔎', 2, 'town.html', '명탐정', 'Master Sleuth', '오늘의 가짜 프러키 찾기 7번 성공', 'Solve the daily fake-Fruckee mystery 7 times', 7, () => num('valp_mystery_solved')],
     ['coop', '🤝', 1, 'arcade.html', '같이 놀자', 'Team Player', '눈싸움이나 연못 지키기 한 판 하기', 'Play Snowball Fight or Guard the Pond', 1,
       () => num('valp_best_snowball') + num('valp_best_pond') > 0 ? 1 : 0],
     ['party', '🎉', 1, 'arcade.html', '파티 손님', 'Party Guest', '퀴즈, 그림 맞히기, 빙고 중 하나에서 점수 받기', 'Score in Quiz, Draw & Guess or Bingo', 1,
@@ -187,6 +188,7 @@
     match: ["Vương quốc kẹo", "Đến màn 10 trong VALP Ghép 3"],
     fruckdoku: ["Tiến sĩ giải đố", "Qua màn 50 trong Fruckdoku"],
     imposter: ["Thám tử", "Bắt 1 kẻ giả mạo trong làng"],
+    mystery: ["Thám tử lừng danh", "Giải bí ẩn Fruckee giả 7 lần"],
     coop: ["Đồng đội", "Chơi Ném Tuyết hoặc Bảo Vệ Ao một ván"],
     party: ["Khách dự tiệc", "Ghi điểm trong Đố Vui VALP, Vẽ Và Đoán hoặc Bingo"]
   };
