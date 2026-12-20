@@ -17,7 +17,11 @@
       'sk.pick': 'Who skis?', 'sk.best': 'Best', 'sk.dist': 'Distance', 'sk.gates': 'Flags passed', 'sk.combo': 'Best flag streak', 'sk.trick': 'Best trick',
       'sk.again': 'Play again', 'sk.menu': 'Menu', 'sk.newBest': '🎉 New best score!', 'sk.over': 'Out of hearts!',
       'sk.hold': 'Hold left / right to turn', 'sk.tapAir': 'TAP = SPIN!', 'sk.miss': 'Missed!', 'sk.wipe': 'Wipeout!', 'sk.ouch': 'Ouch!',
-      'sk.ramp': 'Ramp ahead!', 'sk.land': 'Nice landing', 'sk.big': 'Big air!', 'sk.faster': 'Faster!', 'sk.go': 'GO!'
+      'sk.ramp': 'Ramp ahead!', 'sk.land': 'Nice landing', 'sk.big': 'Big air!', 'sk.faster': 'Faster!', 'sk.go': 'GO!',
+      'sk.perfect': 'Perfect!', 'sk.tuck': 'Hold BOTH sides (or ↓) to crouch and go faster', 'sk.how': '❓ How to play', 'sk.ok': 'Got it!',
+      'sk.h1': '<b>Hold</b> the left or right side to turn. Let go to go straight.', 'sk.h2': 'Ski <b>between the two flags</b>. In a row = x2, x3 ... x5!',
+      'sk.h3': 'Fly off a <b>ramp</b>, then <b>tap</b> to spin. Finish before you land!', 'sk.h4': 'Hold <b>both sides</b> to crouch and go faster. Dodge trees, rocks and snowmen.',
+      'sk.next': 'Go through!', 'sk.tapNow': 'TAP!'
     },
     ko: {
       'sk.title': '⛷️ 눈썰매 스키', 'sk.start': '▶ 시작', 'sk.back': '마을로', 'sk.arcade': '🕹️ 오락실', 'sk.feedback': '💬 의견',
@@ -26,7 +30,11 @@
       'sk.pick': '누가 탈까요?', 'sk.best': '최고 기록', 'sk.dist': '내려온 거리', 'sk.gates': '통과한 깃발', 'sk.combo': '최고 연속 깃발', 'sk.trick': '최고 묘기',
       'sk.again': '다시 하기', 'sk.menu': '메뉴', 'sk.newBest': '🎉 최고 기록 달성!', 'sk.over': '하트를 다 썼어요!',
       'sk.hold': '왼쪽 / 오른쪽을 꾹 눌러서 회전', 'sk.tapAir': '탭 = 빙글!', 'sk.miss': '놓쳤어요!', 'sk.wipe': '착지 실패!', 'sk.ouch': '꽈당!',
-      'sk.ramp': '점프대!', 'sk.land': '착지 성공', 'sk.big': '높이 날았다!', 'sk.faster': '더 빨라져요!', 'sk.go': '출발!'
+      'sk.ramp': '점프대!', 'sk.land': '착지 성공', 'sk.big': '높이 날았다!', 'sk.faster': '더 빨라져요!', 'sk.go': '출발!',
+      'sk.perfect': '완벽해요!', 'sk.tuck': '양쪽을 같이 누르면(↓) 웅크려서 더 빨라요', 'sk.how': '❓ 하는 방법', 'sk.ok': '알겠어요!',
+      'sk.h1': '화면 왼쪽이나 오른쪽을 <b>꾹 누르면</b> 방향을 틀어요. 손을 떼면 똑바로!', 'sk.h2': '<b>두 깃발 사이</b>로 지나가요. 연속이면 x2, x3 ... x5!',
+      'sk.h3': '<b>점프대</b>에서 날면 <b>탭</b>해서 빙글! 땅에 닿기 전에 끝내요.', 'sk.h4': '<b>양쪽을 같이</b> 누르면 웅크려서 더 빨라요. 나무, 바위, 눈사람은 피해요.',
+      'sk.next': '여기로!', 'sk.tapNow': '탭!'
     }
   });
   const t = (k, v) => L.t(k, v);
@@ -36,7 +44,7 @@
   const cv = document.getElementById('game'), ctx = cv.getContext('2d');
   cv.width = W * RES; cv.height = H * RES;
   const fx = VALPFx.create();
-  const BEST_KEY = 'valp_best_ski', CHAR_KEY = 'valp_ski_char', MUTE_KEY = 'valp_ski_mute';
+  const BEST_KEY = 'valp_best_ski', CHAR_KEY = 'valp_ski_char', MUTE_KEY = 'valp_ski_mute', TUT_KEY = 'valp_ski_tut', TRICK_KEY = 'valp_ski_tricked';
   const $ = id => document.getElementById(id);
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
@@ -59,7 +67,7 @@
   const soundBtn = $('soundBtn');
   const paintSound = () => { soundBtn.textContent = muted ? '🔇' : '🔊'; };
   paintSound();
-  soundBtn.onclick = e => { e.stopPropagation(); muted = !muted; lsSet(MUTE_KEY, muted ? '1' : '0'); paintSound(); soundBtn.blur(); };
+  soundBtn.onclick = e => { e.stopPropagation(); muted = !muted; lsSet(MUTE_KEY, muted ? '1' : '0'); paintSound(); soundBtn.blur(); if (muted) windOff(); else if (G && G.on) windOn(); };
   function tone(f0, f1, dur, type = 'square', vol = 0.1, delay = 0) {
     if (muted) return;
     try {
@@ -71,6 +79,29 @@
       o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + dur + 0.02);
     } catch (e) { /* no audio */ }
   }
+  // wind + snow hiss while skiing: filtered noise, louder when fast or carving
+  let wind = null;
+  function windOn() {
+    if (muted || wind) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 0.8;
+      const g = ac.createGain(); g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+      wind = { src, f, g };
+    } catch (e) { wind = null; }
+  }
+  function windSet(vol, freq) {
+    if (!wind) return;
+    const now = ac.currentTime;
+    wind.g.gain.setTargetAtTime(muted ? 0 : vol, now, 0.08);
+    wind.f.frequency.setTargetAtTime(freq, now, 0.08);
+  }
+  function windOff() { if (!wind) return; try { wind.g.gain.setTargetAtTime(0, ac.currentTime, 0.05); const w = wind; setTimeout(() => { try { w.src.stop(); } catch (e) { /* */ } }, 300); } catch (e) { /* */ } wind = null; }
   const SND = {
     gate: n => { const f = 660 * Math.pow(1.12, Math.min(n, 6)); tone(f, f * 1.5, 0.08, 'square', 0.06); tone(f * 1.5, f * 2, 0.09, 'square', 0.05, 0.07); },
     miss: () => tone(300, 180, 0.18, 'triangle', 0.07),
@@ -80,7 +111,9 @@
     land: () => { tone(140, 70, 0.12, 'square', 0.08); },
     trick: n => [523, 659, 784, 1047, 1319].slice(0, 2 + Math.min(3, n)).forEach((f, i) => tone(f, f, 0.1, 'square', 0.05, i * 0.07)),
     crash: () => { tone(220, 60, 0.3, 'sawtooth', 0.12); tone(120, 40, 0.35, 'square', 0.07, 0.05); },
-    bump: () => tone(180, 120, 0.08, 'triangle', 0.06)
+    bump: () => tone(180, 120, 0.08, 'triangle', 0.06),
+    perfect: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, f * 1.02, 0.12, 'triangle', 0.06, 0.25 + i * 0.06)),
+    whoosh: () => tone(900, 300, 0.2, 'sine', 0.05)
   };
 
   // ---------- the mountain ----------
@@ -135,19 +168,24 @@
       on: false, over: false, x: W / 2, y: 0, a: 0, v: 90, time: 0,
       air: 0, airT: 0, airH: 0, spin: 0, spins: 0, crashT: 0, inv: 0, hearts: 3, crashWhy: '',
       gates: 0, missed: 0, combo: 0, bestCombo: 0, gatePts: 0, trickPts: 0, bestTrick: 0, flakes: 0,
-      trail: [], ice: 0, nextFaster: 500
+      trail: [], ice: 0, nextFaster: 500, hold: 0, tuck: 0, sprayT: 0, firstRampSlow: lsGet(TRICK_KEY) !== '1'
     };
   }
   const metres = () => Math.floor(G.y / PX_PER_M);
   const score = () => metres() + G.gatePts + G.trickPts + G.flakes * 20;
 
   // input: steer = -1 | 0 | 1
-  const keys = { l: 0, r: 0 };
+  const keys = { l: 0, r: 0, d: 0 };
   const touches = new Map();
   function steer() {
     let l = keys.l, r = keys.r;
     touches.forEach(side => { if (side < 0) l = 1; else r = 1; });
     return (r ? 1 : 0) - (l ? 1 : 0);
+  }
+  function tucking() {   // both sides held, or ↓
+    if (keys.d) return true;
+    let l = 0, r = 0; touches.forEach(side => { if (side < 0) l = 1; else r = 1; });
+    return (l && r) || (keys.l && keys.r);
   }
   function trySpin() {
     if (!G || !G.on || G.air <= 0) return;
@@ -179,9 +217,14 @@
       SND.trick(turns); fx.zoom(0.05, 0.25, G.x, G.y);
       fx.sparks(G.x, G.y - 20, { n: 14 + turns * 6, colors: ['#ffd166', '#ffffff', '#9bd7ff'], speed: 200, up: true });
       G.bestTrick = Math.max(G.bestTrick, turns * 360);
+      lsSet(TRICK_KEY, '1'); G.firstRampSlow = false;
+      if (left < 0.05) {   // landed right on the line: +50 %
+        pts = Math.round(pts * 1.5); label = t('sk.perfect') + ' ' + label;
+        SND.perfect(); fx.flash('#fff3c4', 0.12, 0.25); fx.ring(G.x, G.y, { color: '#ffd166', r: 40 });
+      }
     }
     G.trickPts += pts;
-    fx.text(G.x, G.y - 50, `${label} +${pts}`, { color: turns ? '#ffd166' : '#ffffff', size: turns ? 20 : 15, life: 1.2 });
+    fx.text(clamp(G.x, 110, W - 110), G.y - 50, `${label} +${pts}`, { color: turns ? '#ffd166' : '#ffffff', size: turns ? 20 : 15, life: 1.2 });
     G.spin = G.spins = 0;
   }
 
@@ -202,7 +245,7 @@
       G.v = Math.max(0, G.v - 200 * dt);
       G.y += G.v * dt;
       if (G.crashT <= 0) {
-        if (G.hearts <= 0) { G.on = false; G.over = true; setTimeout(finish, 350); return; }
+        if (G.hearts <= 0) { G.on = false; G.over = true; windOff(); setTimeout(finish, 350); return; }
         G.inv = 1.6; G.a = 0; G.v = 120;
       }
       return;
@@ -221,10 +264,21 @@
     } else {
       const grip = G.ice > 0 ? 0.3 : 1;
       if (G.ice > 0) G.ice -= dt;
-      if (s) G.a += s * 2.8 * grip * dt;
-      else G.a -= G.a * Math.min(1, dt * 2.2 * grip);
+      const tuck = tucking();
+      G.tuck += ((tuck ? 1 : 0) - G.tuck) * Math.min(1, dt * 8);
+      // turning builds up over ~0.25 s, so a quick tap is a small nudge and a hold is a full carve
+      G.hold = s && !tuck ? Math.min(1, G.hold + dt * 4) : 0;
+      if (s && !tuck) G.a += s * (1.3 + 2.2 * G.hold) * grip * dt;
+      else G.a -= G.a * Math.min(1, dt * (tuck ? 4 : 2.4) * grip);
       G.a = clamp(G.a, -1.2, 1.2);
-      const target = vmax * Math.pow(Math.cos(G.a), 1.6);
+      const target = vmax * (1 + 0.2 * G.tuck) * Math.pow(Math.cos(G.a), 1.6);
+      // snow spray from the skis when carving fast
+      G.sprayT -= dt;
+      if (Math.abs(G.a) > 0.35 && G.v > 140 && G.sprayT <= 0 && s) {
+        G.sprayT = 0.05;
+        const side = G.a > 0 ? -1 : 1;
+        fx.sparks(G.x + side * 6, G.y + 8, { n: 3, colors: ['#ffffff', '#e2f0ff'], speed: 60 + G.v * 0.25, life: 0.35, size: 2.5, gravity: 120 });
+      }
       G.v += (target - G.v) * dt * (target > G.v ? 0.75 : 1.6);
       G.x += G.v * Math.sin(G.a) * dt; G.y += G.v * Math.cos(G.a) * dt;
       if (G.x < EDGE || G.x > W - EDGE) {   // the tree wall at the side: bounce back in
@@ -239,7 +293,8 @@
         rp.done = true;
         G.airT = G.air = 0.75 + G.v / 650; G.airH = 34 + G.v / 9; G.spin = G.spins = 0;
         G.trail.push({ x: G.x, y: G.y, a: G.a, gap: true });
-        SND.ramp(); fx.dust(G.x, G.y, { n: 6, color: '#ffffff' });
+        SND.ramp(); SND.whoosh(); fx.dust(G.x, G.y, { n: 6, color: '#ffffff' });
+        if (G.firstRampSlow) { G.firstRampSlow = false; fx.slowmo(0.35, 0.9); }
       }
       // things
       for (const o of things) {
@@ -259,14 +314,16 @@
         G.gates++; G.combo++; G.bestCombo = Math.max(G.bestCombo, G.combo);
         const mult = Math.min(5, G.combo), pts = 50 * mult;
         G.gatePts += pts; SND.gate(G.combo);
-        fx.text(g.cx, g.y - 20, mult > 1 ? `+${pts} x${mult}` : `+${pts}`, { color: mult > 1 ? '#ffd166' : '#ffffff', size: 15 + mult });
-        fx.ring(g.cx, g.y, { color: g.flag, r: g.w / 2 });
+        fx.text(clamp(g.cx, 60, W - 60), g.y - 20, mult > 1 ? `+${pts} x${mult}` : `+${pts}`, { color: mult > 1 ? '#ffd166' : '#ffffff', size: 15 + mult });
+        fx.ring(g.cx, g.y, { color: g.flag, r: g.w / 2 }); g.wig = 1;
+        if (G.combo === 5) { fx.flash('#ffe9a8', 0.15, 0.3); fx.text(W / 2, G.y - 90, '🔥 x5!', { color: '#ffd166', size: 24, life: 1.2 }); }
       } else {
         G.missed++; if (G.combo >= 3) fx.shake(3, 0.2);
         G.combo = 0; SND.miss();
         fx.text(g.cx, g.y - 20, t('sk.miss'), { color: '#ff7b54', size: 15 });
       }
     }
+    for (const g of gates) if (g.wig > 0) g.wig = Math.max(0, g.wig - dt * 1.6);
   }
 
   // ---------- drawing ----------
@@ -332,12 +389,20 @@
   function drawGate(c, g, y) {
     const l = g.cx - g.w / 2, r = g.cx + g.w / 2;
     if (!g.done) { c.strokeStyle = 'rgba(80,120,180,.18)'; c.setLineDash([5, 6]); c.lineWidth = 2; c.beginPath(); c.moveTo(l, y); c.lineTo(r, y); c.stroke(); c.setLineDash([]); }
+    const wy = g.wig ? Math.sin(g.wig * 26) * 5 * g.wig : 0;
     [l, r].forEach((px, i) => {
       c.fillStyle = 'rgba(40,60,90,.18)'; c.fillRect(px - 1, y - 1, 8, 3);
       c.fillStyle = '#41495c'; c.fillRect(px - 1.5, y - 30, 3, 31);
-      c.fillStyle = g.done ? '#a9b4c6' : g.flag;
-      c.beginPath(); c.moveTo(px + (i ? -1.5 : 1.5), y - 30); c.lineTo(px + (i ? -17 : 17), y - 24); c.lineTo(px + (i ? -1.5 : 1.5), y - 17); c.closePath(); c.fill();
+      c.fillStyle = g.done && !g.wig ? '#a9b4c6' : g.flag;
+      c.beginPath(); c.moveTo(px + (i ? -1.5 : 1.5), y - 30); c.lineTo(px + (i ? -17 : 17), y - 24 + wy); c.lineTo(px + (i ? -1.5 : 1.5), y - 17); c.closePath(); c.fill();
     });
+    // the first flags of a game: a bouncing arrow shows where to go
+    if (!g.done && G.gates + G.missed < 3 && gates.find(x => !x.done) === g) {
+      const b = Math.abs(Math.sin(clock * 5)) * 6;
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'bold 13px Galmuri11, monospace';
+      c.fillStyle = '#10131b'; c.fillText(t('sk.next'), g.cx + 1, y - 37 - b); c.fillStyle = g.flag; c.fillText(t('sk.next'), g.cx, y - 38 - b);
+      c.font = 'bold 16px Galmuri11, monospace'; c.fillText('▼', g.cx, y - 20 - b);
+    }
   }
   function drawRamp(c, rp, y) {
     const x = rp.x, w = rp.w;
@@ -382,10 +447,13 @@
     else if (G.a > 0.45) row = 2; else if (G.a < -0.45) row = 1;
     const lean = G.air > 0 ? 0 : clamp(G.a * 0.35, -0.3, 0.3);
     c.rotate(lean);
+    const sq = G.air > 0 ? 1 : 1 - 0.18 * G.tuck;   // crouch
+    c.scale(1 + (1 - sq) * 0.5, sq);
     if (sheet.complete && sheet.naturalWidth) { c.imageSmoothingEnabled = false; c.drawImage(sheet, 32, row * 32, 32, 32, -S / 2, -S + 6, S, S); }
-    // poles
+    // poles (tucked under the arms when crouching)
     c.strokeStyle = '#41495c'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(-12, -14); c.lineTo(-15, 6); c.moveTo(12, -14); c.lineTo(15, 6); c.stroke();
+    const pt = G.tuck * 8;
+    c.beginPath(); c.moveTo(-12, -14); c.lineTo(-15 + pt, 6 - pt); c.moveTo(12, -14); c.lineTo(15 - pt, 6 - pt); c.stroke();
     c.restore();
   }
   function drawHud(c) {
@@ -410,9 +478,21 @@
         c.fillText('▼ ' + t('sk.ramp'), rp.x, H - 26); c.globalAlpha = 1;
       }
     }
-    if (G.air > 0 && G.spins === 0) {
+    if (G.air > 0 && G.spins === 0 && fx.speed() < 1) {   // first ramp ever: big TAP over the skier
+      const k = 1 + 0.15 * Math.sin(clock * 14);
+      c.save(); c.translate(G.x, PY - 80); c.scale(k, k); c.textAlign = 'center'; c.font = 'bold 30px Galmuri11, monospace';
+      c.fillStyle = '#10131b'; c.fillText('☝ ' + t('sk.tapNow'), 2, 2); c.fillStyle = '#ffd166'; c.fillText('☝ ' + t('sk.tapNow'), 0, 0); c.restore();
+    } else if (G.air > 0 && G.spins === 0) {
       c.textAlign = 'center'; c.font = 'bold 18px Galmuri11, monospace';
       c.fillStyle = '#10131b'; c.fillText('☝ ' + t('sk.tapAir'), W / 2 + 1, 121); c.fillStyle = '#ffd166'; c.fillText('☝ ' + t('sk.tapAir'), W / 2, 120);
+    }
+    if (G.on && VALPTouch.isTouch && G.time < 6) {   // where to press on a phone
+      c.globalAlpha = 0.35 + 0.2 * Math.sin(clock * 4); c.fillStyle = '#3b5b8a'; c.textAlign = 'center'; c.font = 'bold 34px Galmuri11, monospace';
+      c.fillText('◀', 40, H - 90); c.fillText('▶', W - 40, H - 90); c.globalAlpha = 1;
+    }
+    if (G.on && G.time > 9 && G.time < 13 && getBest() < 1500) {
+      c.textAlign = 'center'; c.font = 'bold 12px Galmuri11, monospace'; c.fillStyle = 'rgba(16,19,27,.55)'; c.fillRect(20, H - 64, W - 40, 22);
+      c.fillStyle = '#ffffff'; c.fillText('⬇ ' + t('sk.tuck'), W / 2, H - 59);
     }
     if (G.on && G.time < 4) {
       c.textAlign = 'center'; c.font = 'bold 14px Galmuri11, monospace';
@@ -439,6 +519,18 @@
       c.fillRect(f.x, f.y, f.s, f.s);
     }
   }
+  function drawSpeedLines(c) {
+    if (!G.on || G.v < 340 || G.crashT > 0) return;
+    const k = clamp((G.v - 340) / 220, 0, 1);
+    c.strokeStyle = `rgba(150,185,230,${0.15 + 0.35 * k})`; c.lineWidth = 1.5;
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const x = hash(i, 7) * W, len = 30 + 50 * k, y = ((hash(i, 9) * H - clock * (600 + 300 * hash(i, 3))) % H + H) % H;
+      if (Math.abs(x - G.x) < 40) continue;
+      c.moveTo(x, y); c.lineTo(x, y + len);
+    }
+    c.stroke();
+  }
   function draw(dt) {
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     ctx.save(); fx.camera(ctx, W, H);
@@ -456,6 +548,7 @@
     ctx.restore();
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     drawFalling(ctx, dt);
+    drawSpeedLines(ctx);
     drawHud(ctx);
     fx.drawScreen(ctx, W, H);
   }
@@ -468,15 +561,18 @@
     fx.update(dt);
     if (G) {
       if (G.on && (!fx.frozen || !fx.frozen())) {   // small steps so fast skiers never pass through a tree
-        const n = Math.max(1, Math.ceil(dt * Math.max(G.v, 100) / 7));
-        for (let i = 0; i < n && G.on; i++) update(dt / n);
+        const gdt = dt * fx.speed();
+        const n = Math.max(1, Math.ceil(gdt * Math.max(G.v, 100) / 7));
+        for (let i = 0; i < n && G.on; i++) update(gdt / n);
+        const carve = G.air > 0 || G.crashT > 0 ? 0 : Math.abs(G.a);
+        windSet(G.air > 0 ? 0.02 : 0.025 + 0.06 * clamp(G.v / 560, 0, 1) + 0.05 * carve, 350 + G.v * 1.2 + carve * 900);
       }
       draw(dt);
     }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  document.addEventListener('visibilitychange', () => { last = performance.now(); touches.clear(); keys.l = keys.r = 0; });
+  document.addEventListener('visibilitychange', () => { last = performance.now(); touches.clear(); keys.l = keys.r = keys.d = 0; if (document.hidden) windOff(); else if (G && G.on) windOn(); });
 
   // ---------- input ----------
   addEventListener('pointerdown', e => {
@@ -488,19 +584,22 @@
   });
   const up = e => { touches.delete(e.pointerId); };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  addEventListener('blur', () => { touches.clear(); keys.l = keys.r = 0; });
+  addEventListener('blur', () => { touches.clear(); keys.l = keys.r = keys.d = 0; });
   addEventListener('keydown', e => {
     const k = e.code;
     if (G && G.on) {
       if (k === 'ArrowLeft' || k === 'KeyA') { keys.l = 1; e.preventDefault(); return; }
       if (k === 'ArrowRight' || k === 'KeyD') { keys.r = 1; e.preventDefault(); return; }
       if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW') { e.preventDefault(); if (!e.repeat) trySpin(); return; }
+      if (k === 'ArrowDown' || k === 'KeyS') { keys.d = 1; e.preventDefault(); return; }
     }
+    if (k === 'Enter' && !$('how').hidden) { e.preventDefault(); $('howOk').click(); return; }
     if (k === 'Enter' && (!$('menu').hidden || !$('result').hidden)) { e.preventDefault(); start(); }
   });
   addEventListener('keyup', e => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.l = 0;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.r = 0;
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.d = 0;
   });
 
   // ---------- menus ----------
@@ -520,16 +619,22 @@
     $('result').hidden = true; $('menu').hidden = false;
     buildChars();
   }
+  function showHow(then) {
+    $('how').hidden = false;
+    $('howOk').onclick = () => { lsSet(TUT_KEY, '1'); $('how').hidden = true; if (then) then(); };
+  }
+  $('howBtn').onclick = () => showHow(null);
   let starting = false;
   async function start() {
     if (starting) return;
+    if (lsGet(TUT_KEY) !== '1') { $('menu').hidden = true; showHow(start); return; }
     starting = true;
     $('menu').hidden = true; $('result').hidden = true;
     newGame(); fx.clear(); touches.clear(); keys.l = keys.r = 0;
     tone(1, 1, 0.01, 'sine', 0.0001);
     await VALPTouch.countdown([t('sk.hold')], 2);
     starting = false;
-    last = performance.now(); G.on = true;
+    last = performance.now(); G.on = true; windOn();
   }
   function finish() {
     const sc = score(), best = getBest(), isNew = sc > best;
@@ -547,6 +652,7 @@
   $('startBtn').onclick = start;
   $('againBtn').onclick = start;
   $('menuBtn').onclick = showMenu;
+  addEventListener('pagehide', windOff);
 
   newGame();
   showMenu();

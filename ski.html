@@ -25,6 +25,8 @@
   .chars button { width: 54px; height: 54px; padding: 2px; margin: 0; background: #232a40; border: 3px solid #3d4a7a; border-radius: 8px; cursor: pointer; }
   .chars button.on { border-color: var(--gold); background: #3a3420; }
   .chars canvas { width: 44px; height: 44px; image-rendering: pixelated; }
+  .how td { padding: 8px 6px; line-height: 1.45; }
+  .how td.ic { font-size: 26px; width: 40px; text-align: center; }
   #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
               width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
 </style>
@@ -41,9 +43,22 @@
     <p class="hint" style="margin-bottom:4px" data-t="sk.pick">Who skis?</p>
     <div class="chars" id="chars"></div>
     <p class="big"><span data-t="sk.best">Best</span>: <b id="bestMenu">0</b></p>
-    <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="sk.start">▶ Start</button></div>
+    <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="sk.start">▶ Start</button><button class="btn ghost" id="howBtn" type="button" data-t="sk.how">❓ How to play</button></div>
     <div class="btns"><a class="btn ghost" href="arcade.html" data-t="sk.arcade">🕹️ Arcade</a><a class="btn ghost" href="town.html" data-t="sk.back">Back to town</a><button class="btn" type="button" data-feedback="ski" data-t="sk.feedback">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
+  </div>
+</div>
+
+<div id="how" class="overlay" hidden>
+  <div class="box">
+    <h2 data-t="sk.how">❓ How to play</h2>
+    <table class="sc how">
+      <tr><td class="ic">👆</td><td data-t-html="sk.h1">Hold the left or right side to turn.</td></tr>
+      <tr><td class="ic">🚩</td><td data-t-html="sk.h2">Ski between the two flags.</td></tr>
+      <tr><td class="ic">🌀</td><td data-t-html="sk.h3">Fly off a ramp, then tap to spin.</td></tr>
+      <tr><td class="ic">⬇️</td><td data-t-html="sk.h4">Hold both sides to crouch.</td></tr>
+    </table>
+    <div class="row"><button class="btn gold" id="howOk" type="button" data-t="sk.ok">Got it!</button></div>
   </div>
 </div>
 
@@ -73,6 +88,6 @@
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/ski.js?v=20261220a"></script>
+<script src="js/ski.js?v=20261220b"></script>
 </body>
 </html>
