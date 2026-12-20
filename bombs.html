@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Boom Berry Maze</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #10131b; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #6fb552; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; padding: 10px; }
+  .overlay .box { width: min(480px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 44px; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 10px; }
+  .rec { text-align: center; color: #9bd77a; min-height: 1.3em; margin: 4px 0 10px; }
+  .sc { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  .sc td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .sc td.r { text-align: right; color: var(--gold); }
+  .sc td img { width: 26px; height: 26px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
+  tr.me td { color: var(--gold); }
+  .players { list-style: none; padding: 0; margin: 6px 0; }
+  .players li { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
+  .players li img { width: 34px; height: 34px; image-rendering: pixelated; }
+  .players li span { flex: 1; }
+  .players li .btn { margin: 0; }
+  .opts { display: flex; gap: 6px; margin: 4px 0 8px; }
+  .opts .btn { flex: 1; padding: 6px 0; font-size: 14px; margin: 0; }
+  .opts .btn.on { background: var(--gold); color: #1d2340; }
+  .lbl { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .items { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 6px 0; }
+  .items div { padding: 4px 8px; background: var(--card2); border: 2px solid var(--line); font-size: 13px; }
+  #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
+              width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
+  #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; align-items: flex-end;
+         padding: 0 14px calc(14px + env(safe-area-inset-bottom)); pointer-events: none; opacity: var(--pad-alpha, .9); }
+  #pad[hidden] { display: none; }
+  body.pad-left #pad { flex-direction: row-reverse; }
+  #pad #stick { width: calc(124px * var(--pad-scale, 1)); height: calc(124px * var(--pad-scale, 1)); pointer-events: auto; }
+  #pad button { width: calc(92px * var(--pad-scale, 1)); height: calc(92px * var(--pad-scale, 1)); border-radius: 50%; font: inherit; font-weight: bold;
+                font-size: calc(32px * var(--pad-scale, 1)); padding: 0; pointer-events: auto; touch-action: none; position: relative;
+                border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); background: #e3c8ff; color: #1d2340; }
+  #pad button small { display: block; font-size: calc(11px * var(--pad-scale, 1)); }
+  #pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); filter: brightness(.85); }
+  #bombNum { position: absolute; right: -6px; top: -6px; min-width: 26px; height: 26px; line-height: 20px; border-radius: 13px; padding: 0 4px; box-sizing: border-box;
+             background: #fff; color: #1d2340; border: 3px solid var(--line); font-size: 13px; }
+  #bombNum.zero { background: #ff8787; color: #fff; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button class="btn" id="soundBtn" type="button">🔊</button>
+<div id="pad" hidden>
+  <div id="stick"></div>
+  <button data-k="b" type="button">💣<small data-t="bm.bombBtn">BOMB</small><b id="bombNum">1</b></button>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="bm.title">💣 Boom Berry Maze</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="bm.intro">Drop <b>boom berries</b> in the garden maze! They pop in a cross after a moment. Break the bushes, find items, and catch the others in the blast. Last one standing wins the round.</p>
+    <div class="items">
+      <div data-t-html="bm.i1">🌶️ <b>Hot Pepper</b>: your blast reaches one tile further.</div>
+      <div data-t-html="bm.i2">🫐 <b>Berry Pouch</b>: drop one more berry at a time.</div>
+      <div data-t-html="bm.i3">👟 <b>Quick Shoes</b>: walk faster.</div>
+    </div>
+    <p class="lbl" data-t="bm.map">Map:</p>
+    <div class="opts" id="mapOpts"></div>
+    <div class="row" style="align-items:center"><span data-t="bm.cpus" style="flex:2">CPU rivals</span>
+      <button class="btn ghost small" id="cpuDown" type="button">−</button><b id="cpuN" style="text-align:center;min-width:24px">3</b><button class="btn ghost small" id="cpuUp" type="button">+</button></div>
+    <p class="lbl" data-t="bm.level">CPU level:</p>
+    <div class="opts" id="lvlOpts"></div>
+    <div class="row" style="margin-top:8px"><button class="btn gold" id="soloBtn" type="button" data-t="bm.solo">▶ Play the CPU</button></div>
+    <p class="big" style="font-size:16px;margin:12px 0 4px" data-t="bm.online">🌐 Play with members (2-4)</p>
+    <div class="row"><button class="btn" id="makeRoom" type="button" data-t="bm.make">➕ Make a room</button></div>
+    <p class="hint" id="lobbyHint">...</p>
+    <ul class="players" id="lobbyList"></ul>
+    <p class="hint" data-t-html="bm.controls">Keys: arrows / WASD move · Space drops a berry. Phone: joystick + 💣.</p>
+    <p class="hint" id="recLine"></p>
+    <div class="btns"><a class="btn ghost" href="town.html" data-t="bm.back">Back to town</a><button class="btn" type="button" data-feedback="town" data-t="bm.feedback">💬 Feedback</button></div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<div id="wait" class="overlay" hidden>
+  <div class="box">
+    <h2 id="waitTitle">Room</h2>
+    <ul class="players" id="waitList"></ul>
+    <p class="hint" id="waitText"></p>
+    <div id="hostOpts">
+      <p class="lbl" data-t="bm.map">Map:</p>
+      <div class="opts" id="roomMap"></div>
+      <p class="lbl" data-t="bm.winsTo">Wins to take the match:</p>
+      <div class="opts" id="winOpts"></div>
+      <label class="hint"><input type="checkbox" id="fillCpu" checked> <span data-t="bm.fill">Fill empty spots with CPU rivals (4 players)</span></label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn gold" id="waitStart" type="button" data-t="bm.start">▶ Start</button>
+      <button class="btn ghost" id="waitCancel" type="button" data-t="bm.leave">Leave</button>
+    </div>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultTitle"></p>
+    <p class="rec" id="resultRec"></p>
+    <table class="sc" id="resultTable"></table>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="bm.again">Play again</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="bm.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/net.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/bombs.js?v=20261220a"></script>
+</body>
+</html>
