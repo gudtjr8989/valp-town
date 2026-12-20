@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Rhythm Tap</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; padding: 62px 8px 8px; }
+  .overlay .box { width: min(560px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .songs { display: grid; gap: 10px; }
+  .song { background: var(--card2); border: 3px solid var(--line); padding: 10px; }
+  .song .top { display: flex; align-items: center; gap: 10px; }
+  .song .emo { font-size: 34px; line-height: 1; }
+  .song .nm { flex: 1; }
+  .song .nm b { color: var(--gold); font-size: 17px; }
+  .song .nm small { display: block; color: var(--muted); font-size: 12px; }
+  .song .diffs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+  .song .diffs .btn { margin: 0; min-height: 50px; padding: 4px; font-size: 14px; line-height: 1.2; }
+  .song .diffs .btn small { display: block; font-size: 11px; opacity: .9; }
+  .set { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  .set span.l { min-width: 120px; color: var(--muted); font-size: 13px; }
+  .set .btn { margin: 0; min-width: 44px; min-height: 40px; padding: 4px 10px; }
+  .set b { min-width: 64px; text-align: center; color: var(--gold); }
+  .res { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .res td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .res td.r { text-align: right; }
+  .grade { font-size: 64px; text-align: center; color: var(--gold); text-shadow: 4px 4px 0 var(--line); line-height: 1.1; margin: 4px 0; }
+  .big { font-size: 24px; text-align: center; margin: 4px 0 8px; }
+  .newbest { text-align: center; color: #7dffb0; font-weight: bold; min-height: 1.3em; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 46px; margin: 0; }
+  #pauseBtn { position: fixed; top: 8px; left: 8px; z-index: 5; padding: 6px 12px; font-size: 16px; margin: 0; }
+  .credit { text-align: right; color: var(--muted); font-size: 11px; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button class="btn" id="pauseBtn" type="button" hidden>⏸</button>
+
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="rh.title">🥁 Rhythm Tap</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="rh.intro">Tap when the notes reach the line, in time with the music!</p>
+    <div class="songs" id="songs"></div>
+    <h3 data-t="rh.settings">Settings</h3>
+    <div class="set"><span class="l" data-t="rh.speed">Note speed</span>
+      <button class="btn" type="button" id="spdDown">−</button><b id="spdVal">2.0</b><button class="btn" type="button" id="spdUp">+</button></div>
+    <div class="set"><span class="l" data-t="rh.offset">Timing offset</span>
+      <button class="btn" type="button" id="offDown">−</button><b id="offVal">0 ms</b><button class="btn" type="button" id="offUp">+</button>
+      <small class="hint" data-t="rh.offsetHint">Bluetooth earphones: use "Fix my timing" after a song.</small></div>
+    <div class="set"><span class="l" data-t="rh.tick">Tap sound</span>
+      <button class="btn" type="button" id="tickBtn">ON</button></div>
+    <h3 data-t="rh.how">How to play</h3>
+    <p class="hint" data-t-html="rh.howText">Keyboard: <b>D F J K</b> (or ← ↓ ↑ →). Phone: tap the 4 lanes. Esc = pause.</p>
+    <div class="row"><a class="btn ghost" href="town.html" data-t="rh.back">⬅ Back to town</a></div>
+    <p class="credit" data-t="rh.credit">All music is made live in your browser (no sound files).</p>
+  </div>
+</div>
+
+<div id="pause" class="overlay" hidden>
+  <div class="box">
+    <p class="big" data-t="rh.paused">⏸ Paused</p>
+    <div class="row">
+      <button class="btn gold" id="resumeBtn" type="button" data-t="rh.resume">▶ Continue</button>
+      <button class="btn" id="restartBtn" type="button" data-t="rh.restart">⟳ Restart</button>
+      <button class="btn ghost" id="quitBtn" type="button" data-t="rh.songs">☰ Songs</button>
+    </div>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resTitle"></p>
+    <div class="grade" id="resGrade">S</div>
+    <p class="newbest" id="resBest"></p>
+    <table class="res" id="resTable"></table>
+    <p class="hint" id="resTiming"></p>
+    <div class="row" style="margin-bottom:8px"><button class="btn" id="fixBtn" type="button" hidden></button></div>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="rh.again">⟳ Play again</button>
+      <button class="btn ghost" id="songsBtn" type="button" data-t="rh.songs">☰ Songs</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209a"></script>
+<script src="js/rhythm.js?v=20261220a"></script>
+</body>
+</html>
