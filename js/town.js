@@ -244,6 +244,9 @@ const TOWN_SPOT_KO = {
   // 👥 who is online and where (js/town_online.js + js/online_here.js): top-bar list, 📍 find a friend, 🤝 join their game
   const whoOn = window.VALPTownOnline && VALPTownOnline.init({ T, esc, me, spots, spotName: s => spotName(s), others: () => others,
     openPanel: (a, b) => openPanel(a, b), setGuide: g => { guide = g; }, getGuide: () => guide, toast: m => sysLine(m) });
+  // Hidden friendship hearts (js/town_friends.js + supabase/friends.sql): heart colors only I can see
+  const friends = window.VALPFriends && await VALPFriends.init({ rpc, esc, T, isGuest, ctx, me: me.game_name, openPanel: (a, b) => openPanel(a, b),
+    tag: (...a) => tag(...a), time: () => t, player: () => p, others: () => others }) ? VALPFriends : null;
   if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
@@ -349,6 +352,7 @@ const TOWN_SPOT_KO = {
     lastEmoAt = t;
     showEmote(me.game_name, i);
     if (live && liveReady) live.send({ type: 'broadcast', event: 'emo', payload: { n: me.game_name, e: i } });
+    if (friends) friends.emoted();
   }
   // a small hop for the cheerful ones (👋 🎉 🐸) while the emote is fresh
   function emoHop(name) {
@@ -703,6 +707,7 @@ const TOWN_SPOT_KO = {
       const pt = potOf(name); pt.total = Number(r.total) || pt.total;
       if (!iWatered(name)) pt.friends.push(me.game_name);
       potFx.push({ x: s.px, y: s.py - 40, text: tr('town.potFriendWatered', { name }), born: t, drops: true });
+      if (friends && r.fresh) friends.watered(name);
     } catch (e) {
       potFx.push({ x: s.px, y: s.py - 40, text: tr('town.potFail', { err: (e && e.message) || e }), born: t, drops: false });
     }
@@ -726,7 +731,7 @@ const TOWN_SPOT_KO = {
     const bioLine = isGuest ? '' : `<p class="hint">${bio ? esc(bio) : esc(tr('town.noBio'))}</p>`;
     if (h.partner) {                                  // a married couple: both of them, side by side
       const pr = h.partner, pBio = bios[pr.game_name.toLowerCase()];
-      const who = (r, b) => `<div style="text-align:center">${VALP.sprite(r.sprite_url, 72, r.game_name)}<p><b>${esc(r.game_name)}</b></p>${isGuest ? '' : `<p class="hint">${b ? esc(b) : esc(tr('town.noBio'))}</p>`}${potLine(r.game_name)}</div>`;
+      const who = (r, b) => `<div style="text-align:center">${VALP.sprite(r.sprite_url, 72, r.game_name)}<p><b>${esc(r.game_name)}</b></p>${isGuest ? '' : `<p class="hint">${b ? esc(b) : esc(tr('town.noBio'))}</p>`}${potLine(r.game_name)}${friends ? friends.homeLine(r.game_name) : ''}</div>`;
       openPanel(homeLabel(h), `
         <div style="display:flex;gap:14px;justify-content:center;align-items:flex-start">${who(pr, pBio)}<div style="font-size:26px;padding-top:24px">💍</div>${who(h.owner, bio)}</div>
         <p class="hint" style="text-align:center">${esc(mine ? tr('town.ourHome') : tr('town.married', { a: pr.game_name, b: h.owner.game_name }))}</p>
@@ -741,7 +746,7 @@ const TOWN_SPOT_KO = {
         <div>
           <p><b>${esc(h.owner.game_name)}</b>${h.pond ? ' · ' + esc(tr('town.livesPond')) : (h.style && h.style.lives ? ' · ' + esc(pk(h.style.lives)) : '')}</p>
           ${bioLine}
-          ${potLine(h.owner.game_name)}${mine ? potMyHint() : ''}
+          ${potLine(h.owner.game_name)}${mine ? potMyHint() : ''}${friends ? friends.homeLine(h.owner.game_name) : ''}
           <p class="hint">${esc(tr(mine ? 'town.decorate' : (h.owner.verified ? 'town.resting' : 'town.notSigned')))}</p>
         </div>
       </div>
@@ -1239,6 +1244,7 @@ const TOWN_SPOT_KO = {
     }
     if (xmas) xmas.drawScreen(toS);
     if (hunt) hunt.drawScreen(toS);
+    if (friends) friends.drawScreen(toS, list);
     drawGuide(toS);
     drawMinimap();
     if (joy.on) {

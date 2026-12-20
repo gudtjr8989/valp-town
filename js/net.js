@@ -29,9 +29,20 @@ window.VALPNet = (() => {
     let seq = 0, closed = false, onStatus = null;
 
     const deliver = (ev, data, from) => (handlers[ev] || []).forEach(fn => { try { fn(data, from); } catch (e) { console.error(e); } });
+    // Friendship hearts (supabase/friends.sql): still hearing from a player a minute after the first message = we played together.
+    // Noted once per player per page (the server keeps one per day). Guests / before the SQL is run: the call just fails quietly.
+    const together = {};
+    function playedWith(name) {
+      const k = lower(name); if (!k || k === lower(me)) return;
+      const f = together[k] || (together[k] = { at: Date.now(), done: false });
+      if (f.done || Date.now() - f.at < 60000) return;
+      f.done = true;
+      try { if (window.VALP && VALP.rpc) VALP.rpc('friend_note', { p_names: [String(name)], p_kind: 2 }).catch(() => {}); } catch (e) { /* ignore */ }
+    }
     function received(raw, fromName) {
       let m; try { m = JSON.parse(raw); } catch (e) { return; }
       if (!m || typeof m.e !== 'string') return;
+      playedWith(fromName);
       if (m.f) {                          // fast: drop it if a newer one already came
         const k = lower(fromName) + '|' + m.e;
         if (lastSeq[k] != null && m.n <= lastSeq[k]) return;
