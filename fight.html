@@ -19,7 +19,7 @@
   .fighter b { color: var(--gold); font-size: 18px; }
   .picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
   .picks .btn.on { outline: 3px solid var(--gold); }
-  #topbar { position: fixed; top: 8px; left: 8px; z-index: 5; display: flex; gap: 8px; }
+  #topbar { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 5; display: flex; gap: 8px; }
   #topbar .btn { padding: 4px 10px; font-size: 13px; }
   #lang { position: absolute; top: 14px; right: 14px; }
   .box { position: relative; }
@@ -41,6 +41,18 @@
   .players li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
   .players li canvas { width: 40px; height: 40px; image-rendering: pixelated; background: #4d5b80; }
   .players li span { flex: 1; }
+  /* a phone held sideways: a smaller menu so the fight buttons are reached with less scrolling */
+  @media (max-height: 520px) {
+    .overlay .box { padding: 12px 16px; font-size: 14px; }
+    .overlay h2 { font-size: 20px; margin-bottom: 4px; }
+    #lang { top: 8px; right: 8px; }
+    .overlay h2 { padding-right: 90px; }
+    .overlay h3 { margin: 10px 0 6px; font-size: 16px; }
+    .fighter { margin: 4px 0 6px; padding: 4px; }
+    .fighter canvas { width: 64px; height: 64px; }
+    .picks .btn { padding: 4px 8px; font-size: 13px; }
+    .overlay .hint { margin: 4px 0; }
+  }
 </style>
 </head>
 <body>
@@ -75,6 +87,9 @@
       <button class="btn" data-ai="normal" type="button" data-t="normal"></button>
       <button class="btn red" data-ai="hard" type="button" data-t="hard"></button>
     </div>
+    <p class="hint" id="winsLine"></p>
+    <div class="row"><button class="btn gold" id="ladderBtn" type="button" data-t="ladder"></button></div>
+    <p class="hint" id="ladderHint"></p>
     <h3 data-t="online"></h3>
     <div class="row"><button class="btn gold" id="createRoom" type="button" data-t="createRoom"></button></div>
     <p class="hint" id="lobbyHint"></p>
@@ -88,10 +103,14 @@
       <span data-t="kKick"></span><b>S</b>
       <span data-t="kSpecial"></span><b>D</b>
       <span data-t="kGuard"></span><b>Shift</b>
+      <span data-t="kBack"></span><b data-t="backKeys"></b>
+      <span data-t="kThrow"></span><b><span data-t="throwKeys"></span> / F</b>
+      <span data-t="kCombo"></span><b data-t="comboKeys"></b>
     </div>
     <p class="hint" data-t="rules"></p>
+    <p class="hint" data-t="rules2"></p>
     <div class="btns"><a class="btn ghost" href="town.html" data-t="back"></a><button class="btn" type="button" data-feedback="arena">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">v 12-08b</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">v 12-20 (v2)</p>
   </div>
 </div>
 
@@ -107,7 +126,9 @@
 <div id="result" class="overlay" hidden>
   <div class="box">
     <p class="big" id="resultText"></p>
+    <p class="hint" id="resultSub" style="text-align:center"></p>
     <div class="row">
+      <button class="btn gold" id="nextBtn" type="button" data-t="next" hidden></button>
       <button class="btn gold" id="againBtn" type="button" data-t="again"></button>
       <button class="btn ghost" id="menuBtn" type="button" data-t="menu"></button>
     </div>
@@ -120,6 +141,6 @@
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/fight.js?v=20261209c"></script>
+<script src="js/fight.js?v=20261220a"></script>
 </body>
 </html>
