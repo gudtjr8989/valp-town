@@ -10,6 +10,10 @@
 //   note     : (optional) { en, ko } one or two short lines
 //   link     : (optional) a page to open, e.g. 'town.html' or 'quiz.html'
 //   repeat   : (optional) 'weekly' = same day + time every week, until 'until' (KST date 'YYYY-MM-DD')
+//   room     : (optional) the host's room link made in host.html, e.g. 'quiz.html?room=ABCD'.
+//              The town banner's [Join ▶] button opens it when the event starts (else 'link', else the calendar).
+//   soonHours: (optional) how many hours before the start the town banner appears (default 3)
+//   banner   : (optional) false = no banner in town for this event
 //
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_EVENTS = [
@@ -40,6 +44,6 @@ window.VALP_EVENTS = [
     title: { en: 'New Year countdown (Korea)', ko: '새해 카운트다운 (한국)' },
     where: { en: 'VALP Town square', ko: '발프타운 광장' },
     note: { en: 'Happy New Year 2027 from Korea time.', ko: '한국 시간으로 2027년 새해!' },
-    link: 'town.html'
+    link: 'town.html', banner: false   // town_newyear.js already shows its own countdown in town
   }
 ];
