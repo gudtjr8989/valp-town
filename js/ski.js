@@ -17,7 +17,11 @@
       'sk.pick': 'Ai sẽ trượt?', 'sk.best': 'Kỷ lục', 'sk.dist': 'Quãng đường', 'sk.gates': 'Số cờ đã qua', 'sk.combo': 'Chuỗi cờ dài nhất', 'sk.trick': 'Pha nhào lộn hay nhất',
       'sk.again': 'Chơi lại', 'sk.menu': 'Menu', 'sk.newBest': '🎉 Kỷ lục mới!', 'sk.over': 'Hết tim rồi!',
       'sk.hold': 'Giữ trái / phải để rẽ', 'sk.tapAir': 'CHẠM = XOAY!', 'sk.miss': 'Trượt cờ!', 'sk.wipe': 'Ngã rồi!', 'sk.ouch': 'Ái!',
-      'sk.ramp': 'Dốc nhảy phía trước!', 'sk.land': 'Tiếp đất đẹp', 'sk.big': 'Bay cao quá!', 'sk.faster': 'Nhanh hơn!', 'sk.go': 'ĐI!'
+      'sk.ramp': 'Dốc nhảy phía trước!', 'sk.land': 'Tiếp đất đẹp', 'sk.big': 'Bay cao quá!', 'sk.faster': 'Nhanh hơn!', 'sk.go': 'ĐI!',
+      'sk.perfect': 'Hoàn hảo!', 'sk.tuck': 'Giữ CẢ HAI bên (hoặc ↓) để cúi người và đi nhanh hơn', 'sk.how': '❓ Cách chơi', 'sk.ok': 'Hiểu rồi!',
+      'sk.h1': '<b>Giữ</b> bên trái hoặc bên phải để rẽ. Thả tay để đi thẳng.', 'sk.h2': 'Trượt <b>giữa hai lá cờ</b>. Liên tiếp = x2, x3 ... x5!',
+      'sk.h3': 'Bay khỏi <b>dốc nhảy</b>, rồi <b>chạm</b> để xoay. Xoay xong trước khi tiếp đất!', 'sk.h4': 'Giữ <b>cả hai bên</b> để cúi người và đi nhanh hơn. Né cây, đá và người tuyết.',
+      'sk.next': 'Đi qua!', 'sk.tapNow': 'CHẠM!'
     } });
   L.add({
     en: {
