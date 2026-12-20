@@ -30,7 +30,7 @@
   #pocket { cursor: pointer; }
   #pocket:hover { filter: brightness(1.15); }
 
-  .board { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px;
+  .board { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 4px; padding: 6px;
            width: min(94vw, 58vh, 480px); aspect-ratio: 1; background: #24402f; border: 4px solid var(--line);
            box-shadow: 0 6px 0 var(--line); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
   .cell { position: relative; background: #2f5a3c; border: 2px solid rgba(16, 19, 27, .35); cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -75,6 +75,26 @@
   .overlay .btns .btn { flex: 1; min-height: 44px; margin: 0; }
   .big { font-size: 30px; color: var(--gold); text-align: center; margin: 6px 0; }
   .newbest { color: #8fe08a; text-align: center; }
+  .cell.hint::after { content: ''; position: absolute; width: 26%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 30%, rgba(255, 209, 102, .7) 31% 60%, transparent 61%); animation: twinkle 1.1s ease-in-out infinite alternate; pointer-events: none; }
+  @keyframes twinkle { from { transform: scale(.6) rotate(0deg); opacity: .45; } to { transform: scale(1.1) rotate(45deg); opacity: 1; } }
+  .board.danger { animation: dangerPulse 1.2s ease-in-out infinite; }
+  @keyframes dangerPulse { 50% { border-color: #ff5d5d; box-shadow: 0 6px 0 var(--line), 0 0 18px rgba(255, 93, 93, .55); } }
+  .board.bump { animation: bump .3s; }
+  @keyframes bump { 30% { transform: translate(-3px, 2px); } 60% { transform: translate(3px, -2px); } }
+  .spark { position: absolute; width: 8px; height: 8px; background: var(--pc); border: 2px solid var(--line); z-index: 6; pointer-events: none;
+           transform: translate(-50%, -50%); animation: spark .55s ease-out forwards; }
+  @keyframes spark { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2) rotate(180deg); opacity: 0; } }
+  .float.toast { left: 50%; top: 10%; color: #fff; font-size: 15px; white-space: normal; width: 86%; text-align: center;
+                 background: rgba(16, 19, 27, .85); border: 3px solid var(--line); padding: 6px 8px; }
+  .pointer { position: absolute; z-index: 7; pointer-events: none; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
+  .pointer.tbub { left: 50%; top: 4%; }
+  .pointer .hand { font-size: 34px; animation: tapme .8s ease-in-out infinite alternate; filter: drop-shadow(2px 2px 0 var(--line)); }
+  .pointer .bub { order: 2; background: var(--gold); color: #1d2340; border: 3px solid var(--line); padding: 4px 8px; font-size: 13px; white-space: nowrap; font-weight: bold; }
+  @keyframes tapme { to { transform: translateY(-10px); } }
+  .stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; text-align: center; font-size: 11px; color: var(--muted); }
+  .stats4 div { background: var(--card2); border: 3px solid var(--line); padding: 4px; }
+  .stats4 b { display: block; color: var(--gold); font-size: 18px; }
   .shake { animation: shake .35s; }
   @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
@@ -99,6 +119,7 @@
     <button class="btn" type="button" data-lang-btn>한국어</button>
     <button class="btn" type="button" id="helpBtn" data-t="mg.howBtn">❓ How to play</button>
     <button class="btn" type="button" id="soundBtn">🔊</button>
+    <button class="btn" type="button" id="hintBtn">💡</button>
   </div>
   <div class="title">
     <h1 data-t="mg.title">🧩 VALP Merge</h1>
@@ -129,6 +150,6 @@
 <div id="modal" class="overlay" hidden><div class="box" id="modalBox"></div></div>
 
 <script src="js/lang.js?v=20261208a"></script>
-<script src="js/merge.js?v=20261220a"></script>
+<script src="js/merge.js?v=20261220b"></script>
 </body>
 </html>

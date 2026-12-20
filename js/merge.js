@@ -24,7 +24,7 @@
     { id: 'dunkin', en: 'Dunkin', ko: '덩킨', c: '#ffd166' },
   ];
   const img = t => `images/character/${TIERS[t].id}_pixel.png`;
-  const SK = { best: 'valp_best_merge', save: 'valp_merge_save', seen: 'valp_merge_seen', sound: 'valp_merge_sound' };
+  const SK = { best: 'valp_best_merge', save: 'valp_merge_save', seen: 'valp_merge_seen', sound: 'valp_merge_sound', hints: 'valp_merge_hints' };
   const CROWN_BONUS = 50000;
 
   VALPLang.add({
@@ -51,6 +51,9 @@
       'mg.ladderTitle': '📜 Friend ladder', 'mg.ladderNote': 'Merge 3 of a step to get the next. ??? = not found yet.',
       'mg.newConfirm': 'Start a new game? This game will be lost.', 'mg.yes': 'Yes, new game', 'mg.no': 'Keep playing',
       'mg.newFriend': 'New friend: {name}!',
+      'mg.tut1': 'Tap here! 3 Tamgu will hug.', 'mg.tut2': 'Chain! Now play your way. Sparkles show squares that merge.',
+      'mg.hintsOn': '💡 Hints on', 'mg.hintsOff': '💡 Hints off', 'mg.left': '⚠️ {n} squares left!',
+      'mg.statMerges': 'Merges', 'mg.statChain': 'Best chain', 'mg.statCrowns': 'Crowns', 'mg.statMoves': 'Moves',
     },
     ko: {
       'mg.arcade': '🕹️ 오락실', 'mg.town': '⬅ 마을', 'mg.howBtn': '❓ 하는 법',
@@ -75,6 +78,9 @@
       'mg.ladderTitle': '📜 친구 사다리', 'mg.ladderNote': '같은 단계 3명을 합치면 다음 단계가 나와요. ??? = 아직 못 만남.',
       'mg.newConfirm': '새 게임을 할까요? 지금 게임은 사라져요.', 'mg.yes': '네, 새 게임', 'mg.no': '계속하기',
       'mg.newFriend': '새 친구: {name}!',
+      'mg.tut1': '여기를 눌러요! 탐구 3명이 합쳐져요.', 'mg.tut2': '연쇄 성공! 이제 마음대로 놓아보세요. 반짝이는 칸은 합쳐지는 칸이에요.',
+      'mg.hintsOn': '💡 힌트 켜짐', 'mg.hintsOff': '💡 힌트 꺼짐', 'mg.left': '⚠️ 빈 칸 {n}개!',
+      'mg.statMerges': '합치기', 'mg.statChain': '최고 연쇄', 'mg.statCrowns': '왕관', 'mg.statMoves': '놓은 수',
     },
   });
   const T = (k, v) => VALPLang.t(k, v);
@@ -114,17 +120,27 @@
 
   function randPiece() {
     const top = Math.max(1, S ? S.topTier : 1);
-    const bag = [['t1', 60], ['t2', 24], ['t3', top >= 4 ? 9 : 2], ['t4', top >= 6 ? 3 : 0], ['joker', 4], ['broom', 3]];
+    const empty = S ? S.grid.filter(v => !v).length : CELLS;
+    const tight = empty <= 3;   // mercy: nearly full garden gets more brooms and rainbows
+    const bag = [['t1', 60], ['t2', top >= 3 ? 24 : 14], ['t3', top >= 4 ? 9 : 1], ['t4', top >= 6 ? 3 : 0],
+      ['joker', tight ? 10 : 4], ['broom', tight ? 14 : 3]];
     let r = Math.random() * bag.reduce((a, b) => a + b[1], 0);
     for (const [k, w] of bag) { if ((r -= w) < 0) return k[0] === 't' ? { k: 't', t: +k.slice(1) } : { k }; }
     return { k: 't', t: 1 };
   }
 
+  let tutorial = false;
   function newGame() {
-    S = { grid: Array(CELLS).fill(0), cur: null, next: null, pocket: null, score: 0, undos: 1, topTier: 1, moves: 0 };
+    S = { grid: Array(CELLS).fill(0), cur: null, next: null, pocket: null, score: 0, undos: 1, topTier: 1, moves: 0,
+      merges: 0, bestChain: 0, crowns: 0 };
+    if (tutorial) {   // first game ever: a ready-made chain (Tamgu x3 -> Gaebulbul x3 -> Nuugets)
+      S.grid[11] = 1; S.grid[12] = 1; S.grid[8] = 2; S.grid[18] = 2; S.grid[0] = 3;
+      S.cur = { k: 't', t: 1 }; S.next = { k: 't', t: 1 };
+      undoSnap = null; save(); render(); return;
+    }
     // a few starting friends, never already in a group of 3
     let placed = 0;
-    while (placed < 5) {
+    while (placed < 4) {
       const i = Math.floor(Math.random() * CELLS);
       if (S.grid[i]) continue;
       S.grid[i] = Math.random() < 0.7 ? 1 : 2;
@@ -217,13 +233,16 @@
       chain++;
       const tt = S.grid[i];
       await wait(chain === 1 ? 140 : 90);
-      grp.forEach(c => { const el = cellTile(c); if (el) el.classList.add('gone'); });
+      flyTo(grp, i);
       sfx.merge(tt, chain); buzz(20 + chain * 10);
-      await wait(240);
+      await wait(230);
+      S.merges = (S.merges || 0) + 1; S.bestChain = Math.max(S.bestChain || 0, chain);
+      burst(i, TIERS[Math.min(MAXT, tt + 1)].c, 8 + chain * 4);
+      if (chain >= 2 || tt >= 7) shakeBoard();
       for (const c of grp) S.grid[c] = 0;
       if (tt >= MAXT) {
-        S.score += CROWN_BONUS * chain;
-        render(); floatText(i, T('mg.crown') + ' +' + fmt(CROWN_BONUS * chain), true); sfx.crown(); buzz([40, 40, 80]);
+        S.score += CROWN_BONUS * chain; S.crowns = (S.crowns || 0) + 1;
+        render(); burst(i, '#ffd166', 24); shakeBoard(); floatText(i, T('mg.crown') + ' +' + fmt(CROWN_BONUS * chain), true); sfx.crown(); buzz([40, 40, 80]);
         break;
       }
       const nt = tt + 1;
@@ -240,6 +259,7 @@
 
   function finishMove() {
     S.cur = S.next; S.next = randPiece();
+    if (tutorial) { tutorial = false; setTimeout(() => toast(T('mg.tut2'), 2600), 700); }
     busy = false;
     if (isOver()) {
       S.over = true;
@@ -293,7 +313,7 @@
 
   function render(fxCell = -1, fxClass = '') {
     const b = $('board');
-    if (b.children.length !== CELLS) {
+    if (b.querySelectorAll('.cell').length !== CELLS) {
       b.innerHTML = '';
       for (let i = 0; i < CELLS; i++) {
         const c = document.createElement('div');
@@ -315,6 +335,11 @@
     $('undoBtn').disabled = S.over || !undoSnap || S.undos <= 0;
     $('nextInfo').textContent = T('mg.top', { name: tname(S.topTier) });
     renderLadder();
+    const empty = S.grid.filter(v => !v).length;
+    b.classList.toggle('danger', !S.over && empty <= 4);
+    if (!S.over && empty <= 4) $('nextInfo').textContent = T('mg.left', { n: empty });
+    paintHints();
+    paintPointer();
     if (hoverCell >= 0) preview(hoverCell);
   }
 
@@ -328,6 +353,59 @@
     L.innerHTML = h;
     if (flash) { const r = L.children[seen - 1]; if (r) r.classList.add('pop'); }
   }
+
+  // sparkles on every empty square where the current piece would merge (helps on phones: no hover there)
+  let hintsOn = ls.get(SK.hints, true);
+  function paintHints() {
+    const b = $('board');
+    [...b.children].forEach(c => c.classList && c.classList.remove('hint'));
+    if (tutorial) { b.children[13].classList.add('hint'); return; }
+    if (!hintsOn || busy || !S || S.over || S.cur.k === 'broom') return;
+    for (let i = 0; i < CELLS; i++) {
+      if (S.grid[i]) continue;
+      const t = S.cur.k === 'joker' ? jokerTier(i) : S.cur.t;
+      if (simulate(i, t).steps.length) b.children[i].classList.add('hint');
+    }
+  }
+  function paintPointer() {
+    document.querySelectorAll('.pointer').forEach(el => el.remove());
+    if (!tutorial || busy || !S) return;
+    const c = $('board').children[13];
+    const p = document.createElement('div');
+    p.className = 'pointer';
+    p.innerHTML = `<span class="hand">👆</span>`;
+    const bub = document.createElement('div');
+    bub.className = 'pointer tbub'; bub.innerHTML = `<span class="bub">${T('mg.tut1')}</span>`;
+    $('board').appendChild(bub);
+    p.style.left = (c.offsetLeft + c.offsetWidth / 2) + 'px';
+    p.style.top = (c.offsetTop + c.offsetHeight * 0.75) + 'px';
+    $('board').appendChild(p);
+  }
+  function flyTo(cells, i) {
+    const b = $('board'), to = b.children[i];
+    cells.forEach(c => {
+      const el = cellTile(c); if (!el) return;
+      if (c === i) { el.classList.add('gone'); return; }
+      const from = b.children[c];
+      el.style.zIndex = 3;
+      el.style.transition = 'transform .2s ease-in, opacity .2s ease-in';
+      el.style.transform = `translate(${to.offsetLeft - from.offsetLeft}px, ${to.offsetTop - from.offsetTop}px) scale(.55)`;
+      el.style.opacity = '.35';
+    });
+  }
+  function burst(i, color, n) {
+    const b = $('board'), c = b.children[i]; if (!c) return;
+    const x = c.offsetLeft + c.offsetWidth / 2, y = c.offsetTop + c.offsetHeight / 2;
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2 + Math.random() * 0.5, d = c.offsetWidth * (0.6 + Math.random() * 0.7);
+      const s = document.createElement('i');
+      s.className = 'spark';
+      s.style.cssText = `left:${x}px;top:${y}px;--pc:${k % 3 ? color : '#fff'};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px`;
+      b.appendChild(s);
+      setTimeout(() => s.remove(), 600);
+    }
+  }
+  function shakeBoard() { const b = $('board'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
 
   // desktop: show which tiles would merge before you click
   let hoverCell = -1;
@@ -354,11 +432,11 @@
     b.appendChild(f);
     setTimeout(() => f.remove(), 1000);
   }
-  function toast(text) {
+  function toast(text, ms = 1000) {
     const b = $('board'), f = document.createElement('div');
-    f.className = 'float'; f.textContent = text; f.style.color = '#fff';
-    f.style.left = '50%'; f.style.top = '12%'; f.style.fontSize = '16px';
-    b.appendChild(f); setTimeout(() => f.remove(), 1000);
+    f.className = 'float toast'; f.textContent = text;
+    f.style.animationDuration = ms + 'ms';
+    b.appendChild(f); setTimeout(() => f.remove(), ms);
   }
   function shake(i) { const c = $('board').children[i]; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
 
@@ -391,6 +469,10 @@
       <div class="big">${fmt(S.score)}</div>
       ${isBest ? `<p class="newbest">${T('mg.newBest')}</p>` : ''}
       <p style="text-align:center;display:flex;align-items:center;justify-content:center;gap:8px"><img src="${img(S.topTier)}" alt="" style="width:40px;image-rendering:pixelated">${T('mg.reached', { name: tname(S.topTier) })}</p>
+      <div class="stats4">
+        <div><b>${S.moves || 0}</b>${T('mg.statMoves')}</div><div><b>${S.merges || 0}</b>${T('mg.statMerges')}</div>
+        <div><b>${S.bestChain || 0}</b>${T('mg.statChain')}</div><div><b>${S.crowns || 0}</b>${T('mg.statCrowns')}</div>
+      </div>
       <div class="btns"><a class="btn ghost" href="town.html">${T('mg.toTown')}</a><button class="btn gold" type="button" data-act="new">${T('mg.again')}</button></div>`);
   }
 
@@ -409,6 +491,11 @@
     const paintSound = () => { sb.textContent = soundOn ? '🔊' : '🔇'; };
     sb.addEventListener('click', () => { soundOn = !soundOn; ls.set(SK.sound, soundOn); paintSound(); if (soundOn) beep(440); });
     paintSound();
+    const hb = $('hintBtn');
+    const paintHintBtn = () => { hb.textContent = hintsOn ? '💡' : '💡✕'; hb.title = T(hintsOn ? 'mg.hintsOn' : 'mg.hintsOff'); hb.classList.toggle('green', hintsOn); };
+    hb.addEventListener('click', () => { hintsOn = !hintsOn; ls.set(SK.hints, hintsOn); paintHintBtn(); paintHints(); toast(T(hintsOn ? 'mg.hintsOn' : 'mg.hintsOff')); });
+    paintHintBtn();
+    VALPLang.onChange(paintHintBtn);
     $('modal').addEventListener('click', e => {
       const a = e.target.closest('[data-act]');
       if (a && a.dataset.act === 'close') closeModal();
@@ -421,11 +508,15 @@
       if (e.key === ' ' && $('modal').hidden) { e.preventDefault(); swapPocket(); }
     });
     VALPLang.onChange(() => { if (S) render(); });
+    window.addEventListener('resize', () => { if (S && !busy) paintPointer(); });
 
     // Arcade button only when the hub page exists
     fetch('arcade.html', { method: 'HEAD' }).then(r => { if (r.ok) { const a = $('arcadeBtn'); a.href = 'arcade.html'; a.hidden = false; } }).catch(() => {});
 
-    if (!load()) { newGame(); if (!ls.get('valp_merge_howseen', false)) { ls.set('valp_merge_howseen', true); showHow(); } }
+    if (!load()) {
+      if (!ls.get('valp_merge_howseen', false)) { ls.set('valp_merge_howseen', true); tutorial = true; }
+      newGame();
+    }
     else render();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
