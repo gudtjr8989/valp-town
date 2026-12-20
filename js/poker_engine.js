@@ -203,8 +203,9 @@
       lastWinners = winners;
       const share = Math.floor(amount / winners.length);
       let rest = amount - share * winners.length;
-      // odd chips go to the first winner after the button
-      const order = [...winners].sort((a, b) => ((a - t.button + t.seats.length) % t.seats.length) - ((b - t.button + t.seats.length) % t.seats.length));
+      // odd chips go to the first winner to the left of the button (the button itself is last)
+      const n = t.seats.length, seatAfterButton = i => (i - t.button - 1 + 2 * n) % n;
+      const order = [...winners].sort((a, b) => seatAfterButton(a) - seatAfterButton(b));
       for (const w of order) { won[w] += share + (rest > 0 ? 1 : 0); rest--; }
       if (pots.length && pots[pots.length - 1].w.join() === winners.join()) pots[pots.length - 1].n += amount;
       else pots.push({ n: amount, w: winners });
