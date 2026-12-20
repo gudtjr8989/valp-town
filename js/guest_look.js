@@ -46,8 +46,8 @@ window.VALPGuestLook = (() => {
   border: 3px solid var(--line, #10131b); box-shadow: inset 0 -18px 0 #35603c; }
 #guestLook .gl-h { margin: 8px 0 5px; font-size: 13px; color: var(--muted, #aab1c5); }
 #guestLook .gl-chars { display: flex; gap: 8px; flex-wrap: wrap; }
-#guestLook .gl-chars button { flex: 1 1 0; min-width: 80px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; }
-#guestLook .gl-chars img { width: 48px; height: 48px; image-rendering: pixelated; }
+#guestLook .gl-chars button { flex: 1 1 0; min-width: 62px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; }
+#guestLook .gl-chars img { width: 44px; height: 44px; image-rendering: pixelated; }
 #guestLook .gl-on { outline: 3px solid var(--gold, #ffd166); outline-offset: -3px; }
 #guestLook .gl-cols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 #guestLook .gl-cols button { aspect-ratio: 1; min-width: 0; padding: 0; border: 3px solid var(--line, #10131b); border-radius: 50%; cursor: pointer; }

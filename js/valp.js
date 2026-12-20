@@ -9,7 +9,9 @@ window.VALP = (() => {
   // To add a character: put its sprites in images/character/, run guest_looks.py for it, add a row here.
   const GUEST_CHARS = [
     { id: 'guest_boy', own: 'green', name: { en: 'Boy', ko: '소년', vi: 'Bé trai' } },
-    { id: 'guest_girl', own: 'pink', name: { en: 'Girl', ko: '소녀', vi: 'Bé gái' } }
+    { id: 'guest_girl', own: 'pink', name: { en: 'Girl', ko: '소녀', vi: 'Bé gái' } },
+    { id: 'guest_rain', own: 'yellow', name: { en: 'Raincoat', ko: '우비', vi: 'Áo mưa' } },      // PixelLab 2026-12-20 (no Arena sheet: picks boy/girl there)
+    { id: 'guest_winter', own: 'green', name: { en: 'Beanie', ko: '털모자', vi: 'Mũ len' } }
   ];
   const GUEST_COLORS = [
     { id: 'red', hex: '#d9534f' }, { id: 'orange', hex: '#f0913a' }, { id: 'yellow', hex: '#f2d43d' }, { id: 'green', hex: '#3fae6a' },
