@@ -25,7 +25,10 @@
       'rn.over': 'Out of hearts!', 'rn.newBest': '🎉 New best score!', 'rn.ready': 'Swipe to change lanes · tap to jump',
       'rn.tJump': 'Swipe ↑ = JUMP!', 'rn.tSlide': 'Swipe ↓ = SLIDE!', 'rn.tSide': 'Swipe ← → to dodge!', 'rn.ouch': 'Ouch!', 'rn.bump': 'Bump!',
       'rn.mag': '🧲 Magnet!', 'rn.shield': '🫧 Bubble shield!', 'rn.dash': '🪷 Lily dash!', 'rn.pop': 'Pop!', 'rn.valp': 'V·A·L·P! +500',
-      'rn.zone0': '🌼 Sunny Meadow', 'rn.zone1': '❄️ Snowy Hills', 'rn.zone2': '🏮 Lantern Night', 'rn.faster': 'Faster!', 'rn.last': 'Last heart!'
+      'rn.zone0': '🌼 Sunny Meadow', 'rn.zone1': '❄️ Snowy Hills', 'rn.zone2': '🏮 Lantern Night', 'rn.faster': 'Faster!', 'rn.last': 'Last heart!',
+      'rn.paused': '⏸ Paused', 'rn.resume': '▶ Keep running', 'rn.practice': '🫧 Practice run: a free bubble shield!',
+      'rn.tipBale': '💡 Hay bale got you? Swipe ↑ (or tap) a little before it.', 'rn.tipBar': '💡 Garland got you? Swipe ↓ to slide under it.',
+      'rn.tipCart': '💡 Cart got you? Change lanes early: look far down the road.'
     },
     ko: {
       'rn.title': '🏃 발프 질주', 'rn.start': '▶ 달리기!', 'rn.back': '마을로', 'rn.arcade': '🕹️ 오락실', 'rn.feedback': '💬 의견',
@@ -38,7 +41,10 @@
       'rn.over': '하트를 다 썼어요!', 'rn.newBest': '🎉 최고 기록 달성!', 'rn.ready': '밀어서 줄 바꾸기 · 톡 하면 점프',
       'rn.tJump': '위로 밀기 = 점프!', 'rn.tSlide': '아래로 밀기 = 슬라이드!', 'rn.tSide': '옆으로 밀어서 피해요!', 'rn.ouch': '꽈당!', 'rn.bump': '쿵!',
       'rn.mag': '🧲 자석!', 'rn.shield': '🫧 방울 보호막!', 'rn.dash': '🪷 연잎 대시!', 'rn.pop': '펑!', 'rn.valp': 'V·A·L·P! +500',
-      'rn.zone0': '🌼 햇살 들판', 'rn.zone1': '❄️ 눈 언덕', 'rn.zone2': '🏮 등불 밤길', 'rn.faster': '더 빨라져요!', 'rn.last': '마지막 하트!'
+      'rn.zone0': '🌼 햇살 들판', 'rn.zone1': '❄️ 눈 언덕', 'rn.zone2': '🏮 등불 밤길', 'rn.faster': '더 빨라져요!', 'rn.last': '마지막 하트!',
+      'rn.paused': '⏸ 잠깐 멈춤', 'rn.resume': '▶ 계속 달리기', 'rn.practice': '🫧 연습 달리기: 방울 보호막 선물!',
+      'rn.tipBale': '💡 건초더미에 걸렸나요? 조금 일찍 위로 밀거나 톡!', 'rn.tipBar': '💡 꽃줄에 걸렸나요? 아래로 밀면 밑으로 쏙!',
+      'rn.tipCart': '💡 수레에 부딪혔나요? 멀리 보고 미리 줄을 바꿔요.'
     },
     vi: {
       'rn.title': '🏃 VALP Chạy Nhanh', 'rn.start': '▶ Chạy!', 'rn.back': 'Về làng', 'rn.arcade': '🕹️ Khu trò chơi', 'rn.feedback': '💬 Góp ý',
@@ -51,16 +57,19 @@
       'rn.over': 'Hết tim rồi!', 'rn.newBest': '🎉 Kỷ lục mới!', 'rn.ready': 'Vuốt để đổi làn · chạm để nhảy',
       'rn.tJump': 'Vuốt ↑ = NHẢY!', 'rn.tSlide': 'Vuốt ↓ = TRƯỢT!', 'rn.tSide': 'Vuốt ← → để né!', 'rn.ouch': 'Ái!', 'rn.bump': 'Cộp!',
       'rn.mag': '🧲 Nam châm!', 'rn.shield': '🫧 Khiên bong bóng!', 'rn.dash': '🪷 Lướt lá sen!', 'rn.pop': 'Bụp!', 'rn.valp': 'V·A·L·P! +500',
-      'rn.zone0': '🌼 Đồng cỏ nắng', 'rn.zone1': '❄️ Đồi tuyết', 'rn.zone2': '🏮 Đêm đèn lồng', 'rn.faster': 'Nhanh hơn!', 'rn.last': 'Tim cuối cùng!'
+      'rn.zone0': '🌼 Đồng cỏ nắng', 'rn.zone1': '❄️ Đồi tuyết', 'rn.zone2': '🏮 Đêm đèn lồng', 'rn.faster': 'Nhanh hơn!', 'rn.last': 'Tim cuối cùng!',
+      'rn.paused': '⏸ Tạm dừng', 'rn.resume': '▶ Chạy tiếp', 'rn.practice': '🫧 Chạy tập: tặng khiên bong bóng!',
+      'rn.tipBale': '💡 Vấp đống rơm? Vuốt ↑ (hoặc chạm) sớm một chút.', 'rn.tipBar': '💡 Vướng vòng hoa? Vuốt ↓ để trượt qua.',
+      'rn.tipCart': '💡 Đụng xe đẩy? Nhìn xa và đổi làn sớm.'
     }
   });
   const t = (k, v) => L.t(k, v);
 
   // ---------- setup ----------
   // upright screens get a tall picture, wide screens (desktop, phone on its side) a wide one
-  let W = 360, H = 600, HOR = 250;
+  let W = 360, H = 600, HOR = 250, TOP = 0, WIDE = false;
   const RES = 2;
-  const SEG = 2, DRAW = 150, F = 300, CAM_BACK = 4.7, CAM_H = 3.0;
+  const SEG = 2, DRAW = 150, F = 300, CAM_BACK = 4.7, CAM_H = 3.4;
   const LANE = 1.7, ROAD = 2.75, RUMBLE = 0.32;
   const ZONE_LEN = 900;
   const cv = document.getElementById('game'), ctx = cv.getContext('2d');
@@ -85,7 +94,10 @@
   function fit() {
     const wide = innerWidth > innerHeight * 1.15;
     if (!(G && G.on)) {
-      W = wide ? 640 : 360; H = wide ? 400 : 600; HOR = wide ? 160 : 250;
+      // upright phones: the picture is as tall as the screen allows (no dark bands), the HUD moves under the top buttons
+      WIDE = wide; W = wide ? 640 : 360;
+      H = wide ? 400 : clamp(Math.round(360 * innerHeight / Math.max(1, innerWidth)), 560, 780);
+      HOR = wide ? 150 : Math.round(H * 0.42); TOP = !wide && H >= 680 ? 44 : 0;
       if (cv.width !== W * RES || cv.height !== H * RES) { cv.width = W * RES; cv.height = H * RES; }
     }
     VALPTouch.place(cv, W, H, { pad: false });
@@ -189,12 +201,12 @@
   //   obs: { z, lane, kind: 'bale'|'bar'|'cart', len, hit }   coins: { z, lane, h, got, x?, pull }
   //   items: { z, lane, kind: 'mag'|'shield'|'dash'|'letter', ch, got }   deco is made from the segment number (no list)
   let G = null, P = null, obs = [], coins = [], items = [], clock = 0, bgX = 0;
-  let rowZ = 0, rowCount = 0, nextItemZ = 0, nextLetterZ = 0;
+  let rowZ = 0, rowCount = 0, nextItemZ = 0, nextLetterZ = 0, lastFree = 0;
   function newGame() {
     segs = []; segOff = 0; genSeg = 0; lastY = 0;
     while (genSeg < DRAW + 40) addSection();
     obs = []; coins = []; items = [];
-    rowZ = 46; rowCount = 0; nextItemZ = 260; nextLetterZ = 180;
+    rowZ = 46; rowCount = 0; lastFree = 0; nextItemZ = 260; nextLetterZ = 180;
     P = { z: 0, lane: 0, prevLane: 0, x: 0, h: 0, vh: 0, slideT: 0, inv: 0, stumble: 0, step: 0, anim: 0, buf: null, bufT: 0 };
     G = { on: false, over: false, d: 0, v: 12, vMul: 1, coins: 0, combo: 0, comboT: 0, hearts: 3, words: 0, letters: 0,
           mag: 0, shield: false, dash: 0, gold: 0, zone: 0, hint: null, hintT: 0, tut: (+lsGet(RUNS_KEY) || 0) < 3, bonus: 0, deadT: 0 };
@@ -238,6 +250,8 @@
 
     const r = Math.random();
     let free = pick(lanes), maxLen = 1;
+    if (Math.abs(free - lastFree) > 1 && Math.random() < 0.75) free = 0;   // mostly avoid "far left -> far right" in one go
+    lastFree = free;
     const kindFor = () => { const q = Math.random(); return q < 0.42 ? 'bale' : q < 0.72 ? 'bar' : 'cart'; };
     const put = (lane, kind) => {
       const len = kind === 'cart' ? (Math.random() < 0.35 + 0.3 * k ? rnd(6, 10 + 8 * k) : 3.2) : kind === 'bar' ? 0.6 : 1;
@@ -315,10 +329,10 @@
       fx.ring(W / 2, 0, { color: '#9bd7ff', r: 60 }); fx.shake(4, 0.2); smashFx(o);
       return;
     }
-    G.hearts--; P.inv = 1.8; G.vMul = 0.45; G.combo = 0; P.slideT = 0;
+    G.lastHit = o.kind; G.hearts--; P.inv = 1.8; G.vMul = 0.45; G.combo = 0; P.slideT = 0;
     SND.hit(); fx.shake(9, 0.4); fx.flash('#ff5050', 0.18, 0.35); VALPTouch.buzz(140);
     G.pop = { text: t('rn.ouch'), color: '#ff7b54', t: 0.9 };
-    if (G.hearts <= 0) { G.on = false; G.over = true; G.deadT = 1.1; fx.slowmo(0.35, 0.8); setTimeout(() => SND.over(), 250); }
+    if (G.hearts <= 0) { G.on = false; G.over = true; pauseBtn.hidden = true; G.deadT = 1.1; fx.slowmo(0.35, 0.8); setTimeout(() => SND.over(), 250); }
     else if (G.hearts === 1) setTimeout(() => G && G.on && hint('rn.last', 1.2), 700);
   }
   function smash(o) { o.hit = true; o.smashed = true; SND.smash(); fx.shake(4, 0.15); smashFx(o); G.bonus += 25; }
@@ -670,7 +684,7 @@
   function drawRunner(c) {
     const p = proj(P.x, P.z);
     if (!p) return;
-    const s = p.s, sheet = sheets[charName], sz = 1.6 * s;
+    const s = p.s, sheet = sheets[charName], sz = 1.45 * s;
     // shadow
     c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(p.x, p.y, 0.5 * s * (1 - Math.min(0.5, P.h * 0.3)), 0.14 * s, 0, 0, Math.PI * 2); c.fill();
     if (P.inv > 0 && Math.floor(P.inv * 12) % 2 === 0 && G.on) return;
@@ -711,7 +725,7 @@
       if (r.sy2 > r.clip + 40 && r.clip < H) continue;   // well hidden behind a hill
       for (const d of decoOf(r.i)) list.push([r.i * SEG + 1, 'd', d, r.i]);
     }
-    for (const o of obs) if (o.z > camZ + 0.8 && o.z < zFar && !(o.smashed && o.boom <= 0)) list.push([o.z, 'o', o]);
+    for (const o of obs) if (o.z > camZ + 0.8 && o.z < zFar && !(o.smashed && o.boom <= 0) && o.z + o.len > P.z - 2) list.push([o.z, 'o', o]);
     for (const cn of coins) if (!cn.got && cn.z > P.z - 0.6 && cn.z < zFar) list.push([cn.z, 'c', cn]);
     for (const it of items) if (!it.got && it.z > P.z - 0.6 && it.z < zFar) list.push([it.z, 'i', it]);
     list.push([P.z + 0.01, 'p']);
@@ -725,6 +739,8 @@
       const cl = clipTo(c, p);
       const fk = fogOf(p);
       if (fk > 0.25) c.globalAlpha = clamp(1.25 - fk, 0.2, 1);
+      // things we already ran past fade away instead of filling the bottom of the screen
+      if (e[1] === 'o' && e[0] + e[2].len < P.z) c.globalAlpha = clamp((e[0] + e[2].len - P.z + 2) / 2, 0, 1) * 0.7;
       if (e[1] === 'd') drawDeco(c, p, e[2], e[3]);
       else if (e[1] === 'c') drawCoin(c, p, e[2]);
       else if (e[1] === 'i') drawItem(c, p, e[2]);
@@ -744,6 +760,7 @@
   }
   function drawHud(c) {
     const box = (x, y, w, h) => { c.fillStyle = 'rgba(16,19,27,.55)'; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 8) : c.rect(x, y, w, h); c.fill(); };
+    c.save(); c.translate(0, TOP);
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     // score
     box(W / 2 - 70, 8, 140, 44);
@@ -780,16 +797,26 @@
       const a = clamp(G.hintT * 3, 0, 1), txt = t(G.hint);
       c.globalAlpha = a; c.font = 'bold 22px sans-serif'; c.textAlign = 'center';
       const w = Math.min(W - 20, c.measureText(txt).width + 30);
-      box(W / 2 - w / 2, 150, w, 38); c.fillStyle = '#ffffff'; c.fillText(txt, W / 2, 176);
+      const hy = WIDE ? 92 : 150;
+      box(W / 2 - w / 2, hy, w, 38); c.fillStyle = '#ffffff'; c.fillText(txt, W / 2, hy + 26);
+      // first runs: a little hand shows the swipe
+      const dir = { 'rn.tJump': [0, -1], 'rn.tSlide': [0, 1], 'rn.tSide': [1, 0] }[G.hint];
+      if (dir) {
+        const u = (clock * 1.6) % 1, hx = W / 2 + dir[0] * (u - 0.5) * 70, hyy = hy + 78 + dir[1] * (u - 0.5) * 50;
+        c.globalAlpha = a * (1 - Math.abs(u - 0.5)); c.font = '34px sans-serif'; c.textBaseline = 'middle';
+        c.fillText('👆', hx, hyy); c.textBaseline = 'alphabetic';
+      }
       c.globalAlpha = 1;
     }
     if (G.pop && G._runnerScreen) {
       const k = G.pop.t;
       c.globalAlpha = clamp(k * 2, 0, 1); c.font = 'bold 18px sans-serif'; c.textAlign = 'center';
-      c.lineWidth = 4; c.strokeStyle = '#1d2340'; c.strokeText(G.pop.text, G._runnerScreen.x, G._runnerScreen.y - 70 - (1 - k) * 20);
-      c.fillStyle = G.pop.color; c.fillText(G.pop.text, G._runnerScreen.x, G._runnerScreen.y - 70 - (1 - k) * 20);
+      const py = G._runnerScreen.y - TOP - 70 - (1 - k) * 20;
+      c.lineWidth = 4; c.strokeStyle = '#1d2340'; c.strokeText(G.pop.text, G._runnerScreen.x, py);
+      c.fillStyle = G.pop.color; c.fillText(G.pop.text, G._runnerScreen.x, py);
       c.globalAlpha = 1;
     }
+    c.restore();
   }
   function drawSpeed(c) {
     if (!G.on || G.v < 20) return;
@@ -854,7 +881,21 @@
     }
   }
   requestAnimationFrame(frame);
-  document.addEventListener('visibilitychange', () => { last = performance.now(); swipe = null; });
+  document.addEventListener('visibilitychange', () => { last = performance.now(); swipe = null; if (document.hidden) pause(); });
+  addEventListener('blur', () => { if (!AUTO) pause(); });
+  // ---------- pause ----------
+  const pauseBtn = $('pauseBtn');
+  function pause() {
+    if (!G || !G.on || G.paused || AUTO) return;
+    G.paused = true; swipe = null; $('pause').hidden = false; pauseBtn.hidden = true;
+  }
+  function resume() {
+    if (!G || !G.paused) return;
+    $('pause').hidden = true; pauseBtn.hidden = false;
+    G.paused = false; G.vMul = Math.min(G.vMul, 0.55); P.inv = Math.max(P.inv, 0.6); last = performance.now();
+  }
+  pauseBtn.onclick = e => { e.stopPropagation(); pause(); pauseBtn.blur(); };
+  $('resumeBtn').onclick = resume;
 
   // ---------- input ----------
   let swipe = null;
@@ -879,6 +920,8 @@
   addEventListener('pointerup', up); addEventListener('pointercancel', () => { swipe = null; });
   addEventListener('keydown', e => {
     const k = e.code;
+    if (G && G.paused) { if (k === 'Escape' || k === 'KeyP' || k === 'Enter' || k === 'Space') { e.preventDefault(); resume(); } return; }
+    if (G && G.on && (k === 'Escape' || k === 'KeyP')) { e.preventDefault(); pause(); return; }
     if (G && G.on) {
       const m = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', Space: 'u', ArrowDown: 'd', KeyS: 'd' }[k];
       if (m) { e.preventDefault(); if (!e.repeat) act(m); return; }
@@ -920,7 +963,8 @@
     tone(1, 1, 0.01, 'sine', 0.0001);
     if (!AUTO) await VALPTouch.countdown([t('rn.ready')], 2);
     starting = false;
-    last = performance.now(); G.on = true;
+    last = performance.now(); G.on = true; pauseBtn.hidden = false;
+    if (G.tut) { G.shield = true; hint('rn.practice', 1.6); }
     lsSet(RUNS_KEY, String((+lsGet(RUNS_KEY) || 0) + 1));
   }
   function finish() {
@@ -929,6 +973,7 @@
     $('resultTitle').textContent = t('rn.over');
     $('resultScore').textContent = sc.toLocaleString();
     $('resultRec').textContent = isNew && sc > 0 ? t('rn.newBest') : '';
+    $('resultTip').textContent = G.lastHit && sc < 3000 ? t('rn.tip' + { bale: 'Bale', bar: 'Bar', cart: 'Cart' }[G.lastHit]) : '';
     $('rDist').textContent = Math.floor(G.d).toLocaleString() + ' m';
     $('rCoins').textContent = G.coins;
     $('rWords').textContent = G.words;

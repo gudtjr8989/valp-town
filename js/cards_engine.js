@@ -210,7 +210,7 @@
       act(end, 0);
       let s = evaluate(end, me);
       if (level !== 'easy' && end.winner < 0) s -= threat(end, me) * (level === 'hard' ? 2.2 : 1.2);
-      if (level === 'easy') s += rand() * 14;
+      if (level === 'easy') s += rand() * 24;
       else if (level === 'normal') s += rand() * 1.5;
       if (s > bestS) { bestS = s; best = seq; }
       const pl = st.p[me], seen = new Set();

@@ -68,7 +68,7 @@ VALPLang.add({
     'es.lockOn': 'lock on the {side}',
     'es.q1': '👍 OK!', 'es.q2': '❓ What do you see?', 'es.q3': '⏳ Wait a moment', 'es.q4': '🎉 It opened!', 'es.q5': '🔁 Say it again?', 'es.q6': '🙌 Thank you!',
     'es.chatPh': 'Tell your friend...', 'es.friendAt': '👀 {name}: {obj}', 'es.friendHere': '👀 {name} is here', 'es.joined': '{name} joined. Escape together!',
-    'es.left': '{name} left the house.', 'es.soloTip': 'Tap things to look closer. The answers are on the other side: crawl there with 🔄.',
+    'es.left': '{name} left the house.', 'es.clueWhere': '🔍 The clue for this lock is on the {side} ({obj}).', 'es.soloTip': 'Tap things to look closer. The answers are on the other side: crawl there with 🔄.',
     'es.escaped': '🎉 You escaped!', 'es.time': 'Time {t}', 'es.hintsUsed': 'Hints used: {n}', 'es.newBest': '🏆 New best time!',
     'es.waitAgain': 'Waiting for {name}...', 'es.wantsAgain': '{name} wants a new house!', 'es.roomDone': '🚪 Door open! Next room...',
     'es.slow': 'Too fast! Wait a moment.'
@@ -130,7 +130,7 @@ VALPLang.add({
     'es.lockOn': '{side} 자물쇠',
     'es.q1': '👍 알겠어!', 'es.q2': '❓ 뭐가 보여?', 'es.q3': '⏳ 잠깐만', 'es.q4': '🎉 열렸어!', 'es.q5': '🔁 다시 말해 줘', 'es.q6': '🙌 고마워!',
     'es.chatPh': '친구에게 말하기...', 'es.friendAt': '👀 {name}: {obj}', 'es.friendHere': '👀 {name} 있음', 'es.joined': '{name}님이 들어왔어요. 같이 탈출해요!',
-    'es.left': '{name}님이 집을 나갔어요.', 'es.soloTip': '물건을 눌러 자세히 보세요. 정답은 반대편에 있어요: 🔄 로 기어가요.',
+    'es.left': '{name}님이 집을 나갔어요.', 'es.clueWhere': '🔍 이 자물쇠의 단서는 {side}에 있어요 ({obj}).', 'es.soloTip': '물건을 눌러 자세히 보세요. 정답은 반대편에 있어요: 🔄 로 기어가요.',
     'es.escaped': '🎉 탈출 성공!', 'es.time': '시간 {t}', 'es.hintsUsed': '쓴 힌트: {n}개', 'es.newBest': '🏆 최고 기록!',
     'es.waitAgain': '{name}님을 기다리는 중...', 'es.wantsAgain': '{name}님이 새 집을 원해요!', 'es.roomDone': '🚪 문이 열렸어요! 다음 방으로...',
     'es.slow': '너무 빨라요! 잠깐만요.'
@@ -192,7 +192,7 @@ VALPLang.add({
     'es.lockOn': 'khóa ở {side}',
     'es.q1': '👍 OK!', 'es.q2': '❓ Bạn thấy gì?', 'es.q3': '⏳ Đợi chút', 'es.q4': '🎉 Mở rồi!', 'es.q5': '🔁 Nói lại nhé?', 'es.q6': '🙌 Cảm ơn!',
     'es.chatPh': 'Nói với bạn...', 'es.friendAt': '👀 {name}: {obj}', 'es.friendHere': '👀 {name} đang ở đây', 'es.joined': '{name} đã vào. Cùng thoát nào!',
-    'es.left': '{name} đã rời ngôi nhà.', 'es.soloTip': 'Chạm vào đồ vật để xem kỹ. Đáp án ở bên kia: bò sang bằng 🔄.',
+    'es.left': '{name} đã rời ngôi nhà.', 'es.clueWhere': '🔍 Manh mối của ổ khóa này ở {side} ({obj}).', 'es.soloTip': 'Chạm vào đồ vật để xem kỹ. Đáp án ở bên kia: bò sang bằng 🔄.',
     'es.escaped': '🎉 Thoát rồi!', 'es.time': 'Thời gian {t}', 'es.hintsUsed': 'Gợi ý đã dùng: {n}', 'es.newBest': '🏆 Kỷ lục mới!',
     'es.waitAgain': 'Đang đợi {name}...', 'es.wantsAgain': '{name} muốn nhà mới!', 'es.roomDone': '🚪 Cửa mở! Sang phòng tiếp...',
     'es.slow': 'Nhanh quá! Đợi chút nhé.'
@@ -316,7 +316,7 @@ VALPLang.add({
   // ---------- state ----------
   const show = id => ['menu', 'wait', 'result'].forEach(x => { $(x).hidden = x !== id; });
   let mode = 'menu';                 // menu | solo | online | online-over
-  const G = { seed: 1, P: null, room: 0, mask: 0, mySide: 'A', view: 'A', hintLv: [0, 0, 0, 0, 0, 0], myHints: 0, friendHints: 0, t0: 0, tEnd: 0, over: false, advancing: 0 };
+  const G = { seed: 1, P: null, room: 0, mask: 0, mySide: 'A', view: 'A', hintLv: [0, 0, 0, 0, 0, 0], myHints: 0, friendHints: 0, t0: 0, tEnd: 0, over: false, advancing: 0, seen: new Set(), stuckT: 0 };
   const lockUI = {};                 // the not-yet-sent input of each lock (fridge presses, dials...)
   const player = { x: 300, tx: 300, dir: 0, walk: 0, target: null };
   const friend = { name: '', sprite: '', char: '', obj: '', say: '', sayT: 0, x: 0 };
@@ -362,9 +362,10 @@ VALPLang.add({
     const top = 48, pad = 6, panel = $('panel');
     let aw, ah;
     if (W >= 900) { lay = 'wide'; aw = W - 300 - pad * 3; ah = H - top - pad; }
-    else if (H > W * 1.05) { lay = 'tall'; aw = W - pad * 2; ah = Math.min(H * 0.55, H - top - 220); }
+    else if (H > W * 1.05) { lay = 'tall'; aw = W - pad * 2; ah = Math.min(H * 0.6, H - top - 200); }
     else { lay = 'short'; aw = W - pad * 2; ah = H - top - pad; }
-    VIEW = lay === 'tall' ? 600 : SW;
+    // tall phones: show a narrower slice of the room so the picture is bigger (the camera follows the player)
+    VIEW = lay === 'tall' ? Math.round(Math.max(440, Math.min(600, aw / (ah / SH)))) : SW;
     scale = Math.max(0.2, Math.min(aw / VIEW, ah / SH));
     const cw = Math.round(VIEW * scale), ch = Math.round(SH * scale);
     sx = lay === 'wide' ? pad : Math.round((W - cw) / 2); sy = top;
@@ -602,6 +603,33 @@ VALPLang.add({
     txt(me.game_name, x, FEET + 16, 15, '#fff');
   }
 
+  // ---------- little helpers over objects: ✨ not looked at yet, 🔒 / ✅ on locks; arrows when the room goes on ----------
+  const seenKey = o => G.room + G.view + o.kind;
+  function drawMarks(objs, t) {
+    for (const o of objs) {
+      if (o.kind === 'window') continue;
+      const top = o.b - o.h, bob = Math.sin(t * 3 + o.x) * 5;
+      const li = LOCK_ID[o.kind];
+      if (li != null && PUZ[li].lock === G.view) {
+        const done = solved(li);
+        rr(o.x + o.w / 2 - 22, top - 8, 34, 30, 8, done ? '#2f7a46' : 'rgba(20,16,36,.8)', '#000', 3);
+        emo(done ? '✅' : '🔒', o.x + o.w / 2 - 5, top + 7, 18);
+      }
+      if (!G.seen.has(seenKey(o))) {
+        ctx.globalAlpha = 0.65 + 0.35 * Math.sin(t * 5 + o.x);
+        emo('✨', o.x, top - 18 + bob, 26);
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (VIEW < SW) {
+      const pulse = 0.55 + 0.35 * Math.sin(t * 4);
+      ctx.globalAlpha = pulse;
+      if (camX > 8) { rr(camX + 4, FLOOR - 70, 34, 56, 8, 'rgba(20,16,36,.7)', '#000', 3); txt('◀', camX + 21, FLOOR - 42, 24, '#fff'); }
+      if (camX < SW - VIEW - 8) { rr(camX + VIEW - 38, FLOOR - 70, 34, 56, 8, 'rgba(20,16,36,.7)', '#000', 3); txt('▶', camX + VIEW - 21, FLOOR - 42, 24, '#fff'); }
+      ctx.globalAlpha = 1;
+    }
+  }
+
   // ---------- particles ----------
   const parts = [];
   function burst(x, y, n, colors) {
@@ -643,11 +671,13 @@ VALPLang.add({
       objs.filter(o => o.b > FLOOR && o.kind === 'pond').forEach(o => drawObj(o, t));
       objs.filter(o => o.b > FLOOR && o.kind !== 'pond' && o.b <= FEET).forEach(o => drawObj(o, t));
       drawPlayer(t);
+      drawMarks(objs, t);
       drawParts(dt);
       // room name
       txt(tr('es.r' + G.room) + ' · ' + sideName(G.view), Math.max(camX + 14, G.view === 'A' ? 16 : 62), 24, 18, '#fff', 'left');
       if (fade > 0) { ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, SW, SH); }
       if (!G.over) $('timeText').textContent = '⏱ ' + fmt(elapsed()) + ' · ' + tr('es.roomN', { n: G.room + 1 });
+      if (!G.over && Date.now() - G.stuckT > 90000) $('hintBtn').classList.add('nudge');
     }
     requestAnimationFrame(frame);
   }
@@ -663,6 +693,8 @@ VALPLang.add({
     if (!G.P || !(mode === 'solo' || mode === 'online') || fadeTo || anyOverlay()) return;
     const p = stagePos(e), o = hitObj(p);
     if (o) { goTo(o); return; }
+    const edge = VIEW < SW ? (p.x - camX < 48 ? -1 : p.x - camX > VIEW - 48 ? 1 : 0) : 0;
+    if (edge) { player.tx = clampX(player.x + edge * 260); player.target = null; return; }
     if (p.y > FLOOR - 20) { player.tx = clampX(p.x); player.target = null; }
   });
   function goTo(o) {
@@ -685,7 +717,17 @@ VALPLang.add({
   });
 
   // ---------- close-ups ----------
-  function zoom(title, html) { $('zTitle').textContent = title; $('zBody').innerHTML = html; $('zoom').hidden = false; }
+  function zoom(title, html) {
+    // on an unsolved lock: say where its clue is (and, alone, a button to crawl there)
+    const li = G.cur ? LOCK_ID[G.cur.kind] : null;
+    if (li != null && !solved(li) && PUZ[li].lock === G.view) {
+      const other = PUZ[li].clue;
+      html += `<p class="hint" style="margin:10px 0 0">${esc(tr('es.clueWhere', { side: sideName(other), obj: oName(PUZ[li].clueObj) }))}</p>` +
+        (mode === 'solo' ? `<button class="btn ghost" id="zGoClue" type="button" style="margin-top:6px">${esc(tr('es.crawl', { side: sideName(other) }))}</button>` : '');
+    }
+    $('zTitle').textContent = title; $('zBody').innerHTML = html; $('zoom').hidden = false;
+    const go = $('zGoClue'); if (go) go.onclick = () => { $('zoom').hidden = true; swapSide(); };
+  }
   $('zClose').onclick = () => { $('zoom').hidden = true; };
   $('zoom').addEventListener('pointerdown', e => { if (e.target === $('zoom')) $('zoom').hidden = true; });
   const oName = k => tr('es.o.' + k);
@@ -696,6 +738,7 @@ VALPLang.add({
   }
   function openObj(o) {
     const P = G.P, k = o.kind;
+    G.seen.add(seenKey(o)); G.cur = o;
     if (k === 'window') {
       if (mode === 'solo') {
         const other = G.view === 'A' ? 'B' : 'A';
@@ -836,7 +879,7 @@ VALPLang.add({
   // ---------- solving ----------
   function solve(i) {
     if (solved(i)) return;
-    G.mask |= 1 << i;
+    G.mask |= 1 << i; G.stuckT = Date.now(); $('hintBtn').classList.remove('nudge');
     kit.good(); burst(SW / 2, 200, 40, ['#ffe14a', '#8fe3a2', '#ff9ad5', '#9ad0ff']);
     setTimeout(() => { const m = $('zBody').querySelector('.badmsg'); if (m) { m.className = 'okmsg'; m.textContent = tr('es.opened'); } }, 0);
     sysChat(tr('es.opened') + ' (' + oName(PUZ[i].lockObj) + ')');
@@ -848,6 +891,7 @@ VALPLang.add({
     const before = G.mask;
     G.mask |= (m & 63);
     if (G.mask !== before) {
+      G.stuckT = Date.now(); $('hintBtn').classList.remove('nudge');
       for (let i = 0; i < 6; i++) if ((G.mask >> i & 1) && !(before >> i & 1)) { sysChat(tr('es.opened') + ' (' + oName(PUZ[i].lockObj) + ')'); kit.ding(); }
       checkRoom(); renderPanel();
     }
@@ -861,7 +905,7 @@ VALPLang.add({
       if (tok !== G.t0 || !(mode === 'solo' || mode === 'online')) return;
       if (G.room >= 2) { escapeDone(); return; }
       fadeThen(() => {
-        G.room++; G.advancing = 0; player.x = player.tx = G.view === 'A' ? 300 : 660; player.target = null; $('zoom').hidden = true;
+        G.room++; G.advancing = 0; G.stuckT = Date.now(); player.x = player.tx = G.view === 'A' ? 300 : 660; player.target = null; $('zoom').hidden = true;
         renderPanel(); checkRoom();
       });
     }, 1800);
@@ -885,6 +929,7 @@ VALPLang.add({
 
   // ---------- hints ----------
   $('hintBtn').onclick = () => {
+    G.stuckT = Date.now(); $('hintBtn').classList.remove('nudge');
     const list = [0, 1].map(k => G.room * 2 + k).filter(i => !solved(i));
     const render = () => {
       $('hintList').innerHTML = list.length ? list.map(i => {
@@ -969,6 +1014,7 @@ VALPLang.add({
   function begin(seed, side, isSolo) {
     G.seed = seed >>> 0; G.P = makePuzzles(G.seed); G.room = 0; G.mask = 0; G.mySide = side; G.view = side;
     G.hintLv = [0, 0, 0, 0, 0, 0]; G.myHints = 0; G.friendHints = 0; G.t0 = Date.now(); G.over = false; G.advancing = 0;
+    G.seen = new Set(); G.stuckT = Date.now(); $('hintBtn').classList.remove('nudge');
     for (const k in lockUI) delete lockUI[k];
     player.x = player.tx = side === 'A' ? 330 : 630; player.target = null; fade = 1; fadeTo = null; camX = Math.max(0, Math.min(SW - VIEW, player.x - VIEW / 2));
     mode = isSolo ? 'solo' : 'online';

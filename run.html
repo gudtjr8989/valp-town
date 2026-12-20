@@ -30,11 +30,21 @@
   .letters { text-align: center; font-size: 20px; letter-spacing: 6px; margin: 2px 0 6px; }
   #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
               width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
+  #pauseBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: calc(max(8px, env(safe-area-inset-left)) + 48px); z-index: 950;
+              width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
+  #pauseBtn[hidden] { display: none; }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 <button class="btn" id="soundBtn" type="button">🔊</button>
+<button class="btn" id="pauseBtn" type="button" hidden>⏸</button>
+<div id="pause" class="overlay" hidden>
+  <div class="box" style="text-align:center">
+    <p class="big" data-t="rn.paused">⏸ Paused</p>
+    <div class="row"><button class="btn gold" id="resumeBtn" type="button" data-t="rn.resume">▶ Keep running</button></div>
+  </div>
+</div>
 
 <div id="menu" class="overlay">
   <div class="box">
@@ -47,7 +57,7 @@
     <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="rn.start">▶ Run!</button><button class="btn ghost" id="howBtn" type="button" data-t="rn.how">❓ How to play</button></div>
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="rankBtn" type="button" data-t="rn.rank">🏆 Ranking</button></div>
     <div class="btns"><a class="btn ghost" href="arcade.html" data-t="rn.arcade">🕹️ Arcade</a><a class="btn ghost" href="town.html" data-t="rn.back">Back to town</a><button class="btn" type="button" data-feedback="run" data-t="rn.feedback">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-21a</p>
   </div>
 </div>
 
@@ -69,6 +79,7 @@
     <p class="big" id="resultTitle">Finish!</p>
     <p class="score" id="resultScore">0</p>
     <p class="rec" id="resultRec"></p>
+    <p class="hint" id="resultTip" style="text-align:center;margin:0 0 6px"></p>
     <table class="sc">
       <tr><td data-t="rn.dist">Distance</td><td class="r" id="rDist">0</td></tr>
       <tr><td data-t="rn.coins">Coins</td><td class="r" id="rCoins">0</td></tr>
@@ -91,6 +102,6 @@
 <script src="js/touchpad.js?v=20261220snd"></script>
 <script src="js/juice.js?v=20261209b"></script>
 <script src="js/scores.js?v=20261220run"></script>
-<script src="js/run.js?v=20261220a"></script>
+<script src="js/run.js?v=20261221a"></script>
 </body>
 </html>

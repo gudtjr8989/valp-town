@@ -21,7 +21,7 @@ VALPLang.add({
     'cc.col': 'Collected {n}/{all} cards · {p}/3 points to the next card', 'cc.rec': 'vs computer: {w} wins · {l} losses · online: {ow} wins · {ol} losses',
     'cc.locked': '❓ Not found yet. Win games to get new cards!',
     'cc.howTitle': '❓ How to play',
-    'cc.howList': '<li>Each turn you get sun ☀️ (2, then 3, 4, up to 5). A card costs the sun on its corner.</li><li>Tap a card in your hand, then tap one of your 3 lanes. Playing on your own card sends the old one home.</li><li>Press <b>Go! ⚔️</b>: each of your cards hits straight ahead: the card in front of it, or the other side\'s ❤️ hearts if that lane is empty.</li><li>New cards are sleepy 💤 and hit from your next turn (⚡ Quick cards hit right away).</li><li>Bring the other side from 12 ❤️ to 0 to win. Every turn you draw 1 card.</li><li>Win games to get new cards. A loss gives 1 point; 3 points = 1 card. First win each day = a bonus card!</li>',
+    'cc.howList': '<li>Each turn you get sun ☀️ (2, then 3, 4, up to 5). A card costs the sun on its corner.</li><li>Tap a card in your hand, then tap one of your 3 lanes. Playing on your own card sends the old one home.</li><li>Press <b>Go! ⚔️</b>: each of your cards hits straight ahead: the card in front of it, or the other side\'s ❤️ hearts if that lane is empty.</li><li>New cards are sleepy 💤 and hit from your next turn (⚡ Quick cards hit right away).</li><li>Bring the other side from 12 ❤️ to 0 to win. Every turn you draw 1 card.</li><li>Win games to get new cards. A loss gives 1 point; 3 points = 1 card. First win each day = a bonus card!</li><li>Little tags show what <b>Go!</b> will do: <b>❤️-2</b> = this card will hit hearts, red <b>⚠️</b> = a card will hit YOUR hearts in this lane next turn. Block it!</li>',
     'cc.skillsTitle': 'Skills',
     'sk.quick': '⚡ Quick: hits on the turn you play it', 'sk.fly': '🪽 Fly: flies over cards, always hits hearts',
     'sk.heal': '💚 Picnic: +2 hearts when played', 'sk.gift': '🎁 Gift: draw 1 card when played', 'sk.shield': '🛡️ Shield: takes 1 less damage',
@@ -51,7 +51,7 @@ VALPLang.add({
     'cc.col': '모은 카드 {n}/{all}장 · 다음 카드까지 {p}/3점', 'cc.rec': '컴퓨터: {w}승 · {l}패 · 온라인: {ow}승 · {ol}패',
     'cc.locked': '❓ 아직 못 찾은 카드예요. 이기면 새 카드를 받아요!',
     'cc.howTitle': '❓ 하는 방법',
-    'cc.howList': '<li>내 차례마다 햇님 ☀️을 받아요 (2개, 3개, 4개... 최대 5개). 카드 모서리 숫자만큼 햇님을 써요.</li><li>손에 든 카드를 누르고, 내 3줄 중 한 칸을 눌러요. 내 카드 위에 놓으면 원래 카드는 집으로 가요.</li><li><b>가자! ⚔️</b>를 누르면 내 카드가 모두 앞으로 공격해요. 앞에 카드가 있으면 그 카드를, 비어 있으면 상대 ❤️ 하트를 때려요.</li><li>새로 놓은 카드는 졸려서 💤 다음 차례부터 공격해요 (⚡ 재빠름 카드는 바로 공격!).</li><li>상대 하트 12개를 0으로 만들면 승리! 차례마다 카드 1장을 뽑아요.</li><li>이기면 새 카드를 받아요. 지면 1점, 3점 = 카드 1장. 하루 첫 승리는 보너스 카드!</li>',
+    'cc.howList': '<li>내 차례마다 햇님 ☀️을 받아요 (2개, 3개, 4개... 최대 5개). 카드 모서리 숫자만큼 햇님을 써요.</li><li>손에 든 카드를 누르고, 내 3줄 중 한 칸을 눌러요. 내 카드 위에 놓으면 원래 카드는 집으로 가요.</li><li><b>가자! ⚔️</b>를 누르면 내 카드가 모두 앞으로 공격해요. 앞에 카드가 있으면 그 카드를, 비어 있으면 상대 ❤️ 하트를 때려요.</li><li>새로 놓은 카드는 졸려서 💤 다음 차례부터 공격해요 (⚡ 재빠름 카드는 바로 공격!).</li><li>상대 하트 12개를 0으로 만들면 승리! 차례마다 카드 1장을 뽑아요.</li><li>이기면 새 카드를 받아요. 지면 1점, 3점 = 카드 1장. 하루 첫 승리는 보너스 카드!</li><li>작은 표시가 <b>Go!</b> 결과를 알려줘요: <b>❤️-2</b> = 이 카드가 하트를 때려요, 빨간 <b>⚠️</b> = 다음 차례에 이 줄로 내 하트가 맞아요. 카드로 막아요!</li>',
     'cc.skillsTitle': '특기',
     'sk.quick': '⚡ 재빠름: 놓자마자 공격', 'sk.fly': '🪽 날기: 카드를 넘어 항상 하트를 공격',
     'sk.heal': '💚 소풍: 놓을 때 하트 +2', 'sk.gift': '🎁 선물: 놓을 때 카드 1장 뽑기', 'sk.shield': '🛡️ 방패: 받는 피해 1 줄이기',
@@ -206,6 +206,8 @@ VALPLang.add({
     $('colBar').style.width = (n / ALL * 100).toFixed(1) + '%';
     $('colText').textContent = tr('cc.col', { n, all: ALL, p: points });
     $('recText').textContent = tr('cc.rec', stats);
+    const eb = document.querySelector('[data-ai="easy"]');
+    if (eb) eb.classList.toggle('first', stats.w + stats.l === 0);
     const fan = $('fan'); fan.innerHTML = '';
     deck.slice().sort((a, b) => power(b) - power(a)).slice(0, 3).forEach((id, i) => { const el = cardEl(id, { cost: false }); el.style.setProperty('--r', `${(i - 1) * 9}deg`); fan.appendChild(el); });
   }
@@ -272,8 +274,23 @@ VALPLang.add({
     });
     if (selected >= 0 && myTurn() && !busy) for (let l = 0; l < 3; l++) slotEl(myIdx, l).classList.add('can');
     $('goBtn').disabled = !myTurn() || busy;
+    // what Go! would do: ❤️-N on my cards that will hit hearts, ⚠️ on my empty lanes a foe card will hit next turn
+    if (myTurn() && !busy) for (let l = 0; l < 3; l++) {
+      const u = mine.lanes[l], f = foe.lanes[l], slot = slotEl(myIdx, l);
+      const atkOf = (pl, k) => { const x = pl.lanes[k]; let a = x.atk; for (const n of [k - 1, k + 1]) if (pl.lanes[n] && pl.lanes[n].skill === 'cheer') a += 1; return a; };
+      let tag = null;
+      if (u && !u.sleepy && (u.skill === 'fly' || !f)) tag = ['go', '❤️-' + atkOf(mine, l)];
+      else if (!u && f && f.atk > 0) tag = ['warn', '⚠️ ❤️-' + atkOf(foe, l)];
+      else if (u && f && f.skill === 'fly') tag = ['warn', '🪽 ❤️-' + atkOf(foe, l)];
+      if (tag) { const b = document.createElement('div'); b.className = 'aim ' + tag[0]; b.textContent = tag[1]; slot.appendChild(b); }
+    }
+    // nudges: nothing left to play -> Go! glows; first games: playable cards glow until you pick one
+    const canPlay = myTurn() && !busy && mine.hand.some(id => E.BY_ID[id].cost <= mine.sun);
+    $('goBtn').classList.toggle('nudge', myTurn() && !busy && !canPlay);
+    if (coach() && canPlay && selected < 0) [...hand.children].forEach(el => { if (!el.classList.contains('poor')) el.classList.add('coach'); });
     $('mid').textContent = g.winner >= 0 ? '' : myTurn() ? (selected >= 0 ? tr('cc.pickLane') : tr('cc.yourTurn')) : tr('cc.theirTurn', { name: names[g.turn] });
   }
+  const coach = () => mode === 'cpu' && (stats.w + stats.l) < 2;
   function setHearts(el, n) { el.textContent = '❤️ ' + Math.max(0, n); el.classList.toggle('low', n <= 4); }
   function info(text) { $('info').textContent = text || ''; }
 
@@ -400,7 +417,7 @@ VALPLang.add({
   // each level has its own deck: easy = 1★ cards, normal = mostly 1★ + two 2★, hard = 1★ 2★ and one 3★
   function cpuDeck(lv) {
     const by = s => E.CARDS.filter(c => c.stars === s).map(c => c.id).sort(() => Math.random() - 0.5);
-    const mix = lv === 'easy' ? [10, 0, 0] : lv === 'normal' ? [8, 2, 0] : [5, 4, 1];
+    const mix = lv === 'easy' ? [10, 0, 0] : lv === 'normal' ? [9, 1, 0] : [5, 4, 1];   // sim (12-21): starter deck wins ~73% / ~44% / ~16%
     return by(1).slice(0, mix[0]).concat(by(2).slice(0, mix[1]), by(3).slice(0, mix[2]));
   }
   let cpuTimer = null;
