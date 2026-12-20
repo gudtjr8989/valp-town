@@ -625,6 +625,7 @@ const TOWN_SPOT_KO = {
         <a class="btn ghost wide" href="scout.html" style="margin-top:8px">${esc(tr('town.playScout'))}</a>`);
     }
     if (s.id === 'radio_station' && window.VALPRadio) {   // 📻 songs play only while this window is open (js/radio.js)
+      if (!VALPRadio.on) return openPanel(spotName(s), `<p>${esc(VALPRadio.closedText())}</p>`);   // switched off in radio.js
       openPanel(VALPRadio.title(), VALPRadio.html());
       return VALPRadio.bind($('panelBody'));
     }
@@ -771,7 +772,7 @@ const TOWN_SPOT_KO = {
   let guide = null, guideDone = 0;   // guide = { px, py, rad, name }; guideDone = time the "you are here" note ends
   function openGuide() {
     const ko = GT() === GUIDE_TEXT.ko;
-    const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : !!spotById(id)).map(([id, ic, en, kr, wEn, wKo]) =>
+    const rows = GUIDE.filter(([id]) => id === 'home' ? !!myHome : id === 'radio_station' ? !!(window.VALPRadio && VALPRadio.on) : !!spotById(id)).map(([id, ic, en, kr, wEn, wKo]) =>
       `<button class="btn ghost wide" type="button" data-go="${id}" style="text-align:left;margin:0 0 6px;display:block">${ic} <b>${esc(ko ? kr : en)}</b> <span class="hint">${esc(ko ? wKo : wEn)}</span></button>`).join('');
     openPanel(GT().title, rows + (guide ? `<div class="btns"><button class="btn red" type="button" id="guideStop">${esc(GT().stop)}</button></div>` : ''));
     $('panelBody').querySelectorAll('[data-go]').forEach(b => b.onclick = () => {

@@ -8,7 +8,11 @@
 // so the creators keep their views and the credit links are always there.
 //
 // SONGS: add a song with its YouTube id (the part after watch?v=) and the credit its creator asks for.
+//
+// ON/OFF SWITCH (2026-12-20, Harry: "일단 라디오 타워는 봉인하자"): ON = false closes the radio. Walking up to the
+// Radio Station then only says "getting ready", and the 🧭 guide list hides it. Set ON = true to open it again.
 window.VALPRadio = (() => {
+  const ON = false;
   const SONGS = [
     { id: 'jvkstwLRWps', title: '저기, 안녕', artist: "정원's" },
     { id: 'mEJ57t570rg', title: '떠날 수가 없나요', artist: "정원's" },
@@ -23,9 +27,11 @@ window.VALPRadio = (() => {
   };
   const TX = {
     en: { title: '📻 VALP Radio', songs: 'Songs (tap to play)', now: 'Now playing', credit: 'Songs by their creators, played on YouTube.',
-      stop: 'The music stops when you close this window.', yt: 'Original song' },
+      stop: 'The music stops when you close this window.', yt: 'Original song',
+      closed: '📻 The radio is getting ready. It will open again soon!' },
     ko: { title: '📻 VALP 라디오', songs: '노래 목록 (누르면 재생)', now: '지금 나오는 곡', credit: '노래는 만든 분들의 YouTube 원곡 영상으로 재생돼요.',
-      stop: '이 창을 닫으면 음악이 멈춰요.', yt: '원곡' }
+      stop: '이 창을 닫으면 음악이 멈춰요.', yt: '원곡',
+      closed: '📻 라디오는 지금 준비 중이에요. 곧 다시 열게요!' }
   };
   const tx = k => (TX[lang()] || TX.en)[k];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -70,5 +76,5 @@ window.VALPRadio = (() => {
     });
   }
 
-  return { html, bind, title: () => tx('title'), songs };
+  return { on: ON, html, bind, title: () => tx('title'), closedText: () => tx('closed'), songs };
 })();
