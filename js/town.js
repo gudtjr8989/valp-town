@@ -288,6 +288,9 @@ const TOWN_SPOT_KO = {
   // 🌱 3 garden plots beside every home (js/town_garden.js + supabase/garden.sql): plant, water, harvest, gift
   const garden = window.VALPGarden && await VALPGarden.init({ rpc, esc, T, isGuest, isMe, spots, ctx, homes, livesHere, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t }) ? VALPGarden : null;
+  // 🎨 house outside style: shape, roof/wall colour, door + front decoration, lights, nameplate (js/town_house_style.js + supabase/house_style.sql)
+  const houseStyle = window.VALPHouseStyle && await VALPHouseStyle.init({ rpc, esc, T, isGuest, loadImg, ctx, homes, livesHere, openPanel: (a, b) => openPanel(a, b),
+    time: () => t, player: () => p }) ? VALPHouseStyle : null;
   // 👥 who is online and where (js/town_online.js + js/online_here.js): top-bar list, 📍 find a friend, 🤝 join their game
   const whoOn = window.VALPTownOnline && VALPTownOnline.init({ T, esc, me, spots, spotName: s => spotName(s), others: () => others,
     openPanel: (a, b) => openPanel(a, b), setGuide: g => { guide = g; }, getGuide: () => guide, toast: m => sysLine(m) });
@@ -1286,6 +1289,7 @@ const TOWN_SPOT_KO = {
     if (news) news.draw(list);
     if (ny) ny.draw(list);
     if (letters) letters.draw(list);
+    if (houseStyle) houseStyle.draw(list);
     if (garden) garden.draw(list);
     if (npc) npc.draw(list);
     if (pet) pet.draw(list);
@@ -1369,6 +1373,7 @@ const TOWN_SPOT_KO = {
     if (ny) ny.drawScreen(toS);
     if (letters) letters.drawScreen(toS);
     if (garden) garden.drawScreen(toS);
+    if (houseStyle) houseStyle.drawScreen(toS);
     if (friends) friends.drawScreen(toS, list);
     if (npc) npc.drawScreen(toS);
     if (prof) prof.frame(toS, list);   // where people are, for tap -> profile card
