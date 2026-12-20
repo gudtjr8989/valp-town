@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Character Match</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { overflow-x: hidden; }
+  body { -webkit-tap-highlight-color: transparent; }
+  .mm { max-width: 760px; margin: 0 auto; padding: 10px 10px 30px; }
+  #topbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+
+  /* menu */
+  .title { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+  .title .faces { display: flex; }
+  .title .faces img { width: 40px; height: 40px; image-rendering: pixelated; margin-right: -8px; }
+  .title h1 { margin: 0; font-size: 26px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .title h1, .title p { word-break: keep-all; }
+  @media (max-width: 480px) { .title { flex-direction: column; align-items: flex-start; gap: 6px; } .title h1 { font-size: 23px; } }
+  .levels { display: grid; gap: 10px; }
+  .lvl { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; margin: 0; padding: 12px 14px; min-height: 64px; }
+  .lvl .ic { font-size: 28px; }
+  .lvl .nm { flex: 1; }
+  .lvl .nm b { display: block; font-size: 18px; }
+  .lvl .nm small { font-size: 12px; opacity: .9; }
+  .lvl .rec { text-align: right; font-size: 12px; line-height: 1.5; white-space: nowrap; }
+  .rules { margin-top: 14px; }
+  .rules ul { margin: 6px 0 0; padding-left: 20px; line-height: 1.7; color: var(--muted); font-size: 13px; }
+
+  /* play */
+  .hud { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .hud .chip { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 4px 10px; font-size: 14px; }
+  .hud .chip b { color: var(--gold); }
+  .hud .sp { flex: 1; }
+  .hud .btn { margin: 0; padding: 4px 10px; font-size: 13px; }
+  .board { display: grid; gap: var(--gap, 8px); margin: 0 auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .card { position: relative; aspect-ratio: 3 / 4; perspective: 600px; cursor: pointer; border: 0; padding: 0; background: none; font: inherit; }
+  .card .in { position: absolute; inset: 0; transition: transform .32s; transform-style: preserve-3d; }
+  .card.up .in, .card.done .in { transform: rotateY(180deg); }
+  .card .f { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+             border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); display: flex; align-items: center; justify-content: center; }
+  .card .back { background: #3a4a7a; background-image:
+      repeating-linear-gradient(45deg, rgba(255, 209, 102, .16) 0 6px, transparent 6px 12px); }
+  .card .back span { font-size: clamp(14px, 4vw, 26px); color: var(--gold); text-shadow: 2px 2px 0 var(--line); font-weight: bold; }
+  .card .face { transform: rotateY(180deg); background: #f3f1ea; flex-direction: column; gap: 2px; }
+  .card .face img { width: 78%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
+  .card .face small { font-size: clamp(8px, 1.9vw, 11px); color: #2a2f40; max-width: 96%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .card.done .face { background: #cfeec0; }
+  .card.done { cursor: default; animation: pop .35s; }
+  .card.miss .face { background: #f7c4c4; }
+  .card.miss { animation: shake .4s; }
+  @keyframes pop { 50% { transform: scale(1.1); } }
+  @keyframes shake { 20% { transform: translateX(-4px); } 40% { transform: translateX(4px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+  .board.won .card .face img { animation: hop .45s ease-in-out infinite alternate; }
+  @keyframes hop { to { transform: translateY(-10%); } }
+  .help { text-align: center; color: var(--muted); font-size: 12px; margin-top: 10px; }
+  #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 20; }
+
+  /* pop-ups */
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 30; padding: 10px; }
+  .overlay .box { width: min(440px, 94vw); max-height: 90vh; overflow: auto; margin: 0; text-align: center; }
+  .overlay .stars { font-size: 34px; letter-spacing: 4px; margin: 4px 0 8px; }
+  .overlay .stars i { font-style: normal; color: #4a5168; }
+  .sc { width: 100%; border-collapse: collapse; margin: 8px 0; text-align: left; }
+  .sc td { padding: 5px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .sc td.r { text-align: right; }
+  .sc .new { color: var(--gold); font-size: 12px; margin-left: 6px; }
+  .overlay .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
+  .overlay .btns .btn { min-height: 44px; margin: 0; }
+  .count { font-size: 64px; color: var(--gold); text-shadow: 4px 4px 0 var(--line); }
+</style>
+</head>
+<body>
+<div class="mm">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="mm.back">⬅ Back to town</a>
+    <button class="btn" type="button" data-lang-btn>🌐</button>
+    <button class="btn" type="button" id="soundBtn">🔊</button>
+    <button class="btn" type="button" data-feedback="memory" data-t="mm.feedback">💬 Feedback</button>
+  </div>
+  <div id="view"></div>
+</div>
+<canvas id="fx"></canvas>
+<div id="modal" class="overlay" hidden><div class="box" id="modalBox"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/juice.js?v=20261209a"></script>
+<script src="js/memory.js?v=20261220a"></script>
+</body>
+</html>
