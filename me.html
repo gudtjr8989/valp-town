@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>VALP Town - My Badges</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+         background: radial-gradient(ellipse at 50% 20%, #34406a, #171b28 72%); }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; overflow-y: auto;
+         padding: max(6px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom)); box-sizing: border-box; }
+  .wrap { width: 100%; max-width: 640px; }
+  #topbar { display: flex; gap: 6px; align-items: center; }
+  #topbar .btn { padding: 4px 9px; font-size: 13px; margin: 0; }
+  #topbar .sp { flex: 1; }
+  header { text-align: center; margin: 6px 0 2px; }
+  header h1 { margin: 0; font-size: clamp(22px, 6vw, 30px); color: var(--gold); text-shadow: 3px 3px 0 var(--line); letter-spacing: 1px; }
+  header p { margin: 3px 0 0; font-size: 13px; color: #d7def5; }
+
+  .sum { background: var(--card); border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); padding: 10px 12px; margin: 8px 0 10px; }
+  #count { font-size: 19px; font-weight: bold; color: #fff; text-align: center; }
+  .track { height: 16px; background: #1a1f2c; border: 3px solid var(--line); margin: 6px 0; overflow: hidden; }
+  #bar { height: 100%; width: 0; background: linear-gradient(90deg, #ffd166, #ff9f43); transition: width .8s cubic-bezier(.2, .9, .3, 1); }
+  #tiers { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .tc { font-size: 12px; padding: 2px 8px; border: 2px solid var(--line); color: #1a1a1a; font-weight: bold; }
+  .tc.t1 { background: #d9955a; } .tc.t2 { background: #cfd6e2; } .tc.t3 { background: #ffd166; }
+  #nextLine { text-align: center; font-size: 13px; color: #d7def5; margin-top: 6px; min-height: 1em; }
+  #nextLine b { color: #fff; }
+
+  #filters { display: flex; gap: 6px; margin-bottom: 8px; }
+  #filters .btn { flex: 1; margin: 0; padding: 6px 4px; font-size: 14px; min-height: 38px; opacity: .65; }
+  #filters .btn.on { opacity: 1; background: var(--gold); color: #1a1a1a; }
+
+  #grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .badge { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+           padding: 8px 3px 7px; background: var(--card2); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line);
+           color: #fff; font: inherit; cursor: pointer; min-width: 0; min-height: 104px; }
+  .badge:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .badge .ic { font-size: 36px; line-height: 46px; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+               border: 3px solid var(--line); background: #252b3b; }
+  .badge.got.t1 .ic { background: radial-gradient(circle at 35% 30%, #f2b884, #a8622c); }
+  .badge.got.t2 .ic { background: radial-gradient(circle at 35% 30%, #ffffff, #8e99ad); }
+  .badge.got.t3 .ic { background: radial-gradient(circle at 35% 30%, #fff3b0, #e0a420); box-shadow: 0 0 12px #ffd16699; }
+  .badge.lock .ic { filter: grayscale(1) brightness(.55); }
+  .badge .lk { position: absolute; top: 40px; left: 50%; margin-left: 10px; font-size: 16px; }
+  .badge .nm { font-size: 12px; line-height: 1.25; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+  .badge.lock .nm { color: var(--muted); }
+  .pb { display: block; width: 80%; height: 6px; background: #1a1f2c; border: 2px solid var(--line); margin-top: auto; }
+  .pb i { display: block; height: 100%; background: #6fd08c; }
+  .pb.big { width: 100%; height: 12px; margin-top: 6px; }
+  .newTag { position: absolute; top: -8px; right: -6px; background: #ff4d6d; color: #fff; font-size: 10px; font-weight: bold;
+            padding: 1px 5px; border: 2px solid var(--line); z-index: 2; animation: pop 1s ease-in-out infinite alternate; }
+  @keyframes pop { to { transform: scale(1.15) rotate(6deg); } }
+  .badge.fresh .ic { animation: shine 1.2s ease-in-out 3; }
+  @keyframes shine { 50% { transform: scale(1.18) rotate(-8deg); } }
+  .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); margin: 20px 0; }
+  .note { font-size: 12px; color: var(--muted); text-align: center; margin: 12px 0 4px; line-height: 1.5; }
+
+  #detail { position: fixed; inset: 0; background: rgba(8, 10, 18, .72); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
+  #detail[hidden] { display: none; }
+  #detail .box { width: 100%; max-width: 340px; text-align: center; position: relative; animation: boxIn .25s ease-out; }
+  @keyframes boxIn { from { opacity: 0; transform: translateY(14px) scale(.94); } to { opacity: 1; transform: none; } }
+  .dic { font-size: 64px; width: 104px; height: 104px; margin: 0 auto 8px; border-radius: 50%; border: 4px solid var(--line);
+         display: flex; align-items: center; justify-content: center; background: #252b3b; }
+  .dic.got.t1 { background: radial-gradient(circle at 35% 30%, #f2b884, #a8622c); }
+  .dic.got.t2 { background: radial-gradient(circle at 35% 30%, #ffffff, #8e99ad); }
+  .dic.got.t3 { background: radial-gradient(circle at 35% 30%, #fff3b0, #e0a420); }
+  .dic.lock { filter: grayscale(1) brightness(.6); }
+  #detail .close { position: absolute; top: 8px; right: 8px; margin: 0; padding: 4px 10px; }
+  #dName { margin: 0 0 4px; font-size: 20px; color: var(--gold); }
+  .dlab { font-size: 12px; color: var(--muted); margin: 10px 0 2px; }
+  #dHow { font-size: 15px; color: #fff; line-height: 1.45; }
+  #dProg { font-size: 14px; color: #fff; margin-top: 10px; }
+  .dbtns { display: flex; gap: 8px; margin-top: 14px; }
+  #detail .dbtns a.btn { flex: 1.7; }
+  .dbtns .btn, .dbtns a.btn { flex: 1; white-space: nowrap; font-size: 14px; padding: 6px 4px; margin: 0; min-height: 44px; text-decoration: none; display: flex; align-items: center; justify-content: center; }
+
+  #toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--gold); color: #1a1a1a; font-weight: bold; font-size: 18px;
+           padding: 10px 18px; border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); z-index: 40; white-space: nowrap; }
+  #toast[hidden] { display: none; }
+  #toast.show { animation: toastIn .4s cubic-bezier(.2, 1.5, .4, 1); }
+  @keyframes toastIn { from { transform: translate(-50%, -30px) scale(.7); opacity: 0; } }
+  .spark { position: fixed; pointer-events: none; font-size: 24px; z-index: 41; animation: fly 1.2s ease-out forwards; }
+  @keyframes fly { to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; } }
+
+  @media (max-width: 560px) {
+    #grid { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #grid { grid-template-columns: repeat(6, 1fr); }
+    header p { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .newTag, .badge.fresh .ic, #toast.show { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="wrap">
+    <div id="topbar">
+      <a class="btn ghost" href="town.html" data-t="me.back">⬅ Town</a>
+      <a class="btn ghost" href="arcade.html" aria-label="Arcade">🕹️</a>
+      <span class="sp"></span>
+      <button class="btn" type="button" data-lang-btn>🌐 EN</button>
+    </div>
+    <header>
+      <h1 data-t="me.title">🏅 My Badges</h1>
+      <p data-t="me.sub">Badges come from the game records saved on this phone or computer.</p>
+    </header>
+    <div class="sum">
+      <div id="count"></div>
+      <div class="track"><div id="bar"></div></div>
+      <div id="tiers"></div>
+      <div id="nextLine"></div>
+    </div>
+    <div id="filters">
+      <button class="btn on" type="button" data-f="all" data-t="me.all">All</button>
+      <button class="btn" type="button" data-f="got" data-t="me.got">Earned</button>
+      <button class="btn" type="button" data-f="todo" data-t="me.todo">Not yet</button>
+    </div>
+    <div id="grid"></div>
+    <p class="note" data-t="me.device">💡 Records live on this device only.</p>
+  </div>
+</div>
+
+<div id="detail" hidden>
+  <div class="box">
+    <button class="btn ghost close" type="button" data-close aria-label="Close">✕</button>
+    <div class="dic" id="dIc"></div>
+    <h2 id="dName"></h2>
+    <span class="tc" id="dTier"></span>
+    <div class="dlab" data-t="me.howTitle">How to get it</div>
+    <div id="dHow"></div>
+    <div id="dProg"></div>
+    <div class="dbtns">
+      <button class="btn" type="button" data-close data-t="me.close">Close</button>
+      <a class="btn gold" id="dGo" href="arcade.html">▶</a>
+    </div>
+  </div>
+</div>
+<div id="toast" hidden></div>
+
+<script src="js/lang.js?v=20261220v"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/me.js?v=20261220a"></script>
+</body>
+</html>
