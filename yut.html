@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - 윷놀이 Yut-nori</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #141824; }
+  body::before { display: none; }
+  #app { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px; box-sizing: border-box; }
+  #app.portrait { flex-direction: column; justify-content: flex-start; padding-top: 52px; }
+  #board { display: block; touch-action: none; cursor: pointer; flex: none; }
+  #side { flex: none; display: flex; flex-direction: column; gap: 8px; max-height: 100%; overflow: auto; box-sizing: border-box; padding-right: 2px; }
+  #app.portrait #side { width: min(100%, 560px); }
+  #topbar { display: flex; gap: 6px; flex-wrap: wrap; padding-right: 44px; }
+  #topbar .btn { padding: 4px 9px; font-size: 13px; margin: 0; }
+  .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  #app.portrait .plist { grid-template-columns: 1fr 1fr; }
+  .plist li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: var(--card); border: 3px solid var(--line); min-width: 0; }
+  .plist li.turn { outline: 3px solid var(--gold); background: #3a3420; }
+  .plist li.gone { opacity: .55; }
+  .plist .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; flex: none; }
+  .plist img { width: 28px; height: 28px; image-rendering: pixelated; flex: none; }
+  .plist .nm { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plist .nm small { display: block; color: var(--muted); font-size: 11px; }
+  .plist .pcs { font-size: 12px; white-space: nowrap; letter-spacing: 1px; }
+  #stickBox { position: relative; background: #2b2218; border: 3px solid var(--line); cursor: pointer; }
+  #sticks { display: block; width: 100%; height: 96px; }
+  #msg { min-height: 2.6em; font-size: 15px; line-height: 1.35; text-align: center; background: var(--card); border: 3px solid var(--line); padding: 6px 8px; }
+  #msg b { color: var(--gold); }
+  #throwBtn { font-size: 20px; padding: 12px 6px; margin: 0; width: 100%; }
+  #throwBtn.go { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 50% { filter: brightness(1.25); transform: scale(1.03); } }
+  #rolls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; min-height: 44px; }
+  #rolls .btn { margin: 0; min-width: 70px; min-height: 44px; padding: 4px 8px; font-size: 15px; }
+  #rolls .btn.on { background: var(--gold); color: #1d2340; outline: 3px solid #fff; }
+  #rolls .btn.bad { background: #4a2b33; }
+  #newBtn { margin: 0; width: 100%; font-size: 16px; padding: 10px 6px; }
+  #netLabel { font-size: 11px; color: var(--muted); text-align: right; min-height: 1em; }
+
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .74); z-index: 20; padding: 8px; }
+  .overlay .box { width: min(520px, 94vw); max-height: 90vh; overflow: auto; margin: 0; box-sizing: border-box; }
+  .overlay h2 { margin-top: 0; }
+  .overlay h3 { margin: 14px 0 4px; font-size: 16px; }
+  .opts { display: flex; align-items: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+  .opts > span { min-width: 92px; color: var(--muted); font-size: 13px; }
+  .opts .btn { flex: 1; margin: 0; padding: 8px 0; min-width: 44px; }
+  .opts .btn.on { background: var(--gold); color: #1d2340; }
+  .players { list-style: none; padding: 0; margin: 8px 0 0; }
+  .players li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
+  .players li .sprite { width: 40px; height: 40px; }
+  .players li span { flex: 1; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 14px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; }
+  .rules { line-height: 1.6; padding-left: 20px; margin: 6px 0; }
+  .rtab { width: 100%; border-collapse: collapse; margin: 6px 0; }
+  .rtab td { padding: 4px 6px; border-bottom: 2px solid var(--card2); }
+  .rtab td:first-child { font-size: 22px; width: 36px; text-align: center; }
+  .rtab b { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="board"></canvas>
+  <div id="side">
+    <div id="topbar">
+      <button class="btn red" id="leaveBtn" type="button" data-t="yt.leave">Leave</button>
+      <button class="btn ghost" id="rulesBtn2" type="button" data-t="yt.rulesBtn">📖 Rules</button>
+      <button class="btn ghost" type="button" data-lang-btn>🌐</button>
+    </div>
+    <ul class="plist" id="plist"></ul>
+    <div id="msg">&nbsp;</div>
+    <div id="stickBox"><canvas id="sticks"></canvas></div>
+    <button class="btn gold" id="throwBtn" type="button" data-t="yt.throw">🎲 Throw!</button>
+    <div id="rolls"></div>
+    <button class="btn green" id="newBtn" type="button" hidden data-t="yt.newPiece">🐾 New piece out</button>
+    <div id="netLabel"></div>
+  </div>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="yt.title">🎲 Yut-nori</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="yt.intro">Throw the sticks, move your pieces around the board, and bring them all home first!</p>
+    <div class="opts"><span data-t="yt.optPlayers">Players</span><div class="row" id="optPlayers" style="flex:1"></div></div>
+    <div class="opts"><span data-t="yt.optPieces">Pieces each</span><div class="row" id="optPieces" style="flex:1"></div></div>
+    <div class="opts"><span data-t="yt.optBackdo">Back-do</span><div class="row" id="optBackdo" style="flex:1"></div></div>
+    <h3 data-t="yt.vsCpu">vs Computer</h3>
+    <button class="btn green wide" id="cpuStart" type="button" style="margin-top:6px" data-t="yt.playCpu">▶ Play now</button>
+    <h3 data-t="yt.online">Online with members</h3>
+    <button class="btn gold wide" id="createRoom" type="button" style="margin-top:6px" data-t="yt.createRoom">➕ Make a room</button>
+    <p class="hint" style="margin:6px 0 0" data-t="yt.seatNote">Empty seats are played by the computer.</p>
+    <p class="hint" id="lobbyHint" data-t="yt.connecting">Connecting...</p>
+    <ul class="players" id="lobbyList"></ul>
+    <div class="btns">
+      <button class="btn ghost" id="rulesBtn" type="button" data-t="yt.rulesBtn">📖 Rules</button>
+      <a class="btn ghost" href="town.html" data-t="yt.back">Back to town</a>
+      <button class="btn" type="button" data-feedback="town" data-t="yt.feedback">💬 Feedback</button>
+    </div>
+    <p class="hint" style="text-align:right;margin:6px 0 0"><span id="winsNote"></span> · version 12-20a</p>
+  </div>
+</div>
+
+<!-- waiting room -->
+<div id="wait" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="waitText" data-t="yt.waiting">Waiting...</p>
+    <ul class="players" id="waitList"></ul>
+    <p class="hint" id="waitOpts"></p>
+    <div class="btns">
+      <button class="btn gold" id="waitStart" type="button" hidden data-t="yt.start">▶ Start</button>
+      <button class="btn ghost" id="waitCancel" type="button" data-t="yt.cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- result -->
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultText"></p>
+    <ul class="players" id="resultList"></ul>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="yt.again">Play again</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="yt.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- rules -->
+<div id="rules" class="overlay" hidden>
+  <div class="box">
+    <h2 data-t="yt.rulesTitle">📖 How to play</h2>
+    <table class="rtab" id="rulesTable"></table>
+    <ul class="rules" id="rulesList"></ul>
+    <div class="btns"><button class="btn gold" id="rulesClose" type="button" data-t="yt.close">OK!</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/net.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/yut_engine.js?v=20261220a"></script>
+<script src="js/yut.js?v=20261220a"></script>
+</body>
+</html>
