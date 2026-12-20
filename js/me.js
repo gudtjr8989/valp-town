@@ -1,6 +1,7 @@
 // VALP Town - 🏅 My Badges / 내 배지 (2026-12-20)
 //   30 badges earned from the records the games already keep on THIS device (localStorage).
-//   Nothing is sent to a server, so guests have badges too. This page only READS other games' keys.
+//   Guests: device only. Members (after supabase/badges.sql): js/me_sync.js merges with the account so phone and PC match;
+//   it may ADD a missing/better valp_best_* record from the account, never lowers one. Other games' keys are only read.
 //   Own keys:
 //     valp_me_seen   JSON list of badge ids already shown as earned (so new ones get a "NEW" sparkle once)
 //     valp_best_me   "🏅 12/30" for the Arcade card
@@ -15,7 +16,7 @@
   // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
   VALPLang.add({ vi: {
       'me.back': '⬅ Làng', 'me.title': '🏅 Huy Hiệu Của Tôi',
-      'me.sub': 'Huy hiệu đến từ kỷ lục trò chơi lưu trên điện thoại hoặc máy tính này.',
+      'me.sub': 'Huy hiệu đến từ kỷ lục trò chơi của bạn.',
       'me.all': 'Tất cả', 'me.got': 'Đã có', 'me.todo': 'Chưa có',
       'me.count': '{n} / {t} huy hiệu', 'me.new': 'MỚI',
       'me.toast': '🎉 {n} huy hiệu mới!',
@@ -24,12 +25,18 @@
       'me.tier1': 'Đồng', 'me.tier2': 'Bạc', 'me.tier3': 'Vàng',
       'me.empty': 'Chưa có gì. Đi chơi một trò nào!',
       'me.device': '💡 Kỷ lục chỉ lưu trên thiết bị này. Điện thoại khác sẽ bắt đầu từ số 0.',
-      'me.next': 'Sắp được rồi: {b}'
+      'me.next': 'Sắp được rồi: {b}',
+      'me.syncGuest': '💡 Kỷ lục chỉ lưu trên thiết bị này. Đăng nhập để lưu huy hiệu và kỷ lục vào tài khoản, xem chung trên điện thoại và máy tính.',
+      'me.syncWait': '☁️ Đang khớp với tài khoản…',
+      'me.syncOk': '☁️ Đã lưu vào tài khoản. Điện thoại và máy tính dùng chung kỷ lục tốt nhất.',
+      'me.syncMissing': '💡 Lưu vào tài khoản sắp có. Hiện chỉ hiện kỷ lục trên thiết bị này.',
+      'me.syncOff': '💡 Ngoại tuyến: đang hiện kỷ lục trên thiết bị này{c}.', 'me.syncCache': ' và bản lưu tài khoản gần nhất',
+      'me.recs': '🏆 Kỷ lục tốt nhất', 'me.recsNone': 'Chưa có kỷ lục.', 'me.fromAcct': '☁️ từ thiết bị khác'
     } });
   VALPLang.add({
     en: {
       'me.back': '⬅ Town', 'me.title': '🏅 My Badges',
-      'me.sub': 'Badges come from the game records saved on this phone or computer.',
+      'me.sub': 'Badges come from your game records.',
       'me.all': 'All', 'me.got': 'Earned', 'me.todo': 'Not yet',
       'me.count': '{n} / {t} badges', 'me.new': 'NEW',
       'me.toast': '🎉 {n} new badge(s)!',
@@ -38,11 +45,17 @@
       'me.tier1': 'Bronze', 'me.tier2': 'Silver', 'me.tier3': 'Gold',
       'me.empty': 'Nothing here yet. Go play a game!',
       'me.device': '💡 Records live on this device only. A different phone starts from zero.',
-      'me.next': 'Almost there: {b}'
+      'me.next': 'Almost there: {b}',
+      'me.syncGuest': '💡 Records live on this device only. Log in to save badges and best records to your account and see them on phone and PC.',
+      'me.syncWait': '☁️ Matching with your account…',
+      'me.syncOk': '☁️ Saved to your account. Phone and PC share the best records.',
+      'me.syncMissing': '💡 Account saving is coming soon. Showing this device\'s records for now.',
+      'me.syncOff': '💡 Offline: showing this device\'s records{c}.', 'me.syncCache': ' and your last account copy',
+      'me.recs': '🏆 My best records', 'me.recsNone': 'No records yet.', 'me.fromAcct': '☁️ from another device'
     },
     ko: {
       'me.back': '⬅ 마을', 'me.title': '🏅 내 배지',
-      'me.sub': '이 휴대폰(컴퓨터)에 저장된 게임 기록으로 배지를 받아요.',
+      'me.sub': '게임 기록으로 배지를 받아요.',
       'me.all': '전체', 'me.got': '받음', 'me.todo': '아직',
       'me.count': '배지 {n} / {t}개', 'me.new': 'NEW',
       'me.toast': '🎉 새 배지 {n}개!',
@@ -51,7 +64,13 @@
       'me.tier1': '동', 'me.tier2': '은', 'me.tier3': '금',
       'me.empty': '아직 없어요. 게임하러 가요!',
       'me.device': '💡 기록은 이 기기에만 있어요. 다른 휴대폰에서는 처음부터예요.',
-      'me.next': '거의 다 왔어요: {b}'
+      'me.next': '거의 다 왔어요: {b}',
+      'me.syncGuest': '💡 기록은 이 기기에만 있어요. 로그인하면 배지와 최고 기록이 계정에 저장돼서 휴대폰과 PC에서 같이 보여요.',
+      'me.syncWait': '☁️ 계정과 맞추는 중…',
+      'me.syncOk': '☁️ 계정에 저장됨. 휴대폰과 PC의 가장 좋은 기록을 합쳐서 보여줘요.',
+      'me.syncMissing': '💡 계정 저장은 곧 열려요. 지금은 이 기기 기록만 보여요.',
+      'me.syncOff': '💡 오프라인: 이 기기 기록{c}만 보여요.', 'me.syncCache': '과 마지막 계정 기록',
+      'me.recs': '🏆 내 최고 기록', 'me.recsNone': '아직 기록이 없어요.', 'me.fromAcct': '☁️ 다른 기기 기록'
     }
   });
 
@@ -121,9 +140,9 @@
       () => num('valp_best_quiz') + num('valp_best_draw') + num('valp_best_bingo') > 0 ? 1 : 0]
   ].map(([id, ic, tier, page, kn, en, kh, eh, goal, val, low]) => ({ id, ic, tier, page, kn, en, kh, eh, goal, val, low: !!low }));
 
-  function evaluate(b) {
-    let v = 0;
-    try { v = +b.val() || 0; } catch (e) { v = 0; }
+  const localVal = b => { try { return +b.val() || 0; } catch (e) { return 0; } };
+  // v = this device's number, or the account's (js/me_sync.js) when that is better
+  function evaluate(b, v) {
     if (b.low) {   // smaller is better (reaction ms): no record yet = 0 progress
       const got = v > 0 && v <= b.goal;
       const p = v > 0 ? Math.min(1, b.goal / v) : 0;
@@ -175,10 +194,22 @@
 
   // ---------- state ----------
   let results = {}, filter = 'all', fresh = new Set();
+  let acct = null, syncState = null;   // merged account records (members, after badges.sql) - see js/me_sync.js
   const seen = new Set(json('valp_me_seen', []));
+  const localVals = {}, localGot = {};
   function compute() {
     results = {};
-    B.forEach(b => { results[b.id] = evaluate(b); });
+    B.forEach(b => {
+      const lv = localVal(b);
+      localVals[b.id] = lv;
+      localGot[b.id] = evaluate(b, lv).got;
+      const av = acct && acct.vals ? +acct.vals[b.id] || 0 : 0;
+      const accBetter = av > 0 && (lv <= 0 || (b.low ? av < lv : av > lv));   // smaller wins for ms badges
+      const v = accBetter ? av : lv;
+      const r = evaluate(b, v);
+      if (!r.got && acct && acct.earned && acct.earned[b.id]) { r.got = true; r.p = 1; }   // earned on another device: kept
+      results[b.id] = r;
+    });
     const got = B.filter(b => results[b.id].got);
     fresh = new Set(got.filter(b => !seen.has(b.id)).map(b => b.id));
     try {
@@ -201,6 +232,8 @@
     // the closest badge not earned yet
     const near = B.filter(b => !results[b.id].got && results[b.id].p > 0).sort((a, b) => results[b.id].p - results[a.id].p)[0];
     $('nextLine').innerHTML = near ? T('me.next', { b: `<b>${near.ic} ${esc(name(near))}</b> (${Math.floor(results[near.id].p * 100)}%)` }) : '';
+    paintNote();
+    paintRecs();
     document.querySelectorAll('#filters .btn').forEach(x => x.classList.toggle('on', x.dataset.f === filter));
     const list = B.filter(b => filter === 'all' || (filter === 'got') === results[b.id].got);
     $('grid').innerHTML = list.length ? list.map(b => {
@@ -212,6 +245,48 @@
         + (r.got ? '' : `<span class="pb"><i style="width:${(r.p * 100).toFixed(0)}%"></i></span>`)
         + '</button>';
     }).join('') : `<p class="empty">${esc(T('me.empty'))}</p>`;
+  }
+
+  // ---------- account sync line + best records list ----------
+  function paintNote() {
+    const el = $('syncNote'); if (!el) return;
+    el.textContent = syncState === 'ok' ? T('me.syncOk') : syncState === 'wait' ? T('me.syncWait')
+      : syncState === 'missing' ? T('me.syncMissing')
+      : syncState === 'offline' && acct ? T('me.syncOff', { c: T('me.syncCache') })
+      : syncState === 'offline' ? T('me.syncOff', { c: '' }) : T('me.syncGuest');
+  }
+  // names for records the badge list does not cover
+  const REC_NAMES = {
+    arena: 'fight.html', balloon_m: ['풍선 토끼 (거리 m)', 'Balloon Bunny (m)', 'Thỏ Bóng Bay (m)'],
+    reaction_trap: ['반응속도 (함정)', 'Reaction Test (trap)', 'Thử Phản Xạ (bẫy)'],
+    blocks: ['블록 퍼즐', 'Block Puzzle'], hop: ['길 건너기', 'Hop Hop'], ski: ['눈썰매 슬로프', 'Snow Slope'],
+    bombs: ['붐베리 미로', 'Boom Berry Maze'], cook: ['발프 식당', 'VALP Diner'], stamps: ['출석 도장', 'Daily Stamps'],
+    snowball: ['눈싸움', 'Snowball Fight'], pond: ['연못 지키기', 'Guard the Pond'], quiz: ['발프 퀴즈', 'VALP Quiz'],
+    draw: ['그림 맞히기', 'Draw & Guess'], bingo: ['빙고 나이트', 'Bingo Night'], scout: ['스카우트 서바이버', 'Scout Survivor']
+  };
+  function recName(id) {
+    const m = REC_NAMES[id];
+    if (Array.isArray(m)) return ko() ? m[0] : vi() && m[2] ? m[2] : m[1];
+    return pageTitle(typeof m === 'string' ? m : id + '.html').replace(/\.html$/, '');
+  }
+  function recText(k, s) {
+    if (String(s).trim()[0] !== '{') return String(s).slice(0, 24);
+    let o = {}; try { o = JSON.parse(s) || {}; } catch (e) { o = {}; }
+    if (k === 'valp_best_typing') return `${+o.spm || 0}/min`;
+    if (k === 'valp_best_breaker') return `${fmtN(+o.score || 0)}` + (o.level ? ` (Lv ${o.level})` : '');
+    if (k === 'valp_best_omok') return `🏆 ${['easy', 'normal', 'hard', 'online'].reduce((a, x) => a + ((o[x] && +o[x][0]) || 0), 0)}`;
+    return String(window.VALPMeSync ? VALPMeSync.score(k, s) : '');
+  }
+  function paintRecs() {
+    const el = $('recList'); if (!el || !window.VALPMeSync) return;
+    const S = VALPMeSync, loc = S.localRecs(), all = Object.assign({}, acct && acct.recs || {});
+    Object.entries(loc).forEach(([k, r]) => { if (!all[k] || S.better(k, r.v, +all[k].v)) all[k] = r; });
+    const rows = Object.keys(all).sort().map(k => {
+      const r = all[k], other = !loc[k] || S.better(k, +r.v, loc[k].v);
+      return `<li><span>${esc(recName(k.slice(10)))}</span><b>${esc(recText(k, r.s))}</b>`
+        + (other ? `<small>${esc(T('me.fromAcct'))}</small>` : '') + '</li>';
+    });
+    el.innerHTML = rows.length ? rows.join('') : `<li class="none">${esc(T('me.recsNone'))}</li>`;
   }
 
   function openBadge(id) {
@@ -277,6 +352,29 @@
   compute();
   paint();
   if (fresh.size) { setTimeout(() => { toast(T('me.toast', { n: fresh.size })); confetti(); }, 350); }
+
+  // members: merge with the account (js/me_sync.js + supabase/badges.sql). This device's records are never lowered.
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  let syncing = false;
+  async function runSync() {
+    if (!window.VALPMeSync || syncing) return;
+    syncing = true;
+    if (syncState !== 'ok') { syncState = 'wait'; paintNote(); }
+    const vals = {}, earned = {};
+    B.forEach(b => { if (localVals[b.id] > 0) vals[b.id] = localVals[b.id]; if (localGot[b.id]) earned[b.id] = today(); });
+    const before = new Set(B.filter(b => results[b.id].got).map(b => b.id));
+    try {
+      const r = await VALPMeSync.sync(vals, earned);
+      syncState = r.state; acct = r.acct;
+      if (acct) VALPMeSync.writeBack(acct);
+    } catch (e) { syncState = 'offline'; }
+    syncing = false;
+    compute(); paint();
+    const added = B.filter(b => results[b.id].got && !before.has(b.id)).length;
+    if (added) { toast(T('me.toast', { n: added })); confetti(); }
+  }
+  runSync();
+  window.addEventListener('pageshow', e => { if (e.persisted) runSync(); });
   // for tests: window.VALPMe.list() gives each badge and its result
-  window.VALPMe = { list: () => B.map(b => ({ id: b.id, ...results[b.id] })), refresh: () => { compute(); paint(); }, open: openBadge };
+  window.VALPMe = { list: () => B.map(b => ({ id: b.id, ...results[b.id] })), refresh: () => { compute(); paint(); }, open: openBadge, sync: runSync, state: () => syncState, acct: () => acct };
 })();

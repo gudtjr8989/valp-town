@@ -58,6 +58,14 @@
   .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); margin: 20px 0; }
   .note { font-size: 12px; color: var(--muted); text-align: center; margin: 12px 0 4px; line-height: 1.5; }
 
+  .recs summary { cursor: pointer; font-weight: bold; color: #fff; font-size: 15px; min-height: 30px; line-height: 30px; }
+  #recList { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  #recList li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: 13px; color: #d7def5; border-bottom: 1px dashed #ffffff22; padding: 3px 0; }
+  #recList li span { flex: 1; min-width: 0; }
+  #recList li b { color: var(--gold); }
+  #recList li small { width: 100%; font-size: 11px; color: #8fd3ff; }
+  #recList li.none { grid-column: 1 / -1; border: 0; }
+  @media (max-width: 420px) { #recList { grid-template-columns: 1fr; } }
   #detail { position: fixed; inset: 0; background: rgba(8, 10, 18, .72); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 16px; }
   #detail[hidden] { display: none; }
   #detail .box { width: 100%; max-width: 340px; text-align: center; position: relative; animation: boxIn .25s ease-out; }
@@ -106,7 +114,7 @@
     </div>
     <header>
       <h1 data-t="me.title">🏅 My Badges</h1>
-      <p data-t="me.sub">Badges come from the game records saved on this phone or computer.</p>
+      <p data-t="me.sub">Badges come from your game records.</p>
     </header>
     <div class="sum">
       <div id="count"></div>
@@ -120,7 +128,11 @@
       <button class="btn" type="button" data-f="todo" data-t="me.todo">Not yet</button>
     </div>
     <div id="grid"></div>
-    <p class="note" data-t="me.device">💡 Records live on this device only.</p>
+    <details class="sum recs" id="recBox">
+      <summary data-t="me.recs">🏆 My best records</summary>
+      <ul id="recList"></ul>
+    </details>
+    <p class="note" id="syncNote">💡 Records live on this device only.</p>
   </div>
 </div>
 
@@ -142,8 +154,12 @@
 <div id="toast" hidden></div>
 
 <script src="js/sound_master.js?v=20261220a"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261220v"></script>
 <script src="js/lang.js?v=20261220v"></script>
 <script src="js/touchpad.js?v=20261220snd"></script>
-<script src="js/me.js?v=20261220vi"></script>
+<script src="js/me_sync.js?v=20261220s"></script>
+<script src="js/me.js?v=20261220sync"></script>
 </body>
 </html>
