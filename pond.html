@@ -34,11 +34,23 @@
                 font-size: calc(30px * var(--pad-scale, 1)); padding: 0; pointer-events: auto; touch-action: none;
                 border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); background: #a5d8ff; color: #1d2340; }
   #pad button small { display: block; font-size: calc(11px * var(--pad-scale, 1)); }
+  #perks { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 8; width: min(560px, 94vw);
+           background: rgba(16, 19, 27, .9); border: 3px solid var(--line); padding: 10px 12px; box-sizing: border-box; }
+  #perks p { margin: 0 0 8px; text-align: center; color: var(--gold); font-weight: bold; }
+  #perkBtns { display: flex; gap: 8px; }
+  #perkBtns button { flex: 1; padding: 8px 4px; font: inherit; font-weight: bold; border: 3px solid var(--line); background: #2b3150; color: #fff;
+                     cursor: pointer; box-shadow: 0 4px 0 var(--line); touch-action: manipulation; }
+  #perkBtns button:hover { background: #3a4270; }
+  #perkBtns button b { display: block; font-size: 28px; line-height: 1.2; }
+  #perkBtns button small { display: block; color: #b9c2e0; font-size: 11px; font-weight: normal; margin-top: 3px; }
+  #perkBtns button .lv { color: #8ce99a; font-size: 11px; }
   #pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); filter: brightness(.85); }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+
+<div id="perks" hidden><p id="perkTitle"></p><div id="perkBtns"></div></div>
 
 <div id="topbar" hidden>
   <button class="btn red" id="leaveBtn" type="button" data-t="pd.leave">Leave</button>
@@ -73,7 +85,7 @@
       <a class="btn ghost" href="town.html" data-t="pd.back">Back to town</a>
       <button class="btn" type="button" data-feedback="town" data-t="pd.feedback">💬 Feedback</button>
     </div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
   </div>
 </div>
 
@@ -116,6 +128,6 @@
 <script src="js/net.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/pond.js?v=20261220a"></script>
+<script src="js/pond.js?v=20261220b"></script>
 </body>
 </html>

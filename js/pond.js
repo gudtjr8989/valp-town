@@ -34,12 +34,17 @@
       'pd.offline': 'Online play is not available right now.', 'pd.cantConnect': 'Could not connect to the room.', 'pd.cantJoin': 'Could not join (the room may be closed).',
       'pd.closed': 'The host closed the room.', 'pd.full': 'The room is full.', 'pd.hostLeft': 'The host left, so the game ended.',
       'pd.lost': 'Lost the connection to the host.', 'pd.direct': '⚡ direct', 'pd.server': '🌐 server',
-      'pd.wave': 'Wave {n}/{max}', 'pd.waveGo': 'Wave {n}!', 'pd.waveBoss': 'Wave {n}: a big beetle is coming!', 'pd.waveDone': 'Wave {n} cleared! 💧+{h}',
+      'pd.wave': 'Wave {n}/{max}', 'pd.waveGo': 'Wave {n}!', 'pd.waveBoss': 'Wave {n}: a big beetle is coming!', 'pd.waveDone': 'Wave {n} cleared! 💧+{h}', 'pd.waveDone0': 'Wave {n} cleared!',
       'pd.win': '🎉 The pond is safe!', 'pd.lose': '😢 The bugs got the pond...', 'pd.reached': 'Reached wave {n}/{max}',
       'pd.caught': '{n} bugs', 'pd.mvp': '⭐ MVP', 'pd.team': 'Together: {n} bugs caught', 'pd.best': 'Your best: {n} bugs in one game.', 'pd.newBest': '🏆 New best: {n} bugs!',
       'pd.waitHost': 'Waiting for the host to start another game...',
       'pd.ready1': 'Arrows / WASD move · swatting is automatic · Space = 💦 splash', 'pd.ready1t': 'Joystick moves · swatting is automatic · 💦 = splash',
-      'pd.ready2': 'Stand close to a friend to swat faster 💞', 'pd.notYet': 'Splash is refilling...', 'pd.fruckee': 'Fruckee'
+      'pd.ready2': 'Stand close to a friend to swat faster 💞', 'pd.notYet': 'Splash is refilling...', 'pd.fruckee': 'Fruckee',
+      'pd.pick': 'Pick a power-up! (1 · 2 · 3)', 'pd.pickT': 'Pick a power-up!', 'pd.combo': 'Combo x{n}!', 'pd.bestCombo': 'best combo x{n}',
+      'pd.tut1': 'Walk next to a bug!', 'pd.tut2': 'Press 💦 to splash them all!',
+      'pd.pk.swat': 'Quick hands', 'pd.pkd.swat': 'Swat 15% faster', 'pd.pk.reach': 'Long arms', 'pd.pkd.reach': 'Reach 20% farther',
+      'pd.pk.big': 'Big splash', 'pd.pkd.big': 'Splash 18% bigger', 'pd.pk.fast': 'Quick refill', 'pd.pkd.fast': 'Splash refills 20% faster',
+      'pd.pk.shoe': 'Fast shoes', 'pd.pkd.shoe': 'Walk 12% faster', 'pd.pk.heal': 'Fresh water', 'pd.pkd.heal': 'Pond +3 (for everyone)'
     },
     ko: {
       'pd.title': '🛡️ 연못 지키기', 'pd.leave': '나가기', 'pd.splashBtn': '물폭탄',
@@ -58,12 +63,17 @@
       'pd.offline': '지금은 온라인 게임을 할 수 없어요.', 'pd.cantConnect': '방에 연결하지 못했어요.', 'pd.cantJoin': '들어가지 못했어요 (방이 닫혔을 수 있어요).',
       'pd.closed': '방장이 방을 닫았어요.', 'pd.full': '방이 꽉 찼어요.', 'pd.hostLeft': '방장이 나가서 게임이 끝났어요.',
       'pd.lost': '방장과 연결이 끊겼어요.', 'pd.direct': '⚡ 직접', 'pd.server': '🌐 서버',
-      'pd.wave': '{n}/{max} 웨이브', 'pd.waveGo': '{n}번째 공격!', 'pd.waveBoss': '{n}번째 공격: 커다란 딱정벌레가 와요!', 'pd.waveDone': '{n}번째 공격 막음! 💧+{h}',
+      'pd.wave': '{n}/{max} 웨이브', 'pd.waveGo': '{n}번째 공격!', 'pd.waveBoss': '{n}번째 공격: 커다란 딱정벌레가 와요!', 'pd.waveDone': '{n}번째 공격 막음! 💧+{h}', 'pd.waveDone0': '{n}번째 공격 막음!',
       'pd.win': '🎉 연못을 지켰어요!', 'pd.lose': '😢 벌레들이 연못을 차지했어요...', 'pd.reached': '{n}/{max} 웨이브까지 갔어요',
       'pd.caught': '{n}마리', 'pd.mvp': '⭐ MVP', 'pd.team': '다 같이 {n}마리 잡았어요', 'pd.best': '내 최고 기록: 한 판에 {n}마리.', 'pd.newBest': '🏆 새 기록: {n}마리!',
       'pd.waitHost': '방장이 한 판 더 시작하기를 기다리는 중...',
       'pd.ready1': '방향키 / WASD 이동 · 벌레 잡기는 자동 · Space = 💦 물폭탄', 'pd.ready1t': '조이스틱 이동 · 벌레 잡기는 자동 · 💦 = 물폭탄',
-      'pd.ready2': '친구 가까이 있으면 더 빨리 잡아요 💞', 'pd.notYet': '물폭탄 채우는 중...', 'pd.fruckee': '프럭키'
+      'pd.ready2': '친구 가까이 있으면 더 빨리 잡아요 💞', 'pd.notYet': '물폭탄 채우는 중...', 'pd.fruckee': '프럭키',
+      'pd.pick': '능력을 하나 골라요! (1 · 2 · 3)', 'pd.pickT': '능력을 하나 골라요!', 'pd.combo': '콤보 x{n}!', 'pd.bestCombo': '최고 콤보 x{n}',
+      'pd.tut1': '벌레 옆으로 가요!', 'pd.tut2': '💦 물폭탄을 눌러 봐요!',
+      'pd.pk.swat': '빠른 손', 'pd.pkd.swat': '15% 더 빨리 잡아요', 'pd.pk.reach': '긴 팔', 'pd.pkd.reach': '20% 더 멀리 닿아요',
+      'pd.pk.big': '큰 물폭탄', 'pd.pkd.big': '물폭탄이 18% 커져요', 'pd.pk.fast': '빠른 충전', 'pd.pkd.fast': '물폭탄이 20% 빨리 차요',
+      'pd.pk.shoe': '날쌘 신발', 'pd.pkd.shoe': '12% 더 빨리 걸어요', 'pd.pk.heal': '맑은 물', 'pd.pkd.heal': '연못 +3 (모두에게)'
     }
   });
 })();
@@ -92,7 +102,7 @@
   const SWAT_R = 40, SWAT_CD = 0.55, SWAT_CD_FRIEND = 0.36, FRIEND_R = 72;
   const SPLASH_R = 66, SPLASH_DMG = 2, SPLASH_CD = 5;
   const TONGUE_R = 120, TONGUE_CD = 2.6;
-  const WAVES = 10, BREAK = 4;
+  const WAVES = 10, PICK_T = 9;
   // bug kinds: emoji, hit points, speed, bite (pond damage), size, wobble size and wobble speed
   const KINDS = [
     { e: '🪰', hp: 1, sp: 50, bite: 1, size: 17, amp: 10, wf: 0.09 },
@@ -107,6 +117,15 @@
     hard: { count: 1.05, sp: 1.1, pond: 12 }
   };
   const HELP_NAMES = ['Ribbit', 'Croaky', 'Hoppy'];
+  // between waves everyone picks 1 of 3 power-ups for themselves (at most 3 of each); 'heal' helps the whole team
+  const PERKS = [['swat', '🖐️'], ['reach', '📏'], ['big', '🌊'], ['fast', '⏱️'], ['shoe', '👟'], ['heal', '💧']];
+  const PERK_EMOJI = Object.fromEntries(PERKS);
+  const pk0 = () => ({ swat: 0, reach: 0, big: 0, fast: 0, shoe: 0 });
+  const swatCd = p => (p.friend ? SWAT_CD_FRIEND : SWAT_CD) * Math.pow(0.85, p.pk.swat);
+  const swatR = p => SWAT_R * (1 + 0.2 * p.pk.reach);
+  const splashR = p => SPLASH_R * (1 + 0.18 * p.pk.big);
+  const splashCd = p => SPLASH_CD * Math.pow(0.8, p.pk.fast);
+  const speedOf = p => SPEED * (1 + 0.12 * p.pk.shoe);
 
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   const rnd = (a, b) => a + Math.random() * (b - a);
@@ -274,6 +293,14 @@
     lose: () => [392, 330, 262].forEach((f, i) => tone(f, f * 0.98, 0.2, 'triangle', 0.06, i * 0.16))
   };
 
+  // ---------- little bits of state for the extras ----------
+  let combo = 0, lastKillAt = 0, bestCombo = 0;
+  let tut = 0;                    // first game only: 1 = walk to a bug, 2 = try the splash, 0 = done
+  const TUT_KEY = 'valp_pond_tut';
+  function tutStart() { try { tut = localStorage.getItem(TUT_KEY) ? 0 : 1; } catch (e) { tut = 0; } }
+  function tutNext(n) { tut = n; if (!n) { try { localStorage.setItem(TUT_KEY, '1'); } catch (e) { /* ignore */ } } }
+  let perkShownFor = 0, perkOffer = [];
+
   // ---------- input ----------
   const keys = {};
   const pad = { t: 0 };
@@ -281,6 +308,7 @@
   addEventListener('keydown', e => {
     keys[e.key.toLowerCase()] = true;
     if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
+    if (!$('perks').hidden && /^[123]$/.test(e.key)) choosePerk(perkOffer[+e.key - 1]);
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   addEventListener('blur', () => { for (const x in keys) keys[x] = false; pad.t = 0; });
@@ -331,10 +359,10 @@
         const a = -Math.PI / 2 + i * (Math.PI * 2 / seats.length) + 0.4;
         const x = PX + Math.cos(a) * (RX + 30), y = PY + Math.sin(a) * (RY + 26);
         return { n: s.n, bot: !!s.bot, char: s.char || null, sprite: s.sprite || null, x, y, vx: 0, vy: 0, face: 0,
-          cd: 0, scd: 0, caught: 0, anim: 0, friend: false, home: a, ai: { think: 0, tid: null }, spr: s.bot ? null : charSprite(s.char, s.sprite) };
+          cd: 0, scd: 0, caught: 0, anim: 0, friend: false, home: a, pk: pk0(), picked: 0, ai: { think: 0, tid: null }, spr: s.bot ? null : charSprite(s.char, s.sprite) };
       }),
       bugs: new Map(), level: opt.level, L, pond: L.pond, pondMax: L.pond, wave: 0, phase: 'cd', t: 3,
-      spawnLeft: 0, spawnT: 0, spawnGap: 1, focus: [0, 0], caught: 0, tongue: 1.5,
+      spawnLeft: 0, spawnT: 0, spawnGap: 1, focus: newFocus(), caught: 0, tongue: 1.5, waveT: 0, frog: null,
       ev: [], seenEv: new Set(), gid: opt.gid || 0, mySeat: -1, won: false
     };
     g.mySeat = g.seats.findIndex(s => !s.bot && s.n === me.game_name);
@@ -349,23 +377,38 @@
     if (w >= 4) list.push(3);
     return list;
   }
+  // the two sides most bugs of the next wave come from (shown as arrows before it starts)
+  function newFocus() { const a0 = rnd(0, Math.PI * 2); return [a0, a0 + Math.PI * rnd(0.6, 1.4)]; }
+  function perkOffers(g, p) {
+    const pool = PERKS.map(x => x[0]).filter(id => id === 'heal' ? g.pond < g.pondMax : p.pk[id] < 3);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    return pool.slice(0, 3);
+  }
+  // host / solo: give seat i the power-up it picked after wave w
+  function applyPerk(g, i, id, w) {
+    const p = g.seats[i];
+    if (!p || p.picked >= w || !PERK_EMOJI[id]) return;
+    p.picked = w;
+    if (id === 'heal') g.pond = Math.min(g.pondMax, g.pond + 3);
+    else p.pk[id] = Math.min(3, p.pk[id] + 1);
+    pushEv(g, { t: 'p', by: i, pk: id });
+  }
   function startWave(g) {
     g.wave++;
     const crowd = 0.25 + 0.75 * g.seats.length;      // 1 player 1x, 2 = 1.75x, 4 = 3.25x
-    g.spawnLeft = Math.round((3 + g.wave * 2.2) * crowd * g.L.count);
+    // later waves grow a bit faster, because everyone has power-ups by then
+    g.spawnLeft = Math.round((3 + g.wave * 2.2) * (1 + 0.045 * (g.wave - 1)) * crowd * g.L.count);
     g.spawnGap = (12 + g.wave * 1.4) / g.spawnLeft;
     g.spawnT = 0.6;
     g.boss = g.wave === 5 ? 1 : g.wave === WAVES ? (g.seats.length > 1 ? 2 : 1) : g.wave >= 8 ? 1 : 0;
-    const a0 = rnd(0, Math.PI * 2);
-    g.focus = [a0, a0 + Math.PI * rnd(0.6, 1.4)];
-    g.phase = 'wave';
+    g.phase = 'wave'; g.waveT = 0;
     pushEv(g, { t: 'w', w: g.wave, b: g.boss ? 1 : 0 });
   }
   function spawnBug(g, kind) {
     const L = g.L, K = KINDS[kind];
     const a = Math.random() < 0.3 ? rnd(0, Math.PI * 2) : g.focus[bugN % 2] + rnd(-0.45, 0.45);
     const extraHp = kind === 4 ? 2 * (g.seats.length - 1) + Math.floor(g.wave / 5) * 2 : (g.wave >= 7 && kind !== 2 && Math.random() < 0.3 ? 1 : 0);
-    const b = { id: ++bugN, k: kind, a, d: startAt(a), r: edgeAt(a), ph: rnd(0, 6.28), hp: K.hp + extraHp, max: K.hp + extraHp, sp: K.sp * L.sp * rnd(0.9, 1.1) };
+    const b = { id: ++bugN, k: kind, a, d: startAt(a), r: edgeAt(a), ph: rnd(0, 6.28), hp: K.hp + extraHp, max: K.hp + extraHp, sp: K.sp * L.sp * (1 + 0.015 * (g.wave - 1)) * rnd(0.9, 1.1) };
     g.bugs.set(b.id, b);
   }
   function pushEv(g, e) { e.id = ++evN; e.at = performance.now(); g.ev.push(e); showEv(g, e); }
@@ -394,11 +437,12 @@
   function splashAt(g, i) {
     const p = g.seats[i];
     if (!p || p.scd > 0) return false;
-    p.scd = SPLASH_CD;
-    pushEv(g, { t: 's', by: i, x: Math.round(p.x), y: Math.round(p.y) });
+    p.scd = splashCd(p);
+    const r = splashR(p);
+    pushEv(g, { t: 's', by: i, x: Math.round(p.x), y: Math.round(p.y), r: Math.round(r) });
     for (const b of [...g.bugs.values()]) {
       const [bx, by] = bugXY(b);
-      if (Math.hypot(bx - p.x, by - (p.y - 6)) < SPLASH_R) hurt(g, b, SPLASH_DMG, i, 1);
+      if (Math.hypot(bx - p.x, by - (p.y - 6)) < r) hurt(g, b, SPLASH_DMG, i, 1);
     }
     return true;
   }
@@ -431,12 +475,12 @@
     let mx = tx - p.x, my = ty - p.y;
     const md = Math.hypot(mx, my);
     if (md < 8) { mx = 0; my = 0; } else { mx /= md; my /= md; }
-    p.vx = mx * SPEED * 0.92; p.vy = my * SPEED * 0.92;
+    p.vx = mx * speedOf(p) * 0.92; p.vy = my * speedOf(p) * 0.92;
     slide(p, p.vx * dt, p.vy * dt);
     p.face = faceOf(p.vx, p.vy, p.face);
     if (p.scd <= 0) {
       let n = 0;
-      for (const q of g.bugs.values()) { const [bx, by] = bugXY(q); if (Math.hypot(bx - p.x, by - (p.y - 6)) < SPLASH_R * 0.85) n++; }
+      for (const q of g.bugs.values()) { const [bx, by] = bugXY(q); if (Math.hypot(bx - p.x, by - (p.y - 6)) < splashR(p) * 0.85) n++; }
       if (n >= 3 || (n >= 1 && g.pond <= 3)) splashAt(g, i);
     }
   }
@@ -450,9 +494,9 @@
       p.cd = Math.max(0, p.cd - dt);
       p.scd = Math.max(0, p.scd - dt);
       if (p.cd > 0 || g.phase !== 'wave') continue;
-      const b = nearestBug(g, p.x, p.y, SWAT_R);
+      const b = nearestBug(g, p.x, p.y, swatR(p));
       if (!b) continue;
-      p.cd = p.friend ? SWAT_CD_FRIEND : SWAT_CD;
+      p.cd = swatCd(p);
       const [bx] = bugXY(b);
       p.face = bx < p.x ? 1 : 2;
       p.swatT = 0.15;
@@ -489,7 +533,18 @@
       if (e.k) {
         fx.sparks(e.x, e.y, { n: e.kind === 4 ? 26 : 10, colors: ['#ffffff', '#ffe066', '#b2f2bb'], speed: 90, life: 0.4, size: 2, gravity: 120 });
         fx.text(e.x, e.y - 8, e.kind === 4 ? '💥' : '✨', { size: e.kind === 4 ? 18 : 10, life: 0.6, rise: 18 });
-        if (mine) { SND.pop(); VALPTouch.buzz(10); if (e.kind === 4) { fx.shake(3, 0.2); fx.zoom(0.04, 0.2, e.x, e.y); } }
+        if (mine) {
+          // a combo: bugs caught quickly one after another
+          const t = performance.now();
+          combo = t - lastKillAt < 1300 ? combo + 1 : 1; lastKillAt = t; bestCombo = Math.max(bestCombo, combo);
+          if (!quiet) tone(520 + Math.min(combo, 10) * 55, 900 + Math.min(combo, 10) * 80, 0.08, 'square', 0.04);
+          VALPTouch.buzz(10);
+          const me1 = g.seats[g.mySeat];
+          if (combo >= 3 && me1) fx.text(me1.x, me1.y - 58, tr('pd.combo', { n: combo }), { color: combo >= 8 ? '#ff922b' : '#ffd166', size: 9 + Math.min(combo, 9), life: 0.8, rise: 20 });
+          if (tut === 1) tutNext(2);
+          if (e.kind === 4) { fx.shake(3, 0.2); fx.zoom(0.04, 0.2, e.x, e.y); }
+        }
+        if (e.kind === 4) g.frog = { e: '😆', t: 1.4 };
       } else {
         fx.sparks(e.x, e.y, { n: 4, colors: ['#ffffff'], speed: 50, life: 0.25, size: 2, gravity: 0 });
         if (mine) SND.swat();
@@ -499,8 +554,9 @@
         if (p) { p.swatT = 0.15; p.face = e.x < p.x ? 1 : 2; }
       }
     } else if (e.t === 's') {
-      fx.ring(e.x, e.y - 6, { color: '#a5d8ff', r: SPLASH_R, life: 0.4, width: 4 });
-      fx.ring(e.x, e.y - 6, { color: '#ffffff', r: SPLASH_R * 0.6, life: 0.3, width: 2 });
+      const r = e.r || SPLASH_R;
+      fx.ring(e.x, e.y - 6, { color: '#a5d8ff', r, life: 0.4, width: 4 });
+      fx.ring(e.x, e.y - 6, { color: '#ffffff', r: r * 0.6, life: 0.3, width: 2 });
       fx.sparks(e.x, e.y - 6, { n: 26, colors: ['#74c0fc', '#a5d8ff', '#ffffff'], speed: 160, life: 0.5, size: 3, gravity: 220, up: 60 });
       if (!quiet) SND.splash();
       if (e.by === g.mySeat) VALPTouch.buzz(30);
@@ -510,12 +566,20 @@
       fx.text(e.x, e.y - 10, '-' + e.n + '💧', { color: '#ff6b6b', size: 11, life: 0.9 });
       fx.shake(2 + e.n, 0.2); if (!quiet) SND.bite(); VALPTouch.buzz(25);
       g.pondHit = 0.3;
+      g.frog = { e: '😣', t: 1.2 };
+    } else if (e.t === 'p') {
+      const p = g.seats[e.by];
+      if (p) fx.text(p.x, p.y - 60, PERK_EMOJI[e.pk] || '✨', { size: 16, life: 1.1, rise: 24 });
+      if (e.pk === 'heal') fx.sparks(PX, PY, { n: 14, colors: ['#74c0fc', '#ffffff'], speed: 90, life: 0.5, size: 2, gravity: 60 });
     } else if (e.t === 'w') {
+      g.waveT = 0;
+      if (tut && e.w >= 4) tutNext(0);
       g.banner = { text: e.b ? tr('pd.waveBoss', { n: e.w }) : tr('pd.waveGo', { n: e.w }), t: 1.8 };
       if (!quiet) SND.wave();
     } else if (e.t === 'c') {
-      g.banner = { text: tr('pd.waveDone', { n: e.w, h: e.h }), t: 2.2 };
+      g.banner = { text: tr(e.h ? 'pd.waveDone' : 'pd.waveDone0', { n: e.w, h: e.h }), t: 2.2 };
       if (!quiet) SND.clear();
+      g.frog = { e: '🎵', t: 1.8 };
       fx.sparks(PX, PY, { n: 20, colors: ['#74c0fc', '#ffffff', '#ffe066'], speed: 120, life: 0.6, size: 3, gravity: 80 });
     }
   }
@@ -524,7 +588,12 @@
   function hostStep(g, dt) {
     const now = performance.now();
     if (g.phase === 'cd') { g.t -= dt; if (g.t <= 0) startWave(g); }
-    else if (g.phase === 'break') { g.t -= dt; if (g.t <= 0) startWave(g); }
+    else if (g.phase === 'break') {
+      g.t -= dt;
+      // everyone has picked: no need to wait for the clock
+      if (g.t > 1.2 && g.seats.every(p => p.bot || p.gone || p.picked >= g.wave)) g.t = 1.2;
+      if (g.t <= 0) startWave(g);
+    }
     else if (g.phase === 'wave') {
       g.spawnT -= dt;
       while (g.spawnLeft > 0 && g.spawnT <= 0) {
@@ -537,8 +606,10 @@
         if (g.wave >= WAVES) { g.won = true; endGame(g); return; }
         const heal = Math.min(2, g.pondMax - g.pond);
         g.pond += heal;
-        g.phase = 'break'; g.t = BREAK;
+        g.phase = 'break'; g.t = PICK_T;
+        g.focus = newFocus();
         pushEv(g, { t: 'c', w: g.wave, h: heal });
+        g.seats.forEach((p, i) => { if (p.bot || (i === g.mySeat && autoMe)) { const o = perkOffers(g, p); if (o.length) applyPerk(g, i, o[Math.floor(Math.random() * o.length)], g.wave); } });
       }
     }
     for (let i = 0; i < g.seats.length; i++) {
@@ -574,6 +645,8 @@
     tickLocal(g, dt);
   }
   function tickLocal(g, dt) {
+    if (g.phase === 'wave') g.waveT += dt;
+    if (g.frog) { g.frog.t -= dt; if (g.frog.t <= 0) g.frog = null; }
     if (g.banner) { g.banner.t -= dt; if (g.banner.t <= 0) g.banner = null; }
     if (g.tongueFx) { g.tongueFx.t -= dt; if (g.tongueFx.t <= 0) g.tongueFx = null; }
     if (g.pondHit) g.pondHit = Math.max(0, g.pondHit - dt);
@@ -586,16 +659,17 @@
     const i = g.mySeat; if (i < 0) return;
     const p = g.seats[i];
     const m = g.phase !== 'over' ? moveInput(p) : { x: 0, y: 0 };
-    p.vx = m.x * SPEED; p.vy = m.y * SPEED;
+    p.vx = m.x * speedOf(p); p.vy = m.y * speedOf(p);
     slide(p, p.vx * dt, p.vy * dt);
     if (!p.swatT) p.face = faceOf(p.vx, p.vy, p.face);
     if (!splashHeld() || g.phase === 'over' || g.phase === 'cd') return;
     if (p.scd > 0) { if (performance.now() - lastWarnAt > 1200) { lastWarnAt = performance.now(); fx.text(p.x, p.y - 44, tr('pd.notYet'), { color: '#1d2340', size: 9, life: 0.9 }); } return; }
     if (mode === 'guest') {
-      p.scd = SPLASH_CD;
-      showEv(g, { id: 'mine' + (++evN), t: 's', by: i, x: Math.round(p.x), y: Math.round(p.y) });
+      p.scd = splashCd(p);
+      showEv(g, { id: 'mine' + (++evN), t: 's', by: i, x: Math.round(p.x), y: Math.round(p.y), r: splashR(p) });
       sendNet('sp', { x: Math.round(p.x), y: Math.round(p.y) }, true);
     } else splashAt(g, i);
+    if (tut === 2) tutNext(0);
   }
 
   // a guest's step: my player for real, bugs and the others carried along between snapshots
@@ -624,17 +698,18 @@
   const r1 = v => Math.round(v);
   function packSnap(g) {
     return {
-      g: g.gid, ph: g.phase, w: g.wave, t: Math.round(g.t * 1000), hp: g.pond, hm: g.pondMax, c: g.caught, won: g.won ? 1 : 0,
+      g: g.gid, ph: g.phase, w: g.wave, t: Math.round(g.t * 1000), hp: g.pond, hm: g.pondMax, c: g.caught, won: g.won ? 1 : 0, f: g.focus.map(a => Math.round(a * 1000)),
       p: g.seats.map(s => [r1(s.x), r1(s.y), r1(s.vx), r1(s.vy), s.face, r1(s.scd * 10), s.caught, s.bot ? 1 : 0]),
       b: [...g.bugs.values()].map(b => [b.id, b.k, Math.round(b.a * 1000), r1(b.d), b.hp, b.max, Math.round(b.ph * 100), r1(b.sp)]),
-      e: g.ev.map(e => e.t === 'h' ? ['h', e.id, e.b, e.by, e.x, e.y, e.k, e.h, e.kind] : e.t === 's' ? ['s', e.id, e.by, e.x, e.y]
+      e: g.ev.map(e => e.t === 'h' ? ['h', e.id, e.b, e.by, e.x, e.y, e.k, e.h, e.kind] : e.t === 's' ? ['s', e.id, e.by, e.x, e.y, e.r] : e.t === 'p' ? ['p', e.id, e.by, e.pk]
         : e.t === 'b' ? ['b', e.id, e.b, e.x, e.y, e.n] : e.t === 'w' ? ['w', e.id, e.w, e.b] : ['c', e.id, e.w, e.h])
     };
   }
   function unpackEv(a) {
     switch (a[0]) {
       case 'h': return { t: 'h', id: a[1], b: a[2], by: a[3], x: a[4], y: a[5], k: a[6], h: a[7], kind: a[8] };
-      case 's': return { t: 's', id: a[1], by: a[2], x: a[3], y: a[4] };
+      case 's': return { t: 's', id: a[1], by: a[2], x: a[3], y: a[4], r: a[5] };
+      case 'p': return { t: 'p', id: a[1], by: a[2], pk: a[3] };
       case 'b': return { t: 'b', id: a[1], b: a[2], x: a[3], y: a[4], n: a[5] };
       case 'w': return { t: 'w', id: a[1], w: a[2], b: a[3] };
       default: return { t: 'c', id: a[1], w: a[2], h: a[3] };
@@ -647,7 +722,7 @@
     gotSnap = true; lastSnapAt = performance.now();
     const now = lastSnapAt;
     if (g.phase !== 'over') g.phase = v.ph;
-    g.wave = v.w; g.t = v.t / 1000; g.pond = v.hp; g.pondMax = v.hm; g.caught = v.c; g.won = !!v.won;
+    g.wave = v.w; g.t = v.t / 1000; if (Array.isArray(v.f)) g.focus = v.f.map(a => a / 1000); g.pond = v.hp; g.pondMax = v.hm; g.caught = v.c; g.won = !!v.won;
     v.p.forEach((a, i) => {
       const s = g.seats[i]; if (!s) return;
       s.caught = a[6]; s.bot = !!a[7];
@@ -712,7 +787,7 @@
     // my splash refill ring under me
     if (i === g.mySeat && p.scd > 0) {
       ctx.strokeStyle = 'rgba(165,216,255,.9)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x, y - 52, 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p.scd / SPLASH_CD)); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y - 52, 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p.scd / splashCd(p))); ctx.stroke();
     }
   }
   function tag(x, y, text, color) {
@@ -756,10 +831,68 @@
       ctx.beginPath(); ctx.moveTo(PX, PY - 6 + bob); ctx.lineTo(g.tongueFx.x, g.tongueFx.y); ctx.stroke();
       ctx.fillStyle = '#ff8fab'; ctx.beginPath(); ctx.arc(g.tongueFx.x, g.tongueFx.y, 2.5, 0, 7); ctx.fill();
     }
+    let fx0 = 0, fy0 = 0;
+    if (g.frog && g.frog.e === '😣' && g.frog.t > 0.6) fx0 = Math.sin(now / 25) * 2;              // ouch: shakes
+    if (g.frog && (g.frog.e === '🎵' || g.frog.e === '😆')) fy0 = -Math.abs(Math.sin(now / 130)) * 5;   // happy: hops
+    ctx.save(); ctx.translate(fx0, fy0);
     if (FRUCKEE.img) {
       if (FRUCKEE.sheet) ctx.drawImage(FRUCKEE.img, 0, 0, 32, 32, PX - 18, PY - 24 + bob, 36, 36);
       else ctx.drawImage(FRUCKEE.img, 0, 0, FRUCKEE.img.width, FRUCKEE.img.height, PX - 18, PY - 24 + bob, 36, 36);
     } else ctx.drawImage(FROG, 0, 0, 32, 32, PX - 16, PY - 22 + bob, 32, 32);
+    ctx.restore();
+    if (g.frog) {                   // a little speech bubble
+      const bx = PX + 20, by = PY - 32;
+      ctx.globalAlpha = Math.min(1, g.frog.t * 3);
+      ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(bx, by, 10, 8, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx - 7, by + 5); ctx.lineTo(bx - 11, by + 11); ctx.lineTo(bx - 3, by + 7); ctx.fill();
+      ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#1d2340';
+      ctx.fillText(g.frog.e, bx, by + 1);
+      ctx.globalAlpha = 1;
+    }
+  }
+  // red arrows at the edge: where the next bugs come from
+  function drawArrows(g, now) {
+    if (!(g.phase === 'cd' || g.phase === 'break' || (g.phase === 'wave' && g.waveT < 2.5))) return;
+    const pulse = 0.55 + 0.45 * Math.abs(Math.sin(now / 180));
+    for (const a of g.focus) {
+      const d = startAt(a) - 30, c = Math.cos(a), s = Math.sin(a);
+      const x = clamp(PX + c * d, 22, W - 22), y = clamp(PY + s * d, HUD + 22, H - 22);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI);
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#ff6b6b'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-6, -11); ctx.lineTo(-2, 0); ctx.lineTo(-6, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.globalAlpha = pulse;
+      ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🪰', x - c * 4, y - s * 4 - 14);
+      ctx.globalAlpha = 1;
+    }
+  }
+  // first game only: show a new player what to do
+  function drawTutorial(g, now) {
+    if (!tut || g.phase !== 'wave' || g.mySeat < 0) return;
+    const p = g.seats[g.mySeat];
+    let text = null;
+    if (tut === 1) {
+      text = tr('pd.tut1');
+      const b = nearestBug(g, p.x, p.y, 999);
+      if (b) {
+        const [bx, by] = bugXY(b);
+        ctx.strokeStyle = 'rgba(255,209,102,.9)'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.lineDashOffset = -now / 40;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y - 12); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = '#ffd166'; ctx.beginPath(); ctx.arc(bx, by, 12 + Math.sin(now / 150) * 2, 0, 7); ctx.stroke();
+      }
+    } else if (tut === 2 && p.scd <= 0) {
+      let n = 0;
+      for (const b of g.bugs.values()) { const [bx, by] = bugXY(b); if (Math.hypot(bx - p.x, by - (p.y - 6)) < splashR(p)) n++; }
+      if (n >= 2) text = tr('pd.tut2');
+    }
+    if (!text) return;
+    ctx.font = 'bold 11px Galmuri11, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const w = ctx.measureText(text).width + 14, y = p.y - 66 + Math.sin(now / 200) * 2;
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(Math.round(p.x - w / 2), Math.round(y - 9), Math.round(w), 18);
+    ctx.fillStyle = '#1d2340'; ctx.fillText(text, Math.round(p.x), Math.round(y));
   }
   function drawHud(g, now) {
     ctx.fillStyle = '#1d2340'; ctx.fillRect(0, 0, W, HUD);
@@ -801,11 +934,20 @@
       ctx.fillStyle = 'rgba(29,35,64,.75)'; ctx.beginPath(); ctx.arc(cx, cy, 15, 0, 7); ctx.fill();
       const ready = p.scd <= 0;
       ctx.strokeStyle = ready ? '#74c0fc' : 'rgba(165,216,255,.6)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(cx, cy, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p.scd / SPLASH_CD)); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p.scd / splashCd(p))); ctx.stroke();
       ctx.globalAlpha = ready ? 1 : 0.45;
       ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💦', cx, cy + 1);
       ctx.globalAlpha = 1;
       if (!isTouch) { ctx.font = '8px Galmuri11, monospace'; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.fillText('Space', cx + 19, cy); }
+      // my power-ups so far
+      const got = Object.entries(p.pk).filter(([, v]) => v > 0);
+      if (got.length) {
+        ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+        const txt = got.map(([id, v]) => PERK_EMOJI[id] + v).join(' ');
+        const tx = cx + (isTouch ? 22 : 50), w = ctx.measureText(txt).width + 8;
+        ctx.fillStyle = 'rgba(29,35,64,.72)'; ctx.fillRect(tx - 4, cy - 9, w, 18);
+        ctx.fillStyle = '#ffffff'; ctx.fillText(txt, tx, cy + 1);
+      }
     }
   }
   function drawNetLabel(g) {
@@ -826,11 +968,13 @@
     ctx.save();
     fx.camera(ctx, W, H);
     drawPondLife(G, now);
+    drawArrows(G, now);
     const list = [];
     G.seats.forEach((p, i) => { if (!p.gone) list.push({ y: p.y, d: () => drawPlayer(G, p, i, now) }); });
     G.bugs.forEach(b => list.push({ y: bugXY(b)[1] + 6, d: () => drawBug(b, now) }));
     list.sort((a, b) => a.y - b.y).forEach(o => o.d());
     fx.drawWorld(ctx);
+    drawTutorial(G, now);
     ctx.restore();
     ctx.setTransform(k, 0, 0, k, 0, 0);
     drawHud(G, now);
@@ -865,7 +1009,37 @@
   }
   paintOpts();
 
+  // the power-up cards between waves (my own pick)
+  function syncPerkUI() {
+    const g = G;
+    const p = g && g.mySeat >= 0 ? g.seats[g.mySeat] : null;
+    const want = !!(p && g.phase === 'break' && p.picked < g.wave && !autoMe);
+    if (!want) { if (perkShownFor) { perkShownFor = 0; $('perks').hidden = true; } return; }
+    if (perkShownFor !== g.wave) {
+      perkShownFor = g.wave; perkOffer = perkOffers(g, p);
+      if (!perkOffer.length) { p.picked = g.wave; return; }
+      $('perkTitle').textContent = tr(isTouch ? 'pd.pickT' : 'pd.pick');
+      $('perkBtns').innerHTML = perkOffer.map((id, j) => `<button type="button" data-j="${j}"><b>${PERK_EMOJI[id]}</b>${esc(tr('pd.pk.' + id))}${id !== 'heal' && p.pk[id] ? ' <span class="lv">Lv' + (p.pk[id] + 1) + '</span>' : ''}<small>${esc(tr('pd.pkd.' + id))}</small></button>`).join('');
+      $('perkBtns').querySelectorAll('button').forEach(b => { b.onclick = () => choosePerk(perkOffer[+b.dataset.j]); });
+      $('perks').hidden = false;
+    }
+    if (g.t < 0.7) choosePerk(perkOffer[Math.floor(Math.random() * perkOffer.length)]);   // time is up: pick for them
+  }
+  function choosePerk(id) {
+    const g = G; if (!g || g.mySeat < 0 || !id || g.phase !== 'break') return;
+    const p = g.seats[g.mySeat]; if (p.picked >= g.wave) return;
+    if (mode === 'guest') {
+      p.picked = g.wave;
+      if (id !== 'heal') p.pk[id] = Math.min(3, p.pk[id] + 1);
+      sendNet('pk', { w: g.wave, id }, true);
+    } else applyPerk(g, g.mySeat, id, g.wave);
+    if (!quiet) [660, 880].forEach((f, i) => tone(f, f, 0.1, 'square', 0.05, i * 0.08));
+    VALPTouch.buzz(15);
+    $('perks').hidden = true;
+  }
+
   function enterGame() {
+    combo = 0; bestCombo = 0; perkShownFor = 0; $('perks').hidden = true; tutStart();
     show(null); $('topbar').hidden = false; $('pad').hidden = !isTouch;
     fx.clear(); walkTo = null;
     VALPTouch.countdown([isTouch ? tr('pd.ready1t') : tr('pd.ready1'), tr('pd.ready2')]);
@@ -903,6 +1077,7 @@
     const mine = g.mySeat >= 0 ? g.seats[g.mySeat].caught : 0;
     const best = getBest();
     let note = (won ? '' : tr('pd.reached', { n: g.wave, max: WAVES }) + ' · ') + tr('pd.team', { n: g.caught });
+    if (bestCombo >= 3) note += ' · ' + tr('pd.bestCombo', { n: bestCombo });
     if (g.mySeat >= 0 && mine > best) { try { localStorage.setItem(BEST_KEY, String(mine)); } catch (e) { /* ignore */ } note += ' · ' + tr('pd.newBest', { n: mine }); }
     const top = Math.max(...g.seats.map(p => p.caught));
     const order = g.seats.map((p, i) => ({ p, i })).sort((a, b) => b.p.caught - a.p.caught);
@@ -919,7 +1094,7 @@
   function toMenu() {
     leaveRoom(true);
     mode = 'menu'; G = null; overShown = false; VALPTouch.stopCountdown();
-    show('menu'); $('topbar').hidden = true; $('pad').hidden = true;
+    show('menu'); $('topbar').hidden = true; $('pad').hidden = true; $('perks').hidden = true; perkShownFor = 0;
     paintOpts(); trackLobby(); renderLobby();
   }
   $('leaveBtn').onclick = () => { if (!G || G.phase === 'over' || confirm(VALPTouch.tx('exitAsk'))) toMenu(); };
@@ -1040,7 +1215,7 @@
     net.on('me', (m, from) => {
       if (r !== room || mode !== 'host' || !G || !m) return;
       const p = G.seats.find(s => !s.bot && s.n === from); if (!p) return;
-      p.net = { x: +m.x || 0, y: +m.y || 0, vx: clamp(+m.vx || 0, -SPEED, SPEED), vy: clamp(+m.vy || 0, -SPEED, SPEED), f: m.f | 0, at: performance.now() };
+      p.net = { x: +m.x || 0, y: +m.y || 0, vx: clamp(+m.vx || 0, -SPEED * 1.4, SPEED * 1.4), vy: clamp(+m.vy || 0, -SPEED * 1.4, SPEED * 1.4), f: m.f | 0, at: performance.now() };
     });
     net.on('sp', (m, from) => {
       if (r !== room || mode !== 'host' || !G || !m || G.phase === 'over' || G.phase === 'cd') return;
@@ -1049,6 +1224,11 @@
       if (Math.hypot((+m.x || 0) - p.x, (+m.y || 0) - p.y) < 50) { p.x = +m.x; p.y = +m.y; }
       if (p.scd > 0 && p.scd < 0.6) p.scd = 0;          // a little slack for lag
       splashAt(G, i);
+    });
+    net.on('pk', (m, from) => {
+      if (r !== room || mode !== 'host' || !G || !m) return;
+      const i = G.seats.findIndex(s => !s.bot && s.n === from);
+      if (i >= 0 && (m.w | 0) >= 1 && (m.w | 0) <= G.wave) applyPerk(G, i, String(m.id), m.w | 0);
     });
     net.on('hi', (m, from) => { if (r === room && mode === 'host' && G) sendSetup([from]); });
     r.on('presence', { event: 'sync' }, () => { if (r === room) onRoomPresence(); })
@@ -1143,6 +1323,7 @@
       }
     }
     netTick(now);
+    if (G && mode !== 'menu') syncPerkUI();
     fx.update(realDt);
     render(now);
     requestAnimationFrame(frame);
