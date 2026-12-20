@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VALP Town - Event Calendar</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  .cal { max-width: 720px; margin: 0 auto; padding: 10px 10px 40px; box-sizing: border-box; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  .title { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .title .ico { font-size: 48px; line-height: 1; }
+  .title h1 { margin: 0; font-size: 30px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .tz { background: var(--card2); border: 3px solid var(--line); padding: 8px 12px; margin: 10px 0 14px; font-size: 13px; line-height: 1.6; }
+  .tz b { color: var(--gold); }
+  .tz .clocks { display: flex; gap: 14px; flex-wrap: wrap; }
+  .tz .clocks span { white-space: nowrap; }
+
+  h2.sec { font-size: 17px; color: var(--gold); margin: 18px 0 8px; }
+  .ev { background: var(--card); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 10px 12px; margin-bottom: 12px;
+        display: grid; grid-template-columns: 52px 1fr; gap: 4px 10px; }
+  .ev.live { border-color: #7dffa0; box-shadow: 0 4px 0 #2f9e55; }
+  .ev.past { opacity: .6; }
+  .ev .emo { font-size: 36px; line-height: 1; grid-row: span 2; text-align: center; padding-top: 4px; }
+  .ev h3 { margin: 0; font-size: 17px; }
+  .ev .badge { display: inline-block; font-size: 12px; padding: 1px 7px; margin-left: 6px; border: 2px solid var(--line); background: var(--card2); color: var(--gold); vertical-align: 2px; }
+  .ev.live .badge { background: #2f9e55; color: #fff; }
+  .ev .local { font-size: 16px; color: var(--ink); margin-top: 2px; }
+  .ev .local b { color: var(--gold); }
+  .ev .other { grid-column: 2; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .ev .other span { white-space: nowrap; margin-right: 10px; }
+  .ev .info { grid-column: 1 / -1; font-size: 13px; line-height: 1.55; margin-top: 4px; }
+  .ev .info .where { color: var(--muted); }
+  .ev .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .ev .acts .btn { margin: 0; padding: 5px 10px; font-size: 13px; min-height: 38px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
+
+  /* month grid */
+  .month { background: var(--card); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 10px; }
+  .month .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .month .head .btn { margin: 0; min-width: 44px; min-height: 40px; padding: 2px 8px; }
+  .month .head b { flex: 1; text-align: center; font-size: 17px; color: var(--gold); }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .grid .dow { text-align: center; font-size: 11px; color: var(--muted); padding: 2px 0; }
+  .grid .d { min-height: 46px; background: var(--card2); border: 2px solid var(--line); font-size: 12px; padding: 2px 3px; box-sizing: border-box; cursor: default; }
+  .grid .d.out { opacity: .35; }
+  .grid .d.today { outline: 3px solid var(--gold); outline-offset: -3px; }
+  .grid .d.has { cursor: pointer; background: #2f4a63; }
+  .grid .d.sel { background: #3d6a8f; }
+  .grid .d .e { display: block; font-size: 15px; line-height: 1.1; overflow: hidden; white-space: nowrap; }
+  .daylist { margin-top: 10px; }
+  details.pastbox summary { cursor: pointer; color: var(--muted); font-size: 14px; margin: 14px 0 8px; }
+  .foot { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 18px; }
+  #msg { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--card2); border: 3px solid var(--line); padding: 6px 12px; font-size: 13px; z-index: 50; }
+  #msg[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="cal">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="cal.back">⬅ Town</a>
+    <a class="btn ghost" href="arcade.html" data-t="cal.arcade">🕹️ Arcade</a>
+    <button class="btn" type="button" data-lang-btn>🌐 한국어</button>
+  </div>
+
+  <div class="title">
+    <div class="ico">📅</div>
+    <div><h1 data-t="cal.title">Event Calendar</h1><p data-t="cal.tagline">What is happening when, in your own time</p></div>
+  </div>
+
+  <div class="tz" id="tz"></div>
+
+  <h2 class="sec" data-t="cal.upcoming">Coming up</h2>
+  <div id="upcoming"></div>
+
+  <h2 class="sec" data-t="cal.monthTitle">Month view</h2>
+  <div class="month">
+    <div class="head">
+      <button class="btn ghost" type="button" id="prevM" aria-label="previous month">◀</button>
+      <b id="mLabel"></b>
+      <button class="btn ghost" type="button" id="nextM" aria-label="next month">▶</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="daylist" id="daylist"></div>
+  </div>
+
+  <details class="pastbox" id="pastBox">
+    <summary data-t="cal.past">Past events</summary>
+    <div id="past"></div>
+  </details>
+
+  <p class="foot" data-t="cal.foot">Times are shown in your device's time zone. Leaders edit the list in js/events_list.js.</p>
+</div>
+<div id="msg" hidden></div>
+
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/events_list.js?v=20261220a"></script>
+<script src="js/calendar.js?v=20261220a"></script>
+</body>
+</html>
