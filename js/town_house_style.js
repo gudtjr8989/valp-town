@@ -13,7 +13,7 @@
 //   If house_style.sql has not been run yet, get_house_styles fails: the town looks as before, the 🎨 panel still
 //   opens, and a save is kept on this device only (and sent to the server on a later visit once the SQL is run).
 //   Art: houses + masks + a plain lot patch in images/town/house_style.png (tools/map32/house_style_sheet.py).
-//   Door / front things are emoji placeholders (the wreath is drawn in code) until PixelLab art is made.
+//   Door / front things: PixelLab art where ART has it (wreath, snowman), emoji for the rest until their art is made.
 //
 //   town.js calls: init(opts), draw(list), drawScreen(toS).   Test: VALPHouseStyle._go(lot) stands you in front of a lot.
 window.VALPHouseStyle = (() => {
@@ -64,6 +64,9 @@ window.VALPHouseStyle = (() => {
   const DOOR_AT = [[48, 72], [48, 78], [52, 76], [50, 74]];
   const FRONT_AT = [[76, 92], [74, 93], [78, 93], [76, 93]];
   const PLATE_MAX = 16;
+  // PixelLab art (art/pixellab/house_deco in the backup); things without art still use their emoji
+  const ART = { wreath: 'images/town/deco/wreath.png', snowman: 'images/town/deco/snowman.png' };
+  const artImg = {};
   const TX = {
     btn:     { en: 'Style my house', ko: '우리 집 꾸미기', vi: 'Trang trí nhà' },
     title:   { en: '🎨 Style my house', ko: '🎨 우리 집 꾸미기 (바깥)', vi: '🎨 Trang trí nhà (bên ngoài)' },
@@ -184,6 +187,11 @@ window.VALPHouseStyle = (() => {
     g.fillText(e, x, y);
     g.restore();
   }
+  function front(g, id, x, y) {   // (x, y) = bottom centre
+    const im = artImg[id];
+    if (im) g.drawImage(im, Math.round(x - im.width / 2), Math.round(y - im.height));
+    else emoji(g, FRONTS[id].e, x, y, 18);
+  }
   const LIGHT_COLS = ['#ff5a5a', '#ffd84a', '#5ad1ff', '#7dff7a', '#ff8ae0'];
   // one house with its style at (X, Y) = top-left of the 96x96 lot picture. t = time for blinking.
   function paint(g, h, s, X, Y, t, forPreview) {
@@ -205,12 +213,14 @@ window.VALPHouseStyle = (() => {
       }
       if (s.door) {
         const [dx, dy] = DOOR_AT[k];
-        if (s.door === 'wreath') drawWreath(g, X + dx, Y + dy);
+        const im = artImg[s.door];
+        if (im) g.drawImage(im, Math.round(X + dx - im.width / 2), Math.round(Y + dy - im.height / 2));
+        else if (s.door === 'wreath') drawWreath(g, X + dx, Y + dy);
         else emoji(g, DOORS[s.door].e, X + dx, Y + dy + 7, 13);
       }
-      if (s.front) { const [fx, fy] = FRONT_AT[k]; emoji(g, FRONTS[s.front].e, X + fx, Y + fy, 18); }
+      if (s.front) { const [fx, fy] = FRONT_AT[k]; front(g, s.front, X + fx, Y + fy); }
     } else if (s.front) {
-      emoji(g, FRONTS[s.front].e, X + 86, Y + 104, 18);   // special homes: on the grass in front, right of the door
+      front(g, s.front, X + 86, Y + 104);   // special homes: on the grass in front, right of the door
     }
   }
 
@@ -226,6 +236,7 @@ window.VALPHouseStyle = (() => {
     o = opts;
     const img = await o.loadImg('images/town/house_style.png?v=20261220a');
     if (!img || !prepSheet(img)) return false;
+    for (const [id, src] of Object.entries(ART)) o.loadImg(src + '?v=20261221a').then(im => { if (im) artImg[id] = im; });
     try { await load(); server = true; } catch (e) { console.warn('house styles off (house_style.sql not run yet?)', e && e.message); }
     myHome = o.isGuest ? null : (o.homes.find(h => o.livesHere(h)) || null);
     if (myHome) {
