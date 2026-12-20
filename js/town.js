@@ -247,6 +247,9 @@ const TOWN_SPOT_KO = {
   // Hidden friendship hearts (js/town_friends.js + supabase/friends.sql): heart colors only I can see
   const friends = window.VALPFriends && await VALPFriends.init({ rpc, esc, T, isGuest, ctx, me: me.game_name, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t, player: () => p, others: () => others }) ? VALPFriends : null;
+  // Wardrobe: hats/accessories on characters, unlocked by stamps/badges/hunt, others see it via presence 'w' (js/town_wear.js)
+  const wear = window.VALPWear && VALPWear.init({ F, ctx, openPanel: (a, b) => openPanel(a, b), mySprite: () => mySprite,
+    retrack: () => live && liveReady && live.track(liveMeta()) }) ? VALPWear : null;
   if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
@@ -506,6 +509,7 @@ const TOWN_SPOT_KO = {
   const others = new Map();                                 // lower-case name -> player we can see
   let live = null, liveReady = false, lastPosAt = 0;
   let chatDelTimer = 0;
+  const liveMeta = () => ({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, w: wear ? wear.mine() : '' });
   function setupLive() {
     live = sb.channel('town-live', { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
     live
@@ -515,9 +519,10 @@ const TOWN_SPOT_KO = {
           const m = arr && arr[0];
           if (!m || !m.name || isMe(m.name)) continue;
           const k = m.name.toLowerCase(); present.add(k);
+          if (others.has(k)) others.get(k).w = wear && wear.valid(m.w) ? m.w : '';
           if (!others.has(k)) {
             const o = { name: m.name, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, at: 0, dir: DIR.down, moving: false, running: false, anim: 0, spr: null, known: false };
-            others.set(k, o);
+            others.set(k, o); o.w = wear && wear.valid(m.w) ? m.w : '';
             getSprite(m.char, m.sprite).then(s => { o.spr = s; });
           }
         }
@@ -552,7 +557,7 @@ const TOWN_SPOT_KO = {
       .subscribe(async st => {
         if (st !== 'SUBSCRIBED') return;
         liveReady = true;
-        await live.track({ name: me.game_name, char: me.character_id, sprite: me.sprite_url });
+        await live.track(liveMeta());
         sendPos(true);
       });
   }
@@ -849,12 +854,13 @@ const TOWN_SPOT_KO = {
   }
   addEventListener('resize', resize); resize();
 
-  function drawChar(sprite, x, y, dir, frame) {
+  function drawChar(sprite, x, y, dir, frame, w) {
     ctx.fillStyle = 'rgba(0,0,0,.25)';
     ctx.beginPath(); ctx.ellipse(x, y - 1, 10, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     if (sprite && sprite.img) {
       if (sprite.sheet) ctx.drawImage(sprite.img, frame * F, dir * F, F, F, Math.round(x - F / 2), Math.round(y - F + 1), F, F);
       else ctx.drawImage(sprite.img, 0, 0, sprite.img.width, sprite.img.height, Math.round(x - F / 2), Math.round(y - F + 1), F, F);
+      if (w && wear) wear.drawOn(w, sprite, x, y, dir, frame);   // hat / accessory (js/town_wear.js)
     } else {
       ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(x, y - 12, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1152,7 +1158,7 @@ const TOWN_SPOT_KO = {
     for (const o of others.values()) {
       if (!o.known) continue;
       const f = CYCLE[Math.floor(o.anim) % 4];
-      list.push({ y: o.y, x: o.x, draw: () => drawChar(o.spr, o.x, o.y - emoHop(o.name), o.dir, o.moving ? f : 0), name: o.name, live: true });
+      list.push({ y: o.y, x: o.x, draw: () => drawChar(o.spr, o.x, o.y - emoHop(o.name), o.dir, o.moving ? f : 0, o.w), name: o.name, live: true });
     }
     if (imposter.active) {
       const f = CYCLE[Math.floor(imposter.anim) % 4];
@@ -1167,7 +1173,7 @@ const TOWN_SPOT_KO = {
         }
       });
     }
-    list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y - emoHop(me.game_name), p.dir, p.moving ? frame : 0), name: me.game_name, me: true });
+    list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y - emoHop(me.game_name), p.dir, p.moving ? frame : 0, wear && wear.mine()), name: me.game_name, me: true });
     if (xmas) xmas.draw(list);
     if (hunt) hunt.draw(list);
     list.sort((a, b) => a.y - b.y);
@@ -1202,7 +1208,7 @@ const TOWN_SPOT_KO = {
       tag(sx, sy + Math.sin(t * 5) * 2, '[E] ' + spotName(nearest), '#ffd166');
     }
     for (const o of list) {
-      const [sx, sy] = toS(o.x, o.y - 34);
+      const [sx, sy] = toS(o.x, o.y - 34 - (wear ? wear.lift(o.me ? wear.mine() : o.live && others.get(o.name.toLowerCase()) ? others.get(o.name.toLowerCase()).w : '') : 0));
       if (o.imposter) {
         tag(sx, sy, o.name, '#ff8fa3');
         if (imposter.bubbleUntil > t && imposter.bubbleText) bubble(sx, sy - 13, imposter.bubbleText);
