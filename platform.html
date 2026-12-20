@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>VALP Town - Fruckee's Big Hop</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #2a6f8f; touch-action: none; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .7); z-index: 10; padding: 10px; }
+  .overlay .box { width: min(560px, 94vw); max-height: 92vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 48px; margin: 0; }
+  .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 5px; margin: 6px 0 10px; }
+  .chars button { min-height: 54px; padding: 3px 2px; margin: 0; font: inherit; font-size: 10px; color: var(--ink); cursor: pointer;
+                  background: var(--card2); border: 3px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .chars button.on { background: var(--green); outline: 3px solid var(--gold); }
+  .chars canvas { width: 32px; height: 32px; image-rendering: pixelated; }
+  .wname { margin: 10px 0 4px; font-weight: bold; }
+  .stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stage { min-height: 52px; margin: 0; padding: 4px; font: inherit; cursor: pointer; color: #1d2340; background: #fff6d8;
+           border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .stage b { font-size: 16px; }
+  .stage small { font-size: 12px; letter-spacing: 2px; }
+  .stage.done { background: #c9f2b8; }
+  .stage.lock { background: #8a8f9c; color: #2a2e38; cursor: default; box-shadow: 0 2px 0 var(--line); }
+  .stage.boss { grid-column: 1 / -1; background: #ffb3a1; }
+  .stage.boss.lock { background: #8a8f9c; }
+  .stage:active:not(.lock) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .stage.shake { animation: pfShake .35s; }
+  @keyframes pfShake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  #lockMsg { min-height: 1.2em; color: var(--gold); text-align: center; margin: 6px 0 0; font-size: 13px; }
+  #totalLine { text-align: center; color: var(--gold); margin: 8px 0 0; }
+  #overText { white-space: pre-line; text-align: center; line-height: 1.7; margin: 4px 0 12px; }
+  #hud { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 5; display: flex; gap: 6px; }
+  #hud .btn { padding: 4px 10px; font-size: 13px; margin: 0; min-height: 40px; }
+  #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; padding: 0 12px calc(14px + env(safe-area-inset-bottom)); pointer-events: none; opacity: var(--pad-alpha, .9); }
+  #pad[hidden] { display: none; }
+  #pad div { display: flex; gap: 12px; pointer-events: auto; align-items: flex-end; }
+  body.pad-left #pad { flex-direction: row-reverse; }
+  #pad button { width: calc(64px * var(--pad-scale, 1)); height: calc(64px * var(--pad-scale, 1)); border-radius: 50%; font: inherit; font-weight: bold; font-size: calc(22px * var(--pad-scale, 1)); padding: 0;
+                border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); background: rgba(255,255,255,.85); color: #1d2340; touch-action: none;
+                display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  #pad button small { font-size: calc(9px * var(--pad-scale, 1)); margin-top: 2px; }
+  #pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); filter: brightness(.85); }
+  #pad .jump { background: var(--gold); width: calc(74px * var(--pad-scale, 1)); height: calc(74px * var(--pad-scale, 1)); }
+  #pad .tongue { background: #ff9ab4; margin-bottom: calc(30px * var(--pad-scale, 1)); }
+  .ver { text-align: right; margin: 8px 0 0; font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <button class="btn" id="pauseBtn" type="button" hidden>⏸</button>
+  <button class="btn" id="muteBtn" type="button">🔊</button>
+</div>
+
+<div id="pad" hidden>
+  <div><button data-k="l" type="button">◀</button><button data-k="r" type="button">▶</button></div>
+  <div><button data-k="t" class="tongue" type="button">👅<small data-t="pf.tongue">TONGUE</small></button><button data-k="j" class="jump" type="button">⤒<small data-t="pf.jump">JUMP</small></button></div>
+</div>
+
+<!-- start menu + stage map -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="pf.title">🍀 Fruckee's Big Hop</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="pf.story">Frank stole VALP Town's golden flies!</p>
+    <b data-t="pf.pick">Who goes?</b>
+    <div class="chars" id="chars"></div>
+    <b data-t="pf.map">Stages</b>
+    <div id="map"></div>
+    <p id="lockMsg"></p>
+    <p id="totalLine"></p>
+    <p class="hint" data-t-html="pf.howto"></p>
+    <p class="hint" data-t-html="pf.controls"></p>
+    <div class="btns"><a class="btn ghost" href="town.html" data-t="pf.back">Back to town</a><button class="btn" type="button" data-feedback="platform" data-t="pf.feedback">💬 Feedback</button></div>
+    <p class="hint ver">version 12-20a</p>
+  </div>
+</div>
+
+<!-- paused -->
+<div id="paused" class="overlay" hidden>
+  <div class="box">
+    <p class="big" data-t="pf.paused">Paused</p>
+    <div class="row">
+      <button class="btn gold" id="resumeBtn" type="button" data-t="pf.resume">▶ Keep going</button>
+      <button class="btn ghost" id="quitBtn" type="button" data-t="pf.toMap">Stages</button>
+    </div>
+  </div>
+</div>
+
+<!-- stage clear -->
+<div id="over" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="overTitle"></p>
+    <p id="overText"></p>
+    <div class="row">
+      <button class="btn gold" id="nextBtn" type="button" data-t="pf.next">▶ Next stage</button>
+      <button class="btn" id="againBtn" type="button" data-t="pf.retry">↻ Again</button>
+      <button class="btn ghost" id="mapBtn" type="button" data-t="pf.toMap">Stages</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/sound_master.js?v=20261220a"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261220snd"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/platform_levels.js?v=20261220a"></script>
+<script src="js/platform.js?v=20261220a"></script>
+</body>
+</html>
