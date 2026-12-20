@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Fly Catcher</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #8fd0f0; cursor: pointer; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; padding: 10px; }
+  .overlay .box { width: min(440px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 46px; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 10px; }
+  .score { font-size: 44px; text-align: center; color: var(--gold); text-shadow: 3px 3px 0 var(--line); margin: 0; }
+  .rec { text-align: center; color: #9bd77a; min-height: 1.3em; margin: 4px 0 10px; }
+  .kinds { list-style: none; padding: 0; margin: 8px 0; line-height: 1.8; }
+  .kinds li { display: flex; gap: 8px; align-items: center; }
+  .kinds canvas { width: 28px; height: 28px; image-rendering: pixelated; }
+  .sc { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  .sc td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .sc td.r { text-align: right; color: var(--gold); }
+  #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
+              width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button class="btn" id="soundBtn" type="button">🔊</button>
+
+<!-- main menu -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="fl.title">🪰 Fly Catcher</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="fl.intro">Fruckee's tongue swings left and right by itself. <b>Tap</b> (or press <b>Space</b>) at just the right moment to shoot it and catch flies. You have <b>60 seconds</b>!</p>
+    <ul class="kinds">
+      <li><canvas data-kind="fly" width="28" height="28"></canvas><span data-t="fl.kFly">Fly: 10 points</span></li>
+      <li><canvas data-kind="gold" width="28" height="28"></canvas><span data-t="fl.kGold">Golden fly: 50 points (fast!)</span></li>
+      <li><canvas data-kind="clock" width="28" height="28"></canvas><span data-t="fl.kClock">Clock bug: +5 seconds</span></li>
+      <li><canvas data-kind="bee" width="28" height="28"></canvas><span data-t="fl.kBee">Bee: ouch! −5 seconds, combo lost</span></li>
+    </ul>
+    <p class="hint" data-t="fl.combo">Catch in a row for a combo (up to ×5). An empty tongue ends the combo.</p>
+    <p class="big"><span data-t="fl.best">Best</span>: <b id="bestMenu">0</b></p>
+    <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="fl.start">▶ Start</button></div>
+    <div class="btns"><a class="btn ghost" href="town.html" data-t="fl.back">Back to town</a><button class="btn" type="button" data-feedback="flies" data-t="fl.feedback">💬 Feedback</button></div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<!-- result -->
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultTitle" data-t="fl.timeUp">Time's up!</p>
+    <p class="score" id="resultScore">0</p>
+    <p class="rec" id="resultRec"></p>
+    <table class="sc">
+      <tr><td data-t="fl.caught">Flies caught</td><td class="r" id="rCaught">0</td></tr>
+      <tr><td data-t="fl.maxCombo">Best combo</td><td class="r" id="rCombo">0</td></tr>
+      <tr><td data-t="fl.aim">Hit rate</td><td class="r" id="rAim">0%</td></tr>
+      <tr><td data-t="fl.best">Best</td><td class="r" id="rBest">0</td></tr>
+    </table>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="fl.again">Play again</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="fl.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209a"></script>
+<script src="js/flies.js?v=20261220a"></script>
+</body>
+</html>
