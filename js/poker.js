@@ -30,7 +30,23 @@ VALPLang.add({
     'pk.keys': 'Keys: F fold · C check/call · R raise', 'pk.direct': '⚡ Direct', 'pk.server': '🌐 Server',
     'c.high': 'High card', 'c.pair': 'One pair', 'c.twoPair': 'Two pair', 'c.trips': 'Three of a kind', 'c.straight': 'Straight', 'c.flush': 'Flush',
     'c.full': 'Full house', 'c.quads': 'Four of a kind', 'c.straightFlush': 'Straight flush',
-    'p.1': '1st', 'p.2': '2nd', 'p.3': '3rd', 'p.n': '{n}th'
+    'p.1': '1st', 'p.2': '2nd', 'p.3': '3rd', 'p.n': '{n}th',
+    'pk.helpBtn': '💡 Help', 'pk.flowTitle': 'How a hand goes',
+    'pk.flow1': 'Everyone gets 2 secret cards. Two players put in the small and big blind (SB, BB) so there is something to win.', 'pk.flow2': 'Take turns: Fold (give up), Check (pass, only if nobody bet), Call (pay the same bet), or Raise (bet more).', 'pk.flow3': '3 cards come in the middle (the flop), then 1 (the turn), then 1 more (the river). A round of betting after each.', 'pk.flow4': 'Showdown: the best 5 cards from your 2 + the 5 in the middle win the pot. Or win early when everyone else folds!',
+    'h.you': 'Your hand: {h}', 'h.wins': 'Wins about {p}% vs {n} player(s)', 'h.folded': 'You folded this hand. Watch how the others play!',
+    'h.s0': 'Very weak', 'h.s1': 'Weak', 'h.s2': 'Okay', 'h.s3': 'Strong', 'h.s4': 'Very strong',
+    'h.pair0': 'A pocket pair! A good start.', 'h.suited': 'Same suit: could make a flush.', 'h.conn': 'Next to each other: could make a straight.',
+    'h.high': 'Two high cards: good for pairs.', 'h.trash': 'Low, unconnected cards: usually fold if someone raises.',
+    'h.fdraw': 'Flush draw: one more {s} makes a flush.', 'h.sdraw': 'Straight draw: a {r} makes a straight.',
+    'h.glow': 'Glowing cards make your hand.',
+    'h.price': 'Calling costs {c} to win {w}: you need to win {need}% of the time.',
+    'h.raiseGood': '👍 Strong: a raise makes others pay more.', 'h.callOk': '👍 The price is right: calling is OK.',
+    'h.foldOk': '👎 Too expensive for this hand: folding is sensible.', 'h.checkFree': '✋ Checking is free: no need to pay.',
+    'h.betGood': '👍 Strong hand: bet so the others pay to see more cards.', 'h.checkOk': '🙂 Okay hand: check, or make a small bet.',
+    'h.waitTip': 'Not your turn yet. Your best move will show here.',
+    'pk.rejoin': 'Rejoin', 'pk.rejoinNote': "You still have a seat at {name}'s table.", 'pk.resume': 'Resume',
+    'pk.resumeNote': 'Your online table is still going. Open it again?', 'pk.hostAway': 'The host lost connection. Waiting for them... {s}s',
+    'pk.inGame': 'playing now', 'pk.tabTurn': '🔔 Your turn!'
   },
   ko: {
     'pk.title': '🃏 VALP 홀덤', 'pk.intro': '<b>놀이용 칩</b>으로 하는 텍사스 홀덤이에요 (골드는 안 써요). 모두 1,000칩으로 시작하고, 6핸드마다 블라인드가 두 배가 돼요. 마지막까지 칩이 남은 사람이 우승!',
@@ -56,7 +72,23 @@ VALPLang.add({
     'pk.keys': '키: F 폴드 · C 체크/콜 · R 레이즈', 'pk.direct': '⚡ 직접 연결', 'pk.server': '🌐 서버 경유',
     'c.high': '하이 카드', 'c.pair': '원 페어', 'c.twoPair': '투 페어', 'c.trips': '트리플', 'c.straight': '스트레이트', 'c.flush': '플러시',
     'c.full': '풀 하우스', 'c.quads': '포카드', 'c.straightFlush': '스트레이트 플러시',
-    'p.1': '1등', 'p.2': '2등', 'p.3': '3등', 'p.n': '{n}등'
+    'p.1': '1등', 'p.2': '2등', 'p.3': '3등', 'p.n': '{n}등',
+    'pk.helpBtn': '💡 도움말', 'pk.flowTitle': '한 판의 순서',
+    'pk.flow1': '모두 비밀 카드 2장을 받아요. 두 사람은 스몰/빅 블라인드(SB, BB)를 미리 내서 걸린 칩을 만들어요.', 'pk.flow2': '차례대로: 폴드(포기), 체크(넘기기, 아무도 안 걸었을 때만), 콜(같은 만큼 내기), 레이즈(더 걸기).', 'pk.flow3': '가운데에 카드 3장(플랍), 1장(턴), 1장(리버)이 차례로 나와요. 나올 때마다 한 바퀴씩 걸어요.', 'pk.flow4': '쇼다운: 내 2장 + 가운데 5장 중 가장 좋은 5장이 이기면 팟을 가져가요. 다른 사람이 모두 폴드해도 이겨요!',
+    'h.you': '내 패: {h}', 'h.wins': '{n}명 상대로 이길 확률 약 {p}%', 'h.folded': '이번 판은 폴드했어요. 다른 사람들이 어떻게 하는지 구경해 보세요!',
+    'h.s0': '아주 약함', 'h.s1': '약함', 'h.s2': '보통', 'h.s3': '강함', 'h.s4': '아주 강함',
+    'h.pair0': '시작부터 페어! 좋은 출발이에요.', 'h.suited': '같은 무늬: 플러시가 될 수 있어요.', 'h.conn': '숫자가 붙어 있어요: 스트레이트가 될 수 있어요.',
+    'h.high': '높은 카드 두 장: 페어가 되면 강해요.', 'h.trash': '낮고 안 이어진 카드: 누가 레이즈하면 보통 폴드해요.',
+    'h.fdraw': '플러시 직전: {s} 한 장만 더 나오면 플러시!', 'h.sdraw': '스트레이트 직전: {r}가 나오면 스트레이트!',
+    'h.glow': '반짝이는 카드가 내 패를 만든 카드예요.',
+    'h.price': '{c}칩을 내고 {w}칩을 노려요: {need}% 넘게 이기면 이득이에요.',
+    'h.raiseGood': '👍 강해요: 레이즈해서 더 많이 걸어 보세요.', 'h.callOk': '👍 값이 괜찮아요: 콜해도 좋아요.',
+    'h.foldOk': '👎 이 패로는 너무 비싸요: 폴드가 현명해요.', 'h.checkFree': '✋ 체크는 공짜예요: 낼 필요 없어요.',
+    'h.betGood': '👍 강한 패: 벳해서 다른 사람이 칩을 내게 하세요.', 'h.checkOk': '🙂 보통 패: 체크하거나 작게 벳해요.',
+    'h.waitTip': '아직 내 차례가 아니에요. 차례가 오면 추천이 여기 나와요.',
+    'pk.rejoin': '다시 들어가기', 'pk.rejoinNote': '{name}의 테이블에 아직 내 자리가 있어요.', 'pk.resume': '이어 하기',
+    'pk.resumeNote': '내 온라인 테이블이 아직 진행 중이에요. 다시 열까요?', 'pk.hostAway': '방장 연결이 끊겼어요. 기다리는 중... {s}초',
+    'pk.inGame': '게임 중', 'pk.tabTurn': '🔔 내 차례!'
   }
 });
 
@@ -99,6 +131,7 @@ VALPLang.add({
   function openRanks() {
     $('ranksTable').innerHTML = RANK_EX.map(([k, ex], i) =>
       `<tr><td>${i + 1}. ${esc(tr('c.' + k))}</td><td>${ex.split(' ').map(c => /[♥♦]/.test(c) ? `<span class="red">${c}</span>` : c).join(' ')}</td></tr>`).join('');
+    $('flowList').innerHTML = [1, 2, 3, 4].map(k => `<li>${esc(tr('pk.flow' + k))}</li>`).join('');
     $('ranks').hidden = false;
   }
   $('rankBtn').onclick = openRanks; $('rankBtn2').onclick = openRanks;
@@ -118,21 +151,41 @@ VALPLang.add({
   sizeButtons($('roomSizes'), () => roomSize, n => { roomSize = n; if (mode === 'host') { trackLobby(); onRoomPresence(); } });
 
   // ---------- canvas ----------
-  const W = 640, H = 360;
+  // Two table shapes: wide (desktop, phone sideways) and tall (phone held upright).
+  let W = 640, H = 360, CX = 320, CY = 166, RX = 262, RY = 112, portrait = false, side = false;
   const cv = $('game'), ctx = cv.getContext('2d');
   const BAR_H = 62;
   let scale = 1;
+  let helpOn = localStorage.getItem('valp_poker_help') !== '0';
+  const helpShown = () => helpOn && mode !== 'menu' && !!V;
   function resize() {
-    const fit = Math.max(0.3, Math.min(innerWidth / W, (innerHeight - BAR_H * VALPTouch.settings().size - 6) / H));
+    portrait = innerHeight > innerWidth * 1.15;
+    if (portrait) { W = 360; H = 560; CX = 180; CY = 262; RX = 136; RY = 206; }
+    else { W = 640; H = 360; CX = 320; CY = 166; RX = 262; RY = 112; }
+    const pad = VALPTouch.settings().size;
+    side = !portrait && innerHeight < 520 && innerWidth > 560;
+    document.body.classList.toggle('side', side);
+    const hb = $('helpBox'), hs = helpShown();
+    let left = 0, aw = innerWidth, ah = innerHeight - BAR_H * pad - 8;
+    const helpW = side && hs ? Math.min(170, Math.round(innerWidth * 0.2)) : 0;
+    if (side) { left = helpW; aw = innerWidth - helpW - Math.round(118 * pad); ah = innerHeight - 8; }
+    else if (portrait && hs) ah -= 118;
+    const fit = Math.max(0.3, Math.min(aw / W, ah / H));
     const w = Math.floor(W * fit), h = Math.floor(H * fit);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    cv.style.left = Math.round(left + (aw - w) / 2) + 'px';
     scale = fit * (devicePixelRatio || 1);
     cv.width = Math.round(W * scale); cv.height = Math.round(H * scale);
+    // where the help box sits
+    hb.style.cssText = '';
+    if (side) Object.assign(hb.style, { left: '4px', top: '52px', width: (helpW - 8) + 'px', maxHeight: (innerHeight - 60) + 'px' });
+    else if (portrait) Object.assign(hb.style, { left: '6px', right: '6px', top: (h + 8) + 'px', maxHeight: (innerHeight - h - BAR_H * pad - 16) + 'px' });
+    else Object.assign(hb.style, { left: '8px', bottom: (BAR_H * pad + 6) + 'px', width: 'min(270px, 40vw)', maxHeight: '40vh' });
+    hb.hidden = !hs;
   }
   addEventListener('resize', resize);
   VALPTouch.onChange(resize);
   resize();
-  VALPTouch.preferLandscape();
   const fx = VALPFx.create();
 
   const imgs = {};
@@ -143,18 +196,88 @@ VALPLang.add({
     return im.complete && !im.bad && im.naturalWidth ? im : null;
   }
 
+  // ---------- sound (made in the browser with Web Audio: no sound files) ----------
+  let ac = null, muted = localStorage.getItem('valp_poker_mute') === '1';
+  function audio() {
+    if (muted) return null;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; }
+    return ac;
+  }
+  function tone(f, dur, type = 'square', vol = 0.05, slide = 0, delay = 0) {
+    const a = audio(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), gn = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + dur);
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn).connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function noise(dur, vol = 0.08, freq = 1200, q = 0.8, delay = 0, swell = false) {
+    const a = audio(); if (!a) return;
+    const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), gn = a.createGain(), t = a.currentTime + delay;
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    if (swell) { gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + dur * 0.35); }
+    else gn.gain.setValueAtTime(vol, t);
+    gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(gn).connect(a.destination); src.start(t);
+  }
+  const sfx = {
+    card: () => noise(0.06, 0.07, 3200, 1.4),
+    flip: () => { noise(0.05, 0.06, 2600, 1.2); tone(900, 0.03, 'triangle', 0.02, 200, 0.02); },
+    chip: () => { tone(2600, 0.035, 'triangle', 0.05); tone(3300, 0.045, 'triangle', 0.04, 0, 0.035); },
+    chips: () => [0, 0.05, 0.09, 0.14].forEach((d, k) => tone(2300 + k * 260, 0.04, 'triangle', 0.04, 0, d)),
+    check: () => { tone(160, 0.06, 'sine', 0.12, -40); noise(0.03, 0.05, 500, 1); tone(160, 0.06, 'sine', 0.1, -40, 0.12); noise(0.03, 0.04, 500, 1, 0.12); },
+    fold: () => noise(0.18, 0.05, 1400, 0.6, 0, true),
+    allin: () => { tone(110, 0.35, 'sawtooth', 0.06, -40); noise(0.3, 0.08, 700, 0.5); [392, 523, 659].forEach((f, i) => tone(f, 0.1, 'square', 0.03, 0, 0.12 + i * 0.07)); },
+    turn: () => { tone(880, 0.12, 'sine', 0.07); tone(1320, 0.22, 'sine', 0.06, 0, 0.12); },
+    tick: () => tone(1500, 0.04, 'square', 0.03),
+    potWin: () => [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.12, 'square', 0.04, 0, i * 0.08)),
+    win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i === 5 ? 0.45 : 0.13, 'square', 0.045, 0, 0.15 + i * 0.12)),
+    lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, 0, 0.15 + i * 0.18))
+  };
+  const later = (ms, fn) => setTimeout(fn, Math.max(0, ms));
+  function setMuteBtn() { $('muteBtn').textContent = muted ? '🔇' : '🔊'; $('muteBtn').classList.toggle('off', muted); }
+  $('muteBtn').onclick = () => { muted = !muted; localStorage.setItem('valp_poker_mute', muted ? '1' : '0'); setMuteBtn(); if (!muted) sfx.chip(); };
+  setMuteBtn();
+
+  // ---------- where things are on the table ----------
   // seats sit around an oval; I am always at the bottom
-  const CX = 320, CY = 166, RX = 262, RY = 112;
+  // phone held upright: fixed spots that keep the left/right players away from the middle cards
+  const TALL = {
+    2: [[180, 58]], 3: [[56, 150], [304, 150]], 4: [[56, 170], [180, 58], [304, 170]],
+    5: [[56, 362], [56, 150], [304, 150], [304, 362]], 6: [[56, 362], [56, 150], [180, 58], [304, 150], [304, 362]]
+  };
   function seatPos(i, n) {
     const k = ((i - (V && V.me >= 0 ? V.me : 0)) % n + n) % n;
+    if (portrait && TALL[n]) { if (k === 0) return { x: 180, y: 468 }; const q = TALL[n][k - 1]; return { x: q[0], y: q[1] }; }
     const a = Math.PI / 2 + k * 2 * Math.PI / n;
     return { x: CX + Math.cos(a) * RX, y: CY + Math.sin(a) * RY };
   }
+  const AV = 48, CW = 38, CH = 54;
+  const boardX = k => CX - (5 * CW + 4 * 6) / 2 + k * (CW + 6), boardY = () => CY - CH / 2 - 4;
+  const potPos = () => ({ x: CX - 30, y: boardY() - 12 });
+  function betPos(i, n) {      // this street's bet, between the seat and the middle
+    const p = seatPos(i, n), mine = V && i === V.me;
+    // seats straight above / below the middle put their chips beside them, so they never cover the pot
+    const mid = Math.abs(p.x - CX) < 12;
+    return mid ? { x: mine ? p.x - 78 : p.x + 66, y: p.y + (mine ? 0 : 12) } : { x: p.x + (CX - p.x) * 0.42, y: p.y + (CY - p.y) * 0.42 };
+  }
+  function cardRect(i, k, n, shown) {   // where seat i's card k is drawn
+    const p = seatPos(i, n);
+    if (V && i === V.me) { const w = 40, h = 57, x0 = p.x + AV / 2 + 26; return { x: x0 + k * (w + 4), y: p.y - h / 2 - 6, w, h }; }
+    const w = shown ? 26 : 18, h = shown ? 37 : 26;
+    const sideX = p.x < CX - 4 ? 1 : p.x > CX + 4 ? -1 : (portrait ? 1 : 1);
+    const x0 = sideX > 0 ? p.x + AV / 2 + 8 : p.x - AV / 2 - 8 - (2 * w + 2);
+    return { x: x0 + k * (w + 2), y: p.y - h / 2 - 4, w, h };
+  }
+
   const RED_SUIT = c => (c & 3) === 1 || (c & 3) === 2;
   function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-  function drawCard(c, x, y, w, h, glow) {
+  function drawCard(c, x, y, w, h, glow, lift) {
     ctx.save();
-    if (glow) { ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 10; }
+    if (lift) y -= 4;
+    if (glow) { ctx.shadowColor = glow === true ? '#ffd166' : glow; ctx.shadowBlur = 12; }
     roundRect(x, y, w, h, Math.max(3, w * 0.12));
     if (c < 0) {                                  // the back of a card
       ctx.fillStyle = '#2b4fa8'; ctx.fill(); ctx.shadowBlur = 0;
@@ -165,7 +288,7 @@ VALPLang.add({
       ctx.fillText('V', x + w / 2, y + h / 2 + 1);
     } else {
       ctx.fillStyle = '#fbfaf5'; ctx.fill(); ctx.shadowBlur = 0;
-      ctx.strokeStyle = '#10131b'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.strokeStyle = glow ? '#e0a100' : '#10131b'; ctx.lineWidth = glow ? 2.5 : 1.5; ctx.stroke();
       const t = PK.cardText(c), rank = t.slice(0, -1), suit = t.slice(-1);
       ctx.fillStyle = RED_SUIT(c) ? '#d8323a' : '#1d2340';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -194,6 +317,126 @@ VALPLang.add({
   }
   const actText = l => !l ? '' : (l.a === 'fold' || l.a === 'check') ? tr('a.' + l.a) : `${tr('a.' + l.a)} ${fmt(l.n)}`;
 
+  // ---------- moving chips and cards (drawing only: works the same for the host and the guests) ----------
+  // anims: { k: 'chips' | 'deal' | 'flip', from, to, t0, dur, n, c, w, h }
+  // hold: things that are on their way and should not be drawn in their place yet (until the time given)
+  let anims = [], hold = { bet: {}, card: {}, board: {} };
+  const ease = u => 1 - Math.pow(1 - u, 3);
+  function fly(k, from, to, t0, dur, extra = {}) { anims.push({ k, from, to, t0, dur, ...extra }); return t0 + dur; }
+  function drawAnims(now) {
+    anims = anims.filter(a => now < a.t0 + a.dur + 30);
+    for (const a of anims) {
+      const u = (now - a.t0) / a.dur; if (u < 0) continue;
+      const e = ease(Math.min(1, u));
+      if (a.k === 'flip') {                       // a board card turning over
+        const sx = Math.abs(Math.cos(Math.PI * Math.min(1, u)));
+        ctx.save(); ctx.translate(a.to.x + a.w / 2, 0); ctx.scale(Math.max(0.04, sx), 1); ctx.translate(-(a.to.x + a.w / 2), 0);
+        drawCard(u < 0.5 ? -1 : a.c, a.to.x, a.to.y - Math.sin(Math.PI * Math.min(1, u)) * 8, a.w, a.h);
+        ctx.restore(); continue;
+      }
+      const x = a.from.x + (a.to.x - a.from.x) * e, y = a.from.y + (a.to.y - a.from.y) * e - Math.sin(Math.PI * Math.min(1, u)) * (a.arc || 14);
+      if (a.k === 'chips') chipStack(x, y, a.n);
+      else if (a.k === 'deal') {
+        ctx.save(); ctx.translate(x, y); ctx.rotate((1 - e) * 2.2);
+        drawCard(-1, -a.w / 2, -a.h / 2, a.w, a.h); ctx.restore();
+      }
+    }
+  }
+  const held = (map, key, now) => map[key] != null && now < map[key];
+
+  // ---------- the hand the player holds (for the 💡 help and the glowing cards) ----------
+  function bestFive(cards) {    // the 5 cards (of 5-7) that make the best hand
+    let best = null;
+    const n = cards.length;
+    const walk = (start, pick) => {
+      if (pick.length === 5) { const e = PK.eval7(pick); if (!best || e.score > best.score) best = { score: e.score, cat: e.cat, five: pick.slice() }; return; }
+      for (let j = start; j <= n - (5 - pick.length); j++) { pick.push(cards[j]); walk(j + 1, pick); pick.pop(); }
+    };
+    walk(0, []);
+    return best;
+  }
+  function makers(cards) {      // the cards that actually make the hand (glow)
+    if (cards.length < 5) {
+      if (cards.length === 2 && PK.rankOf(cards[0]) === PK.rankOf(cards[1])) return new Set(cards);
+      return new Set();
+    }
+    const b = bestFive(cards); if (!b || b.cat === 0) return new Set();
+    if (b.cat === 4 || b.cat === 5 || b.cat === 8 || b.cat === 6) return new Set(b.five);
+    const cnt = {}; b.five.forEach(c => { cnt[PK.rankOf(c)] = (cnt[PK.rankOf(c)] || 0) + 1; });
+    return new Set(b.five.filter(c => cnt[PK.rankOf(c)] >= 2));
+  }
+  const RANK_NAME = r => r === 8 ? '10' : PK.RANKS[r];
+  function draws(mine, board) {   // "one card away" tips on the flop and turn
+    const out = [];
+    if (board.length < 3 || board.length > 4) return out;
+    const all = mine.concat(board), cat = PK.eval7(all).cat;
+    if (cat < 5) {
+      for (let s = 0; s < 4; s++) if (all.filter(c => PK.suitOf(c) === s).length === 4 && mine.some(c => PK.suitOf(c) === s)) out.push(tr('h.fdraw', { s: PK.SUITS[s] }));
+    }
+    if (cat < 4) {
+      const mask = cs => cs.reduce((m, c) => m | (1 << PK.rankOf(c)), 0);
+      const st = m => { const f = (m << 1) | ((m >> 12) & 1); for (let hi = 13; hi >= 4; hi--) if (((f >> (hi - 4)) & 31) === 31) return true; return false; };
+      const mm = mask(all), bm = mask(board), outs = [];
+      for (let r = 12; r >= 0; r--) if (!(mm & (1 << r)) && st(mm | (1 << r)) && !st(bm | (1 << r))) outs.push(RANK_NAME(r));
+      if (outs.length) out.push(tr('h.sdraw', { r: outs.slice(0, 2).join(VALPLang.get() === 'ko' ? ' / ' : ' or ') }));
+    }
+    return out;
+  }
+  let eqCache = { key: '', eq: 0 }, glowSet = new Set(), helpKey = '';
+  function updateHelp() {
+    const hb = $('helpBox');
+    if (!helpShown()) { if (!hb.hidden) resize(); glowSet = new Set(); return; }
+    if (hb.hidden) resize();
+    const s = V.me >= 0 ? V.seats[V.me] : null;
+    const L = V.toAct === V.me ? V.legal : null;
+    const key = [V.hand, V.street, V.board.join(), s && s.cards.join(), s && s.folded, V.toAct === V.me, L && L.call, L && L.pot, VALPLang.get(),
+      V.seats.filter(x => !x.folded && !x.out).length].join('|');
+    if (key === helpKey) return;
+    helpKey = key;
+    glowSet = new Set();
+    if (!s || s.out || !s.cards.length || s.cards[0] < 0) { hb.innerHTML = `<div class="sub">${esc(tr('pk.ranksNote'))}</div>`; return; }
+    if (s.folded) { hb.innerHTML = `<div class="sub">${esc(tr('h.folded'))}</div>`; return; }
+    const mine = s.cards, board = V.board;
+    const opp = V.seats.filter((x, i) => i !== V.me && !x.folded && !x.out && x.cards.length).length;
+    const ek = mine.join() + '|' + board.join() + '|' + opp;
+    if (eqCache.key !== ek) eqCache = { key: ek, eq: opp ? PK.equity(mine, board, opp, 500) : 1 };
+    const eq = eqCache.eq, rel = eq * (opp + 1);
+    const lvl = rel >= 2 || eq >= 0.85 ? 4 : rel >= 1.4 || eq >= 0.65 ? 3 : rel >= 0.9 ? 2 : rel >= 0.6 ? 1 : 0;
+    const meter = '▮'.repeat(lvl + 1) + '▯'.repeat(4 - lvl);
+    glowSet = makers(mine.concat(board));
+    const lines = [];
+    lines.push(`<b>${esc(tr('h.you', { h: tr('c.' + PK.CATS[V.myCat >= 0 ? V.myCat : 0]) }))}</b> <span class="meter" style="color:${['#ff8a7a', '#ffb36b', '#ffd166', '#9ff0b0', '#6cf0a0'][lvl]}">${meter}</span> ${esc(tr('h.s' + lvl))}`);
+    if (opp) lines.push(`<div class="sub">${esc(tr('h.wins', { p: Math.round(eq * 100), n: opp }))}</div>`);
+    if (!board.length) {
+      const r0 = PK.rankOf(mine[0]), r1 = PK.rankOf(mine[1]), gap = Math.abs(r0 - r1);
+      const notes = [];
+      if (r0 === r1) notes.push('h.pair0');
+      else {
+        if (PK.suitOf(mine[0]) === PK.suitOf(mine[1])) notes.push('h.suited');
+        if (gap === 1 || gap === 12) notes.push('h.conn');
+        if (r0 >= 8 && r1 >= 8) notes.push('h.high');
+        if (!notes.length) notes.push('h.trash');
+      }
+      lines.push(`<div class="sub">${notes.map(k => esc(tr(k))).join(' ')}</div>`);
+    } else {
+      const d = draws(mine, board);
+      if (d.length) lines.push(`<div class="sub">${d.map(esc).join(' ')}</div>`);
+      if (glowSet.size) lines.push(`<div class="sub">✨ ${esc(tr('h.glow'))}</div>`);
+    }
+    if (L) {
+      if (L.check) lines.push(`<div class="tip ${lvl >= 3 ? 'good' : ''}">${esc(tr(lvl >= 3 ? 'h.betGood' : lvl >= 2 ? 'h.checkOk' : 'h.checkFree'))}</div>`);
+      else {
+        const need = L.call / (L.pot + L.call || 1);
+        lines.push(`<div class="sub">${esc(tr('h.price', { c: fmt(L.call), w: fmt(L.pot + L.call), need: Math.round(need * 100) }))}</div>`);
+        const k = eq >= need + 0.12 && lvl >= 3 && L.canRaise ? 'h.raiseGood' : eq >= need ? 'h.callOk' : 'h.foldOk';
+        lines.push(`<div class="tip ${k === 'h.foldOk' ? 'bad' : 'good'}">${esc(tr(k))}</div>`);
+      }
+    } else if (!V.result && V.toAct >= 0) lines.push(`<div class="sub">${esc(tr('h.waitTip'))}</div>`);
+    hb.innerHTML = lines.join('');
+  }
+  $('helpBtn').onclick = () => { helpOn = !helpOn; localStorage.setItem('valp_poker_help', helpOn ? '1' : '0'); $('helpBtn').classList.toggle('off', !helpOn); helpKey = ''; resize(); updateHelp(); };
+  $('helpBtn').classList.toggle('off', !helpOn);
+
   function render(now) {
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.imageSmoothingEnabled = false;
@@ -206,27 +449,32 @@ VALPLang.add({
     if (!V) label("VALP HOLD'EM", CX, CY, 'rgba(255,255,255,.18)', 18);
     if (!V) { fx.drawWorld(ctx); ctx.setTransform(scale, 0, 0, scale, 0, 0); return; }
     const n = V.seats.length;
-    // info, top left
-    label(tr('pk.hand', { n: V.hand }) + ' · ' + tr('pk.blinds', { sb: fmt(V.sb), bb: fmt(V.bb) }) + ' · ' + tr('pk.up', { n: V.nextLevelIn }), 6, H - 10, '#aab1c5', 10, 'left');
+    const myTurn = V.toAct === V.me && !!V.legal && !V.result;
+    const pulse = 0.5 + 0.5 * Math.sin(now / 180);
+    // info, bottom corner
+    label(tr('pk.hand', { n: V.hand }) + ' · ' + tr('pk.blinds', { sb: fmt(V.sb), bb: fmt(V.bb) }) + ' · ' + tr('pk.up', { n: V.nextLevelIn }),
+      portrait ? CX : W - 6, H - 10, '#aab1c5', 10, portrait ? 'center' : 'right');
     // the board and the pot
-    const cw = 38, ch = 54, bx = CX - (5 * cw + 4 * 6) / 2, by = CY - ch / 2 - 4;
+    const by = boardY();
     for (let k = 0; k < 5; k++) {
-      const x = bx + k * (cw + 6);
-      if (V.board[k] != null) drawCard(V.board[k], x, by, cw, ch);
-      else { ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.5; roundRect(x, by, cw, ch, 4); ctx.stroke(); }
+      const x = boardX(k);
+      if (V.board[k] != null && !held(hold.board, k, now)) drawCard(V.board[k], x, by, CW, CH, glowSet.has(V.board[k]) || null, glowSet.has(V.board[k]));
+      else { ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.5; roundRect(x, by, CW, CH, 4); ctx.stroke(); }
     }
     const potNow = V.pot - V.seats.reduce((a, s) => a + (V.street === 'done' ? 0 : s.bet), 0);
-    if (V.pot > 0) { chipStack(CX - 30, by - 12, V.pot); label(tr('pk.pot', { n: fmt(V.street === 'done' ? V.pot : potNow) }), CX + 4, by - 13, '#ffd166', 12, 'left'); }
+    const pp = potPos();
+    if (V.pot > 0 && !(V.result && now > hold.potGone)) { chipStack(pp.x, pp.y, V.pot); label(tr('pk.pot', { n: fmt(V.street === 'done' ? V.pot : potNow) }), CX + 4, by - 13, '#ffd166', 12, 'left'); }
     // seats
     const won = new Map((V.result ? V.result.won : []).map(w => [w.i, w]));
     for (let i = 0; i < n; i++) {
-      const s = V.seats[i], p = seatPos(i, n), mine = i === V.me, turn = V.toAct === i;
+      const s = V.seats[i], p = seatPos(i, n), mine = i === V.me, turn = V.toAct === i && !V.result;
       ctx.globalAlpha = s.out ? 0.35 : s.folded ? 0.5 : 1;
-      // avatar
+      // avatar (my seat glows when it is my turn)
       const im = img(s.sp);
-      const AV = 48;
+      if (turn && mine && myTurn) { ctx.save(); ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 10 + 14 * pulse; }
       ctx.fillStyle = turn ? '#ffd166' : 'rgba(16,19,27,.85)';
       roundRect(p.x - AV / 2 - 4, p.y - AV / 2 - 6, AV + 8, AV + 8, 8); ctx.fill();
+      if (turn && mine && myTurn) ctx.restore();
       ctx.fillStyle = '#2a3040'; roundRect(p.x - AV / 2 - 1, p.y - AV / 2 - 3, AV + 2, AV + 2, 6); ctx.fill();
       if (im) ctx.drawImage(im, p.x - AV / 2, p.y - AV / 2 - 2, AV, AV);
       if (s.cpu || s.away) label('🤖', p.x + AV / 2 - 2, p.y - AV / 2 - 2, '#fff', 11);
@@ -244,23 +492,27 @@ VALPLang.add({
       if (s.cards.length && !s.out) {
         const show = s.cards[0] >= 0;
         if (mine) {
-          const w = 40, h = 57, x0 = p.x + AV / 2 + 26;
-          s.cards.forEach((c, k) => drawCard(c, x0 + k * (w + 4), p.y - h / 2 - 6, w, h, won.has(i)));
-          if (V.myCat >= 0 && !s.folded) label(tr('c.' + PK.CATS[V.myCat]), x0 + w + 2, p.y + h / 2 + 4, '#ffd166', 10, 'center', 'rgba(16,19,27,.85)');
+          s.cards.forEach((c, k) => {
+            if (held(hold.card, i + ':' + k, now)) return;
+            const r = cardRect(i, k, n, true);
+            ctx.globalAlpha = s.folded ? 0.45 : 1;
+            drawCard(c, r.x, r.y, r.w, r.h, won.has(i) || (glowSet.has(c) && !s.folded) || null, glowSet.has(c) && !s.folded);
+            ctx.globalAlpha = 1;
+          });
+          if (V.myCat >= 0 && !s.folded) { const r = cardRect(i, 0, n, true); label(tr('c.' + PK.CATS[V.myCat]), r.x + r.w + 2, r.y + r.h + 10, '#ffd166', 10, 'center', 'rgba(16,19,27,.85)'); }
         } else if (!s.folded || show) {
-          const w = show ? 26 : 18, h = show ? 37 : 26;
-          const side = p.x < CX ? 1 : -1, x0 = side > 0 ? p.x + AV / 2 + 8 : p.x - AV / 2 - 8 - (2 * w + 2);
-          s.cards.forEach((c, k) => drawCard(c, x0 + k * (w + 2), p.y - h / 2 - 4, w, h, won.has(i)));
-          if (show && V.result && V.result.cats[i] >= 0)
-            label(tr('c.' + PK.CATS[V.result.cats[i]]), x0 + w, p.y + h / 2 + 4, '#ffd166', 9, 'center', 'rgba(16,19,27,.85)');
+          s.cards.forEach((c, k) => {
+            if (held(hold.card, i + ':' + k, now)) return;
+            const r = cardRect(i, k, n, show);
+            drawCard(c, r.x, r.y, r.w, r.h, won.has(i) || null);
+          });
+          if (show && V.result && V.result.cats[i] >= 0) { const r = cardRect(i, 0, n, true); label(tr('c.' + PK.CATS[V.result.cats[i]]), r.x + r.w, r.y + r.h + 8, '#ffd166', 9, 'center', 'rgba(16,19,27,.85)'); }
         }
       }
-      // this street's bet, between the seat and the middle
-      if (s.bet > 0 && V.street !== 'done') {
-        // seats straight above / below the middle put their chips beside them, so they never cover the pot
-        const mid = Math.abs(p.x - CX) < 12;
-        const bx2 = mid ? (mine ? p.x - 78 : p.x + 66) : p.x + (CX - p.x) * 0.42, by2 = mid ? p.y + (mine ? 0 : 12) : p.y + (CY - p.y) * 0.42;
-        chipStack(bx2 - 10, by2 + 3, s.bet); label(fmt(s.bet), bx2 + 2, by2, '#fff', 10, 'left');
+      // this street's bet
+      if (s.bet > 0 && V.street !== 'done' && !held(hold.bet, i, now)) {
+        const b = betPos(i, n);
+        chipStack(b.x - 10, b.y + 3, s.bet); label(fmt(s.bet), b.x + 2, b.y, '#fff', 10, 'left');
       }
       // what they did last
       const l = s.last;
@@ -269,51 +521,126 @@ VALPLang.add({
         label(actText(l), p.x, p.y - AV / 2 - 14, col, 10, 'center', 'rgba(16,19,27,.9)');
       }
       // whose turn + time left
-      if (turn) {
-        const left = V.left ? Math.max(0, V.left - (now - Vat)) : 0;
-        if (V.left) {
-          const fr = Math.min(1, left / 30000);
-          ctx.fillStyle = 'rgba(16,19,27,.85)'; ctx.fillRect(p.x - 26, p.y + AV / 2 + 31, 52, 5);
-          ctx.fillStyle = fr > 0.33 ? '#8fe3a0' : '#ff6b5e'; ctx.fillRect(p.x - 26, p.y + AV / 2 + 31, 52 * fr, 5);
-        }
+      if (turn && V.left) {
+        const left = Math.max(0, V.left - (now - Vat));
+        const fr = Math.min(1, left / 30000);
+        ctx.fillStyle = 'rgba(16,19,27,.85)'; ctx.fillRect(p.x - 26, p.y + AV / 2 + 31, 52, 5);
+        ctx.fillStyle = fr > 0.33 ? '#8fe3a0' : '#ff6b5e'; ctx.fillRect(p.x - 26, p.y + AV / 2 + 31, 52 * fr, 5);
       }
-      if (s.away && !s.out && !s.cpu) label(tr('pk.away'), p.x, p.y + AV / 2 + 38, '#aab1c5', 9);
+      if (s.away && !s.out && !s.cpu) label(tr('pk.away'), p.x, p.y + AV / 2 + 40, '#aab1c5', 9);
     }
+    drawAnims(now);
     // the middle text: whose turn, or who won
     let mid = '';
     if (V.result) {
-      const ws = V.result.won;
-      mid = ws.length > 1 && V.result.pots.length === 1 ? tr('pk.split') : ws.map(w => tr('pk.wins', { name: V.seats[w.i].n, n: fmt(w.n) })).join(' · ');
+      if (now > (hold.potGone || 0)) {
+        const ws = V.result.won;
+        mid = ws.length > 1 && V.result.pots.length === 1 ? tr('pk.split') : ws.map(w => tr('pk.wins', { name: V.seats[w.i].n, n: fmt(w.n) })).join(' · ');
+      }
     } else if (V.toAct >= 0) mid = V.toAct === V.me ? tr('pk.yourTurn') : tr('pk.waitFor', { name: V.seats[V.toAct].n });
-    if (mid) label(mid, CX, by + ch + 16, V.toAct === V.me && !V.result ? '#ffd166' : '#f3f1ea', 12, 'center', 'rgba(16,19,27,.75)');
+    if (mid) label(mid, CX, by + CH + 16, myTurn ? '#ffd166' : '#f3f1ea', myTurn ? 12 + Math.round(pulse * 2) : 12, 'center', 'rgba(16,19,27,.75)');
     fx.drawWorld(ctx);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     drawNetLabel();
     fx.drawScreen(ctx, W, H);
   }
 
-  // ---------- effects when a new view arrives ----------
+  // ---------- what happened since the last view: animations + sounds ----------
+  const same = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
   function changed(old, nv) {
     if (!nv) return;
-    const n = nv.seats.length;
-    if (nv.result && (!old || !old.result || old.hand !== nv.hand)) {
-      nv.result.won.forEach(w => {
-        const p = seatPos(w.i, n);
-        fx.sparks(p.x, p.y, { n: 18, colors: ['#ffd166', '#ffffff', '#8fe3a0'], speed: 160, life: 0.7 });
-        fx.text(p.x, p.y - 40, '+' + fmt(w.n), { color: '#ffd166', size: 16, life: 1.4 });
-        if (w.i === nv.me) { fx.flash('#ffd166', 0.2, 0.25); VALPTouch.buzz(40); }
-      });
-    }
-    nv.seats.forEach((s, i) => {
-      const o = old && old.hand === nv.hand && old.seats[i];
-      if (s.last && s.last.a === 'allin' && (!o || !o.last || o.last.a !== 'allin')) {
-        const p = seatPos(i, n);
-        fx.shake(3, 0.3); fx.ring(p.x, p.y, { color: '#ff8a5c', r: 50, life: 0.5 });
+    const n = nv.seats.length, now = performance.now();
+    const seatXY = i => { const p = seatPos(i, n); return { x: p.x, y: p.y }; };
+    let t = now;
+    if (!old || old.hand !== nv.hand || old.seats.length !== n) {
+      // a new hand: deal two cards to everyone, then the blinds
+      anims = []; hold = { bet: {}, card: {}, board: {}, potGone: 0 };
+      const deck = { x: CX, y: CY - 4 };
+      let d = 0;
+      const order = []; for (let k = 1; k <= n; k++) order.push((nv.button + k) % n);
+      for (let k = 0; k < 2; k++) for (const i of order) {
+        const s = nv.seats[i]; if (!s.cards.length || s.out) continue;
+        const r = cardRect(i, k, n, i === nv.me);
+        const t0 = now + d * 90, end = fly('deal', deck, { x: r.x + r.w / 2, y: r.y + r.h / 2 }, t0, 260, { w: r.w, h: r.h, arc: 0 });
+        hold.card[i + ':' + k] = end;
+        later(t0 - now, sfx.card); d++;
+        t = Math.max(t, end);
       }
-    });
-    if (nv.toAct === nv.me && nv.legal && (!old || old.toAct !== nv.me || old.hand !== nv.hand)) VALPTouch.buzz(25);
+      nv.seats.forEach((s, i) => {
+        if (s.bet > 0) { const end = fly('chips', seatXY(i), betPos(i, n), t - 100, 300, { n: s.bet }); hold.bet[i] = end; later(t - 100 - now, sfx.chip); }
+      });
+    } else {
+      // what each player just did
+      const streetMoved = nv.street !== old.street;
+      nv.seats.forEach((s, i) => {
+        const o = old.seats[i];
+        if (s.out || same(s.last, o.last)) return;
+        const a = s.last && s.last.a;
+        if (a === 'fold') sfx.fold();
+        else if (a === 'check') sfx.check();
+        else if (a === 'allin') { sfx.allin(); const p = seatPos(i, n); fx.shake(3, 0.3); fx.ring(p.x, p.y, { color: '#ff8a5c', r: 50, life: 0.5 }); }
+        else if (a === 'call' || a === 'bet' || a === 'raise') sfx.chip();
+        const added = o.chips - s.chips;
+        if (added > 0) {
+          if (!streetMoved) { hold.bet[i] = fly('chips', seatXY(i), betPos(i, n), now, 320, { n: s.bet }); }
+          else fly('chips', seatXY(i), potPos(), now, 420, { n: added });
+        }
+      });
+      // a betting round ended: everyone's bets slide into the pot
+      if (streetMoved) {
+        let any = false;
+        old.seats.forEach((o, i) => { if (o.bet > 0) { any = true; fly('chips', betPos(i, n), potPos(), now + 120, 360, { n: o.bet }); } });
+        if (any) { later(200, sfx.chips); t = now + 500; }
+        // new cards in the middle turn over, one after another
+        for (let k = old.board.length; k < nv.board.length; k++) {
+          const t0 = t + (k - old.board.length) * (nv.result ? 420 : 160);
+          const end = fly('flip', null, { x: boardX(k), y: boardY() }, t0, 300, { c: nv.board[k], w: CW, h: CH });
+          hold.board[k] = end; later(t0 - now, sfx.flip);
+          t = Math.max(t, end);
+        }
+      }
+    }
+    // the hand is over: the pot slides to the winner(s)
+    if (nv.result && (!old || !old.result || old.hand !== nv.hand)) {
+      const t0 = Math.max(t, now) + 250;
+      hold.potGone = t0;
+      const iWon = nv.result.won.some(w => w.i === nv.me);
+      nv.result.won.forEach(w => {
+        fly('chips', potPos(), seatXY(w.i), t0, 600, { n: w.n, arc: 30 });
+        later(t0 + 600 - now, () => {
+          const p = seatPos(w.i, nv.seats.length);
+          fx.sparks(p.x, p.y, { n: 18, colors: ['#ffd166', '#ffffff', '#8fe3a0'], speed: 160, life: 0.7 });
+          fx.text(p.x, p.y - 40, '+' + fmt(w.n), { color: '#ffd166', size: 16, life: 1.4 });
+          if (w.i === nv.me) { fx.flash('#ffd166', 0.2, 0.25); VALPTouch.buzz(40); }
+        });
+      });
+      later(t0 - now, sfx.chips);
+      if (iWon) later(t0 + 600 - now, sfx.potWin);
+    }
+    // my turn: a chime and a buzz
+    if (nv.toAct === nv.me && nv.legal && !nv.result && (!old || old.toAct !== nv.me || old.hand !== nv.hand || old.street !== nv.street)) {
+      later(Math.max(0, t - now) + 60, sfx.turn); VALPTouch.buzz(25);
+    }
   }
-  function setView(nv) { const old = V; V = nv; Vat = performance.now(); mySeat = nv ? nv.me : -1; changed(old, nv); updateBar(); checkOver(); }
+  function setView(nv) { const old = V; V = nv; Vat = performance.now(); mySeat = nv ? nv.me : -1; changed(old, nv); updateBar(); updateHelp(); checkOver(); }
+
+  // my turn when the page is in the background: the tab title blinks
+  const TITLE = document.title;
+  let lastTick = -1;
+  function turnWatch(now) {
+    const myTurn = !!(V && V.toAct === V.me && V.legal && !V.result && mode !== 'menu');
+    const want = myTurn && document.hidden ? (Math.floor(now / 900) % 2 ? tr('pk.tabTurn') : TITLE) : TITLE;
+    if (document.title !== want) document.title = want;
+    // online: the last 10 seconds tick
+    const tt = $('turnTimer');
+    if (myTurn && V.left) {
+      const s = Math.ceil(Math.max(0, V.left - (now - Vat)) / 1000);
+      const txt = '⏱ ' + s;
+      if (tt.textContent !== txt) tt.textContent = txt;
+      tt.classList.toggle('low', s <= 10);
+      if (s <= 10 && s !== lastTick && s > 0) { lastTick = s; sfx.tick(); }
+    } else { if (tt.textContent) tt.textContent = ''; lastTick = -1; }
+  }
 
   // ---------- my buttons ----------
   let raising = false;
@@ -327,6 +654,7 @@ VALPLang.add({
     $('callBtn').textContent = !L || L.check ? tr('pk.check') : (L.call >= V.seats[V.me].chips ? tr('pk.allin') + ' ' + fmt(L.call) : tr('pk.call', { n: fmt(L.call) }));
     $('raiseBtn').textContent = L && V.curBet === 0 ? tr('pk.bet') : tr('pk.raise');
     $('raiseBtn').hidden = !!(L && !L.canRaise);
+    $('bar').classList.toggle('myturn', !!L);
     $('awayBanner').hidden = !(V && V.me >= 0 && V.seats[V.me] && V.seats[V.me].away && !V.seats[V.me].out && !V.over);
   }
   function send(m) {
@@ -433,6 +761,39 @@ VALPLang.add({
     if (mode === 'host' && net) {
       table.seats.forEach((s, i) => { if (!s.cpu && i !== mySeat && !s.gone) net.send('view', PK.view(table, i), [s.name]); });
     }
+    if (mode === 'host' && started) saveHost();
+  }
+  // ---------- the host's table survives a page reload (a few minutes) ----------
+  const HOST_KEY = 'valp_poker_host', RESUME_MS = 5 * 60 * 1000;
+  function saveHost() {
+    if (table.over) { clearHostSave(); return; }
+    try { localStorage.setItem(HOST_KEY, JSON.stringify({ room: myRoomId, size: roomSize, seats: seatNames, table, missed, me: me.game_name, at: Date.now() })); } catch (e) { /* full or private */ }
+  }
+  function clearHostSave() { try { localStorage.removeItem(HOST_KEY); } catch (e) { /* ignore */ } }
+  function loadHostSave() {
+    try {
+      const d = JSON.parse(localStorage.getItem(HOST_KEY) || 'null');
+      if (d && d.me === me.game_name && d.table && !d.table.over && Date.now() - d.at < RESUME_MS && d.room) return d;
+    } catch (e) { /* broken */ }
+    return null;
+  }
+  // the box at the top of the menu: resume my own table, or rejoin someone else's table that still has my seat
+  function showResumeOffer() {
+    const box = $('rejoinBox');
+    if (mode !== 'menu') { box.hidden = true; return; }
+    const saved = loadHostSave();
+    if (saved) {
+      $('rejoinText').textContent = tr('pk.resumeNote'); $('rejoinBtn').textContent = '🔁 ' + tr('pk.resume');
+      $('rejoinBtn').onclick = () => { const d = loadHostSave(); if (d && mode === 'menu') startOnline('host', d.room, me.game_name, d); };
+      box.hidden = false; return;
+    }
+    const x = lobby && lobbyReady ? lobbyList().find(x => x.room && x.playing && Array.isArray(x.seats) && x.seats.includes(me.game_name)) : null;
+    if (x) {
+      $('rejoinText').textContent = tr('pk.rejoinNote', { name: x.name }); $('rejoinBtn').textContent = '🔁 ' + tr('pk.rejoin');
+      $('rejoinBtn').onclick = () => { if (mode === 'menu') startOnline('guest', x.room, x.name); };
+      box.hidden = false; return;
+    }
+    box.hidden = true;
   }
   setInterval(() => {
     hostTick();
@@ -472,14 +833,20 @@ VALPLang.add({
     $('againBtn').hidden = mode !== 'solo';
     $('bar').hidden = true; $('raiseBox').hidden = true;
     show('result');
-    if (p === 1) { fx.sparks(W / 2, H / 2, { n: 40, colors: ['#ffd166', '#ffffff', '#ff8a5c'], speed: 260, life: 1 }); VALPTouch.buzz(60); }
+    if (p === 1) { fx.sparks(W / 2, H / 2, { n: 40, colors: ['#ffd166', '#ffffff', '#ff8a5c'], speed: 260, life: 1 }); VALPTouch.buzz(60); sfx.win(); }
+    else if (p) sfx.lose();
+    $('helpBox').hidden = true;
+    if (mode === 'host') clearHostSave();
     if (mode === 'host' || mode === 'guest') setTimeout(() => leaveRoom(false), 3000);
   }
   function toMenu() {
+    if (mode === 'host') clearHostSave();
     if (mode === 'host' || mode === 'guest') leaveRoom(true);
     mode = 'menu'; table = null; V = null; mySeat = -1; overShown = false; VALPTouch.stopCountdown();
     show('menu'); $('topbar').hidden = true; $('bar').hidden = true; $('raiseBox').hidden = true; $('awayBanner').hidden = true;
-    trackLobby(); renderLobby();
+    clearInterval(hostGoneTimer); hostGoneTimer = null; $('netBanner').hidden = true;
+    anims = []; helpKey = ''; resize();
+    trackLobby(); renderLobby(); showResumeOffer();
   }
   $('leaveBtn').onclick = () => { if (!V || V.over || confirm(VALPTouch.tx('exitAsk').replace(/\?.*$/, '?'))) toMenu(); };
   $('menuBtn').onclick = toMenu;
@@ -494,21 +861,30 @@ VALPLang.add({
   function trackLobby() {
     if (!lobby || !lobbyReady) return;
     const open = mode === 'host' && myRoomId && !started;
-    lobby.track({ name: me.game_name, char: me.character_id, sprite: MY_SPRITE, room: open ? myRoomId : null,
-                  size: roomSize, count: open ? roomPeople().length || 1 : 0, busy: mode !== 'menu' }).catch(() => {});
+    const playing = mode === 'host' && myRoomId && started && table && !table.over;
+    lobby.track({ name: me.game_name, char: me.character_id, sprite: MY_SPRITE, room: open || playing ? myRoomId : null,
+                  size: roomSize, count: open ? roomPeople().length || 1 : 0, busy: mode !== 'menu',
+                  playing: !!playing, seats: playing ? table.seats.filter(s => !s.cpu).map(s => s.name) : null }).catch(() => {});
   }
+  const lobbyList = () => Object.values(lobby.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.name && x.name !== me.game_name);
   function renderLobby() {
     if (!lobby) return;
-    const list = Object.values(lobby.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.name && x.name !== me.game_name);
+    const list = lobbyList();
     const seen = new Set(), ul = $('lobbyList');
     ul.innerHTML = '';
     let rooms = 0;
     list.sort((a, b) => (b.room ? 1 : 0) - (a.room ? 1 : 0)).forEach(x => {
       if (seen.has(x.name)) return; seen.add(x.name);
       const li = document.createElement('li');
-      const note = x.room ? tr('pk.seatsNote', { n: Math.max(1, x.count || 1), size: x.size || 4 }) : tr(x.busy ? 'pk.playing' : 'pk.looking');
+      const mySeatThere = x.playing && Array.isArray(x.seats) && x.seats.includes(me.game_name);
+      const note = x.playing ? tr('pk.inGame') : x.room ? tr('pk.seatsNote', { n: Math.max(1, x.count || 1), size: x.size || 4 }) : tr(x.busy ? 'pk.playing' : 'pk.looking');
       li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.room ? tr('pk.tableOf', { name: x.name }) : x.name)}<br><i class="hint">${esc(note)}</i></span>`;
-      if (x.room) {
+      if (mySeatThere) {
+        const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = tr('pk.rejoin');
+        b.disabled = mode !== 'menu';
+        b.onclick = () => startOnline('guest', x.room, x.name);
+        li.appendChild(b);
+      } else if (x.room && !x.playing) {
         rooms++;
         const b = document.createElement('button'); b.className = 'btn small gold'; b.type = 'button'; b.textContent = tr('pk.join');
         b.disabled = mode !== 'menu' || (x.count || 1) >= (x.size || 4);
@@ -518,6 +894,7 @@ VALPLang.add({
       ul.appendChild(li);
     });
     $('lobbyHint').textContent = tr(rooms ? 'pk.openRooms' : (seen.size ? 'pk.noRooms' : 'pk.nobody'));
+    showResumeOffer();
   }
   function setupLobby() {
     lobby = sb.channel('poker-lobby', { config: { presence: { key: me.game_name } } });
@@ -543,7 +920,21 @@ VALPLang.add({
   function onRoomPresence() {
     const people = roomPeople();
     if (people.some(x => x.name === hostName)) sawHost = true;
-    if (started) return;
+    if (started) {
+      if (mode === 'host' && table) {
+        // a player whose connection dropped (or who reloaded the page) is back: give them their seat again
+        let back = false;
+        for (const x of people) {
+          const i = table.seats.findIndex(s => s.name === x.name && !s.cpu);
+          if (i >= 0 && i !== mySeat && table.seats[i].gone) { table.seats[i].gone = false; table.seats[i].away = false; missed[i] = 0; back = true; }
+        }
+        if (back) push();
+      } else if (mode === 'guest' && hostGoneTimer && people.some(x => x.name === hostName)) {
+        clearInterval(hostGoneTimer); hostGoneTimer = null; $('netBanner').hidden = true;
+        if (net) net.ready();
+      }
+      return;
+    }
     $('waitList').innerHTML = people.slice(0, roomSize).map(x =>
       `<li>${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(x.name)}${x.name === me.game_name ? esc(tr('pk.you')) : ''}<br><i class="hint">${x.name === hostName ? esc(tr('pk.host')) : ''}</i></span></li>`).join('')
       + Array.from({ length: Math.max(0, roomSize - people.length) }, (_, k) => `<li><span>🤖 ${esc(CPUS[k % CPUS.length].name)}</span></li>`).join('');
@@ -557,8 +948,8 @@ VALPLang.add({
     toMenu();
     if (msg) $('lobbyHint').textContent = msg;
   }
-  function startOnline(role, roomId, host) {
-    mode = role; started = false; sawHost = false; overShown = false; V = null; table = null;
+  function startOnline(role, roomId, host, resume) {
+    mode = role; started = false; sawHost = false; overShown = false; V = null; table = null; $('rejoinBox').hidden = true;
     hostName = host; myRoomId = role === 'host' ? roomId : null;
     joinedAt = Date.now();
     $('waitStart').hidden = role !== 'host'; $('hostOpts').hidden = role !== 'host';
@@ -594,12 +985,18 @@ VALPLang.add({
         if (r !== room || mode !== 'guest' || started || !payload || !Array.isArray(payload.seats)) return;
         if (!payload.seats.includes(me.game_name)) backToMenu(tr('pk.full'));
       })
-      .on('broadcast', { event: 'bye' }, ({ payload }) => { if (r === room && started) playerLeft(payload && payload.n); })
+      .on('broadcast', { event: 'bye' }, ({ payload }) => { if (r === room && started) playerLeft(payload && payload.n, true); })
       .subscribe(st => {
         if (r !== room) return;
         if (st === 'SUBSCRIBED') { r.track({ name: me.game_name, char: me.character_id, sprite: MY_SPRITE, t: joinedAt }); net.ready(); }
         else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') backToMenu(tr('pk.cantConnect'));
       });
+    if (resume) {           // my own table again, after a page reload: same room, same seats, same cards
+      started = true; table = resume.table; roomSize = resume.size || table.seats.length; seatNames = resume.seats || table.seats.map(s => s.name);
+      missed = resume.missed || {}; mySeat = table.seats.findIndex(s => s.name === me.game_name); doneAt = 0; cpuAt = 0;
+      show(null); $('topbar').hidden = false;
+      push();
+    }
     trackLobby();
     if (role === 'guest') connectTimer = setTimeout(() => { if (!started && mode === 'guest' && !sawHost) backToMenu(tr('pk.cantJoin')); }, 12000);
   }
@@ -623,7 +1020,7 @@ VALPLang.add({
   }
   $('waitStart').onclick = hostBegin;
   function beginGuest() {
-    started = true; clearTimeout(connectTimer);
+    started = true; clearTimeout(connectTimer); anims = [];
     show(null); $('topbar').hidden = false;
     trackLobby();
   }
@@ -636,10 +1033,26 @@ VALPLang.add({
     setTimeout(() => sb.removeChannel(r), 300);
   }
   // someone left: the host's computer plays their seat; if the host leaves, the table ends
-  function playerLeft(name) {
+  const HOST_WAIT_S = 45;
+  let hostGoneTimer = null;
+  function hostGone() {
+    clearInterval(hostGoneTimer); hostGoneTimer = null; $('netBanner').hidden = true;
+    leaveRoom(false); $('resultText').textContent = tr('pk.hostLeft'); $('resultList').innerHTML = ''; $('againBtn').hidden = true;
+    $('bar').hidden = true; $('helpBox').hidden = true; show('result');
+  }
+  function playerLeft(name, sure) {
     if (!name) return;
     if (mode === 'guest') {
-      if (name === hostName && !(V && V.over)) { leaveRoom(false); $('resultText').textContent = tr('pk.hostLeft'); $('resultList').innerHTML = ''; $('againBtn').hidden = true; $('bar').hidden = true; show('result'); }
+      if (name !== hostName || (V && V.over)) return;
+      if (sure) { hostGone(); return; }
+      // the host's connection dropped: wait a little, they may come back (reload, phone woke up)
+      if (hostGoneTimer) return;
+      let left = HOST_WAIT_S;
+      const tick = () => {
+        if (left <= 0) { hostGone(); return; }
+        $('netBanner').textContent = tr('pk.hostAway', { s: left }); $('netBanner').hidden = false; left--;
+      };
+      tick(); hostGoneTimer = setInterval(tick, 1000);
       return;
     }
     if (mode !== 'host' || !table) return;
@@ -666,11 +1079,18 @@ VALPLang.add({
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     fx.update(dt);
     render(now);
+    turnWatch(now);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  VALPLang.onChange(() => { if (mode === 'menu') renderLobby(); updateBar(); });
+  VALPLang.onChange(() => { if (mode === 'menu') renderLobby(); updateBar(); helpKey = ''; updateHelp(); showResumeOffer(); });
   if (!TEST || params.get('online')) setupLobby(); else $('lobbyHint').textContent = '';
   if (TEST) window.__pokerDbg = () => ({ mode, V, table, mySeat });
   if (params.get('autostart')) { cpuSize = +params.get('autostart') || 4; startSolo(); }
+  // a host who just reloaded the page goes straight back to their table; later, the menu offers it
+  else {
+    const saved = loadHostSave();
+    if (saved && Date.now() - saved.at < 60 * 1000 && (!TEST || params.get('online'))) startOnline('host', saved.room, me.game_name, saved);
+    else showResumeOffer();
+  }
 })();

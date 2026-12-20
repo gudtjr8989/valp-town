@@ -8,7 +8,7 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #0d1018; }
   body::before { display: none; }
-  #game { position: fixed; left: 50%; top: 4px; transform: translateX(-50%); background: #0d1018; }
+  #game { position: fixed; left: 0; top: 4px; background: #0d1018; }
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; }
   .overlay .box { width: min(540px, 92vw); max-height: 88vh; overflow: auto; margin: 0; }
   .overlay h2 { margin-top: 0; }
@@ -38,6 +38,28 @@
   .ranks td { padding: 4px 6px; border-bottom: 2px solid var(--card2); }
   .ranks td:last-child { white-space: nowrap; text-align: right; font-family: monospace; font-size: 15px; }
   .red { color: #ff7b7b; }
+  #bar.myturn .btn:not(:disabled) { animation: pkPulse 1s ease-in-out infinite; }
+  @keyframes pkPulse { 0%, 100% { filter: none; outline: 0 solid transparent; } 50% { filter: brightness(1.2); outline: 3px solid #ffd166; } }
+  #turnTimer { font-size: 15px; color: var(--gold); min-width: 46px; text-align: center; }
+  #turnTimer.low { color: #ff6b5e; }
+  /* phone held sideways with little height: the buttons stand on the right */
+  body.side #bar { top: 56px; left: auto; right: 0; bottom: 0; flex-direction: column; justify-content: center; padding: 6px calc(8px + env(safe-area-inset-right)) 6px 6px; }
+  body.side #bar .btn { min-width: 100px; }
+  /* beginner help */
+  #helpBox { position: fixed; z-index: 5; background: rgba(20, 24, 36, .92); border: 3px solid var(--line); padding: 6px 9px; font-size: 13px; line-height: 1.45; color: #e8ebf3; overflow: auto; }
+  #helpBox b { color: var(--gold); }
+  #helpBox .meter { display: inline-block; letter-spacing: 1px; font-family: monospace; }
+  #helpBox .tip { margin-top: 3px; color: #cfe8d6; }
+  #helpBox .tip.bad { color: #ffb4a8; }
+  #helpBox .tip.good { color: #9ff0b0; }
+  #helpBox .sub { color: #aab1c5; font-size: 12px; }
+  body.side #helpBox { font-size: 11px; line-height: 1.35; padding: 5px 6px; }
+  body.side #helpBox .sub { font-size: 10px; }
+  #topbar .btn.off { opacity: .5; }
+  #rejoinBox { border: 3px solid var(--gold); background: var(--card2); padding: 8px 10px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+  #rejoinBox span { flex: 1; }
+  #netBanner { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); z-index: 8; background: var(--card); border: 3px solid var(--gold); padding: 6px 10px; font-size: 13px; }
+  .flow { font-size: 13px; line-height: 1.5; margin: 8px 0 0; padding-left: 18px; }
   #awayBanner { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); z-index: 8; background: var(--card); border: 3px solid var(--line);
                 padding: 6px 10px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
 </style>
@@ -48,11 +70,16 @@
 <div id="topbar" hidden>
   <button class="btn red" id="leaveBtn" type="button" data-t="pk.leave">Leave</button>
   <button class="btn ghost" id="rankBtn2" type="button" data-t="pk.ranksBtn">📖 Hands</button>
+  <button class="btn ghost" id="helpBtn" type="button" data-t="pk.helpBtn">💡 Help</button>
+  <button class="btn ghost" id="muteBtn" type="button">🔊</button>
 </div>
+<div id="helpBox" hidden></div>
+<div id="netBanner" hidden></div>
 
 <div id="awayBanner" hidden><span data-t="pk.awayNote">You were away: a CPU is playing for you.</span><button class="btn small gold" id="backBtn" type="button" data-t="pk.imBack">I'm back</button></div>
 
 <div id="bar" hidden>
+  <span id="turnTimer"></span>
   <button class="btn red" id="foldBtn" type="button">Fold</button>
   <button class="btn green" id="callBtn" type="button">Check</button>
   <button class="btn gold" id="raiseBtn" type="button">Raise</button>
@@ -77,6 +104,7 @@
   <div class="box">
     <h2><span data-t="pk.title">🃏 VALP Hold'em</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
     <p class="hint" data-t-html="pk.intro">Texas Hold'em with <b>play chips</b> (no gold). Everyone starts with 1,000 chips. The blinds double every 6 hands. The last player with chips wins!</p>
+    <div id="rejoinBox" hidden><span id="rejoinText"></span><button class="btn small gold" id="rejoinBtn" type="button"></button></div>
     <h3 data-t="pk.vsCpu">vs Computer</h3>
     <p class="hint" style="margin:0" data-t="pk.tableSize">Players at the table (you included):</p>
     <div class="sizes" id="cpuSizes"></div>
@@ -91,7 +119,7 @@
       <a class="btn ghost" href="town.html" data-t="pk.back">Back to town</a>
       <button class="btn" type="button" data-feedback="town" data-t="pk.feedback">💬 Feedback</button>
     </div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-09a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
   </div>
 </div>
 
@@ -129,6 +157,8 @@
     <h2 data-t="pk.ranksTitle">📖 Poker hands (best first)</h2>
     <table class="ranks" id="ranksTable"></table>
     <p class="hint" data-t="pk.ranksNote">You make your best 5 cards from your 2 cards + the 5 cards in the middle.</p>
+    <h3 data-t="pk.flowTitle">How a hand goes</h3>
+    <ol class="flow" id="flowList"></ol>
     <div class="btns"><button class="btn gold" id="ranksClose" type="button" data-t="pk.close">Close</button></div>
   </div>
 </div>
@@ -142,6 +172,6 @@
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
 <script src="js/poker_engine.js?v=20261209a"></script>
-<script src="js/poker.js?v=20261209a"></script>
+<script src="js/poker.js?v=20261220a"></script>
 </body>
 </html>
