@@ -1,0 +1,217 @@
+// VALP Town - Rhythm Tap songs (2026-12-20). All original, written for VALP Town. Format: see js/rhythm_music.js.
+//   file: the rendered sound file in audio/rhythm/ (made by tools/rhythm_render.mjs). If it is missing, the game renders in the browser.
+window.VALP_RHYTHM_TRACKS = [
+  {
+    id: 'frog', emoji: '🐸', bpm: 100, color: '#7ddc6b',
+    name: { en: 'Frog Pond Hop', ko: '개구리 연못 폴짝' }, genre: { en: 'Chiptune', ko: '칩튠' },
+    inst: { lead: 'square', bass: 'synth', pad: 'warm', arp: 'pluck' }, arpPat: '0121', arpVol: 0.3,
+    bassPat: 'x...o...x...o...',
+    drums: { main: { k: 'x.......x.x.....', s: '....x.......x...', h: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'C G Am F C F G C',
+        mel: ['E5 - G5 . C6 - G5 .', 'D5 - G5 . B5 - G5 .', 'C5 . E5 . A5 - G5 E5', 'F5 - - . A5 . F5 .',
+              'E5 - G5 . C6 - E6 .', 'D6 - C6 . A5 - F5 .', 'G5 . A5 . B5 . D6 .', 'C6 - - - . . . .'] },
+      C: { chords: 'F G Em Am F G C C',
+        mel: ['A5 . A5 C6 . A5 G5 F5', 'G5 . G5 B5 . G5 F5 D5', 'E5 . G5 . B5 . G5 .', 'A5 - - . E5 . A5 .',
+              'F5 A5 C6 . F5 A5 C6 .', 'G5 B5 D6 . G5 B5 D6 .', 'E6 . D6 . C6 . G5 .', 'C6 - . . G5 . C6 .'] }
+    },
+    form: 'I V C V C O'
+  },
+  {
+    id: 'lofi', emoji: '☕', bpm: 84, color: '#c9a27a', swing: 0.08, reverb: 0.3,
+    name: { en: 'Lakeside Lo-fi', ko: '호숫가 로파이' }, genre: { en: 'Lo-fi', ko: '로파이' },
+    inst: { lead: 'piano', bass: 'sub', pad: 'epiano', arp: null }, padVol: 1.3,
+    bassPat: 'x.......x..x....',
+    drums: { main: { k: 'x.....x...x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.xg' } },
+    sec: {
+      V: { chords: 'Fmaj7 Em7 Am7 Dm7 Fmaj7 Em7 Am7 Am7',
+        mel: ['A5 - - . G5 . E5 .', 'G5 - - . E5 . D5 .', 'C5 . E5 . G5 . A5 .', 'F5 - - - . . . .',
+              'A5 - - . C6 . A5 .', 'B5 - G5 . E5 . D5 .', 'E5 . G5 . C6 . B5 .', 'A5 - - - . . . .'] },
+      C: { chords: 'Dm7 G7 Cmaj7 Am7 Dm7 G7 Cmaj7 Cmaj7',
+        mel: ['F5 . A5 . C6 . A5 .', 'B5 - G5 . F5 . D5 .', 'E5 - G5 . B5 . G5 .', 'C6 - - . A5 . E5 .',
+              'F5 . A5 . D6 . C6 .', 'B5 . D6 . F6 . D6 .', 'E6 - - - G5 - B5 -', 'C6 - - - . . . .'] }
+    },
+    form: 'I V C V C O', endChord: 'Fmaj7'
+  },
+  {
+    id: 'boombap', emoji: '🎤', bpm: 92, color: '#f0a35e', swing: 0.1,
+    name: { en: 'Hohoia Boom Bap', ko: '호호이아 붐뱁' }, genre: { en: 'Hip-hop', ko: '힙합' },
+    inst: { lead: 'flute', bass: '808', pad: 'epiano', arp: null }, kick808: true,
+    bassPat: 'x------.x.x-----',
+    drums: { main: { k: 'x......x..x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' } },
+    sec: {
+      V: { chords: 'Cm7 Abmaj7 Fm7 G7 Cm7 Abmaj7 Fm7 G7',
+        mel: ['G5 - Eb5 . C5 . . .', 'Eb5 - C5 . Ab4 . . .', 'F5 . Ab5 . C6 - Ab5 .', 'G5 - - - B4 - D5 -',
+              'G5 - Eb5 . G5 . C6 .', 'Bb5 - G5 . Eb5 . C5 .', 'C5 . F5 . Ab5 . F5 .', 'D5 - - - G5 - - -'] },
+      C: { chords: 'Cm7 Cm7 Fm7 G7 Cm7 Cm7 Fm7 G7',
+        mel: ['C6 . Bb5 . G5 . Eb5 .', 'Eb5 . G5 . C6 - - .', 'Ab5 . G5 . F5 . Ab5 .', 'G5 - - . F5 . D5 .',
+              'C6 . Bb5 . G5 . Bb5 .', 'C6 - Eb6 . C6 . G5 .', 'F5 . Ab5 . C6 . Ab5 .', 'B5 - - - . . . .'] }
+    },
+    form: 'I V C V C O'
+  },
+  {
+    id: 'funk', emoji: '🕺', bpm: 112, color: '#ff9f43',
+    name: { en: 'Funky Fruckee', ko: '펑키 프럭키' }, genre: { en: 'Funk / Disco', ko: '펑크 / 디스코' },
+    inst: { lead: 'brass', bass: 'pluck', pad: 'stab', arp: null },
+    bassPat: 'x..ox.x.x..o.xo.',
+    drums: { main: { k: 'x...x...x...x...', s: '....x.......x...', h: 'xgxgxgxgxgxgxgxg', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'Am7 D7 Am7 D7 Am7 D7 Fmaj7 E7',
+        mel: ['A5 . . C6 . A5 G5 .', 'F#5 . A5 . . . . .', 'A5 . . C6 . D6 C6 A5', 'F#5 - D5 . . . . .',
+              'E6 . . D6 . C6 A5 .', 'C6 . A5 . F#5 . . .', 'A5 . C6 . E6 . F6 .', 'E6 - D6 . B5 . G#5 .'] },
+      C: { chords: 'Fmaj7 E7 Am7 D7 Fmaj7 E7 Am7 Am7',
+        mel: ['A6 - G6 . F6 . E6 .', 'G#6 - - . B6 . G#6 .', 'A6 . . G6 . E6 . C6', 'D6 - - . F#6 . A6 .',
+              'A6 - G6 . F6 . E6 .', 'D6 . E6 . G#6 . B6 .', 'C7 - - . B6 . A6 .', 'A6 - - - . . . .'] }
+    },
+    form: 'I V C B V C D O', leadOct: 0
+  },
+  {
+    id: 'snow', emoji: '❄️', bpm: 120, color: '#9fdcff',
+    name: { en: 'Snowy Square Bells', ko: '눈 오는 광장의 종소리' }, genre: { en: 'Winter Pop', ko: '겨울 팝' },
+    inst: { lead: 'bell', bass: 'synth', pad: 'strings', arp: 'bell' }, arpPat: '0122', arpRate: 2, arpVol: 0.35,
+    bassPat: 'x...f...x...t...',
+    drums: { main: { k: 'x...x...x...x...', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' } },
+    sec: {
+      V: { chords: 'G D Em C G C D G',
+        mel: ['D5 . G5 . B5 . D6 .', 'C6 . B5 . A5 - F#5 .', 'G5 . B5 . E6 - D6 .', 'C6 - B5 . G5 - - .',
+              'B5 . D6 . G6 - D6 .', 'E6 . D6 C6 B5 . A5 .', 'A5 . B5 . C6 . F#5 .', 'G5 - - - . . D5 .'] },
+      C: { chords: 'C D Bm Em C D G G',
+        mel: ['E5 G5 C6 . E5 G5 C6 .', 'F#5 A5 D6 . F#5 A5 D6 .', 'D6 . B5 . F#5 . B5 .', 'E6 - - . B5 . G5 .',
+              'C6 . E6 . G6 . E6 .', 'D6 . F#6 . A6 - F#6 .', 'G6 . D6 . B5 . D6 .', 'G6 - - - . . . .'] }
+    },
+    form: 'I V C B V C D O'
+  },
+  {
+    id: 'star', emoji: '✨', bpm: 128, color: '#ffd1f0', pump: 0.35,
+    name: { en: 'VALP Star', ko: '발프 스타' }, genre: { en: 'Dance Pop', ko: '댄스 팝' },
+    inst: { lead: 'pluck', bass: 'synth', pad: 'strings', arp: 'bell' }, arpPat: '0120', arpVol: 0.3,
+    bassPat: 'x.x.x.x.x.x.x.x.',
+    drums: { main: { k: 'x...x...x...x...', c: '....x.......x...', h: '..x...x...x...x.' },
+             chorus: { k: 'x...x...x...x...', c: '....x.......x...', h: 'xgxgxgxgxgxgxgxg', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'D E C#m F#m D E A A',
+        mel: ['F#5 . F#5 . A5 . F#5 E5', 'E5 - G#5 . B5 . G#5 .', 'E5 . C#5 . E5 . G#5 .', 'A5 - - . F#5 . C#5 .',
+              'D5 . F#5 . A5 . D6 .', 'B5 - G#5 . E5 . B5 .', 'C#6 . B5 . A5 . E5 .', 'A5 - - - . . . .'] },
+      C: { chords: 'D E F#m C#m D E A A',
+        mel: ['A5 . D6 . F#6 - E6 D6', 'E6 - B5 . G#5 . B5 .', 'C#6 . F#6 . A6 - G#6 F#6', 'E6 - - . C#6 . E6 .',
+              'F#6 . A6 . F#6 . D6 .', 'E6 . G#6 . B6 . G#6 .', 'A6 - E6 . C#6 . E6 .', 'A6 - - - . . . .'] }
+    },
+    form: 'I V C B V C D O', inst2: null
+  },
+  {
+    id: 'anthem', emoji: '📣', bpm: 128, color: '#ff6b6b', pump: 0.55,
+    name: { en: 'Alliance Anthem', ko: '연맹의 함성' }, genre: { en: 'Big Room House', ko: '빅룸 하우스' },
+    inst: { lead: 'supersaw', bass: 'synth', pad: 'strings', arp: 'pluck' }, arpPat: '0102', arpVol: 0.3,
+    bassPat: '..x...x...x...x.',
+    drums: { main: { k: 'x...x...x...x...', c: '....x.......x...', h: '..x...x...x...x.' },
+             chorus: { k: 'x...x...x...x...', c: '....x.......x...', h: 'xgxgxgxgxgxgxgxg', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'Gm Eb Bb F Gm Eb Bb F',
+        mel: ['G5 . G5 . Bb5 . G5 .', 'G5 . Bb5 . C6 . Bb5 .', 'D6 . D6 . F6 . D6 .', 'C6 - - - A5 - - -',
+              'G5 . G5 . Bb5 . D6 .', 'Eb6 . D6 . C6 . Bb5 .', 'Bb5 . C6 . D6 . F6 .', 'F6 - - - . . . .'] },
+      C: { chords: 'Gm Eb Bb F Gm Eb Bb F',
+        mel: ['G6 . . G6 . . D6 .', 'Eb6 . . Eb6 . . G6 .', 'F6 . . F6 . . D6 .', 'C6 . . C6 . A5 C6 .',
+              'G6 . . G6 . . Bb6 .', 'G6 . . Eb6 . . G6 .', 'F6 . . D6 . . F6 .', 'A6 - - - . . . .'] }
+    },
+    form: 'I V C B V C D O'
+  },
+  {
+    id: 'trance', emoji: '🐰', bpm: 138, color: '#62a8ff', pump: 0.45, reverb: 0.3,
+    name: { en: 'Blue Rabbit Trance', ko: '파란 토끼 트랜스' }, genre: { en: 'Trance', ko: '트랜스' },
+    inst: { lead: 'supersaw', bass: 'synth', pad: 'strings', arp: 'pluck' }, arpPat: '0120', arpVol: 0.4,
+    bassPat: '..x...x...x...x.',
+    drums: { main: { k: 'x...x...x...x...', c: '....x.......x...', h: '..x...x...x...x.', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'Fm Db Ab Eb Fm Db Ab Eb', arp: 1,
+        mel: ['C6 - - - Ab5 - - -', 'F5 - - - Ab5 - Db6 -', 'C6 - - - Eb6 - - -', 'Bb5 - - - G5 - - -',
+              'C6 - - - F6 - - -', 'F6 - Eb6 - Db6 - - -', 'C6 - - - Ab5 - C6 -', 'Bb5 - - - - - - -'] },
+      C: { chords: 'Fm Db Ab Eb Fm Db Ab Eb', arp: 1,
+        mel: ['C6 . F6 . Ab6 . G6 F6', 'F6 - Db6 . F6 . Ab6 .', 'Eb6 - C6 . Eb6 . Ab6 .', 'G6 - - . Eb6 . Bb5 .',
+              'C6 . F6 . Ab6 . Bb6 Ab6', 'Ab6 - F6 . Db6 . F6 .', 'Eb6 . Ab6 . C7 . Ab6 .', 'Bb6 - - - G6 - Eb6 -'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Fm'
+  },
+  {
+    id: 'neon', emoji: '🌃', bpm: 140, color: '#c77dff',
+    name: { en: 'Neon Tower Run', ko: '네온 타워 질주' }, genre: { en: 'Synthwave', ko: '신스웨이브' },
+    inst: { lead: 'saw', bass: 'synth', pad: 'strings', arp: 'pluck' }, arpPat: '0121', arpVol: 0.35,
+    bassPat: 'x.o.x.o.x.o.x.o.',
+    drums: { main: { k: 'x.....x...x.....', s: '....x.......x..x', h: 'x.x.x.x.x.x.x.x.' } },
+    sec: {
+      V: { chords: 'Am F C G Am F G G',
+        mel: ['A5 . C6 . E6 . C6 D6', 'C6 . A5 . F5 . A5 .', 'G5 . C6 . E6 - D6 C6', 'B5 - - . G5 . B5 D6',
+              'E6 . E6 D6 C6 . A5 .', 'C6 . C6 A5 F5 . A5 .', 'B5 . D6 . G6 . F6 E6', 'D6 - - - . . E5 G5'] },
+      C: { chords: 'F G Em Am F G Am Am',
+        mel: ['A5 - C6 - F6 - E6 .', 'D6 - B5 - G5 . B5 .', 'E6 . G6 . E6 . B5 .', 'C6 - - . A5 . C6 E6',
+              'F6 . E6 . C6 . A5 .', 'B5 . D6 . G6 . B6 .', 'A6 . E6 . C6 . E6 .', 'A6 - - - . . . .'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Am'
+  },
+  {
+    id: 'drive', emoji: '🌙', bpm: 150, color: '#7f8cff', pump: 0.6,
+    name: { en: 'Midnight Drive', ko: '한밤의 드라이브' }, genre: { en: 'Future Bass', ko: '퓨처 베이스' },
+    inst: { lead: 'pluck', bass: 'reese', pad: 'strings', arp: 'bell' }, arpPat: '0120', arpRate: 2, arpVol: 0.3,
+    bassPat: 'x-----x---x-----',
+    drums: { main: { k: 'x.....x...x.....', s: '........x.......', h: 'x.x.x.x.x.x.x.x.' },
+             chorus: { k: 'x.....x...x.....', s: '........x.......', h: 'xxxxx.xxxxxxx.xx' } },
+    sec: {
+      V: { chords: 'Bm G D A Bm G D A',
+        mel: ['F#5 - - . B5 . F#5 .', 'D6 - - . B5 . G5 .', 'A5 - - . F#5 . D5 .', 'C#6 - - . E6 . C#6 .',
+              'F#5 - - . B5 . D6 .', 'E6 - D6 . B5 . G5 .', 'F#5 . A5 . D6 . F#6 .', 'E6 - - - - - - -'] },
+      C: { chords: 'Bm G D A Bm G D A',
+        mel: ['F#6 . F#6 F#6 . D6 . B5', 'B5 . D6 . G6 . F#6 D6', 'D6 . D6 D6 . A5 . F#5', 'E6 . C#6 . A5 . C#6 E6',
+              'F#6 . F#6 F#6 . A6 . F#6', 'G6 . F#6 . D6 . B5 .', 'A5 . D6 . F#6 . A6 .', 'E6 - C#6 - A5 - E6 -'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Bm'
+  },
+  {
+    id: 'tower', emoji: '🗼', bpm: 155, color: '#ffc94a', pump: 0.3,
+    name: { en: 'Lighthouse Eurobeat', ko: '등대 유로비트' }, genre: { en: 'Eurobeat', ko: '유로비트' },
+    inst: { lead: 'supersaw', bass: 'synth', pad: 'strings', arp: 'pluck' }, arpPat: '0121', arpVol: 0.3,
+    bassPat: 'x.o.x.o.x.o.x.o.',
+    drums: { main: { k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.', o: '..x...x...x...x.' } },
+    sec: {
+      V: { chords: 'Dm Bb C Dm Dm Bb C A',
+        mel: ['A5 . A5 . G5 A5 . D6', 'D6 - C6 . Bb5 . A5 .', 'G5 . G5 . A5 . E5 .', 'F5 - - . D5 . F5 .',
+              'A5 . A5 . C6 A5 . D6', 'F6 - E6 . D6 . Bb5 .', 'C6 . Bb5 . A5 . G5 .', 'A5 - - - C#6 - E6 -'] },
+      C: { chords: 'Bb C Dm Dm Bb C A A',
+        mel: ['F6 - F6 . E6 . D6 .', 'E6 - E6 . G6 . E6 .', 'F6 . E6 . D6 . A5 .', 'D6 - - - . A5 D6 E6',
+              'F6 - F6 . G6 . F6 .', 'E6 - E6 . C6 . E6 .', 'E6 . C#6 . A5 . C#6 .', 'E6 - - - . . . .'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Dm'
+  },
+  {
+    id: 'punk', emoji: '🔥', bpm: 172, color: '#ff5d3a',
+    name: { en: 'Gaebulbul Punk', ko: '개불불 펑크' }, genre: { en: 'Punk Rock', ko: '펑크 록' },
+    inst: { lead: 'guitar', bass: 'rock', pad: 'warm', arp: null }, padVol: 0.6, reverb: 0.12, leadVol: 1.2,
+    bassPat: 'x.x.x.x.x.x.x.x.',
+    drums: { main: { k: 'x.......x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+             chorus: { k: 'x...x...x...x...', s: '....x.......x...', r: 'x.x.x.x.x.x.x.x.' } },
+    sec: {
+      V: { chords: 'E B C#m A E B A A',
+        mel: ['E5 - E5 - G#5 - B5 -', 'B5 - A5 - G#5 - F#5 -', 'E5 - E5 - G#5 - C#6 -', 'C#6 - B5 - A5 - - -',
+              'E5 - G#5 - B5 - E6 -', 'D#6 - - - B5 - F#5 -', 'A5 - G#5 - F#5 - E5 -', 'F#5 - - - - - - -'] },
+      C: { chords: 'A B E C#m A B E E',
+        mel: ['C#6 - C#6 - B5 - A5 -', 'D#6 - - - F#6 - - -', 'E6 - E6 - G#6 - E6 -', 'C#6 - - - E6 - - -',
+              'C#6 - C#6 - E6 - F#6 -', 'F#6 - D#6 - B5 - D#6 -', 'E6 - - - B5 - G#5 -', 'E6 - - - - - - -'] }
+    },
+    form: 'I V C B V C D O', endChord: 'E'
+  },
+  {
+    id: 'raid', emoji: '⚔️', bpm: 174, color: '#3ee6c1', reverb: 0.28,
+    name: { en: 'Raid Night', ko: '레이드 나이트' }, genre: { en: 'Drum & Bass', ko: '드럼 앤 베이스' },
+    inst: { lead: 'pluck', bass: 'reese', pad: 'strings', arp: 'bell' }, arpPat: '0120', arpRate: 2, arpVol: 0.3,
+    bassPat: 'x-------x---x---',
+    drums: { main: { k: 'x.........x.....', s: '....x.......x...', h: 'x.xgx.xgx.xgx.xg' },
+             chorus: { k: 'x.........x..x..', s: '....x..g....x...', h: 'xgxgxgxgxgxgxgxg', r: 'x...x...x...x...' } },
+    sec: {
+      V: { chords: 'Em C G D Em C Am B7',
+        mel: ['B5 - - - E6 - D6 -', 'C6 - - - G5 - - -', 'B5 - - - D6 - G6 -', 'F#6 - - - D6 - - -',
+              'B5 - - - E6 - G6 -', 'E6 - D6 - C6 - - -', 'A5 - C6 - E6 - A6 -', 'F#6 - - - D#6 - B5 -'] },
+      C: { chords: 'Em C G D Em C Am B7',
+        mel: ['E6 . E6 . G6 . E6 D6', 'E6 - - . C6 . G5 .', 'D6 . D6 . G6 . D6 B5', 'A5 - - . F#5 . A5 .',
+              'E6 . E6 . G6 . B6 .', 'A6 - G6 . E6 . C6 .', 'E6 . C6 . A5 . C6 .', 'D#6 - - - F#6 - B6 -'] }
+    },
+    form: 'I V C B V C D O', endChord: 'Em'
+  }
+];
