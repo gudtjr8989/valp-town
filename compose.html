@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VALP Town - Music Maker</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  .cm { max-width: 980px; margin: 0 auto; padding: 10px 10px 80px; box-sizing: border-box; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  #topbar .btn { padding: 5px 11px; font-size: 14px; margin: 0; min-height: 40px; }
+  .title { display: flex; align-items: center; gap: 12px; margin: 2px 0 10px; }
+  .title .ico { font-size: 46px; line-height: 1; }
+  .title h1 { margin: 0; font-size: 28px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .box { background: var(--card); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 10px; margin-bottom: 14px; }
+  .box h2 { margin: 0 0 8px; font-size: 18px; color: var(--gold); }
+  .hint { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 4px 0 8px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .row label { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn { min-height: 40px; margin: 0; }
+  input, select { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 2px solid var(--line); padding: 5px 8px; min-height: 40px; box-sizing: border-box; }
+  input[type=range] { padding: 0; min-height: 0; accent-color: var(--gold); width: 120px; }
+  .num { min-width: 34px; display: inline-block; color: var(--ink); font-weight: bold; }
+
+  /* transport */
+  .transport { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .transport .btn { font-size: 16px; padding: 6px 14px; }
+  .btn.on { background: var(--gold); color: #1d2340; }
+
+  /* bars */
+  .bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin: 4px 0 6px; }
+  .bars button { font: inherit; font-size: 16px; min-height: 46px; cursor: pointer; color: var(--ink); background: var(--card2); border: 3px solid var(--line); position: relative; padding: 2px 0 8px; }
+  .bars button.cur { background: var(--gold); color: #1d2340; font-weight: bold; }
+  .bars button.off { opacity: .4; }
+  .bars button.play::after { content: ''; position: absolute; left: 3px; right: 3px; top: -7px; height: 4px; background: #8fe3a5; }
+  .bars button i { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); display: flex; gap: 2px; }
+  .bars button i b { width: 5px; height: 5px; border-radius: 50%; background: #555c74; }
+  .bars button i b.d { background: #ff8a7a; } .bars button i b.s { background: #8fd0ff; } .bars button i b.m { background: #8fe3a5; }
+  .bars button.cur i b:not(.d):not(.s):not(.m) { background: #a88a3c; }
+  .bartools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bartools .btn { font-size: 13px; padding: 4px 9px; }
+
+  /* instrument tabs */
+  .tabs { display: flex; gap: 6px; margin: 2px 0 8px; flex-wrap: wrap; }
+  .tabs button { font: inherit; font-size: 16px; padding: 6px 12px; min-height: 44px; cursor: pointer; color: var(--ink); background: var(--card2); border: 3px solid var(--line); flex: 1 1 90px; }
+  .tabs button.on { background: var(--gold); color: #1d2340; font-weight: bold; }
+  .tabs button.mute { opacity: .55; text-decoration: line-through; }
+  .instrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chips button { font: inherit; font-size: 14px; padding: 4px 10px; min-height: 38px; cursor: pointer; color: var(--ink); background: var(--bg); border: 2px solid var(--line); }
+  .chips button.on { background: #8fe3a5; color: #1d2340; font-weight: bold; }
+
+  /* grid */
+  .grid { display: grid; grid-template-columns: 52px repeat(16, minmax(0, 1fr)); gap: 2px; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .grid .lb { font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; white-space: nowrap; overflow: hidden; }
+  .grid .lb.root { color: var(--gold); font-weight: bold; }
+  .grid .c { height: 28px; background: #232838; border: 1px solid #3a4157; box-sizing: border-box; cursor: pointer; border-radius: 3px; }
+  .grid .c.q { background: #2b3146; }
+  .grid .c.ph { border-color: #fff; box-shadow: inset 0 0 0 2px rgba(255,255,255,.35); }
+  .grid .c.on { border-color: var(--line); }
+  .grid .num16 { font-size: 10px; color: #6d7591; text-align: center; height: 14px; }
+  .grid .num16.beat { color: var(--muted); font-weight: bold; }
+  .grid.drums .c { height: 38px; }
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: 40px repeat(16, minmax(0, 1fr)); gap: 1px; }
+    .grid .lb { font-size: 10px; padding-right: 2px; }
+    .grid .c { height: 26px; border-radius: 2px; }
+    .grid.drums .c { height: 34px; }
+    .title h1 { font-size: 23px; }
+  }
+
+  /* songs */
+  .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .examples button { font: inherit; font-size: 14px; text-align: left; padding: 7px 9px; min-height: 52px; cursor: pointer; color: var(--ink); background: var(--card2); border: 3px solid var(--line); line-height: 1.3; }
+  .examples button small { display: block; color: var(--muted); font-size: 11px; }
+  .mine { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
+  .mine .it { display: flex; gap: 6px; align-items: center; background: var(--bg); border: 2px solid var(--line); padding: 4px 6px; }
+  .mine .it span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mine .it .btn { font-size: 13px; padding: 3px 9px; min-height: 36px; }
+  #codeBox { width: 100%; font-family: monospace; font-size: 12px; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #10131b; color: var(--ink); border: 3px solid var(--gold); padding: 9px 16px; font-size: 15px; z-index: 50; max-width: 90vw; text-align: center; transition: opacity .25s; }
+  .toast[hidden] { display: block; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="cm">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="cm.back">⬅ Town</a>
+    <a class="btn ghost" href="arcade.html" data-t="cm.arcade">🕹️ Arcade</a>
+    <button class="btn" type="button" data-lang-btn>🌐 EN</button>
+  </div>
+
+  <div class="title">
+    <div class="ico">🎼</div>
+    <div><h1 data-t="cm.title">VALP Music Maker</h1><p data-t="cm.tagline">Tap the squares to make an 8-bar song with drums, bass and melody. Share it with a link.</p></div>
+  </div>
+
+  <div class="box">
+    <div class="transport">
+      <button class="btn gold" type="button" id="bPlay" data-t="cm.play">▶ Play song</button>
+      <button class="btn ghost" type="button" id="bLoop" data-t="cm.loop">🔁 Loop this bar</button>
+      <button class="btn red" type="button" id="bStop" data-t="cm.stop">■ Stop</button>
+      <label class="row" style="margin:0"><input type="checkbox" id="cFollow" checked style="width:20px;height:20px;min-height:0"> <span data-t="cm.follow">Follow</span></label>
+    </div>
+    <div class="row">
+      <label><span data-t="cm.bpm">Speed</span> <input type="range" id="sBpm" min="60" max="180" step="1"> <span class="num" id="vBpm"></span></label>
+      <label><span data-t="cm.swing">Swing</span> <input type="range" id="sSwing" min="0" max="60" step="5"> <span class="num" id="vSwing"></span></label>
+    </div>
+    <div class="row">
+      <label><span data-t="cm.key">Key</span> <select id="sKey"></select></label>
+      <label><span data-t="cm.scale">Mood</span> <select id="sScale"></select></label>
+      <label><span data-t="cm.len">Length</span> <select id="sLen"></select></label>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="bars" id="bars"></div>
+    <div class="bartools">
+      <button class="btn ghost" type="button" id="tCopy" data-t="cm.copy">📋 Copy bar</button>
+      <button class="btn ghost" type="button" id="tPaste" data-t="cm.paste">📥 Paste</button>
+      <button class="btn ghost" type="button" id="tPasteAll" data-t="cm.pasteAll">📥 Paste to all bars</button>
+      <button class="btn ghost" type="button" id="tClear" data-t="cm.clear">🧹 Clear this part</button>
+      <button class="btn ghost" type="button" id="tUndo" data-t="cm.undo">↩ Undo</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="tabs" id="tabs"></div>
+    <div class="instrow" id="instRow"></div>
+    <div class="grid" id="grid"></div>
+    <p class="hint" data-t="cm.gridHint">Tap or drag to add notes. Tap again to remove. Long-press a tab to mute that part.</p>
+  </div>
+
+  <div class="box">
+    <h2 data-t="cm.examples">🎵 Example songs</h2>
+    <div class="examples" id="examples"></div>
+    <p class="hint" data-t="cm.exHint">Open one, change a few notes, and it becomes your song.</p>
+  </div>
+
+  <div class="box">
+    <h2 data-t="cm.mySongs">💾 My songs</h2>
+    <div class="row">
+      <input id="songName" maxlength="24" style="flex:1 1 180px" data-t-ph="cm.namePh" placeholder="Song name">
+      <button class="btn green" type="button" id="bSave" data-t="cm.save">💾 Save</button>
+      <button class="btn ghost" type="button" id="bNew" data-t="cm.new">🆕 New song</button>
+    </div>
+    <div class="mine" id="mine"></div>
+    <p class="hint" data-t="cm.saveHint">Saved on this phone or computer only. Use a share link to move a song.</p>
+  </div>
+
+  <div class="box">
+    <h2 data-t="cm.share">🔗 Share</h2>
+    <div class="row">
+      <button class="btn gold" type="button" id="bLink" data-t="cm.copyLink">🔗 Copy share link</button>
+      <button class="btn ghost" type="button" id="bCode" data-t="cm.copyCode">📋 Copy song code</button>
+      <button class="btn ghost" type="button" id="bWav" data-t="cm.wav">⬇️ Download sound file</button>
+    </div>
+    <p class="hint" data-t="cm.shareHint">Friends who open the link hear your song right away. You can also paste a song code here:</p>
+    <div class="row">
+      <input id="codeBox" spellcheck="false" autocomplete="off" data-t-ph="cm.codePh" placeholder="VM1-...">
+      <button class="btn ghost" type="button" id="bLoadCode" data-t="cm.loadCode">📥 Open code</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/sound_master.js?v=20261220b"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/compose_songs.js?v=20261221a"></script>
+<script src="js/compose.js?v=20261221a"></script>
+</body>
+</html>

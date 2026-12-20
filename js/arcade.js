@@ -96,6 +96,7 @@ VALPLang.add({
     ['bingo', 'bingo.html', '🔢', 'Bingo Night', '빙고 나이트', 'Bingo with everyone', '다 같이 빙고', 'online', 'online', 0],
     ['word', 'word.html', '🔤', 'Word of the Day', '오늘의 단어', 'One new puzzle a day', '하루 한 문제', 'daily', 'daily', 0],
     ['fortune', 'fortune.html', '🥠', "Today's Fortune", '오늘의 운세', 'Open a fortune cookie', '포춘쿠키를 열어요', 'daily', 'daily', 0],
+    ['compose', 'compose.html', '🎼', 'Music Maker', 'VALP 작곡실', 'Make an 8-bar song, share a link', '8마디 노래 만들고 링크로 공유', 'tool', 'tool', 20261221],
     ['photo', 'photo.html', '📸', 'Photo Booth', '포토부스', 'Take a photo with friends', '친구랑 사진 찍기', 'tool', 'tool', 0],
     ['guestbook', 'guestbook.html', '📖', 'Guestbook', '방명록', 'Leave a message', '한마디 남기기', 'tool', 'tool', 0],
     ['gallery', 'gallery.html', '👥', 'Resident Book', '주민 도감', 'Meet every resident', '모든 주민 만나기', 'tool', 'tool', 0],
@@ -132,6 +133,7 @@ VALPLang.add({
     pixel: ['Bảng vẽ pixel', 'Vẽ pixel 32x32, thử lên nhân vật'],
     photo: ['Buồng chụp ảnh', 'Chụp ảnh cùng bạn bè'], guestbook: ['Sổ lưu bút', 'Để lại lời nhắn'],
     gallery: ['Sổ cư dân', 'Gặp gỡ mọi cư dân'], calendar: ['Lịch sự kiện', 'Khi nào có gì?'], stamps: ['Thẻ tem', 'Mỗi ngày một tem, nhận huy hiệu'], guide: ['Hướng dẫn thị trấn', 'Mọi thứ ở Thị trấn VALP, kèm hình'], me: ['Huy hiệu của tôi', 'Sưu tầm 30 huy hiệu'], tournament: ['Nhánh đấu giải', '4-32 người, link phòng, nhà vô địch'],
+    compose: ['Phòng sáng tác VALP', 'Làm bài 8 ô nhịp, chia sẻ link'],
     scout: ['Scout Survivor', 'Sống sót trước bầy bọ'], fruckdoku: ['Fruckdoku', 'Câu đố 500 màn'],
     volley: ['Bóng chuyền Zombie', 'Bóng chuyền với zombie'], fishing: ['Câu cá', 'Câu cá bên ao'],
     fight: ['Đấu trường', 'Đấu với bạn bè'], raid: ['Đánh Boss Frank', 'Cùng nhau hạ boss'], worldboss: ['Trùm cuối tuần', 'Cả thị trấn hạ Frank khổng lồ (cuối tuần)']
