@@ -108,13 +108,28 @@ VALPLang.add({
       o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t + dur + 0.02);
     } catch (e) { /* no sound */ }
   }
+  // a short burst of filtered noise sounds like wood hitting wood
+  function knock(freq = 1400, dur = 0.06, vol = 0.35, q = 6) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const t = actx.currentTime, n = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+      const src = actx.createBufferSource(), bp = actx.createBiquadFilter(), gn = actx.createGain();
+      src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q; gn.gain.value = vol;
+      src.connect(bp); bp.connect(gn); gn.connect(actx.destination); src.start(t);
+    } catch (e) { /* no sound */ }
+  }
   const SND = {
-    clack: () => { beep(180 + Math.random() * 120, 0.05, 'triangle', 0.08); },
-    step: () => beep(520, 0.05, 'square', 0.03),
+    clack: () => knock(1100 + Math.random() * 900, 0.05, 0.3),
+    whoosh: () => { try { knock(500, 0.35, 0.12, 0.8); } catch (e) { /* ignore */ } },
+    land: () => { [0, 45, 80, 130, 190].forEach((ms, k) => setTimeout(() => knock(900 + Math.random() * 1200, 0.05, k ? 0.22 : 0.4), ms)); },
+    step: () => { knock(2200, 0.03, 0.18, 4); beep(520, 0.04, 'triangle', 0.025); },
     good: () => { beep(660, 0.09); setTimeout(() => beep(880, 0.12), 90); },
     catch: () => { beep(300, 0.08, 'sawtooth', 0.05, 300); setTimeout(() => beep(900, 0.15, 'square', 0.05), 90); },
     home: () => { [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 0.1), i * 80)); },
-    win: () => { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'square', 0.05), i * 120)); }
+    // a little pentatonic (궁상각치우) fanfare
+    win: () => { [[523, 0], [587, 140], [659, 280], [784, 420], [880, 560], [784, 760], [880, 900], [1046, 1040]].forEach(([f, ms], i) =>
+      setTimeout(() => { beep(f, i === 7 ? 0.5 : 0.16, 'triangle', 0.07); beep(f / 2, 0.12, 'square', 0.02); if (i % 2) knock(1600, 0.04, 0.2); }, ms)); }
   };
 
   // ---------- options (menu) ----------
@@ -218,7 +233,9 @@ VALPLang.add({
 
   // ---------- animation state ----------
   let anim = null;         // { p, ids, from, path, t0, dur, caught }
-  let stickAnim = null;    // { t0, sticks }
+  let stickAnim = null;    // { t0, sticks }  (the small sticks in the side panel)
+  let toss = null;         // { t0, sticks, v, seed }  the big throw over the board
+  const TOSS_MS = 820;
   let banner = null;       // { text, t0, color }
   let busyUntil = 0;       // no taps until the animation ends
   const STEP_MS = 170;
@@ -233,7 +250,10 @@ VALPLang.add({
       const ev = g.ev, now = performance.now();
       if (ev.type === 'throw') {
         stickAnim = { t0: now, sticks: ev.sticks };
-        busyUntil = now + 650;
+        toss = { t0: now, sticks: ev.sticks, v: ev.v, seed: Math.random() * 6 };
+        busyUntil = now + TOSS_MS + 80;
+        setTimeout(SND.whoosh, 0);
+        setTimeout(() => { SND.land(); fx.dust(BS * 0.42, BS * 0.62); fx.dust(BS * 0.58, BS * 0.62); }, TOSS_MS - 40);
         setTimeout(() => {
           const big = ev.v === 4 || ev.v === 5;
           banner = { text: `${EMO[ev.v]} ${rollName(ev.v)}!`, t0: performance.now(), color: big ? '#ffd166' : ev.v < 0 ? '#ff8fa3' : '#fff' };
@@ -242,8 +262,7 @@ VALPLang.add({
           if (ev.stuck) flashMsg(tr('yt.stuck'));
           VALPTouch.buzz && VALPTouch.buzz(big ? 30 : 12);
           refreshUI();
-        }, 620);
-        for (let k = 0; k < 6; k++) setTimeout(SND.clack, k * 90);
+        }, TOSS_MS);
       } else if (ev.type === 'move') {
         const dur = Math.max(1, ev.path.length) * STEP_MS;
         anim = { ...ev, t0: now, dur };
@@ -312,7 +331,26 @@ VALPLang.add({
     const sel = selectedRoll();
     const pulse = 0.5 + 0.5 * Math.sin(now / 180);
     if (opts.length && !anim && now > busyUntil) {
-      for (const o of opts.filter(o => o.v === sel)) {
+      const shown = opts.filter(o => o.v === sel);
+      // the road each piece would take: dotted line + small step numbers
+      for (const o of shown) {
+        const col = G.players[G.turn].color;
+        const pts = [pos(o.from === 'S' ? 'o0' : o.from), ...o.path.map(n => pos(n === 'H' ? 'o0' : n))];
+        ctx.save();
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(3, s * 0.012); ctx.lineCap = 'round'; ctx.setLineDash([2, s * 0.022]);
+        ctx.lineDashOffset = -now / 40; ctx.globalAlpha = 0.85;
+        ctx.beginPath(); pts.forEach((p, k) => k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+        ctx.setLineDash([]);
+        o.path.forEach((n, k) => {
+          if (k === o.path.length - 1 || n === 'H') return;
+          const [x, y] = pos(n);
+          ctx.fillStyle = '#10131b'; ctx.globalAlpha = 0.7; ctx.beginPath(); ctx.arc(x, y, s * 0.016, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1; ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.round(s * 0.02)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(k + 1), x, y + 1);
+        });
+        ctx.restore();
+      }
+      for (const o of shown) {
         const [tx, ty] = pos(o.to === 'H' ? 'o0' : o.to);
         ctx.save();
         ctx.setLineDash([5, 4]); ctx.strokeStyle = o.to === 'H' ? '#2f9e44' : '#1c7ed6'; ctx.lineWidth = 3;
@@ -320,7 +358,17 @@ VALPLang.add({
         ctx.beginPath(); ctx.arc(tx, ty, s * 0.05, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(28,126,214,.22)'; ctx.fill();
-        if (o.to === 'H') { ctx.fillStyle = '#2f9e44'; ctx.font = `bold ${Math.round(s * 0.035)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🏠', tx, ty); }
+        // what happens there: catch / piggyback / home
+        let icon = o.to === 'H' ? '🏠' : '';
+        if (o.to !== 'H' && o.to !== 'S') {
+          if (G.pieces.some((l, pi) => pi !== G.turn && l.some(p => p.at === o.to))) icon = '💥';
+          else if (G.pieces[G.turn].some(p => p.at === o.to)) icon = '🤝';
+        }
+        if (icon) {
+          const bob = Math.sin(now / 160) * s * 0.006;
+          ctx.globalAlpha = 1; ctx.font = `${Math.round(s * 0.042)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(icon, tx + s * 0.045, ty - s * 0.05 + bob);
+        }
         ctx.restore();
         if (o.from !== 'S') {
           const [fx0, fy0] = pos(o.from);
@@ -355,6 +403,7 @@ VALPLang.add({
   }
   function drawToken(pi, x, y, n, scale) {
     const pl = G.players[pi], r = BS * 0.042 * scale;
+    if (scale === 1 && G.phase !== 'over' && pi === G.turn) y -= Math.abs(Math.sin(performance.now() / 260)) * BS * 0.008;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y + r * 0.85, r * 0.9, r * 0.32, 0, 0, Math.PI * 2); ctx.fill();
     for (let k = Math.min(n, 4) - 1; k >= 0; k--) {
@@ -379,15 +428,63 @@ VALPLang.add({
   }
   function drawBanner(now) {
     if (!banner) return;
-    const t = (now - banner.t0) / 1100;
+    const t = (now - banner.t0) / 1300;
     if (t > 1) { banner = null; return; }
     const sc0 = t < 0.15 ? 0.6 + t / 0.15 * 0.5 : t < 0.25 ? 1.1 - (t - 0.15) : 1;
     ctx.save();
     ctx.globalAlpha = t > 0.75 ? (1 - t) / 0.25 : 1;
-    ctx.translate(BS / 2, BS / 2); ctx.scale(sc0, sc0);
+    ctx.translate(BS / 2, BS * 0.34); ctx.scale(sc0, sc0);
     ctx.font = `bold ${Math.round(BS * 0.11)}px Galmuri11, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = BS * 0.02; ctx.strokeStyle = '#10131b'; ctx.strokeText(banner.text, 0, 0);
     ctx.fillStyle = banner.color; ctx.fillText(banner.text, 0, 0);
+    ctx.restore();
+  }
+  // one yut stick, centred on (0, 0): flat side = light wood with X marks, round side = dark wood
+  function paintStick(c, sw, sh, flat, marked) {
+    c.fillStyle = flat ? '#f4d9a0' : '#a0622d';
+    roundRect(c, -sw / 2, -sh / 2, sw, sh, sw * 0.45); c.fill();
+    c.strokeStyle = '#10131b'; c.lineWidth = Math.max(2, sw * 0.06); c.stroke();
+    if (flat) {
+      c.strokeStyle = '#7a4b26'; c.lineWidth = Math.max(1.5, sw * 0.05);
+      for (let k = -1; k <= 1; k++) {
+        const yy = k * sh * 0.28, d = sw * 0.18;
+        c.beginPath(); c.moveTo(-d, yy - d); c.lineTo(d, yy + d); c.moveTo(d, yy - d); c.lineTo(-d, yy + d); c.stroke();
+      }
+      if (marked) { c.fillStyle = '#e03131'; c.beginPath(); c.arc(0, -sh * 0.42 + sw * 0.12, Math.max(3, sw * 0.1), 0, Math.PI * 2); c.fill(); }
+    } else {
+      c.fillStyle = 'rgba(255,255,255,.16)'; roundRect(c, -sw * 0.3, -sh * 0.42, sw * 0.16, sh * 0.84, sw * 0.08); c.fill();
+      c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(sw * 0.12, -sh * 0.36); c.lineTo(sw * 0.12, sh * 0.36); c.stroke();
+    }
+  }
+  // the big throw: the sticks fly up over the board, spin, and clatter down in the middle
+  function drawToss(now) {
+    if (!toss) return;
+    const t = (now - toss.t0) / TOSS_MS;
+    const hold = (now - toss.t0 - TOSS_MS) / 900;     // after landing they stay for a moment, then fade
+    if (hold > 1) { toss = null; return; }
+    const sw = BS * 0.07, sh = BS * 0.27, gap = sw * 1.55;
+    ctx.save();
+    if (hold > 0.6) ctx.globalAlpha = 1 - (hold - 0.6) / 0.4;
+    toss.sticks.forEach((flat, i) => {
+      const q = Math.min(1, t), r = toss.seed + i * 1.7;
+      const x = BS / 2 + (i - 1.5) * gap + (1 - q) * Math.sin(r * 3) * BS * 0.12;
+      const lift = q < 1 ? Math.sin(q * Math.PI) * BS * 0.32 * (0.85 + 0.3 * Math.sin(r)) : 0;
+      const yLand = BS * 0.6 + Math.sin(r * 5) * BS * 0.015;
+      const y = yLand - lift;
+      // shadow
+      ctx.fillStyle = 'rgba(0,0,0,' + (0.28 - lift / BS * 0.5) + ')';
+      ctx.beginPath(); ctx.ellipse(x, yLand + sh * 0.45, sw * (0.9 - lift / BS), sw * 0.25, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      ctx.translate(x, y);
+      const spin = q < 1 ? (1 - q) * (6 + i) : 0;
+      ctx.rotate(spin + (q >= 1 ? Math.sin(r * 7) * 0.12 : 0));
+      // while flying they flip: squash the width to look like turning over
+      const flip = q < 1 ? Math.cos(now / 45 + i * 1.3) : 1;
+      ctx.scale(Math.max(0.15, Math.abs(flip)), 1);
+      paintStick(ctx, sw, sh, q < 1 ? flip > 0 : flat, i === 0 && G && G.backdo);
+      ctx.restore();
+    });
     ctx.restore();
   }
   // the four sticks
@@ -399,7 +496,7 @@ VALPLang.add({
     let sticks = last ? last.sticks : [true, false, true, false];
     let t = 1;
     if (stickAnim) {
-      t = (now - stickAnim.t0) / 600;
+      t = (now - stickAnim.t0) / TOSS_MS;
       if (t >= 1) { stickAnim = null; t = 1; }
       else sticks = stickAnim.sticks.map((s, i) => Math.floor(now / 70 + i * 2) % 2 === 0);
     }
@@ -411,20 +508,7 @@ VALPLang.add({
       sctx.save();
       sctx.translate(x + sw / 2, y + sh / 2);
       if (t < 1) sctx.rotate(Math.sin(now / 60 + i) * 0.25 * (1 - t));
-      sctx.fillStyle = flat ? '#f4d9a0' : '#a0622d';
-      roundRect(sctx, -sw / 2, -sh / 2, sw, sh, sw * 0.45); sctx.fill();
-      sctx.strokeStyle = '#10131b'; sctx.lineWidth = 2; sctx.stroke();
-      if (flat) {
-        sctx.strokeStyle = '#7a4b26'; sctx.lineWidth = 2;
-        for (let k = -1; k <= 1; k++) {
-          const yy = k * sh * 0.28, d = sw * 0.18;
-          sctx.beginPath(); sctx.moveTo(-d, yy - d); sctx.lineTo(d, yy + d); sctx.moveTo(d, yy - d); sctx.lineTo(-d, yy + d); sctx.stroke();
-        }
-        if (i === 0 && G && G.backdo) { sctx.fillStyle = '#e03131'; sctx.beginPath(); sctx.arc(0, -sh * 0.42 + 4, 3.5, 0, Math.PI * 2); sctx.fill(); }
-      } else {
-        sctx.strokeStyle = 'rgba(255,255,255,.18)'; sctx.lineWidth = 2;
-        sctx.beginPath(); sctx.moveTo(-sw * 0.15, -sh * 0.38); sctx.lineTo(-sw * 0.15, sh * 0.38); sctx.stroke();
-      }
+      paintStick(sctx, sw, sh, flat, i === 0 && G && G.backdo);
       sctx.restore();
     });
     if (!stickAnim && last) {
@@ -490,16 +574,42 @@ VALPLang.add({
     maybeAuto();
   }
 
+  // ---------- first-time helper: a bouncing 👆 shows what to press (until you did it 3 times) ----------
+  const TUT_KEY = 'valp_yut_tut';
+  let tut = { t: 0, m: 0 };
+  try { Object.assign(tut, JSON.parse(localStorage.getItem(TUT_KEY) || '{}')); } catch (e) { /* ignore */ }
+  const tutDone = k => tut[k] >= 3;
+  function tutCount(k) { tut[k] = (tut[k] || 0) + 1; try { localStorage.setItem(TUT_KEY, JSON.stringify(tut)); } catch (e) { /* ignore */ } }
+  const hand = document.createElement('div');
+  hand.id = 'tutHand'; hand.textContent = '👆'; hand.hidden = true;
+  document.body.appendChild(hand);
+  function placeHand(now) {
+    let target = null;
+    if (G && isMyTurn() && mode !== 'menu' && now > busyUntil && $('menu').hidden && $('rules').hidden) {
+      if (G.phase === 'throw' && !tutDone('t')) { const r = $('throwBtn').getBoundingClientRect(); target = [r.left + r.width * 0.72, r.top + r.height * 0.6]; }
+      else if (G.phase === 'move' && !tutDone('m')) {
+        const o = myOptions().filter(x => x.v === selectedRoll());
+        const ob = o.find(x => x.from !== 'S');
+        if (ob) { const c = cv.getBoundingClientRect(), [x, y] = pos(ob.from); target = [c.left + x, c.top + y + BS * 0.03]; }
+        else if (o.length && !$('newBtn').hidden) { const r = $('newBtn').getBoundingClientRect(); target = [r.left + r.width * 0.72, r.top + r.height * 0.6]; }
+      }
+    }
+    hand.hidden = !target;
+    if (target) hand.style.transform = `translate(${target[0] - 14}px, ${target[1] + Math.abs(Math.sin(now / 220)) * 10}px)`;
+  }
+
   // ---------- my actions ----------
   function doThrow() {
     if (!isMyTurn() || G.phase !== 'throw' || performance.now() < busyUntil) return;
     if (actx && actx.state === 'suspended') actx.resume();
+    tutCount('t');
     act({ k: 'throw' });
   }
   function doMove(from) {
     if (!isMyTurn() || G.phase !== 'move' || performance.now() < busyUntil) return;
     const v = selectedRoll();
     if (!Y.options(G).some(o => o.v === v && o.from === from)) return;
+    tutCount('m');
     act({ k: 'move', v, from });
   }
   $('throwBtn').onclick = doThrow;
@@ -531,7 +641,7 @@ VALPLang.add({
   });
 
   // only one possible move: do it by itself (little kids do not need to think)
-  let autoTimer = null;
+  let autoTimer = null, resendTimer = null;
   function maybeAuto() {
     clearTimeout(autoTimer);
     if (!isMyTurn() || G.phase !== 'move') return;
@@ -544,7 +654,20 @@ VALPLang.add({
 
   // an action by me: solo / host play it at once, a guest sends it to the host
   function act(a) {
-    if (mode === 'guest') { if (net) net.send('act', { ...a, seq: G.seq }, [hostName]); busyUntil = performance.now() + 400; return; }
+    if (mode === 'guest') {
+      if (!net) return;
+      const seq = G.seq, msg = { ...a, seq };
+      net.send('act', msg, [hostName]);
+      busyUntil = performance.now() + 400;
+      // nothing came back? send it once more, then ask for the whole state again
+      clearTimeout(resendTimer);
+      resendTimer = setTimeout(() => {
+        if (mode !== 'guest' || !net || !G || G.seq !== seq) return;
+        net.send('act', msg, [hostName]);
+        resendTimer = setTimeout(() => { if (mode === 'guest' && net && G && G.seq === seq) net.send('need', {}, [hostName]); }, 2500);
+      }, 2500);
+      return;
+    }
     hostAct(mySeat, a);
   }
   // the owner of the game runs every action here (mine, a guest's, the computer's)
@@ -611,13 +734,17 @@ VALPLang.add({
     g.turn = Math.floor(Math.random() * players.length);
     g.id = Math.random().toString(36).slice(2, 8);
     mySeat = g.players.findIndex(p => p.name === me.game_name && !p.cpu);
-    shownSeq = -1; selV = null; anim = null; banner = null; stickAnim = null; turnStart = Date.now(); nextCpuAt = performance.now() + 1200;
+    shownSeq = -1; selV = null; anim = null; banner = null; stickAnim = null; toss = null; turnStart = Date.now(); nextCpuAt = performance.now() + 1200;
     fx.clear();
     apply(g);
     push();
   }
+  function firstRules() {
+    try { if (!localStorage.getItem('valp_yut_seen')) { localStorage.setItem('valp_yut_seen', '1'); setTimeout(openRules, 300); } } catch (e) { /* ignore */ }
+  }
   function startSolo() {
     mode = 'solo';
+    firstRules();
     const players = [{ name: me.game_name, sprite: MY_SPRITE }];
     for (let k = 0; players.length < OPT.players; k++) players.push({ ...CPUS[k] });
     show(null);
@@ -756,8 +883,11 @@ VALPLang.add({
       if (r !== room || mode !== 'host' || !G || !m) return;
       const i = G.players.findIndex(p => p.name === from && !p.cpu);
       if (i < 0 || G.players[i].gone) return;
+      if (m.seq != null && m.seq !== G.seq) { push(); return; }        // an old or repeated tap: just resend the state
       if (!hostAct(i, { k: String(m.k), v: m.v, from: m.from })) push();
     });
+    net.on('need', () => { if (r === room && mode === 'host') push(); });
+
     r.on('presence', { event: 'sync' }, () => { if (r === room) onRoomPresence(); })
       .on('presence', { event: 'leave' }, ({ key }) => {
         if (r !== room || !started) return;
@@ -794,7 +924,7 @@ VALPLang.add({
     startTimer = setInterval(() => { if (++n > 5 || !room) clearInterval(startTimer); else tell(); }, 1000);
   }
   $('waitStart').onclick = hostBegin;
-  function beginGuest() { started = true; clearTimeout(connectTimer); show(null); trackLobby(); }
+  function beginGuest() { started = true; clearTimeout(connectTimer); show(null); trackLobby(); firstRules(); }
   function leaveRoom(sayBye) {
     clearTimeout(connectTimer); clearInterval(startTimer);
     if (!room) return;
@@ -825,6 +955,11 @@ VALPLang.add({
     $('netLabel').textContent = names.map(n => `${tr(net.isDirect(n) ? 'yt.direct' : 'yt.server')} · ${n}`).join('  ');
   }
   setInterval(netLabel, 2000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !net || !started) return;
+    if (mode === 'guest') net.send('need', {}, [hostName]);
+    else if (mode === 'host') push();
+  });
 
   // ---------- main loop ----------
   let lastT = performance.now();
@@ -837,9 +972,11 @@ VALPLang.add({
     drawBoard(now);
     fx.drawWorld(ctx);
     ctx.restore();
+    drawToss(now);
     drawBanner(now);
     fx.drawScreen(ctx, BS, BS);
     drawSticks(now);
+    placeHand(now);
     // the throw button wakes up again when the animation ends
     if (G && isMyTurn()) {
       const busy = now < busyUntil;

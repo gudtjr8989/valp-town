@@ -37,6 +37,8 @@
   #rolls .btn.on { background: var(--gold); color: #1d2340; outline: 3px solid #fff; }
   #rolls .btn.bad { background: #4a2b33; }
   #newBtn { margin: 0; width: 100%; font-size: 16px; padding: 10px 6px; }
+  #tutHand { position: fixed; left: 0; top: 0; z-index: 15; font-size: 34px; pointer-events: none; filter: drop-shadow(0 3px 0 #10131b); }
+  #tutHand[hidden] { display: none; }
   #netLabel { font-size: 11px; color: var(--muted); text-align: right; min-height: 1em; }
 
   .overlay[hidden] { display: none; }
@@ -101,7 +103,7 @@
       <a class="btn ghost" href="town.html" data-t="yt.back">Back to town</a>
       <button class="btn" type="button" data-feedback="town" data-t="yt.feedback">💬 Feedback</button>
     </div>
-    <p class="hint" style="text-align:right;margin:6px 0 0"><span id="winsNote"></span> · version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0"><span id="winsNote"></span> · version 12-20b</p>
   </div>
 </div>
 
@@ -148,7 +150,7 @@
 <script src="js/net.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/yut_engine.js?v=20261220a"></script>
-<script src="js/yut.js?v=20261220a"></script>
+<script src="js/yut_engine.js?v=20261220b"></script>
+<script src="js/yut.js?v=20261220b"></script>
 </body>
 </html>
