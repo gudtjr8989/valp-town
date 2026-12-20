@@ -63,6 +63,7 @@ VALPLang.add({
     ['poker', 'poker.html', '🃏', "VALP Hold'em", 'VALP 홀덤', 'Poker with friends and CPUs', '친구, 컴퓨터와 포커', 'online', 'cpu', 20261220],
     ['kart', 'kart.html', '🏎️', 'VALP Kart', '발프 카트', 'Kart race with items', '아이템 카트 경주', 'online', 'cpu', 20261220],
     ['blocks', 'blocks.html', '🟦', 'VALP Blocks', '발프 블록', 'Fill a line, pop it!', '줄을 채워 펑!', 'solo', 'solo', 20261220],
+    ['ski', 'ski.html', '⛷️', 'Snow Slope', '눈썰매 스키', 'Ski down, flags and tricks', '깃발 통과, 점프 묘기', 'solo', 'solo', 20261220],
     ['hop', 'hop.html', '🐸', 'Road Hop', '폴짝 건너기', 'Cross roads and rivers', '길과 강을 건너요', 'solo', 'solo', 20261220],
     ['match', 'match.html', '🍬', 'VALP Match 3', '발프 3매치', 'Swap and match three', '바꿔서 3개 맞추기', 'solo', 'solo', 20261220],
     ['redlight', 'redlight.html', '🚦', 'Red Light, Green Light', '무궁화 꽃이 피었습니다', 'Run, then freeze!', '달리다가 멈춰!', 'online', 'online', 20261220],
@@ -103,7 +104,7 @@ VALPLang.add({
   // Tiếng Việt names and lines: [name, line]. A game missing here shows its English name.
   const VI = {
     poker: ["VALP Hold'em", 'Poker với bạn bè và máy'], blocks: ['Khối VALP', 'Lấp đầy hàng, nổ tung!'],
-    hop: ['Nhảy qua đường', 'Băng qua đường và sông'], match: ['VALP Ghép 3', 'Đổi chỗ để ghép ba'],
+    hop: ['Nhảy qua đường', 'Băng qua đường và sông'], ski: ['Dốc tuyết', 'Trượt tuyết qua cờ, nhào lộn'], match: ['VALP Ghép 3', 'Đổi chỗ để ghép ba'],
     defense: ['Phòng thủ VALP', 'Chặn đội quân zombie của Frank'], redlight: ['Đèn đỏ, đèn xanh', 'Chạy, rồi đứng im!'], jump: ['Fruckee Nhảy', 'Nhảy cao, cao nữa'],
     memory: ['Lật hình tìm cặp', 'Tìm cặp nhân vật VALP'], flies: ['Bắt ruồi', 'Dùng lưỡi bắt ruồi'],
     rhythm: ['Gõ theo nhịp', 'Chạm theo nhịp nhạc'], typing: ['Đua gõ phím', 'Gõ nhanh để thắng'],
