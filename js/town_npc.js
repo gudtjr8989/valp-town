@@ -10,6 +10,8 @@
 //   No server, no network messages: everybody sees their own copy of the NPCs.
 //
 //   town.js calls: init(opts), update(p), spotName(s), interact(s), draw(list), drawScreen(toS), minimap(ctx, mx, my, s).
+//   - A 7-chapter story per NPC, one chapter a day when you talk to them (📖 over their head when one waits).
+//     After chapter 7 they give a wardrobe item (js/town_wear.js). Texts + "right now" lines: js/town_npc_story.js.
 //   Test: town.html?hour=23 (night), VALPNpc._debug() (state), VALPNpc._debug('2026-12-25') (that day's errands).
 window.VALPNpc = (() => {
   const L = v => VALPLang.pick(v);
@@ -35,7 +37,13 @@ window.VALPNpc = (() => {
     allDone:  { en: '🌟 You helped all 4 townsfolk today! What a great neighbour!', ko: '🌟 오늘 주민 4명을 모두 도와줬어요! 최고의 이웃이에요!', vi: '🌟 Hôm nay bạn đã giúp cả 4 người! Hàng xóm tuyệt vời!' },
     cancel:   { en: 'Give up this errand', ko: '심부름 그만두기', vi: 'Bỏ việc này' },
     gotGift:  { en: '{item}? From {who}? Thank you so much! I will tell {who} you helped.', ko: '{who}가 보낸 {item}? 정말 고마워요! {who}에게 도와줬다고 전할게요.', vi: '{item} của {who} à? Cảm ơn nhiều nha! Mình sẽ kể với {who} là bạn đã giúp.' },
-    friend:   { en: 'Friendship with {who}: {hearts}', ko: '{who}와(과)의 우정: {hearts}', vi: 'Tình bạn với {who}: {hearts}' }
+    friend:   { en: 'Friendship with {who}: {hearts}', ko: '{who}와(과)의 우정: {hearts}', vi: 'Tình bạn với {who}: {hearts}' },
+    // 7-day stories (texts in js/town_npc_story.js)
+    chapter:  { en: '📖 {title} · chapter {n}/7', ko: '📖 {title} · {n}/7화', vi: '📖 {title} · chương {n}/7' },
+    nextDay:  { en: 'To be continued... come back tomorrow for chapter {n}!', ko: '다음 이야기는 내일! {n}화에서 만나요.', vi: 'Còn tiếp... mai quay lại nghe chương {n} nhé!' },
+    storyDone:{ en: '📖 {title} ✓ The end. Thanks for listening!', ko: '📖 {title} ✓ 끝까지 들어 줘서 고마워요!', vi: '📖 {title} ✓ Hết truyện. Cảm ơn bạn đã nghe!' },
+    gift:     { en: '🎁 {who} gave you {item}! Wear it from 👒 Wardrobe.', ko: '🎁 {who}의 선물: {item}! 👒 옷장에서 써 보세요.', vi: '🎁 {who} tặng bạn {item}! Đội thử trong 👒 Tủ đồ nhé.' },
+    storyHint:{ en: '📖 I have a story to tell you! Come talk to me.', ko: '📖 들려줄 이야기가 있어요! 말 걸어 줘요.', vi: '📖 Mình có chuyện muốn kể! Lại nói chuyện nhé.' }
   };
 
   // ---------- the four NPCs ----------
@@ -165,8 +173,23 @@ window.VALPNpc = (() => {
     const out = [a, b];
     const md = day.slice(5), sp = SPECIAL[md];
     if (sp) out.unshift(sp);
-    else { const wd = new Date(day + 'T12:00:00').getDay(); if (wd === 0 || wd === 6) out.push(WEEKEND); }
+    if (day === dayKey()) out.push(...nowLines(def, day));
+    else if (!sp) { const wd = new Date(day + 'T12:00:00').getDay(); if (wd === 0 || wd === 6) out.push(WEEKEND); }
     return out;
+  }
+  // lines that react to right now: time of day, weather / season, weekday (js/town_npc_story.js NOW)
+  const SNOWING = () => { try { return !!(window.VALPSky && VALPSky.snowing && VALPSky.snowing()); } catch (e) { return false; } };
+  function nowKeys(day) {
+    const h = hourNow(), m = new Date(day + 'T12:00:00').getMonth(), wd = new Date(day + 'T12:00:00').getDay(), k = [];
+    if (h >= 6 && h < 10) k.push('morning'); else if (h >= 11.5 && h < 14) k.push('noon'); else if (h >= 18 && h < 22) k.push('evening');
+    if (SNOWING()) k.push('snow'); else if (m === 10 || m === 11 || m <= 1) k.push('cold'); else if (m >= 5 && m <= 7) k.push('hot');
+    if (wd === 1) k.push('mon'); else if (wd === 5) k.push('fri'); else if (wd === 0 || wd === 6) k.push('weekend');
+    return k;
+  }
+  function nowLines(def, day) {
+    const N = window.VALPNpcStory && VALPNpcStory.NOW[def.id];
+    if (!N) { const wd = new Date(day + 'T12:00:00').getDay(); return wd === 0 || wd === 6 ? [WEEKEND] : []; }
+    return nowKeys(day).map(k => N[k]).filter(Boolean);
   }
   const tipOf = day => TIPS[Math.floor(rng('npc-tip-' + day)() * TIPS.length)];
   // today's errand of an NPC: fetch (item at a place -> back to them) or give (their item -> another NPC)
@@ -195,6 +218,40 @@ window.VALPNpc = (() => {
   }
   function store() {
     try { localStorage.setItem(KEY, JSON.stringify(save)); localStorage.setItem('valp_npc_helped', String(save.total)); } catch (e) { /* ignore */ }
+  }
+  // ---------- 7-day stories: one chapter per day (viewer's own date), wardrobe item after chapter 7 ----------
+  //   valp_npc_story = { npcId: { c: chapters heard (0-7), d: day of the last chapter } }
+  const SKEY = 'valp_npc_story';
+  let story = {};
+  try { story = JSON.parse(localStorage.getItem(SKEY) || '{}') || {}; } catch (e) { story = {}; }
+  const storyOf = id => window.VALPNpcStory && VALPNpcStory.STORY[id];
+  const heard = id => Math.min(7, +((story[id] || {}).c) || 0);
+  const storyWaiting = id => !!storyOf(id) && heard(id) < 7 && (story[id] || {}).d !== today;
+  function storeStory() { try { localStorage.setItem(SKEY, JSON.stringify(story)); } catch (e) { /* ignore */ } }
+  const wearItem = id => window.VALPWear && VALPWear.ITEMS && VALPWear.ITEMS.find(i => i[0] === id);
+  // the story box for the talk panel; tells today's chapter (and marks it heard) when one is waiting
+  function storyHtml(n) {
+    const esc = o.esc, id = n.def.id, S = storyOf(id); if (!S) return '';
+    const title = L(S.title);
+    const box = inner => `<div style="background:#22304f;border:2px solid #6f8fd8;border-radius:8px;padding:8px 10px;margin-top:8px">${inner}</div>`;
+    let gift = '';
+    if (storyWaiting(id)) {
+      const c = heard(id) + 1;
+      story[id] = { c, d: today }; storeStory();
+      if (c === 7) {                                   // the end: a wardrobe present
+        const it = wearItem(S.item);
+        if (window.VALPWear && VALPWear.give) VALPWear.give(S.item, false);
+        if (it) gift = fill(L(TX.gift), { who: L(n.def.short), item: it[1] + ' ' + L(it[3]) });
+        for (let i = 0; i < 14; i++) push(n.x + (Math.random() - 0.5) * 80, n.y - 30 - Math.random() * 40, ['📖', '✨', it ? it[1] : '🎁', '💛'][i % 4], '#fff');
+      }
+    }
+    const c = heard(id);
+    if (!c) return '';
+    if (c >= 7 && story[id].d !== today) return `<p class="hint" style="margin-top:8px">${esc(fill(L(TX.storyDone), { title }))}</p>`;
+    let inner = `<b>${esc(fill(L(TX.chapter), { title, n: c }))}</b><br>${esc(L(S.ch[c - 1]))}`;
+    if (gift) inner += `<div style="background:#ffd166;color:#3a2a12;border-radius:6px;padding:6px 8px;margin-top:6px"><b>${esc(gift)}</b></div>`;
+    else if (c < 7) inner += `<br><i style="opacity:.8">${esc(fill(L(TX.nextDay), { n: c + 1 }))}</i>`;
+    return box(inner);
   }
   const curErrand = () => save.cur ? errandOf(defOf(save.cur.npc), today) : null;
   const defOf = id => NPCS.find(n => n.id === id);
@@ -328,7 +385,8 @@ window.VALPNpc = (() => {
         n.nextBubble = t + 8 + Math.random() * 8;
         if (near < 7 * T() && !sleep && !people.some(m => m !== n && m.bubbleUntil > t)) {   // one talker at a time
           const ls = todaysLines(n.def, today);
-          n.bubble = L(ls[n.line++ % ls.length]); n.bubbleUntil = t + 4;
+          n.bubble = storyWaiting(n.def.id) && !hasErrand(n.def.id) && n.line % 3 === 1 ? (n.line++, L(TX.storyHint)) : L(ls[n.line++ % ls.length]);
+          n.bubbleUntil = t + 4;
         }
       }
     }
@@ -349,7 +407,7 @@ window.VALPNpc = (() => {
   // ---------- talking ----------
   const spotName = s => {
     const n = byId(s.npc); if (!n) return s.name;
-    return n.def.emoji + ' ' + L(n.def.short) + (n.zz ? ' 💤' : hasErrand(n.def.id) ? ' ❗' : '');
+    return n.def.emoji + ' ' + L(n.def.short) + (n.zz ? ' 💤' : (hasErrand(n.def.id) ? ' ❗' : '') + (storyWaiting(n.def.id) ? ' 📖' : ''));
   };
   function interact(s) {
     const n = byId(s.npc); if (!n) return;
@@ -366,9 +424,12 @@ window.VALPNpc = (() => {
     if (extra) html += `<p style="margin:0 0 4px"><b>${esc(extra)}</b></p>`;
     if (n.zz) html += `<p style="margin:0">${esc(L(TX.sleeping))}</p></div></div>`;
     else {
-      const h = hourNow(), ls = todaysLines(def, today);
-      const greet = h < 10 ? L(MORNING) + ' ' : h >= 19 ? L(EVENING) + ' ' : '';
-      html += `<p style="margin:0">"${esc(greet + L(ls[(n.line + ls.length - 1) % ls.length] || ls[0]))}"</p></div></div>`;
+      const h = hourNow(), ls = todaysLines(def, today), nl = nowLines(def, today);
+      const greet = nl.length ? '' : h < 10 ? L(MORNING) + ' ' : h >= 19 ? L(EVENING) + ' ' : '';
+      const base = ls.filter(x => !nl.includes(x)), said = L(base[(n.line + base.length - 1) % base.length] || ls[0]);
+      const nowSay = nl.length ? L(nl[(n.line + nl.length - 1) % nl.length]) : '';
+      html += `<p style="margin:0">"${esc(greet + said)}"</p>` + (nowSay && nowSay !== said ? `<p style="margin:4px 0 0">"${esc(nowSay)}"</p>` : '') + `</div></div>`;
+      html += storyHtml(n);
       html += errandHtml(n);
       html += `<div style="background:#2a2f45;border-radius:8px;padding:8px 10px;margin-top:8px"><b>${esc(L(TX.tipHead))}</b><br>${esc(L(tipOf(today)))}</div>`;
     }
@@ -473,8 +534,12 @@ window.VALPNpc = (() => {
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Galmuri11, sans-serif'; ctx.textAlign = 'left';
         const b = Math.sin(t * 2) * 3; ctx.fillText('z', sx + 4, sy - 16 + b); ctx.fillText('z', sx + 11, sy - 24 + b);
       } else if (g && g.npc === n) { ctx.fillText('🎁', sx, sy - 20 + bob); }
-      else if (hasErrand(n.def.id) && !save.cur) { ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3; ctx.font = 'bold 18px Galmuri11, sans-serif'; ctx.strokeText('!', sx, sy - 20 + bob); ctx.fillText('!', sx, sy - 20 + bob); }
+      else if (hasErrand(n.def.id) && !save.cur) {
+        ctx.fillStyle = '#ffd166'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 3; ctx.font = 'bold 18px Galmuri11, sans-serif'; ctx.strokeText('!', sx, sy - 20 + bob); ctx.fillText('!', sx, sy - 20 + bob);
+        if (storyWaiting(n.def.id)) { ctx.font = '13px sans-serif'; ctx.fillText('📖', sx + 15, sy - 19 + bob); }   // a story chapter waits too
+      }
       else if (n.bubbleUntil > t && n.bubble) bubble(ctx, sx, sy - 13, n.bubble);
+      else if (storyWaiting(n.def.id)) { ctx.font = '14px sans-serif'; ctx.fillText('📖', sx, sy - 20 + bob); }
     }
     // an arrow at the screen edge pointing to where the errand goes
     if (g) {
@@ -512,7 +577,7 @@ window.VALPNpc = (() => {
   }
 
   const _debug = day => day ? NPCS.map(d => ({ id: d.id, lines: todaysLines(d, day).map(x => x.en), errand: errandOf(d, day) }))
-    : { today, save: JSON.parse(JSON.stringify(save)), npcs: people.map(n => ({ id: n.def.id, x: +(n.x / T()).toFixed(1), y: +(n.y / T()).toFixed(1), route: n.route.length, zz: n.zz })) };
+    : { today, now: nowKeys(today), story: JSON.parse(JSON.stringify(story)), save: JSON.parse(JSON.stringify(save)), npcs: people.map(n => ({ id: n.def.id, x: +(n.x / T()).toFixed(1), y: +(n.y / T()).toFixed(1), route: n.route.length, zz: n.zz })) };
   // for tests: VALPNpc._gather() puts everybody around you (standing still for 30 s)
   const _gather = () => { const pp = o.player(); people.forEach((n, i) => { n.x = pp.x + (i - 1.5) * 1.6 * T(); n.y = pp.y - 1.3 * T(); n.route = []; n.wait = 30; n.nextBubble = now() + i * 0.3; }); };
   // tapped on screen (js/town_profile.js): close enough -> talk, far away -> a little wave so the tap is noticed
@@ -525,5 +590,7 @@ window.VALPNpc = (() => {
     for (const m of people) if (m !== n && m.bubbleUntil > now()) m.bubbleUntil = 0;   // one talker at a time
     return true;
   }
-  return { init, update, spotName, interact, tap, draw, drawScreen, minimap, _debug, _gather };
+  // for tests: VALPNpc._story('pip', 6) = 6 chapters heard, last one yesterday (so chapter 7 is told next)
+  const _story = (id, c) => { story[id] = { c, d: 'test' }; storeStory(); };
+  return { _story, init, update, spotName, interact, tap, draw, drawScreen, minimap, _debug, _gather };
 })();

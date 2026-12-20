@@ -208,5 +208,5 @@ window.VALPSky = (() => {
       }
     }
   }
-  return { init, draw, hour: localHour, sky: () => sky };
+  return { init, draw, hour: localHour, sky: () => sky, snowing: () => snowOn };
 })();
