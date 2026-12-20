@@ -270,7 +270,8 @@ const TOWN_SPOT_KO = {
   const prof = window.VALPProfile && VALPProfile.init({ cv, esc, F, isGuest, bios, isMe, myName: () => me.game_name, others: () => others, friends: () => friends,
     spriteOf: n => isMe(n) ? mySprite : (others.get(n.toLowerCase()) || {}).spr || ((h => h && (h.owner.game_name.toLowerCase() === n.toLowerCase() ? h.sprite : h.partnerSprite))(byName(n))),
     zoom: () => zoom, paused: () => paused, openPanel: (a, b) => openPanel(a, b), closePanel: () => closePanel(), emote: i => sendEmote(i),
-    retrack: () => live && liveReady && live.track(liveMeta()) }) ? VALPProfile : null;
+    retrack: () => live && liveReady && live.track(liveMeta()),
+    visitHome: n => { const h = byName(n); if (h) enterHome(h); return !!h; }, hasHome: n => !!byName(n) }) ? VALPProfile : null;
   // New Year fireworks Dec 31 + Jan 1, each viewer's own midnight (js/town_newyear.js): launcher on the tower plaza
   const ny = window.VALPNewYear && VALPNewYear.init({ T, ctx, spots, setSolid, tag: (...a) => tag(...a), zoom: () => zoom, player: () => p, isGuest,
     send: pl => { if (live && liveReady) live.send({ type: 'broadcast', event: 'ny', payload: { n: me.game_name, ...pl } }); } }) ? VALPNewYear : null;
@@ -809,8 +810,13 @@ const TOWN_SPOT_KO = {
       residents: [{ name: owner, sprite: h.sprite, online: online(h.owner) }]
         .concat(h.partner ? [{ name: h.partner.game_name, sprite: h.partnerSprite, online: online(h.partner) }] : []),
       myName: me.game_name, myChar: me.character_id, mySpriteUrl: me.sprite_url, getSprite,
+      isGuest, unread: () => letters ? letters.unread() : 0, nextHome: mine ? null : () => enterHome(nextHomeAfter(h)),   // visits (home_room.js)
       onClose: () => { paused = false; }
     });
+  }
+  function nextHomeAfter(h) {                       // 🏠 Next home: the next lived-in home that is not mine (wraps around)
+    const list = homes.filter(x => x.owner && !livesHere(x));
+    return list[(list.indexOf(h) + 1) % list.length] || h;
   }
 
   // ---------- guide (🧭 안내): pick a place, an arrow points the way until you get there ----------

@@ -56,6 +56,28 @@ VALPLang.add({
     'room.tab.all': 'Tất cả', 'room.tab.floor': 'Nội thất', 'room.tab.small': 'Đồ nhỏ', 'room.tab.wall': 'Tường', 'room.tab.rug': 'Thảm',
     'room.updated': '{name} vừa trang trí lại phòng!' }
 });
+// 2026-12-20 polish: easier placing (tap to put, nudge arrows, undo, copy, clear), visits (👣 footprints, ❤️ likes,
+//   ✉️ letter, 🏠 next home), 📬 new letters in my home. Footprints/likes need supabase/home_visits.sql (hidden until then).
+VALPLang.add({
+  en: { 'room.tapPut': 'Tap where it should go (or drag it).', 'room.undo': '↶ Undo', 'room.copy': '⧉ Copy', 'room.clear': '🧹 Clear all',
+    'room.clearAsk': 'Tap again to clear the room', 'room.cleared': 'Room cleared. ↶ Undo brings it back.', 'room.nudge': 'Move a little',
+    'room.like': '❤️ Like', 'room.liked': '❤️ Liked', 'room.likes': '❤️ {n}', 'room.likeGuest': 'Log in to give a ❤️.',
+    'room.write': '✉️ Write to {name}', 'room.next': '🏠 Next home ▶', 'room.mail': '📬 {n} new letter(s)!',
+    'room.visToday': '👣 Visitors today: {names}', 'room.visNone': '👣 No visitors yet today.', 'room.visWeek': '{n} this week',
+    'room.visNote': '👣 Visiting leaves a footprint the owner can see.' },
+  ko: { 'room.tapPut': '놓고 싶은 곳을 누르세요 (끌어도 돼요).', 'room.undo': '↶ 되돌리기', 'room.copy': '⧉ 복사', 'room.clear': '🧹 모두 치우기',
+    'room.clearAsk': '한 번 더 누르면 방을 비워요', 'room.cleared': '방을 비웠어요. ↶ 되돌리기로 돌아와요.', 'room.nudge': '조금씩 옮기기',
+    'room.like': '❤️ 좋아요', 'room.liked': '❤️ 좋아요 했어요', 'room.likes': '❤️ {n}', 'room.likeGuest': '로그인하면 ❤️를 줄 수 있어요.',
+    'room.write': '✉️ {name}에게 편지', 'room.next': '🏠 다음 집 ▶', 'room.mail': '📬 새 편지 {n}통!',
+    'room.visToday': '👣 오늘 놀러 온 사람: {names}', 'room.visNone': '👣 오늘은 아직 손님이 없어요.', 'room.visWeek': '이번 주 {n}명',
+    'room.visNote': '👣 놀러 오면 집주인이 볼 수 있는 발자국이 남아요.' },
+  vi: { 'room.tapPut': 'Chạm vào chỗ muốn đặt (hoặc kéo nó).', 'room.undo': '↶ Hoàn tác', 'room.copy': '⧉ Sao chép', 'room.clear': '🧹 Dọn hết',
+    'room.clearAsk': 'Chạm lần nữa để dọn trống phòng', 'room.cleared': 'Đã dọn phòng. ↶ Hoàn tác để lấy lại.', 'room.nudge': 'Dịch từng chút',
+    'room.like': '❤️ Thích', 'room.liked': '❤️ Đã thích', 'room.likes': '❤️ {n}', 'room.likeGuest': 'Đăng nhập để tặng ❤️.',
+    'room.write': '✉️ Viết cho {name}', 'room.next': '🏠 Nhà tiếp ▶', 'room.mail': '📬 {n} thư mới!',
+    'room.visToday': '👣 Khách hôm nay: {names}', 'room.visNone': '👣 Hôm nay chưa có khách.', 'room.visWeek': '{n} tuần này',
+    'room.visNote': '👣 Ghé thăm sẽ để lại dấu chân mà chủ nhà thấy được.' }
+});
 window.HomeRoom = (() => {
   const W = 200, H = 140, F = 32;                 // room size in pixels (scaled up), sprite frame size
   const { esc, rpc } = VALP;
@@ -247,7 +269,11 @@ window.HomeRoom = (() => {
     #roomMsg { min-height: 1.2em; text-align: center; }
     #roomCv.edit { touch-action: none; }
     #roomSide .selbar, #roomSide .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: center; margin-bottom: 6px; }
-    #roomSide .picks { max-height: 34vh; overflow-y: auto; }`;
+    #roomSide .picks { max-height: 34vh; overflow-y: auto; }
+    #roomSide .nudge { display: inline-flex; gap: 3px; }
+    #roomSide .nudge button { min-width: 34px; padding: 4px 6px; }
+    #roomInfo { text-align: center; margin: 6px 0 0; min-height: 0; }
+    #roomInfo:empty { display: none; }`;
   document.head.appendChild(css);
   const wrap = document.createElement('div');
   wrap.id = 'room'; wrap.className = 'overlay'; wrap.hidden = true;
@@ -257,6 +283,7 @@ window.HomeRoom = (() => {
       <canvas id="roomCv" width="${W}" height="${H}"></canvas>
       <p id="roomMsg" class="hint"></p>
       <div id="roomTools"></div>
+      <p id="roomInfo" class="hint"></p>
       <div id="roomSide"></div>
     </div>`;
   document.body.appendChild(wrap);
@@ -374,6 +401,10 @@ window.HomeRoom = (() => {
       if (!st.items[i]) { R(x + w / 2 - 2, y + h / 2, 5, 1, c); R(x + w / 2, y + h / 2 - 2, 1, 5, c); }
     });
     for (const q of people) nameTag(q.p.x, q.p.y - 35, q.name, q.color);
+    if (st.edit && st.free && st.layout[st.sel]) {   // what the chosen thing is, above it
+      const t = st.layout[st.sel], b = itemBox(t.i);
+      nameTag(t.x + (t.f ? -(b[0] + b[2]) / 2 : (b[0] + b[2]) / 2), Math.max(6, t.y + b[1] - 6), itemName(t.i), '#ff9ecf');
+    }
   }
   let scale = 2;
   function fitCanvas() {
@@ -445,6 +476,12 @@ window.HomeRoom = (() => {
   addEventListener('keydown', e => {
     if (!st || !st.ready || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
+    if (st.edit && st.free) {                       // decorating: arrows move the chosen thing, Ctrl+Z undoes, Delete removes
+      const d = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+      if (d && st.sel != null) { e.preventDefault(); if (!e.repeat) snap(); const m = e.shiftKey ? 5 : 1; nudge(d[0] * m, d[1] * m); return; }
+      if (k === 'z' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); return; }
+      if ((k === 'delete' || k === 'backspace') && st.sel != null && $('roomDel')) { e.preventDefault(); $('roomDel').click(); return; }
+    }
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = true; e.preventDefault(); }
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -519,14 +556,57 @@ window.HomeRoom = (() => {
   const msg = (t, kind = 'hint') => { $('roomMsg').textContent = t || ''; $('roomMsg').className = kind === 'hint' ? 'hint' : 'msg ' + kind; };
   function renderTools() {
     const tools = $('roomTools');
-    if (!st.data || !st.data.owner) { tools.innerHTML = ''; return; }
+    renderInfo();
+    if (!st.data || !st.data.owner) { renderVisitorTools(); return; }
+    const mail = st.opt.unread ? st.opt.unread() | 0 : 0;
     tools.innerHTML = `
       <button class="btn ${st.edit ? 'gold' : 'green'}" id="roomEdit" type="button">${esc(tr(st.edit ? 'room.doneDeco' : 'room.deco'))}</button>
-      <button class="btn ghost" id="roomAccess" type="button">${esc(tr('room.access'))}</button>`;
-    $('roomEdit').onclick = () => { st.edit = !st.edit; st.pick = null; st.sel = null; $('roomSide').innerHTML = ''; cv.classList.toggle('edit', st.edit);
+      <button class="btn ghost" id="roomAccess" type="button">${esc(tr('room.access'))}</button>
+      ${mail > 0 && !st.edit ? `<a class="btn gold" href="letters.html">${esc(tr('room.mail', { n: mail }))}</a>` : ''}`;
+    $('roomEdit').onclick = () => { st.edit = !st.edit; st.pick = null; st.sel = null; st.fresh = null; $('roomSide').innerHTML = ''; cv.classList.toggle('edit', st.edit);
       if (st.free && !st.edit) saveNow();
       msg(st.edit ? tr(st.free ? 'room.freeHint' : 'room.tapBox') : ''); renderTools(); if (st.edit && st.free) renderCatalog(); draw(); };
     $('roomAccess').onclick = renderAccess;
+  }
+  // ---------- visiting: ❤️ like, ✉️ letter, 🏠 next home; owner sees 👣 who came ----------
+  function renderVisitorTools() {
+    const tools = $('roomTools'), o = st.opt, b = [];
+    if (st.visit) b.push(`<button class="btn ${st.visit.liked ? 'gold' : 'ghost'}" id="roomLike" type="button">${esc(tr(st.visit.liked ? 'room.liked' : 'room.like'))} · ${st.visit.likes | 0}</button>`);
+    if (!o.isGuest && st.data) for (const r of (o.residents || [{ name: o.owner }]).slice(0, 2))
+      if (r.name.toLowerCase() !== String(o.myName).toLowerCase())
+        b.push(`<a class="btn ghost" href="letters.html?to=${encodeURIComponent(r.name)}">${esc(tr('room.write', { name: r.name }))}</a>`);
+    if (o.nextHome) b.push(`<button class="btn green" id="roomNext" type="button">${esc(tr('room.next'))}</button>`);
+    tools.innerHTML = b.join('');
+    if ($('roomNext')) $('roomNext').onclick = () => { const go = st.opt.nextHome; close(); go(); };
+    if ($('roomLike')) $('roomLike').onclick = like;
+  }
+  async function like() {
+    const room = st;
+    if (!room || !room.visit) return;
+    if (room.opt.isGuest) { msg(tr('room.likeGuest')); return; }
+    const on = !room.visit.liked;
+    room.visit.liked = on; room.visit.likes = Math.max(0, (room.visit.likes | 0) + (on ? 1 : -1)); renderTools();
+    try { const n = await rpc('home_like', { p_owner: room.opt.owner, p_on: on }); if (st === room && Number.isFinite(+n)) { room.visit.likes = +n; renderTools(); } }
+    catch (e) { if (st === room) { room.visit.liked = !on; room.visit.likes = Math.max(0, room.visit.likes + (on ? -1 : 1)); renderTools(); msg(tr('room.cantSave', { err: e.message || e }), 'err'); } }
+  }
+  function renderInfo() {
+    const box = $('roomInfo'); if (!box) return;
+    if (!st || !st.data) { box.textContent = ''; return; }
+    if (st.data.owner) {
+      const g = st.guests;
+      if (!g) { box.textContent = ''; return; }
+      const names = (g.today || []).slice(0, 20).map(n => String(n).slice(0, 24));
+      box.textContent = (names.length ? tr('room.visToday', { names: names.join(', ') }) : tr('room.visNone'))
+        + ' · ' + tr('room.visWeek', { n: g.week | 0 }) + ' · ' + tr('room.likes', { n: g.likes | 0 });
+    } else box.textContent = st.visit && !st.opt.isGuest ? tr('room.visNote') : '';
+  }
+  // after the room opens: footprint + likes (visitor) or who came (owner). Quietly nothing before home_visits.sql runs.
+  async function loadVisits(room) {
+    try {
+      if (room.data.owner) { if (!room.opt.isGuest) room.guests = await rpc('home_my_visitors'); }
+      else { const v = await rpc('home_visit', { p_owner: room.opt.owner }); if (v && typeof v === 'object') room.visit = { likes: +v.likes || 0, liked: !!v.liked }; }
+    } catch (e) { return; }
+    if (st === room) renderTools();
   }
   function renderPicker(i) {
     const s = SLOTS[i], ids = Object.keys(ITEMS).filter(id => ITEMS[id].kinds.includes(s.kind));
@@ -559,13 +639,40 @@ window.HomeRoom = (() => {
     const tabs = ['all', 'floor', 'small', 'wall', 'rug'];
     side.innerHTML = `
       <div class="selbar"><span class="hint" id="roomCount"></span>
-        <button class="btn small ghost" id="roomFlip" type="button">${esc(tr('room.flip'))}</button>
-        <button class="btn small ghost" id="roomDel" type="button">${esc(tr('room.remove'))}</button></div>
+        <button class="btn small ghost" id="roomUndo" type="button">${esc(tr('room.undo'))}</button>
+        <button class="btn small ghost" id="roomClear" type="button">${esc(tr('room.clear'))}</button></div>
+      <div class="selbar"><button class="btn small ghost" id="roomFlip" type="button">${esc(tr('room.flip'))}</button>
+        <button class="btn small ghost" id="roomCopy" type="button">${esc(tr('room.copy'))}</button>
+        <button class="btn small ghost" id="roomDel" type="button">${esc(tr('room.remove'))}</button>
+        <span class="nudge" title="${esc(tr('room.nudge'))}">${[['◀', -1, 0], ['▲', 0, -1], ['▼', 0, 1], ['▶', 1, 0]]
+          .map(([a, dx, dy]) => `<button class="btn small ghost" type="button" data-nx="${dx}" data-ny="${dy}" aria-label="${esc(tr('room.nudge'))} ${a}">${a}</button>`).join('')}</span></div>
       <div class="tabs">${tabs.map(k => `<button class="btn small ${k === tab ? 'gold' : 'ghost'}" data-tab="${k}" type="button">${esc(tr('room.tab.' + k))}</button>`).join('')}</div>
       <div class="picks"></div>`;
     side.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; renderCatalog(); }; });
-    $('roomFlip').onclick = () => { const t = st.layout[st.sel]; if (!t) return; t.f = t.f ? 0 : 1; placeThing(t); changed(); };
-    $('roomDel').onclick = () => { if (st.sel == null) return; st.layout.splice(st.sel, 1); st.sel = null; changed(); };
+    $('roomFlip').onclick = () => { const t = st.layout[st.sel]; if (!t) return; snap(); t.f = t.f ? 0 : 1; placeThing(t); changed(); };
+    $('roomDel').onclick = () => { if (st.sel == null || !st.layout[st.sel]) return; snap(); st.layout.splice(st.sel, 1); st.sel = null; changed(); };
+    $('roomCopy').onclick = () => {
+      const t = st.layout[st.sel]; if (!t) return;
+      if (st.layout.length >= MAX_THINGS) { msg(tr('room.full', { max: MAX_THINGS }), 'err'); return; }
+      snap(); st.layout.push(placeThing({ i: t.i, x: t.x + 12, y: t.y + (kindOf(t.i) === 'wall' ? 0 : 3), f: t.f }));
+      st.sel = st.layout.length - 1; st.fresh = st.sel; changed();
+    };
+    $('roomUndo').onclick = undo;
+    let clearAsk = 0;
+    $('roomClear').onclick = () => {
+      if (!st.layout.length) return;
+      if (Date.now() - clearAsk > 3000) { clearAsk = Date.now(); $('roomClear').textContent = tr('room.clearAsk'); return; }
+      clearAsk = 0; snap(); st.layout = []; st.sel = null; changed(); msg(tr('room.cleared'));
+      $('roomClear').textContent = tr('room.clear');
+    };
+    side.querySelectorAll('[data-nx]').forEach(b => {          // hold to keep moving
+      let timer = 0;
+      const step = () => nudge(+b.dataset.nx * 2, +b.dataset.ny * 2);
+      const stop = () => { clearInterval(timer); timer = 0; };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); if (st.sel == null) return; snap(); step(); stop(); timer = setInterval(step, 110); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (st.sel != null) { snap(); step(); } } });
+    });
     const grid = side.querySelector('.picks');
     for (const id of Object.keys(ITEMS).sort((a, b) => (ITEMS[b].art ? 1 : 0) - (ITEMS[a].art ? 1 : 0))) {   // new pictures first
       if (tab !== 'all' && kindOf(id) !== tab) continue;
@@ -582,7 +689,29 @@ window.HomeRoom = (() => {
     if (!$('roomCount')) return;
     const has = !!(st && st.sel != null && st.layout[st.sel]);
     $('roomCount').textContent = tr('room.count', { n: st.layout.length, max: MAX_THINGS });
-    $('roomFlip').disabled = !has; $('roomDel').disabled = !has;
+    $('roomFlip').disabled = !has; $('roomDel').disabled = !has; $('roomCopy').disabled = !has;
+    $('roomUndo').disabled = !st.undo.length; $('roomClear').disabled = !st.layout.length;
+    document.querySelectorAll('#roomSide [data-nx]').forEach(b => { b.disabled = !has; });
+  }
+  // ---------- undo + nudge ----------
+  function snap() {                                // remember the room before a change (up to 30 steps back)
+    st.undo.push(JSON.stringify(st.layout));
+    if (st.undo.length > 30) st.undo.shift();
+  }
+  function undo() {
+    if (!st || !st.undo.length) return;
+    st.layout = cleanLayout(JSON.parse(st.undo.pop()));
+    st.sel = null; st.fresh = null; changed();
+  }
+  function nudge(dx, dy) {
+    const t = st && st.layout[st.sel]; if (!t) return;
+    const s = dy && kindOf(t.i) === 'small' ? surfaceAt(t.x, t.y) : null;
+    t.x += dx; t.y += dy;
+    if (s && s.snap != null) {                     // on a shelf/desk the height is fixed: step down off it, or up to the shelf above
+      const up = SURFACES.find(u => u.snap != null && u.snap < s.snap && t.x >= u.x1 && t.x <= u.x2);
+      t.y = dy > 0 ? s.y2 + 1 : (up ? up.snap : s.snap);
+    }
+    placeThing(t); st.fresh = null; changed();
   }
   const START = { wall: [40, 22], rug: [100, 112], floor: [100, 100], small: [100, 96] };
   function addThing(id) {
@@ -590,16 +719,17 @@ window.HomeRoom = (() => {
     const [x, y] = START[kindOf(id)];
     // a little offset when the same spot is taken, so new things don't hide each other
     const k = st.layout.filter(t => Math.abs(t.x - x) < 6 && Math.abs(t.y - y) < 6).length;
+    snap();
     st.layout.push(placeThing({ i: id, x: x + (k % 5) * 12, y: y + (kindOf(id) === 'wall' ? 0 : (k % 3) * 4), f: 0 }));
-    st.sel = st.layout.length - 1;
-    changed();
+    st.sel = st.layout.length - 1; st.fresh = st.sel;
+    changed(); msg(tr('room.tapPut'));
   }
   // the thing under a point: the one drawn last (in front) wins
-  function thingAt(x, y) {
+  function thingAt(x, y, pad = 2) {
     let best = null, bestZ = -1e9;
     st.layout.forEach((t, n) => {
       const b = itemBox(t.i), x1 = t.x + (t.f ? -b[2] : b[0]), x2 = t.x + (t.f ? -b[0] : b[2]);
-      if (x < x1 - 2 || x > x2 + 2 || y < t.y + b[1] - 2 || y > t.y + b[3] + 2) return;
+      if (x < x1 - pad || x > x2 + pad || y < t.y + b[1] - pad || y > t.y + b[3] + pad) return;
       const k = kindOf(t.i), z = (k === 'rug' ? -2000 : k === 'wall' ? -1000 : thingZ(t)) + n * 0.001;
       if (z > bestZ) { bestZ = z; best = n; }
     });
@@ -622,8 +752,18 @@ window.HomeRoom = (() => {
   const roomXY = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
   cv.addEventListener('pointerdown', e => {
     if (!st || !st.ready || !st.free || !st.edit) return;
-    const [x, y] = roomXY(e), n = thingAt(x, y);
-    st.sel = n; drag = null;
+    const [x, y] = roomXY(e), n = thingAt(x, y, e.pointerType === 'touch' ? 5 : 2);
+    drag = null;
+    // just picked from the list: a tap on an empty spot puts it there (centre of the thing under the finger)
+    if (n == null && st.fresh != null && st.layout[st.fresh]) {
+      const t = st.layout[st.fresh], b = itemBox(t.i);
+      snap(); t.x = x; t.y = y - (b[1] + b[3]) / 2; placeThing(t);
+      st.sel = st.fresh; changed(); msg(tr('room.freeHint')); e.preventDefault();
+      drag = { n: st.sel, dx: t.x - x, dy: t.y - y, moved: false, snapped: true };
+      cv.setPointerCapture(e.pointerId);
+      return;
+    }
+    st.sel = n; if (n !== st.fresh) st.fresh = null;
     if (n != null) {
       const t = st.layout[n];
       drag = { n, dx: t.x - x, dy: t.y - y, moved: false };
@@ -635,7 +775,8 @@ window.HomeRoom = (() => {
   cv.addEventListener('pointermove', e => {
     if (!drag || !st || !st.layout[drag.n]) return;
     const [x, y] = roomXY(e), t = st.layout[drag.n];
-    t.x = x + drag.dx; t.y = y + drag.dy; placeThing(t); drag.moved = true; draw();
+    if (!drag.snapped) { snap(); drag.snapped = true; }
+    t.x = x + drag.dx; t.y = y + drag.dy; placeThing(t); drag.moved = true; st.fresh = null; draw();
   });
   const endDrag = () => { if (drag && drag.moved) changed(); drag = null; };
   cv.addEventListener('pointerup', endDrag);
@@ -696,11 +837,12 @@ window.HomeRoom = (() => {
     const isOwner = !!opt.isOwner;
     drag = null; dirty = false; clearTimeout(saveTimer);
     st = { opt, data: null, items: {}, free: false, layout: [], sel: null, edit: false, pick: null, ready: false, target: null, sleepers: [],
-           me: { x: 100, y: 128, dir: 3, moving: false, anim: 0 }, others: new Map(), live: null, joined: false };
+           me: { x: 100, y: 128, dir: 3, moving: false, anim: 0 }, others: new Map(), live: null, joined: false,
+           undo: [], fresh: null, visit: null, guests: null };
     st.sleepers = sleepersNow(st);
     const room = st; last = 0; requestAnimationFrame(t => loop(t, room));
     $('roomTitle').textContent = opt.title;
-    $('roomTools').innerHTML = ''; $('roomSide').innerHTML = ''; cv.classList.remove('edit');
+    $('roomTools').innerHTML = ''; $('roomSide').innerHTML = ''; $('roomInfo').textContent = ''; cv.classList.remove('edit');
     cv.hidden = false; msg(tr('room.opening'));
     wrap.hidden = false; fitCanvas(); draw();
     let data;
@@ -710,6 +852,7 @@ window.HomeRoom = (() => {
     if (!data || !data.allowed) {
       cv.hidden = true;
       msg(tr('room.locked', { name: opt.owner }), 'err');
+      renderVisitorTools();                          // 🏠 next home still works
       return;
     }
     st.data = data;
@@ -724,6 +867,7 @@ window.HomeRoom = (() => {
       + tr('room.walk'));
     st.ready = true;
     renderTools(); draw();
+    loadVisits(st);
     try { joinLive(); } catch (e) { console.warn('Room live view unavailable', e); }
   }
 

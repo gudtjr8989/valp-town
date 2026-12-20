@@ -5,7 +5,9 @@
 //   and a short note pops up once per visit. Walk to it and press the action button to open letters.html.
 //   At a friend's house, the mailbox offers "Write a letter to <name>" (letters.html?to=<name>).
 //   Visitors (guests) see the mailboxes but cannot use them.
-//   Unread count: one tiny rpc (letters_unread) at start and every 2 minutes while the tab is visible.
+//   Unread count: one tiny rpc (letters_unread) at start, every 60 s while the tab is visible, and when you come back to the tab.
+//   New letter notice (2026-12-20): a "💌 N" chip under the 📋 Today box (tap = letters.html), "(N)" in the tab title,
+//   the app icon badge where the phone supports it, and a soft two-note chime + short buzz when the count goes UP.
 //   If letters.sql has not been run yet the count simply stays 0.
 //
 //   town.js calls: init(opts), spotName(s), interact(s), draw(list), drawScreen(toS).
@@ -25,16 +27,55 @@ window.VALPLetters = (() => {
     fWrite:   { en: '✍️ Write to {name}', ko: '✍️ {name}에게 편지 쓰기', vi: '✍️ Viết cho {name}' },
     guest:    { en: 'Letters are for VALP members. Log in to send and get letters.', ko: '편지는 발프 멤버 전용이에요. 로그인하면 편지를 주고받을 수 있어요.', vi: 'Thư dành cho thành viên VALP. Đăng nhập để gửi và nhận thư.' },
     login:    { en: 'Log in', ko: '로그인', vi: 'Đăng nhập' },
+    chip:     { en: '💌 {n} new', ko: '💌 새 편지 {n}', vi: '💌 {n} thư mới' },
     toast:    { en: '📮 {n} new letter(s) in your mailbox! Walk to your house to read.', ko: '📮 우편함에 새 편지 {n}통! 우리 집으로 가서 읽어 보세요.', vi: '📮 Có {n} lá thư mới trong hộp thư! Hãy về nhà để đọc.' }
   };
   const FEEDBACK = { x: 57.5, y: 37.5 };   // the town's feedback mailbox (town.js MAILBOX, tiles)
-  let o = null, boxes = [], unread = 0, mine = null, toastShown = false;
+  let o = null, boxes = [], unread = 0, mine = null, toastShown = false, seen = null, chip = null;
+  const baseTitle = document.title;
   const T = () => o.T;
 
   async function refresh() {
     if (!o || o.isGuest || document.hidden) return;
-    try { const n = await o.rpc('letters_unread'); unread = Math.max(0, n | 0); } catch (e) { unread = 0; }
+    let n;
+    try { n = Math.max(0, (await o.rpc('letters_unread')) | 0); } catch (e) { return; }   // offline / SQL not run: keep what we had
+    const more = seen != null && n > seen;
+    unread = n; seen = n;
+    if (more) { toastShown = false; chime(); }
     if (unread && !toastShown) showToast();
+    paintChip();
+  }
+  // "💌 N" chip under the Today box, "(N)" in the tab title, app badge
+  function paintChip() {
+    if (!chip) {
+      chip = document.createElement('button'); chip.type = 'button'; chip.className = 'btn gold'; chip.id = 'letterChip';
+      chip.style.cssText = 'position:fixed;left:10px;top:100px;z-index:5;padding:4px 10px;font-size:13px;display:none';
+      chip.onclick = () => { location.href = 'letters.html'; };
+      document.body.appendChild(chip);
+      setInterval(placeChip, 1500); addEventListener('resize', placeChip);
+    }
+    chip.textContent = L(TX.chip).replace('{n}', unread);
+    chip.style.display = unread ? '' : 'none';
+    placeChip();
+    document.title = (unread ? '(' + unread + ') ' : '') + baseTitle;
+    try { if (navigator.setAppBadge) { if (unread) navigator.setAppBadge(unread); else navigator.clearAppBadge(); } } catch (e) { /* not supported */ }
+  }
+  function placeChip() {                         // just below the 📋 Today box (it opens and closes), else under the top bar
+    if (!chip || !unread) return;
+    const t = document.getElementById('todayBox'), r = t && t.getBoundingClientRect();
+    chip.style.top = Math.round(r && r.height ? r.bottom + 6 : 60) + 'px';
+  }
+  function chime() {                             // soft "ding-dong" (the global 🔊 setting applies to every AudioContext)
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), t0 = ac.currentTime;
+      [[880, 0], [660, 0.16]].forEach(([f, d]) => {
+        const g = ac.createGain(), osc = ac.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + d); g.gain.exponentialRampToValueAtTime(0.18, t0 + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.5);
+        osc.connect(g).connect(ac.destination); osc.start(t0 + d); osc.stop(t0 + d + 0.55);
+      });
+      setTimeout(() => ac.close(), 1200);
+    } catch (e) { /* no audio */ }
+    try { if (navigator.vibrate) navigator.vibrate([60, 60, 60]); } catch (e) { /* no vibration */ }
   }
 
   async function init(opts) {
@@ -56,7 +97,7 @@ window.VALPLetters = (() => {
     }
     if (!o.isGuest) {
       refresh();
-      setInterval(refresh, 120000);
+      setInterval(refresh, 60000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     }
     return true;

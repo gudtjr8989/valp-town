@@ -34,6 +34,7 @@
       'lt.notReady': '<b>💌 Letters are almost ready.</b> A leader needs to finish the server setup first. Please check back soon!',
       'lt.offline': '<b>Cannot reach the server.</b> Check your internet connection.', 'lt.retry': '🔄 Try again',
       'lt.now': 'just now', 'lt.min': '{n} min ago', 'lt.hour': '{n} h ago', 'lt.day': '{n} d ago',
+      'lt.arrived': '💌 A new letter from {name}!', 'lt.arrivedN': '💌 {n} new letters arrived!',
       'lt.foot': 'Letters are private between two people. Up to 10 letters a day. If a letter is mean or scary, press 🚩 Report: a leader will look at that letter only.'
     },
     ko: {
@@ -61,6 +62,7 @@
       'lt.notReady': '<b>💌 편지 기능 준비 중이에요.</b> 운영진이 서버 설정을 마치면 열려요. 조금만 기다려 주세요!',
       'lt.offline': '<b>서버에 연결할 수 없어요.</b> 인터넷 연결을 확인해 주세요.', 'lt.retry': '🔄 다시 연결하기',
       'lt.now': '방금', 'lt.min': '{n}분 전', 'lt.hour': '{n}시간 전', 'lt.day': '{n}일 전',
+      'lt.arrived': '💌 {name}에게서 새 편지가 왔어요!', 'lt.arrivedN': '💌 새 편지 {n}통이 왔어요!',
       'lt.foot': '편지는 두 사람만 볼 수 있어요. 하루 10통까지 보낼 수 있어요. 나쁜 말이나 무서운 편지는 🚩 신고를 눌러 주세요. 운영진은 그 편지 한 통만 봐요.'
     },
     vi: {
@@ -88,6 +90,7 @@
       'lt.notReady': '<b>💌 Tính năng thư sắp sẵn sàng.</b> Thủ lĩnh cần cài đặt máy chủ trước. Quay lại sau nhé!',
       'lt.offline': '<b>Không kết nối được máy chủ.</b> Hãy kiểm tra mạng.', 'lt.retry': '🔄 Thử lại',
       'lt.now': 'vừa xong', 'lt.min': '{n} phút trước', 'lt.hour': '{n} giờ trước', 'lt.day': '{n} ngày trước',
+      'lt.arrived': '💌 Thư mới từ {name}!', 'lt.arrivedN': '💌 Có {n} thư mới!',
       'lt.foot': 'Thư là riêng tư giữa hai người. Tối đa 10 lá mỗi ngày. Nếu thư có lời xấu hoặc đáng sợ, bấm 🚩 Báo cáo: thủ lĩnh chỉ xem đúng lá thư đó.'
     }
   });
@@ -423,4 +426,25 @@
   drawAll();
   start();
   setInterval(() => { if (state === 'ready' && !document.hidden && !openLetter && tab !== 'write') drawView(); }, 60000);
+  // new letters while the page is open (2026-12-20): one tiny letters_unread call a minute; when it goes up, reload the inbox,
+  // say who wrote, and keep "(N)" in the tab title. The Sent tab also refreshes so "✓ read" shows up.
+  const baseTitle = document.title;
+  const paintTitle = () => { const n = state === 'ready' ? unread() : 0; document.title = (n ? '(' + n + ') ' : '') + baseTitle; };
+  async function checkNew() {
+    if (state !== 'ready' || document.hidden) return;
+    try {
+      const n = (await rpc('letters_unread')) | 0;
+      if (n > unread()) {
+        const known = new Set(inbox.map(l => +l.id));
+        await loadInbox(false);
+        const fresh = inbox.filter(l => !known.has(+l.id) && !l.read_at);
+        if (fresh.length) toast(fresh.length === 1 ? T('lt.arrived', { name: fresh[0].from_name }) : T('lt.arrivedN', { n: fresh.length }));
+        drawTabs(); if (!openLetter && tab === 'inbox') drawView();
+      } else if (tab === 'sent' && !openLetter) { await loadSent(false); drawView(); }
+    } catch (e) { /* offline for a moment: try again next minute */ }
+    paintTitle();
+  }
+  setInterval(checkNew, 60000);
+  setInterval(paintTitle, 2000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); });
 })();

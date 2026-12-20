@@ -30,6 +30,7 @@ window.VALPProfile = (() => {
     noGame:   { en: 'not chosen yet', ko: '아직 안 골랐어요', vi: 'chưa chọn' },
     wave:     { en: '👋 Wave', ko: '👋 손 흔들기', vi: '👋 Vẫy tay' },
     letter:   { en: '✉️ Write a letter', ko: '✉️ 편지 쓰기', vi: '✉️ Viết thư' },
+    visit:    { en: '🏠 Visit home', ko: '🏠 집 구경 가기', vi: '🏠 Ghé nhà' },
     play:     { en: '▶ Play it too', ko: '▶ 나도 해 보기', vi: '▶ Chơi thử' },
     guestT:   { en: 'Visitor', ko: '손님', vi: 'Khách' },
     member:   { en: 'VALP resident', ko: '발프 주민', vi: 'Cư dân VALP' },
@@ -194,11 +195,14 @@ window.VALPProfile = (() => {
     if (live) btns.push(`<button class="btn" type="button" id="pcWave">${o.esc(L(TX.wave))}</button>`);
     if (!guest && !o.isGuest) btns.push(`<a class="btn" id="pcLetter" href="letters.html?to=${encodeURIComponent(name)}">${o.esc(L(TX.letter))}</a>`);
     if (s && s.g) btns.push(`<a class="btn ghost" href="${o.esc(gameInfo(s.g).page)}">${o.esc(L(TX.play))}</a>`);
+    if (!guest && o.hasHome && o.hasHome(name)) btns.push(`<button class="btn" type="button" id="pcHome">${o.esc(L(TX.visit))}</button>`);
     html += `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">${btns.join('')}</div>`;
     if (!guest && o.isGuest) html += `<p class="hint">${o.esc(L(TX.guestNoLetter))}</p>`;
     o.openPanel(fill(L(TX.card), { name }), html);
     const w = document.getElementById('pcWave');
     if (w) w.onclick = () => { o.closePanel(); o.emote(0); };
+    const hv = document.getElementById('pcHome');
+    if (hv) hv.onclick = () => { o.closePanel(); o.visitHome(name); };
   }
 
   function openMine() {
