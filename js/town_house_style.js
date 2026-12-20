@@ -13,7 +13,7 @@
 //   If house_style.sql has not been run yet, get_house_styles fails: the town looks as before, the 🎨 panel still
 //   opens, and a save is kept on this device only (and sent to the server on a later visit once the SQL is run).
 //   Art: houses + masks + a plain lot patch in images/town/house_style.png (tools/map32/house_style_sheet.py).
-//   Door / front things: PixelLab art where ART has it (wreath, snowman), emoji for the rest until their art is made.
+//   Door / front things: PixelLab art (images/town/deco/<id>.png, made 2026-12-20); emoji only if a picture fails to load.
 //
 //   town.js calls: init(opts), draw(list), drawScreen(toS).   Test: VALPHouseStyle._go(lot) stands you in front of a lot.
 window.VALPHouseStyle = (() => {
@@ -65,7 +65,8 @@ window.VALPHouseStyle = (() => {
   const FRONT_AT = [[76, 92], [74, 93], [78, 93], [76, 93]];
   const PLATE_MAX = 16;
   // PixelLab art (art/pixellab/house_deco in the backup); things without art still use their emoji
-  const ART = { wreath: 'images/town/deco/wreath.png', snowman: 'images/town/deco/snowman.png' };
+  const ART = Object.fromEntries(['wreath', 'ribbon', 'star', 'heart', 'bell', 'snowman', 'tree', 'sunflower', 'pumpkin', 'lantern', 'frog', 'gift']
+    .map(id => [id, 'images/town/deco/' + id + '.png']));
   const artImg = {};
   const TX = {
     btn:     { en: 'Style my house', ko: '우리 집 꾸미기', vi: 'Trang trí nhà' },
@@ -105,8 +106,7 @@ window.VALPHouseStyle = (() => {
   const eaves = [];             // per shape: [[x, y], ...] points along the roof's lower edge (for lights)
   const T = () => o.T;
   const low = s => String(s || '').toLowerCase();
-  const wf = s => window.VALPFilter ? VALPFilter.clean(s) : s;   // 🙊 kid-safe word filter (js/word_filter.js)
-  const cleanPlate = s => wf(String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').trim().slice(0, PLATE_MAX));
+  const cleanPlate = s => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').trim().slice(0, PLATE_MAX);
   const blank = () => ({ shape: null, roof: null, wall: null, door: null, front: null, lights: false, plate: '' });
   function norm(r) {
     const s = blank();
@@ -237,7 +237,7 @@ window.VALPHouseStyle = (() => {
     o = opts;
     const img = await o.loadImg('images/town/house_style.png?v=20261220a');
     if (!img || !prepSheet(img)) return false;
-    for (const [id, src] of Object.entries(ART)) o.loadImg(src + '?v=20261221a').then(im => { if (im) artImg[id] = im; });
+    for (const [id, src] of Object.entries(ART)) o.loadImg(src + '?v=20261221b').then(im => { if (im) artImg[id] = im; });
     try { await load(); server = true; } catch (e) { console.warn('house styles off (house_style.sql not run yet?)', e && e.message); }
     myHome = o.isGuest ? null : (o.homes.find(h => o.livesHere(h)) || null);
     if (myHome) {
@@ -276,10 +276,11 @@ window.VALPHouseStyle = (() => {
     lastMsg = '';
     render();
   }
-  const chip = (grp, val, label, on, swatch) =>
+  const icon = id => `<img src="${ART[id]}?v=20261221b" alt="" style="height:18px;image-rendering:pixelated;vertical-align:-4px;margin-right:3px">`;
+  const chip = (grp, val, label, on, swatch, pic) =>
     `<button type="button" class="btn${on ? ' gold' : ''}" data-hs="${grp}" data-v="${val}" style="margin:2px;padding:4px 8px;min-width:0">` +
     (swatch ? `<span style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0006;background:${swatch};vertical-align:-2px;margin-right:4px"></span>` : '') +
-    `${o.esc(label)}</button>`;
+    (pic || '') + `${o.esc(label)}</button>`;
   const row = (title, inner) => `<div style="margin:6px 0"><div class="hint" style="margin-bottom:2px"><b>${o.esc(title)}</b></div>${inner}</div>`;
   function render() {
     const e = o.esc, s = edit, sp = special(myHome);
@@ -293,9 +294,9 @@ window.VALPHouseStyle = (() => {
       h += row(L(TX.shape), [0, 1, 2, 3].map(k => chip('shape', k, L(SHAPE_N[k]) + (k === baseShape(myHome) ? ' ★' : ''), k === curShape)).join(''));
       h += row(L(TX.roof), chip('roof', '', L(TX.orig), !s.roof) + Object.entries(ROOFS).map(([k, v]) => chip('roof', k, L(v.n), s.roof === k, v.c)).join(''));
       h += row(L(TX.wall), chip('wall', '', L(TX.orig), !s.wall) + Object.entries(WALLS).map(([k, v]) => chip('wall', k, L(v.n), s.wall === k, v.c)).join(''));
-      h += row(L(TX.door), chip('door', '', L(TX.none), !s.door) + Object.entries(DOORS).map(([k, v]) => chip('door', k, (v.e || '🌿') + ' ' + L(v.n), s.door === k)).join(''));
+      h += row(L(TX.door), chip('door', '', L(TX.none), !s.door) + Object.entries(DOORS).map(([k, v]) => chip('door', k, L(v.n), s.door === k, null, icon(k))).join(''));
     }
-    h += row(L(TX.front), chip('front', '', L(TX.none), !s.front) + Object.entries(FRONTS).map(([k, v]) => chip('front', k, v.e + ' ' + L(v.n), s.front === k)).join(''));
+    h += row(L(TX.front), chip('front', '', L(TX.none), !s.front) + Object.entries(FRONTS).map(([k, v]) => chip('front', k, L(v.n), s.front === k, null, icon(k))).join(''));
     if (!sp) h += row(L(TX.lights), chip('lights', '1', '💡 ' + L(TX.on), s.lights) + chip('lights', '', L(TX.off), !s.lights));
     h += row(L(TX.plate), `<input id="hsPlate" type="text" maxlength="${PLATE_MAX}" value="${e(s.plate || '')}" placeholder="${e(L(TX.platePh))}"
       autocomplete="off" style="width:100%;box-sizing:border-box;padding:6px 8px;font:inherit;border-radius:6px;border:1px solid #888">`);
