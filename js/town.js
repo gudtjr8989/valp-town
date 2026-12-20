@@ -256,6 +256,12 @@ const TOWN_SPOT_KO = {
   // Town NPCs (js/town_npc.js): 4 townsfolk walking around, daily lines, small errands
   const npc = window.VALPNpc && await VALPNpc.init({ esc, T, loadImg, spots, ctx, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t, player: () => p }) ? VALPNpc : null;
+  // 🪪 tap a character to see their card (js/town_profile.js): badge + favorite game ride in presence meta, heart only for me
+  const byName = n => homes.find(h => h.owner && (isMe(n) ? false : h.owner.game_name.toLowerCase() === n.toLowerCase() || (h.partner && h.partner.game_name.toLowerCase() === n.toLowerCase())));
+  const prof = window.VALPProfile && VALPProfile.init({ cv, esc, F, isGuest, bios, isMe, myName: () => me.game_name, others: () => others, friends: () => friends,
+    spriteOf: n => isMe(n) ? mySprite : (others.get(n.toLowerCase()) || {}).spr || ((h => h && (h.owner.game_name.toLowerCase() === n.toLowerCase() ? h.sprite : h.partnerSprite))(byName(n))),
+    zoom: () => zoom, paused: () => paused, openPanel: (a, b) => openPanel(a, b), closePanel: () => closePanel(), emote: i => sendEmote(i),
+    retrack: () => live && liveReady && live.track(liveMeta()) }) ? VALPProfile : null;
   // New Year fireworks Dec 31 + Jan 1, each viewer's own midnight (js/town_newyear.js): launcher on the tower plaza
   const ny = window.VALPNewYear && VALPNewYear.init({ T, ctx, spots, setSolid, tag: (...a) => tag(...a), zoom: () => zoom, player: () => p, isGuest,
     send: pl => { if (live && liveReady) live.send({ type: 'broadcast', event: 'ny', payload: { n: me.game_name, ...pl } }); } }) ? VALPNewYear : null;
@@ -521,7 +527,7 @@ const TOWN_SPOT_KO = {
   const others = new Map();                                 // lower-case name -> player we can see
   let live = null, liveReady = false, lastPosAt = 0;
   let chatDelTimer = 0;
-  const liveMeta = () => ({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, w: wear ? wear.mine() : '' });
+  const liveMeta = () => ({ name: me.game_name, char: me.character_id, sprite: me.sprite_url, w: wear ? wear.mine() : '', ...(prof ? prof.meta() : {}) });
   function setupLive() {
     live = sb.channel('town-live', { config: { presence: { key: me.game_name }, broadcast: { self: false } } });
     live
@@ -531,6 +537,7 @@ const TOWN_SPOT_KO = {
           const m = arr && arr[0];
           if (!m || !m.name || isMe(m.name)) continue;
           const k = m.name.toLowerCase(); present.add(k);
+          if (prof) prof.seen(m);   // profile card: their badge + game ids
           if (others.has(k)) others.get(k).w = wear && wear.valid(m.w) ? m.w : '';
           if (!others.has(k)) {
             const o = { name: m.name, x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, at: 0, dir: DIR.down, moving: false, running: false, anim: 0, spr: null, known: false };
@@ -1280,6 +1287,7 @@ const TOWN_SPOT_KO = {
     if (letters) letters.drawScreen(toS);
     if (friends) friends.drawScreen(toS, list);
     if (npc) npc.drawScreen(toS);
+    if (prof) prof.frame(toS, list);   // where people are, for tap -> profile card
     drawGuide(toS);
     drawMinimap();
     if (joy.on) {
