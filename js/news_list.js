@@ -20,6 +20,12 @@
 // (items from the last 7 days they have not seen yet). They can reread everything on the board on City Hall Plaza.
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_NEWS = [
+  { id: 'platform6', day: '2026-12-21', emoji: '🏔️', big: true,
+    title: { en: "Big Hop: 3 new worlds", ko: '프럭키 대모험: 새 세계 3개', vi: 'Cú nhảy lớn: 3 thế giới mới' },
+    body: { en: 'Snowy mountain, under the sea (you swim!) and the top of VALP Tower. Every stage now hides a ⭐ star behind a secret wall.',
+            ko: '눈 덮인 산, 바닷속(헤엄쳐요!), VALP 타워 꼭대기가 열렸어요. 모든 스테이지 비밀 벽 뒤에 ⭐ 별이 숨어 있어요.',
+            vi: 'Núi tuyết, đáy biển (bạn bơi!) và đỉnh Tháp VALP. Mỗi màn giờ giấu một ⭐ ngôi sao sau bức tường bí mật.' },
+    page: 'platform.html' },
   { id: 'defense_week', day: '2026-12-21', emoji: '🛡️',
     title: { en: 'VALP Defense: 3 new maps + weekly challenge', ko: '발프 디펜스: 새 맵 3개 + 주간 도전', vi: 'Phòng thủ VALP: 3 bản đồ mới + thử thách tuần' },
     body: { en: 'Sunny Beach, Pumpkin Forest and Lava Mountain, ♾️ endless mode on every map, and one 🏆 weekly map with a ranking.',

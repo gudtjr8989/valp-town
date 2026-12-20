@@ -336,12 +336,12 @@ VALPLang.add({
                  ['위로 밀기 = 점프, 아래로 밀기 = 미끄러지기 (컴퓨터는 방향키).', '🧲 자석, 🫧 방패, 🪷 연잎 대시가 도와줘요. 최고 점수는 온라인 순위에 올라가요.'],
                  ['Vuốt lên = nhảy, vuốt xuống = trượt (phím mũi tên trên máy tính).', '🧲 nam châm, 🫧 khiên và 🪷 lướt lá sen giúp bạn. Điểm cao nhất lên bảng xếp hạng online.']) },
         { id: 'platform', ic: '🍀', img: true, page: 'platform.html', tags: ['solo'], name: L("Fruckee's Big Hop", '프러키의 대점프', 'Cú nhảy lớn của Fruckee'),
-          text: L('A side-view adventure: 9 stages in 3 worlds, then a boss fight with Frank. Jump, stomp zombies and swing over water with your tongue.',
-                  '옆에서 보는 모험 게임: 3개 세계의 9개 스테이지, 마지막엔 프랭크와 보스전! 점프하고, 좀비를 밟고, 혀로 물 위를 건너요.',
-                  'Phiêu lưu màn hình ngang: 9 màn trong 3 thế giới, rồi đánh boss Frank. Nhảy, giẫm zombie và dùng lưỡi đu qua mặt nước.'),
-          how: L(['👅 (or <kbd>X</kbd>) licks small enemies and grabs red berry hooks to swing.', 'Find the 3 golden flies hidden in every stage.'],
-                 ['👅 (또는 <kbd>X</kbd>)로 작은 적을 먹고, 빨간 열매 고리를 잡아 날아가요.', '스테이지마다 숨은 황금 파리 3마리를 찾아봐요.'],
-                 ['👅 (hoặc <kbd>X</kbd>) liếm kẻ địch nhỏ và móc vào quả mọng đỏ để đu.', 'Tìm 3 con ruồi vàng ẩn trong mỗi màn.']) }
+          text: L('A side-view adventure: 18 stages in 6 worlds (meadow, snow hills, factory, snowy mountain, under the sea, top of VALP Tower), then a boss fight with Frank on the tower roof.',
+                  '옆에서 보는 모험 게임: 6개 세계(들판, 눈꽃 언덕, 공장, 눈 덮인 산, 바닷속, VALP 타워 꼭대기)의 18개 스테이지, 마지막엔 타워 옥상에서 프랭크와 보스전!',
+                  'Phiêu lưu màn hình ngang: 18 màn trong 6 thế giới (đồng cỏ, đồi tuyết, nhà máy, núi tuyết, đáy biển, đỉnh Tháp VALP), rồi đánh boss Frank trên nóc tháp.'),
+          how: L(['👅 (or <kbd>X</kbd>) licks small enemies and grabs red berry hooks to swing. Under the sea, tap jump to swim.', 'Find the 3 golden flies in every stage, and one ⭐ hidden star behind a fake wall.'],
+                 ['👅 (또는 <kbd>X</kbd>)로 작은 적을 먹고, 빨간 열매 고리를 잡아 날아가요. 바닷속에서는 점프를 톡톡 눌러 헤엄쳐요.', '스테이지마다 황금 파리 3마리, 그리고 가짜 벽 뒤에 숨은 ⭐ 별 1개를 찾아봐요.'],
+                 ['👅 (hoặc <kbd>X</kbd>) liếm kẻ địch nhỏ và móc vào quả mọng đỏ để đu. Dưới biển, bấm nhảy để bơi.', 'Tìm 3 con ruồi vàng trong mỗi màn, và một ⭐ ngôi sao ẩn sau bức tường giả.']) }
       ] },
 
     { id: 'together', ic: '👥', title: L('Arcade: play together', '오락실: 같이 하는 게임', 'Khu trò chơi: chơi cùng nhau'),

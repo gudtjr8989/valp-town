@@ -11,6 +11,12 @@
 //   m  moving ledge (left-right)          v  moving ledge (up-down)
 //   b  small walker (ladybug / penguin / rat)   f  flyer (bee / bird / bat)   z  zombie (stomp only)
 //   n  thrower (snowman / goo spitter)    K  icicle (falls when you pass)    X  crusher
+//   (2026-12-21, worlds 4-6 + secrets)
+//   *  hidden star (one per stage)         %  fake wall (looks like ground, you can walk / jump through it;
+//      fill a whole secret room with it: touching any part fades the whole room. The star's own tile becomes fake too)
+//   r  snowball roller (rolls snowballs to the left)    U  updraft (bubble vent under the sea, fan on the tower)
+//   J  jellyfish (bounce on its head, it stings from the side)    V  ceiling spikes / sea urchins (hurt your head)
+//   World 5 (under the sea): you swim, an open bottom is the deep sea (costs a heart). Stage option {wind: px/s} = gusts.
 window.PF_LEVELS = (() => {
   const C = {
     start: [
@@ -274,20 +280,251 @@ window.PF_LEVELS = (() => {
       '.....................',
       '.....................',
       '###^^^^^^^^^^^^^^^###',
-      '#####################']
+      '#####################']    ,
+    // ---- secrets (2026-12-21): one hidden star per stage ----
+    // a hill with a little room inside: the door is a fake wall on the BACK (right) side
+    secA: [
+      '.......o.o.o........',
+      '....................',
+      '......########......',
+      '......#%%%*%%%......',
+      '......#%%%%%%%......',
+      '####################',
+      '####################'],
+    // a start with a secret room to the LEFT (nobody walks left...)
+    startS: [
+      '.................',
+      '####.............',
+      '#*%%...P.........',
+      '#%%%.............',
+      '#################',
+      '#################'],
+    // a floating block over a ledge: its bottom is fake, jump up into it
+    secD: [
+      '................',
+      '.....#####......',
+      '.....#%%%#......',
+      '.....#%*%#......',
+      '.....#%%%#......',
+      '................',
+      '..o..........o..',
+      '................',
+      '....======......',
+      '................',
+      '................',
+      '################',
+      '################'],
+    // ---- world 4: snowy mountain (wind gusts, snowball rollers) ----
+    peak: [
+      '.............g..............',
+      '...........o.o.o............',
+      '............................',
+      '..........########..........',
+      '..........########..........',
+      '.......##############.......',
+      '.....o.##############.o.....',
+      '############################',
+      '############################'],
+    roll: [
+      '................................',
+      '........o.g.o...................',
+      '................................',
+      '.......=====..............r.....',
+      '..........................###...',
+      '..........................###...',
+      '################################',
+      '################################'],
+    gust: [
+      '...........................',
+      '.......o.o.......g.o.......',
+      '...........................',
+      '...........................',
+      '...........................',
+      '#####~~~######~~~#####~~~##',
+      '#####~~~######~~~#####~~~##'],
+    ridge: [
+      '.......o.o.o.......',
+      '...................',
+      '...................',
+      '...................',
+      '####SSSSSSSS#######',
+      '####~~~~~~~~#######'],
+    roll2: [
+      '....................................',
+      '.................g..................',
+      '................===.................',
+      '...........................r........',
+      '.....................r....####......',
+      '....................###...####......',
+      '....................###...####......',
+      '....................###...####......',
+      '####################################',
+      '####################################'],
+    // ---- world 5: under the sea (swim; open bottom = the deep) ----
+    reef: [
+      '...........g..........',
+      '..........o.o.........',
+      '......................',
+      '.......=====..........',
+      '......................',
+      '...b.........b........',
+      '#######^^^^###########',
+      '######################'],
+    trench: [
+      '...........f............',
+      '........................',
+      '.......o....g....o......',
+      '........................',
+      '........................',
+      '####................####',
+      '####................####'],
+    tunnel: [
+      '##########################',
+      '##########################',
+      '##########################',
+      '##########################',
+      '##########################',
+      '##########################',
+      '#####VVVVVVVVVVVVVVV######',
+      '..........................',
+      '..........................',
+      '.......o....g....o........',
+      '...............f..........',
+      '..........................',
+      '..........................',
+      '..........................',
+      '#####^^^^^^^^^^^^^^^######',
+      '##########################',
+      '##########################'],
+    kelp: [
+      '........................',
+      '.........J..............',
+      '....J............J......',
+      '........................',
+      '..............J.........',
+      '........................',
+      '.......g................',
+      '........................',
+      '####................####',
+      '####................####'],
+    bubbles: [
+      '....................',
+      '....................',
+      '.........o..........',
+      '........o.o.........',
+      '.......######.......',
+      '.......######.......',
+      '.......######.......',
+      '.......######.......',
+      '.......######.......',
+      '.......######.......',
+      '.......######.......',
+      '.......######..g....',
+      '.......######.......',
+      '.......######.......',
+      '......U######.......',
+      '####################',
+      '####################'],
+    maze: [
+      '##############################',
+      '##############################',
+      '........###.........###.......',
+      '........###.........###.......',
+      '........###....g....###.......',
+      '........###.........###.......',
+      '........###...^^^...###.......',
+      '........###...###...###.......',
+      '........###...###...###.......',
+      '........###...###...###.......',
+      '........VVV...###...VVV.......',
+      '..............###.............',
+      '......o.......###......o......',
+      '..............###.............',
+      '.........o....###....o........',
+      '##############################',
+      '##############################'],
+    // ---- world 6: top of VALP Tower (fans, lifts, the drop below) ----
+    girder: [
+      '........o.o...........',
+      '.......g..............',
+      '......................',
+      '......====............',
+      '......................',
+      '.............b........',
+      '#######....###########',
+      '#######....###########'],
+    lift: [
+      '.....................',
+      '..........g..........',
+      '.....................',
+      '.....................',
+      '.....................',
+      '..........o..........',
+      '.......v.....v.......',
+      '.....................',
+      '.....................',
+      '####.............####',
+      '####.............####'],
+    // a fan right in front of a tall wall: walk into the wall and the fan blows you up over it
+    fans: [
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '..........g.............',
+      '........................',
+      '........................',
+      '.....o.o.o..............',
+      '.....######.............',
+      '.....######.............',
+      '.....######.............',
+      '.....######..====.......',
+      '.....######.............',
+      '.....######.............',
+      '....U######.............',
+      '###########........#####',
+      '###########........#####'],
+    fans2: [
+      '..............................',
+      '..............................',
+      '..............................',
+      '......................g.......',
+      '..............................',
+      '..................#######.....',
+      '..................#######.....',
+      '....o.o.o.........#######.....',
+      '....######........#######.....',
+      '....######........#######.....',
+      '....######........#######.....',
+      '....######........#######.....',
+      '....######........#######.....',
+      '....######........#######.....',
+      '...U######.......U#######.....',
+      '##########.....###############',
+      '##########.....###############']
   };
 
   // [id, world, chunk list]. {s:'key'} inserts a short flat piece with a sign.
   const STAGES = [
-    ['1-1', 1, ['start', { s: 'move' }, 'flat', 'gap', { s: 'clover' }, 'bugs', 'checkpoint', 'stairs', { s: 'gold' }, 'gapg', 'lily', 'flat', 'goal']],
-    ['1-2', 1, ['start', { s: 'hook' }, 'hook', 'bugs', 'flat', 'checkpoint', { s: 'mush' }, 'mush', 'sky', 'lily2', 'gap', 'stairs', 'goal']],
-    ['1-3', 1, ['start', 'bugs', 'hook2', 'rest', 'lily', 'checkpoint', 'sky', 'gapg', 'hook3', 'flat', 'lily2', 'goal']],
-    ['2-1', 2, ['start', { s: 'ice' }, 'ice', { s: 'crumble' }, 'crumble', 'snow', 'checkpoint', 'stairs', 'tower', 'ice', 'gapg', 'goal']],
-    ['2-2', 2, ['start', { s: 'icicle' }, 'icicle', 'hook', 'checkpoint', 'vert', 'crumble', 'snow', 'rest', 'flat', 'goal']],
-    ['2-3', 2, ['start', 'crumble', 'snow', 'icicle', 'checkpoint', 'hook3', 'vert', 'sky', 'lily2', 'gapg', 'goal']],
-    ['3-1', 3, ['start', { s: 'conv' }, 'conv', { s: 'zombie' }, 'zomb', 'checkpoint', { s: 'spike' }, 'spikes', 'tower', { s: 'crush' }, 'crush', 'flat', 'goal']],
-    ['3-2', 3, ['start', 'crush', 'movspike', 'checkpoint', 'convL', 'hook', 'rest', 'zomb', 'spikes', 'goal']],
-    ['3-3', 3, ['start', 'spikes', 'hook3', 'crush', 'checkpoint', 'movspike', 'vert', 'tower', 'zomb', 'convL', 'gapg', 'goal']]
+    ['1-1', 1, ['start', { s: 'move' }, 'flat', 'gap', { s: 'clover' }, 'bugs', { s: 'star' }, 'secA', 'checkpoint', 'stairs', { s: 'gold' }, 'gapg', 'lily', 'flat', 'goal']],
+    ['1-2', 1, ['startS', { s: 'hook' }, 'hook', 'bugs', 'flat', 'checkpoint', { s: 'mush' }, 'mush', 'sky', 'lily2', 'gap', 'stairs', 'goal']],
+    ['1-3', 1, ['start', 'bugs', 'hook2', 'rest', 'secD', 'lily', 'checkpoint', 'sky', 'gapg', 'hook3', 'flat', 'lily2', 'goal']],
+    ['2-1', 2, ['start', { s: 'ice' }, 'ice', { s: 'crumble' }, 'crumble', 'snow', 'secA', 'checkpoint', 'stairs', 'tower', 'ice', 'gapg', 'goal']],
+    ['2-2', 2, ['startS', { s: 'icicle' }, 'icicle', 'hook', 'checkpoint', 'vert', 'crumble', 'snow', 'rest', 'flat', 'goal']],
+    ['2-3', 2, ['start', 'crumble', 'snow', 'icicle', 'checkpoint', 'hook3', 'vert', 'secD', 'sky', 'lily2', 'gapg', 'goal']],
+    ['3-1', 3, ['start', { s: 'conv' }, 'conv', { s: 'zombie' }, 'zomb', 'secA', 'checkpoint', { s: 'spike' }, 'spikes', 'tower', { s: 'crush' }, 'crush', 'flat', 'goal']],
+    ['3-2', 3, ['startS', 'crush', 'movspike', 'checkpoint', 'convL', 'hook', 'rest', 'zomb', 'spikes', 'goal']],
+    ['3-3', 3, ['start', 'spikes', 'hook3', 'crush', 'checkpoint', 'secD', 'movspike', 'vert', 'tower', 'zomb', 'convL', 'gapg', 'goal']],
+    // 2026-12-21: three more worlds
+    ['4-1', 4, ['start', { s: 'wind' }, 'flat', 'gust', { s: 'roll' }, 'roll', 'checkpoint', 'peak', 'secA', 'ridge', 'snow', 'goal'], { wind: 75 }],
+    ['4-2', 4, ['startS', 'roll', 'icicle', 'gust', 'checkpoint', 'tower', 'crumble', 'peak', 'hook', 'goal'], { wind: 75 }],
+    ['4-3', 4, ['start', 'gust', 'roll2', 'ridge', 'checkpoint', 'peak', 'secD', 'sky', 'hook3', 'stairs', 'goal'], { wind: 80 }],
+    ['5-1', 5, ['start', { s: 'swim' }, 'reef', 'trench', { s: 'jelly' }, 'kelp', 'checkpoint', { s: 'bubble' }, 'bubbles', 'reef', 'secA', 'trench', 'goal']],
+    ['5-2', 5, ['startS', 'reef', 'tunnel', 'checkpoint', 'maze', 'kelp', 'trench', 'rest', 'bubbles', 'goal']],
+    ['5-3', 5, ['start', 'kelp', 'maze', 'checkpoint', 'trench', 'bubbles', 'secD', 'tunnel', 'reef', 'goal']],
+    ['6-1', 6, ['start', { s: 'fan' }, 'girder', 'fans', 'checkpoint', { s: 'lift' }, 'lift', 'secA', 'conv', 'zomb', 'goal']],
+    ['6-2', 6, ['startS', 'girder', 'crush', 'lift', 'checkpoint', 'fans2', 'movspike', 'girder', 'goal']],
+    ['6-3', 6, ['start', 'fans', 'convL', 'checkpoint', 'lift', 'secD', 'crush', 'fans2', 'tower', 'zomb', 'girder', 'goal'], { wind: 55 }]
   ];
 
   // the boss room: one screen, walls on both sides, two ledges to hide on, one hook in the middle
@@ -312,9 +549,9 @@ window.PF_LEVELS = (() => {
 
   const ROWS = 17;
   function signChunk() { return ['........', '...?....', '########', '########']; }
-  // build one stage -> { id, world, rows: [17 strings], signs: [keys] }
+  // build one stage -> { id, world, rows: [17 strings], signs: [keys], opt: {wind} }  (the boss room is world 7)
   function build(id) {
-    if (id === 'boss') return { id, world: 4, rows: BOSS.slice(), signs: [] };
+    if (id === 'boss') return { id, world: 7, rows: BOSS.slice(), signs: [], opt: {} };
     const st = STAGES.find(s => s[0] === id);
     if (!st) return null;
     const rows = Array.from({ length: ROWS }, () => '');
@@ -329,7 +566,7 @@ window.PF_LEVELS = (() => {
         rows[r] += src + '.'.repeat(w - src.length);
       }
     });
-    return { id, world: st[1], rows, signs };
+    return { id, world: st[1], rows, signs, opt: st[3] || {} };
   }
-  return { ids: STAGES.map(s => s[0]), worldOf: id => id === 'boss' ? 4 : (STAGES.find(s => s[0] === id) || [0, 1])[1], build, chunks: C };
+  return { ids: STAGES.map(s => s[0]), worldOf: id => id === 'boss' ? 7 : (STAGES.find(s => s[0] === id) || [0, 1])[1], build, chunks: C };
 })();
