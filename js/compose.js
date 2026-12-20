@@ -9,6 +9,8 @@
 //   Share code: 'VM1-' + base64url( header bytes + name + bar bytes, with runs of zero bytes packed as [0, count] ).
 //     Links: compose.html#s=VM1-...  (read on load, then the hash is removed so a reload keeps your edits).
 //   Keys: localStorage valp_compose_now (the song you are editing, autosaved), valp_compose_songs (saved list, max 30).
+//   2026-12-21 polish: a friend's link keeps your old song in My songs, a note in a bar past the song length makes the song
+//     longer (it was silent before), a floating ▶/■ button appears when Play is scrolled away.
 //   Test hooks: window.__compose = { song, encode, decode, fromText, play, stop, state }.
 (() => {
   const L = window.VALPLang;
@@ -44,7 +46,8 @@
       'cm.pasted': 'Pasted.', 'cm.copiedBar': 'Bar {n} copied.', 'cm.nothingCopied': 'Copy a bar first.', 'cm.pastedAll': 'Pasted to all bars.',
       'cm.cleared': 'Cleared.', 'cm.nothingUndo': 'Nothing to undo.', 'cm.muted': '{part} muted.', 'cm.unmuted': '{part} on.',
       'cm.rendering': 'Making the sound file...', 'cm.renderDone': 'Sound file ready.', 'cm.renderFail': 'Could not make the sound file on this device.',
-      'cm.untitled': 'My song', 'cm.full': 'You have 30 songs. Delete one first.'
+      'cm.untitled': 'My song', 'cm.full': 'You have 30 songs. Delete one first.',
+      'cm.longer': 'Song is now {n} bars long, so bar {b} plays too.', 'cm.kept': 'Your old song is kept in 💾 My songs as "{name}".', 'cm.keptSuffix': '(before link)'
     },
     ko: {
       'cm.back': '⬅ 마을', 'cm.arcade': '🕹️ 오락실', 'cm.title': 'VALP 작곡실',
@@ -71,7 +74,8 @@
       'cm.pasted': '붙여넣었어요.', 'cm.copiedBar': '{n}마디를 복사했어요.', 'cm.nothingCopied': '먼저 마디를 복사하세요.', 'cm.pastedAll': '모든 마디에 붙여넣었어요.',
       'cm.cleared': '지웠어요.', 'cm.nothingUndo': '되돌릴 게 없어요.', 'cm.muted': '{part} 껐어요.', 'cm.unmuted': '{part} 켰어요.',
       'cm.rendering': '소리 파일 만드는 중...', 'cm.renderDone': '소리 파일 완성!', 'cm.renderFail': '이 기기에서는 소리 파일을 만들 수 없어요.',
-      'cm.untitled': '내 노래', 'cm.full': '노래가 30개 꽉 찼어요. 하나 지우고 저장하세요.'
+      'cm.untitled': '내 노래', 'cm.full': '노래가 30개 꽉 찼어요. 하나 지우고 저장하세요.',
+      'cm.longer': '노래 길이를 {n}마디로 늘렸어요. 이제 {b}마디도 소리 나요.', 'cm.kept': '하던 노래는 💾 내 노래에 넣어 뒀어요: "{name}"', 'cm.keptSuffix': '(링크 열기 전)'
     },
     vi: {
       'cm.back': '⬅ Thị trấn', 'cm.arcade': '🕹️ Khu trò chơi', 'cm.title': 'Phòng sáng tác VALP',
@@ -98,7 +102,8 @@
       'cm.pasted': 'Đã dán.', 'cm.copiedBar': 'Đã chép ô nhịp {n}.', 'cm.nothingCopied': 'Hãy chép một ô nhịp trước.', 'cm.pastedAll': 'Đã dán vào mọi ô nhịp.',
       'cm.cleared': 'Đã xóa.', 'cm.nothingUndo': 'Không có gì để hoàn tác.', 'cm.muted': 'Đã tắt {part}.', 'cm.unmuted': 'Đã bật {part}.',
       'cm.rendering': 'Đang làm file âm thanh...', 'cm.renderDone': 'File âm thanh xong.', 'cm.renderFail': 'Máy này không làm được file âm thanh.',
-      'cm.untitled': 'Bài của tôi', 'cm.full': 'Đã có 30 bài. Hãy xóa bớt một bài trước.'
+      'cm.untitled': 'Bài của tôi', 'cm.full': 'Đã có 30 bài. Hãy xóa bớt một bài trước.',
+      'cm.longer': 'Bài giờ dài {n} ô nhịp, nên ô nhịp {b} cũng được phát.', 'cm.kept': 'Bài cũ của bạn được giữ trong 💾 Bài của tôi với tên "{name}".', 'cm.keptSuffix': '(trước link)'
     }
   };
   L.add(TX);
@@ -372,6 +377,7 @@
 
   // ---------- drawing ----------
   function drawTransport() {
+    $('fab').textContent = play.on ? '■' : '▶'; $('fab').classList.toggle('on', play.on);
     $('bPlay').classList.toggle('on', play.on && play.mode === 'song');
     $('bLoop').classList.toggle('on', play.on && play.mode === 'bar');
     $('sBpm').value = song.bpm; $('vBpm').textContent = song.bpm;
@@ -439,6 +445,10 @@
     remember();
     const on = !isOn(song.bars[view.bar], view.inst, r, t);
     paint = { on, inst: view.inst, last: r + ':' + t, r };
+    if (on && view.bar >= song.len) {          // a note in a bar the song skips: make the song long enough to play it
+      song.len = [1, 2, 4, 8].find(n => n > view.bar);
+      drawTransport(); toast(T('cm.longer', { n: song.len, b: view.bar + 1 }));
+    }
     setCell(r, t, on); if (on) preview(view.inst, r);
     try { $('grid').setPointerCapture(e.pointerId); } catch (err) { /* old browser */ }
   });
@@ -462,6 +472,9 @@
   $('bPlay').onclick = () => { if (play.on && play.mode === 'song') stopPlay(); else startPlay('song'); };
   $('bLoop').onclick = () => { if (play.on && play.mode === 'bar') stopPlay(); else startPlay('bar'); };
   $('bStop').onclick = () => stopPlay();
+  // floating ▶/■ (shows when the big Play button is scrolled away, e.g. while drawing notes on a phone)
+  $('fab').onclick = () => { if (play.on) stopPlay(); else startPlay('song'); };
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { $('fab').hidden = es[0].isIntersecting; }).observe($('bPlay'));
   $('sBpm').oninput = () => { song.bpm = Number($('sBpm').value); $('vBpm').textContent = song.bpm; autosave(); };
   $('sSwing').oninput = () => { song.swing = Number($('sSwing').value); $('vSwing').textContent = song.swing + '%'; autosave(); };
   $('sKey').onchange = () => { song.key = Number($('sKey').value); drawGrid(); autosave(); preview('m', 0); };
@@ -621,11 +634,27 @@
   function toast(s) { const t = $('toast'); t.textContent = s; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600); }
 
   // ---------- start ----------
+  // Opening a friend's link replaces the song on screen. If you had made something, keep it in 💾 My songs first.
+  function keepOldDraft() {
+    let old = null, code = null;
+    try { code = localStorage.getItem(NOW_KEY); old = decode(code); } catch (e) { old = null; }
+    if (!old || !old.bars.some(b => b.d.some(Boolean) || b.b.some(Boolean) || b.m.some(Boolean))) return;
+    const list = readList();
+    if (list.some(s => s.code === code || s.from === code) || list.length >= MAX_SAVED) return;
+    // the example song that opens on a first visit is not "yours"
+    const ex = (window.VALPComposeSongs || []).some(x => encode(Object.assign(fromText(x), { name: old.name })) === code);
+    if (ex) return;
+    const name = ((old.name || T('cm.untitled')) + ' ' + T('cm.keptSuffix')).slice(0, 24);
+    old.name = name;
+    list.unshift({ name, code: encode(old), from: code, t: Date.now() }); writeList(list);
+    setTimeout(() => toast(T('cm.kept', { name })), 3200);
+  }
   function start() {
     const m = (location.hash + '&' + location.search).match(/[#&?]s=(VM1-[A-Za-z0-9_-]+)/);
     const shared = m && decode(m[1]);
     if (shared) {
-      song = shared;
+      keepOldDraft();
+      song = shared; autosave();
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* file:// */ }
       setTimeout(() => toast(T('cm.fromLink', { name: song.name || T('cm.untitled') })), 300);
     } else {

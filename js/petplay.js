@@ -1,7 +1,7 @@
 // VALP Town - 🐾 Pet Playground (petplay.html) (2026-12-21)
 //
 //   Two little games with the pet you adopted in town (js/town_pet.js):
-//     🎾 Throw the Ball  8 throws. Pull back and let go (like a slingshot). The pet runs for it.
+//     🥎 Throw the Ball  8 throws. Pull back and let go (like a slingshot). The pet runs for it.
 //                        Fetch +1, caught in the air +1, landing on the ⭐ +3 (+1 more for each ⭐ in a row).
 //                        The pond = splash (0), a bush hides the ball for a moment.
 //     🦴 Find the Treat  The treat goes into a box, the boxes shuffle, tap the right box. 3 misses = game over.
@@ -14,6 +14,8 @@
 //   The object is read again right before saving, so a town tab open at the same time loses nothing.
 //   No pet yet: a visiting puppy plays with you (nothing saved to a pet; best scores still count).
 //   Best scores: valp_best_petball, valp_best_pettreat.
+//   2026-12-21 polish: ✕ button in the HUD goes back to the menu mid-game (phones had only Esc), a hand shows the
+//     pull-down on the first throw, the ball result no longer pops up after you left for the menu.
 //   Test: petplay.html?pet=kitten (pretend pet, not saved).
 (() => {
   const T = (k, v) => VALPLang.t(k, v);
@@ -34,16 +36,16 @@
       'pp.noPet': 'You have no pet yet, so a visiting puppy came to play! Adopt your own with the 🐾 button in <a href="town.html">town</a>.',
       'pp.visitor': 'Visiting puppy',
       'pp.joy': '❤ Joy today: {n}/100', 'pp.joyFull': '❤ Joy today: 100/100, super happy!',
-      'pp.rec': '🎾 Best: <b>{b}</b> ⭐ · {t} best: <b>{r}</b> · games played: {p}',
-      'pp.howBall': '🎾 Throw the Ball',
+      'pp.rec': '🥎 Best: <b>{b}</b> ⭐ · {t} best: <b>{r}</b> · games played: {p}',
+      'pp.howBall': '🥎 Throw the Ball',
       'pp.howBallTxt': 'Press anywhere, pull BACK (down) and let go, like a slingshot. The further you pull, the further it flies.<br>🐾 Fetch +1 · caught in the air +1 · land on the ⭐ +3 (more ⭐ in a row = more).<br>Not into the pond! 8 throws.',
       'pp.howTreat': '{t} Find the Treat',
       'pp.howTreatTxt': 'Watch which box gets the {t}. The boxes shuffle... then tap the right box!<br>Every round is harder. 3 misses and the game ends.<br>👃 Sniff (2 per game) crosses out one wrong box.',
-      'pp.throws': '🎾 {n} left', 'pp.score': '⭐ {n}', 'pp.lives': '{h}', 'pp.round': 'Round {n}',
+      'pp.throws': '🥎 {n} left', 'pp.score': '⭐ {n}', 'pp.lives': '{h}', 'pp.round': 'Round {n}',
       'pp.pull': 'Pull back and let go!', 'pp.catch': 'Nice catch!', 'pp.fetch': 'Fetch!', 'pp.star': '⭐ +{n}!', 'pp.splash': 'Splash! 💦',
       'pp.sniffBush': 'Sniff sniff...', 'pp.watch': 'Watch the {t}!', 'pp.where': 'Which box? Tap it!', 'pp.yum': 'Yum! 😋', 'pp.miss': 'Empty... 😢',
       'pp.sniff': '👃 Sniff ×{n}',
-      'pp.resBall': '🎾 Ball time is over!', 'pp.resTreat': '{t} Treat hunt is over!',
+      'pp.resBall': '🥎 Ball time is over!', 'pp.resTreat': '{t} Treat hunt is over!',
       'pp.resBallSub': 'Air catches: {c} · stars hit: {s}', 'pp.resTreatSub': 'Treats found: {n}',
       'pp.newBest': '🏆 New best!', 'pp.joyLine': '❤ {name} is happier: +{g} (today {n}/100)',
       'pp.joyVisit': 'The puppy had fun! Adopt your own pet in town to keep its joy.'
@@ -56,16 +58,16 @@
       'pp.noPet': '아직 펫이 없어서 놀러 온 강아지가 대신 놀아 줘요! <a href="town.html">마을</a>의 🐾 버튼에서 나만의 펫을 입양해 보세요.',
       'pp.visitor': '놀러 온 강아지',
       'pp.joy': '❤ 오늘 신남: {n}/100', 'pp.joyFull': '❤ 오늘 신남: 100/100, 최고로 신나요!',
-      'pp.rec': '🎾 최고: <b>{b}</b> ⭐ · {t} 최고: <b>{r}</b> · 논 횟수: {p}',
-      'pp.howBall': '🎾 공 던지기',
+      'pp.rec': '🥎 최고: <b>{b}</b> ⭐ · {t} 최고: <b>{r}</b> · 논 횟수: {p}',
+      'pp.howBall': '🥎 공 던지기',
       'pp.howBallTxt': '화면을 누른 채 뒤로(아래로) 당겼다가 놓으세요. 새총처럼! 많이 당길수록 멀리 날아가요.<br>🐾 물어 오면 +1 · 공중에서 받으면 +1 · ⭐에 떨어지면 +3 (⭐ 연속이면 더!)<br>연못은 조심! 8번 던져요.',
       'pp.howTreat': '{t} 간식 찾기',
-      'pp.howTreatTxt': '{t}(이)가 어느 상자에 들어가는지 잘 보세요. 상자가 섞인 뒤 맞는 상자를 누르면 돼요!<br>라운드마다 어려워져요. 3번 틀리면 끝.<br>👃 킁킁 (한 판에 2번): 틀린 상자 하나를 지워 줘요.',
-      'pp.throws': '🎾 {n}번 남음', 'pp.score': '⭐ {n}', 'pp.lives': '{h}', 'pp.round': '{n}라운드',
+      'pp.howTreatTxt': '{t} 간식이 어느 상자에 들어가는지 잘 보세요. 상자가 섞인 뒤 맞는 상자를 누르면 돼요!<br>라운드마다 어려워져요. 3번 틀리면 끝.<br>👃 킁킁 (한 판에 2번): 틀린 상자 하나를 지워 줘요.',
+      'pp.throws': '🥎 {n}번 남음', 'pp.score': '⭐ {n}', 'pp.lives': '{h}', 'pp.round': '{n}라운드',
       'pp.pull': '뒤로 당겼다 놓아요!', 'pp.catch': '나이스 캐치!', 'pp.fetch': '물어 왔어요!', 'pp.star': '⭐ +{n}!', 'pp.splash': '풍덩! 💦',
-      'pp.sniffBush': '킁킁...', 'pp.watch': '{t}(을)를 잘 보세요!', 'pp.where': '어느 상자일까요? 눌러 보세요!', 'pp.yum': '냠냠! 😋', 'pp.miss': '비었어요... 😢',
+      'pp.sniffBush': '킁킁...', 'pp.watch': '{t} 간식이 어디 숨는지 잘 보세요!', 'pp.where': '어느 상자일까요? 눌러 보세요!', 'pp.yum': '냠냠! 😋', 'pp.miss': '비었어요... 😢',
       'pp.sniff': '👃 킁킁 ×{n}',
-      'pp.resBall': '🎾 공놀이 끝!', 'pp.resTreat': '{t} 간식 찾기 끝!',
+      'pp.resBall': '🥎 공놀이 끝!', 'pp.resTreat': '{t} 간식 찾기 끝!',
       'pp.resBallSub': '공중 캐치: {c} · ⭐ 맞힘: {s}', 'pp.resTreatSub': '찾은 간식: {n}개',
       'pp.newBest': '🏆 새 최고 기록!', 'pp.joyLine': '❤ {name}(이)가 더 신났어요: +{g} (오늘 {n}/100)',
       'pp.joyVisit': '강아지가 재밌게 놀았어요! 마을에서 펫을 입양하면 신남이 저장돼요.'
@@ -78,16 +80,16 @@
       'pp.noPet': 'Bạn chưa có thú cưng nên một chú cún ghé chơi cùng! Nhận nuôi bằng nút 🐾 trong <a href="town.html">thị trấn</a>.',
       'pp.visitor': 'Cún ghé chơi',
       'pp.joy': '❤ Vui hôm nay: {n}/100', 'pp.joyFull': '❤ Vui hôm nay: 100/100, siêu vui!',
-      'pp.rec': '🎾 Kỷ lục: <b>{b}</b> ⭐ · {t} kỷ lục: <b>{r}</b> · số lần chơi: {p}',
-      'pp.howBall': '🎾 Ném bóng',
+      'pp.rec': '🥎 Kỷ lục: <b>{b}</b> ⭐ · {t} kỷ lục: <b>{r}</b> · số lần chơi: {p}',
+      'pp.howBall': '🥎 Ném bóng',
       'pp.howBallTxt': 'Nhấn giữ, kéo LÙI (xuống) rồi thả, như ná bắn. Kéo càng xa bóng bay càng xa.<br>🐾 Nhặt về +1 · bắt trên không +1 · rơi vào ⭐ +3 (⭐ liên tiếp được thêm).<br>Tránh cái ao! 8 lần ném.',
       'pp.howTreat': '{t} Tìm đồ ăn',
       'pp.howTreatTxt': 'Nhìn xem {t} vào hộp nào. Các hộp tráo... rồi chạm đúng hộp!<br>Mỗi vòng khó hơn. Sai 3 lần là hết.<br>👃 Đánh hơi (2 lần mỗi ván) gạch đi một hộp sai.',
-      'pp.throws': '🎾 còn {n}', 'pp.round': 'Vòng {n}',
+      'pp.throws': '🥎 còn {n}', 'pp.round': 'Vòng {n}',
       'pp.pull': 'Kéo lùi rồi thả!', 'pp.catch': 'Bắt hay quá!', 'pp.fetch': 'Nhặt về!', 'pp.splash': 'Tõm! 💦',
       'pp.sniffBush': 'Hít hít...', 'pp.watch': 'Nhìn kỹ {t}!', 'pp.where': 'Hộp nào? Chạm vào!', 'pp.yum': 'Ngon! 😋', 'pp.miss': 'Trống rỗng... 😢',
       'pp.sniff': '👃 Đánh hơi ×{n}',
-      'pp.resBall': '🎾 Hết giờ ném bóng!', 'pp.resTreat': '{t} Hết giờ tìm đồ ăn!',
+      'pp.resBall': '🥎 Hết giờ ném bóng!', 'pp.resTreat': '{t} Hết giờ tìm đồ ăn!',
       'pp.resBallSub': 'Bắt trên không: {c} · trúng ⭐: {s}', 'pp.resTreatSub': 'Tìm được: {n}',
       'pp.newBest': '🏆 Kỷ lục mới!', 'pp.joyLine': '❤ {name} vui hơn: +{g} (hôm nay {n}/100)',
       'pp.joyVisit': 'Cún chơi vui lắm! Nhận nuôi thú cưng trong thị trấn để lưu niềm vui.'
@@ -156,7 +158,7 @@
     ctx.restore();
   }
 
-  // a ball drawn in code (the 🎾 emoji is a racket on some phones)
+  // a ball drawn in code (the 🥎 emoji is a racket on some phones)
   function drawBall(x, y, r) {
     ctx.fillStyle = '#d7f046'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#4b5a10'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -226,7 +228,7 @@
     };
   }
 
-  // ---------- 🎾 ball game ----------
+  // ---------- 🥎 ball game ----------
   function ballGame() {
     const g = { id: 'petball', throws: 8, score: 0, catches: 0, stars: 0, combo: 0 };
     let home, pond, bushes, star, state = 'aim', drag = null, ball = null, wait = 0;
@@ -314,7 +316,7 @@
       } else if (state === 'back') {
         if (pm.at()) {
           pm.carry = ''; g.throws--; hud();
-          if (g.throws <= 0) { state = 'end'; setTimeout(() => finish(g, { c: g.catches, s: g.stars }), 500); }
+          if (g.throws <= 0) { state = 'end'; setTimeout(() => { if (game === g) finish(g, { c: g.catches, s: g.stars }); }, 500); }
           else { state = 'aim'; banner(T('pp.pull')); SFX.tone(440, 520, 0.05, 'triangle', 0.05); }
         }
       }
@@ -334,6 +336,17 @@
       ctx.strokeStyle = 'rgba(255,230,120,.8)'; ctx.lineWidth = 3; ctx.setLineDash([5, 5]);
       ctx.beginPath(); ctx.arc(star.x, star.y, 30, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
       drawEmoji('⭐', star.x, star.y, 30 + Math.sin(tt * 4) * 3);
+      // first throw of a game: a hand shows "press, pull down, let go"
+      if (state === 'aim' && !drag && g.throws === 8 && pm.at()) {
+        const u = (tt % 1.6) / 1.6, pull = Math.min(1, u / 0.7) * 70, a = u < 0.85 ? 1 : (1 - u) / 0.15;
+        const hx = home.x - 70, hy = home.y - 170;
+        ctx.globalAlpha = 0.95 * a;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(hx, hy, 12, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, hy + pull); ctx.stroke(); ctx.setLineDash([]);
+        drawEmoji('👆', hx + 4, hy + 16 + pull, 40);
+        ctx.globalAlpha = 1;
+      }
       // aim
       if (drag && drag.cur) {
         const t = aimTarget(drag.cur);
@@ -533,6 +546,7 @@
   $('treatBtn').onclick = () => tryStart('treat');
   $('againBtn').onclick = () => startGame(kindOfGame);
   $('menuBtn').onclick = menu;
+  $('quitBtn').onclick = () => { if (game) menu(); };
   VALPLang.onChange(() => { if (!$('menu').hidden) menu(); });
 
   cv.addEventListener('pointerdown', e => { if (!game) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* old browser */ } game.down && game.down(toWorld(e)); });

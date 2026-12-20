@@ -22,7 +22,7 @@
       'px.savedTitle': 'Your picture is ready!', 'px.download': '⬇ Download', 'px.close': 'Close',
       'px.savedHelp': 'If the download does not start (KakaoTalk or Discord browser), press and hold the picture and choose "Save image".',
       'px.cleared': 'Cleared. ↩️ brings it back.', 'px.empty': 'Draw something first!',
-      'px.mirrorOn': '🪞 Mirror on', 'px.mirrorOff': '🪞 Mirror off', 'px.size': '{n}x'
+      'px.mirrorOn': '🪞 Mirror on', 'px.mirrorOff': '🪞 Mirror off', 'px.size': '{n}x', 'px.cur': 'Colour you draw with (tap to change)'
     },
     ko: {
       'px.back': '⬅ 마을', 'px.arcade': '오락실', 'px.title': '픽셀 그림판',
@@ -36,7 +36,7 @@
       'px.savedTitle': '그림이 준비됐어요!', 'px.download': '⬇ 내려받기', 'px.close': '닫기',
       'px.savedHelp': '내려받기가 안 되면 (카카오톡, 디스코드 브라우저) 그림을 꾹 눌러 "이미지 저장"을 고르세요.',
       'px.cleared': '지웠어요. ↩️ 누르면 돌아와요.', 'px.empty': '먼저 뭔가 그려 주세요!',
-      'px.mirrorOn': '🪞 거울 켬', 'px.mirrorOff': '🪞 거울 끔', 'px.size': '{n}배'
+      'px.mirrorOn': '🪞 거울 켬', 'px.mirrorOff': '🪞 거울 끔', 'px.size': '{n}배', 'px.cur': '지금 그리는 색 (눌러서 바꾸기)'
     },
     vi: {
       'px.back': '⬅ Thị trấn', 'px.arcade': 'Khu trò chơi', 'px.title': 'Bảng vẽ pixel',
@@ -50,7 +50,7 @@
       'px.savedTitle': 'Hình của bạn đã sẵn sàng!', 'px.download': '⬇ Tải về', 'px.close': 'Đóng',
       'px.savedHelp': 'Nếu không tải được (trình duyệt KakaoTalk hoặc Discord), hãy nhấn giữ hình và chọn "Lưu hình ảnh".',
       'px.cleared': 'Đã xóa. Bấm ↩️ để lấy lại.', 'px.empty': 'Hãy vẽ gì đó trước đã!',
-      'px.mirrorOn': '🪞 Bật gương', 'px.mirrorOff': '🪞 Tắt gương', 'px.size': '{n}x'
+      'px.mirrorOn': '🪞 Bật gương', 'px.mirrorOff': '🪞 Tắt gương', 'px.size': '{n}x', 'px.cur': 'Màu đang vẽ (chạm để đổi)'
     }
   });
 
@@ -133,6 +133,12 @@
       bc.fillStyle = 'rgba(40,44,60,.4)';                   // stronger lines every 8 pixels
       for (let k = 8; k < N; k += 8) { bc.fillRect(k * CELL, 0, 1, N * CELL); bc.fillRect(0, k * CELL, N * CELL, 1); }
     }
+    if (hover) {
+      const hx = [hover[0]];
+      if (mirror && tool !== 'pick') hx.push(N - 1 - hover[0]);
+      bc.strokeStyle = tool === 'eraser' ? '#ff5a5a' : '#1d2340'; bc.lineWidth = 2;
+      hx.forEach(x => bc.strokeRect(x * CELL + 1, hover[1] * CELL + 1, CELL - 2, CELL - 2));
+    }
     if (mirror) {                                           // centre line
       bc.fillStyle = 'rgba(255,90,140,.7)';
       bc.fillRect(N * CELL / 2 - 1, 0, 2, N * CELL);
@@ -157,6 +163,11 @@
 
   // ---------- editing ----------
   function snapshot() { undo.push(px.slice()); if (undo.length > 100) undo.shift(); redo.length = 0; updateButtons(); }
+  // after a stroke / fill: drop the undo step again if nothing changed (a tap on the same colour)
+  function dropIfSame() {
+    const top = undo[undo.length - 1];
+    if (top && top.every((v, i) => v === px[i])) { undo.pop(); updateButtons(); }
+  }
   function setPx(x, y, c) {
     if (x < 0 || y < 0 || x >= N || y >= N) return;
     px[y * N + x] = c;
@@ -190,9 +201,11 @@
     }
   }
 
-  function cellAt(ev) {
-    const r = board.getBoundingClientRect();
-    return [Math.floor((ev.clientX - r.left) / r.width * N), Math.floor((ev.clientY - r.top) / r.height * N)];
+  function cellAt(ev) {                                     // the canvas has a border: measure the inside only
+    const r = board.getBoundingClientRect(), bl = board.clientLeft, bt = board.clientTop;
+    const w = board.clientWidth || r.width, h = board.clientHeight || r.height;
+    const cl = v => Math.max(0, Math.min(N - 1, v));
+    return [cl(Math.floor((ev.clientX - r.left - bl) / w * N)), cl(Math.floor((ev.clientY - r.top - bt) / h * N))];
   }
   let drawing = false, last = null, pointerId = null;
   board.addEventListener('pointerdown', ev => {
@@ -206,7 +219,7 @@
       return;
     }
     snapshot();
-    if (tool === 'fill') { floodFill(x, y, color); addRecent(color); render(); saveDraft(); return; }
+    if (tool === 'fill') { floodFill(x, y, color); dropIfSame(); addRecent(color); render(); saveDraft(); return; }
     pointerId = ev.pointerId; drawing = true; last = [x, y];
     try { board.setPointerCapture(ev.pointerId); } catch (e) { /* fine */ }
     const c = tool === 'eraser' ? null : color;
@@ -214,7 +227,12 @@
     if (c) addRecent(c);
     render();
   });
+  let hover = null;                                        // the square under the mouse (PC only)
   board.addEventListener('pointermove', ev => {
+    if (ev.pointerType === 'mouse') {
+      const h = cellAt(ev);
+      if (!hover || h[0] !== hover[0] || h[1] !== hover[1]) { hover = h; if (!drawing) render(); }
+    }
     if (!drawing || ev.pointerId !== pointerId) return;
     const [x, y] = cellAt(ev);
     if (last && x === last[0] && y === last[1]) return;
@@ -225,8 +243,9 @@
   const endStroke = ev => {
     if (ev.pointerId !== pointerId) return;
     drawing = false; last = null; pointerId = null;
-    saveDraft();
+    dropIfSame(); saveDraft();
   };
+  board.addEventListener('pointerleave', () => { if (hover) { hover = null; render(); } });
   board.addEventListener('pointerup', endStroke);
   board.addEventListener('pointercancel', endStroke);
   board.addEventListener('contextmenu', ev => ev.preventDefault());
@@ -236,6 +255,8 @@
 
   // ---------- UI ----------
   function updateButtons() {
+    const sw = $('curColor');
+    if (sw) { sw.style.background = tool === 'eraser' ? '' : color; sw.classList.toggle('erase', tool === 'eraser'); }
     $('undoBtn').disabled = !undo.length;
     $('redoBtn').disabled = !redo.length;
     $('mirrorBtn').classList.toggle('on', mirror);
@@ -284,6 +305,11 @@
   }
 
   document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+  // the big colour square next to the tools: tap = jump to the colours (on phones they are below the board)
+  $('curColor').addEventListener('click', () => {
+    if (tool === 'eraser' || tool === 'pick') setTool('pen');
+    $('pal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   $('mirrorBtn').addEventListener('click', () => { mirror = !mirror; toast(T(mirror ? 'px.mirrorOn' : 'px.mirrorOff')); render(); updateButtons(); saveDraft(); });
   $('undoBtn').addEventListener('click', doUndo);
   $('redoBtn').addEventListener('click', doRedo);

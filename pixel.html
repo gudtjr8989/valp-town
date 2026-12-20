@@ -19,6 +19,8 @@
   #tools .btn { margin: 0; padding: 6px 10px; font-size: 15px; min-width: 44px; }
   #tools .btn.on { background: var(--gold); color: #1d2340; }
   #tools .btn:disabled { opacity: .45; }
+  #curColor { width: 44px; min-width: 44px; padding: 0; background: #000; box-shadow: 0 4px 0 var(--line), inset 0 0 0 3px rgba(255,255,255,.55); }
+  #curColor.erase { background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
   #side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   #side .box { margin: 0; padding: 10px; }
   .sub { color: var(--gold); font-size: 13px; margin: 0 0 6px; }
@@ -59,6 +61,11 @@
     #side { width: 100%; max-width: 560px; }
     #pal { grid-template-columns: repeat(12, 1fr); }
   }
+  @media (max-width: 430px) {      /* 8 tool buttons in one row on a phone */
+    #tools { gap: 5px; }
+    #tools .btn { min-width: 38px; padding: 6px 5px; font-size: 14px; }
+    #curColor { width: 38px; min-width: 38px; }
+  }
   @media (orientation: landscape) and (max-height: 500px) {
     #app { flex-direction: row; align-items: flex-start; padding-top: 42px; }
     #board { width: calc(100dvh - 120px); }
@@ -78,6 +85,7 @@
   <div id="boardCol">
     <canvas id="board" width="512" height="512" aria-label="32x32 pixel board"></canvas>
     <div id="tools">
+      <button class="btn" type="button" id="curColor" data-t-title="px.cur" title="Colour you draw with" aria-label="current colour"></button>
       <button class="btn on" type="button" data-tool="pen" data-t-title="px.pen" title="Pen (B)">✏️</button>
       <button class="btn" type="button" data-tool="eraser" data-t-title="px.eraser" title="Eraser (E)">🧽</button>
       <button class="btn" type="button" data-tool="fill" data-t-title="px.fill" title="Fill (F)">🪣</button>
@@ -146,6 +154,6 @@
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/lang.js?v=20261220v"></script>
-<script src="js/pixel.js?v=20261221a"></script>
+<script src="js/pixel.js?v=20261221b"></script>
 </body>
 </html>
