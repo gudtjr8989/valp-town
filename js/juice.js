@@ -22,7 +22,8 @@
 //
 // Players who asked their phone/PC for less motion get gentler shakes and zooms and no flashes.
 window.VALPFx = (() => {
-  const calm = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // live: the ⚙️ "less shaking" choice (js/sound_master.js VALPAccess) or the phone's own reduce-motion setting
+  const calm = () => window.VALPAccess ? VALPAccess.calm() : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const rnd = (a, b) => a + Math.random() * (b - a);
   const MAX_PARTS = 260;
 
@@ -36,15 +37,15 @@ window.VALPFx = (() => {
 
     const api = {
       shake(px, sec = 0.25) {
-        px *= calm ? 0.3 : 1;
+        px *= calm() ? 0.3 : 1;
         if (px >= shakeAmp * (shakeT / shakeDur)) { shakeAmp = px; shakeT = shakeDur = sec; }
       },
       flash(color = '#fff', sec = 0.15, alpha = 0.6) {
-        if (calm) return;
+        if (calm()) return;
         flashColor = color; flashA = alpha; flashT = flashDur = sec;
       },
       zoom(amount = 0.08, sec = 0.3, x = 0, y = 0) {
-        amount = Math.min(0.08, amount) * (calm ? 0.3 : 1);
+        amount = Math.min(0.08, amount) * (calm() ? 0.3 : 1);
         if (amount >= zoomAmt * (zoomT / zoomDur)) { zoomAmt = amount; zoomT = zoomDur = sec; zx = x; zy = y; }
       },
       hitstop(sec = 0.06) { stopT = Math.max(stopT, sec); },

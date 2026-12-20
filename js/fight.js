@@ -844,7 +844,7 @@
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     const g = game;
-    const sh = g && g.shake ? (g.shake % 2 ? 1 : -1) * Math.ceil(g.shake / 2) : 0;
+    const sh = g && g.shake && !(window.VALPAccess && VALPAccess.calm()) ? (g.shake % 2 ? 1 : -1) * Math.ceil(g.shake / 2) : 0;   // no shake with ⚙️ less shaking
     ctx.translate(sh, 0);
     juice.camera(ctx, W, H);
     ctx.drawImage(bg, 0, 0);

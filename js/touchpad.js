@@ -214,7 +214,7 @@ window.VALPTouch = (() => {
     $('vtAlpha').oninput = e => { S.alpha = +e.target.value; save(); paint(); };
     $('vtLeft').onchange = e => { S.left = e.target.checked; save(); };
     if ($('vtVib')) $('vtVib').onchange = e => { S.vib = e.target.checked; save(); buzz(40); };
-    if (window.VALPSound) { VALPSound.style(); VALPSound.rows($('vtSnd')); if (isTouch) $('vtSnd').insertAdjacentHTML('beforeend', '<hr style="opacity:.3">'); }
+    if (window.VALPSound) { VALPSound.style(); VALPSound.rows($('vtSnd')); if (window.VALPAccess) VALPAccess.rows($('vtSnd')); if (isTouch) $('vtSnd').insertAdjacentHTML('beforeend', '<hr style="opacity:.3">'); }
     $('vtReset').onclick = () => { S = { ...DEF, vib: S.vib }; save(); paint(); };
     if ($('vtFs')) $('vtFs').onclick = () => fullscreen();
     $('vtClose').onclick = () => el.remove();

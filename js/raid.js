@@ -1176,7 +1176,7 @@
   function render(t) {
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    if (G && G.shake > 0) ctx.translate(rnd(-2, 2), rnd(-2, 2));
+    if (G && G.shake > 0 && !(window.VALPAccess && VALPAccess.calm())) ctx.translate(rnd(-2, 2), rnd(-2, 2));
     juice.camera(ctx, W, H);
     ctx.drawImage(bg, 0, 0);
     if (!G) return;

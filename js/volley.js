@@ -614,7 +614,7 @@ VALPLang.add({
     if (!game) return;
     feel(game);
     drawLanding(game);
-    if (game.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${game.flash * 0.03})`; ctx.fillRect(0, 0, W, H); }
+    if (game.flash > 0 && !(window.VALPAccess && VALPAccess.calm())) { ctx.fillStyle = `rgba(255,255,255,${game.flash * 0.03})`; ctx.fillRect(0, 0, W, H); }
     game.p.forEach((p, i) => {
       const s = sides[i] || { name: '...', spr: null };
       const isMe = i === mySide, mate = !isMe && i % 2 === mySide % 2;
