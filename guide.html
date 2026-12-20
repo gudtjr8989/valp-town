@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VALP Town - Player Guide</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { overflow-x: hidden; }
+  .gd { max-width: 980px; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 12px 70px; box-sizing: border-box; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  #topbar .btn { padding: 6px 12px; font-size: 14px; margin: 0; min-height: 40px; }
+  #topbar .grow { flex: 1; }
+  .title { text-align: center; margin: 4px 0 12px; }
+  .title h1 { margin: 0; font-size: clamp(26px, 6vw, 40px); color: var(--gold); letter-spacing: 2px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 6px auto 0; color: #d7def5; font-size: 14px; line-height: 1.5; max-width: 620px; }
+
+  .search { display: flex; gap: 6px; margin: 0 0 10px; }
+  .search input { flex: 1; font: inherit; font-size: 15px; color: var(--ink); background: var(--card); border: 3px solid var(--line); padding: 8px 10px; min-height: 44px; box-sizing: border-box; min-width: 0; }
+  .search button { margin: 0; min-height: 44px; }
+
+  .toc { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+         margin: 0 -12px 12px; padding: 8px 12px; background: var(--bg); }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a { flex: 0 0 auto; font-size: 14px; padding: 7px 11px; min-height: 40px; box-sizing: border-box; display: flex; align-items: center;
+           color: var(--ink); background: var(--card2); border: 3px solid var(--line); text-decoration: none; white-space: nowrap; }
+  .toc a.on { background: var(--gold); color: #1d2340; }
+
+  /* quick start */
+  .quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .qs { background: linear-gradient(135deg, #3a2f6b, #23304f); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 12px; }
+  .qs .n { display: inline-block; width: 28px; height: 28px; line-height: 28px; text-align: center; background: var(--gold); color: #1d2340; font-weight: bold; margin-right: 6px; }
+  .qs b { color: #fff; font-size: 16px; }
+  .qs p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #d7def5; }
+
+  section { margin: 0 0 22px; }
+  section > h2 { margin: 0 0 4px; font-size: 22px; color: var(--gold); text-shadow: 2px 2px 0 var(--line); }
+  section > .intro { margin: 0 0 10px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+  .gcard { background: var(--card); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); display: flex; flex-direction: column; min-width: 0; }
+  .gcard .shot { display: block; width: 100%; aspect-ratio: 16 / 10; background: #141824; border-bottom: 3px solid var(--line); cursor: zoom-in; padding: 0; border: 0; border-bottom: 3px solid var(--line); overflow: hidden; }
+  .gcard .shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .gcard .noshot { aspect-ratio: 16 / 6; display: flex; align-items: center; justify-content: center; font-size: 54px; background: #141824; border-bottom: 3px solid var(--line); }
+  .gcard .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .gcard h3 { margin: 0; font-size: 17px; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .gcard h3 .tag { font-size: 11px; font-weight: normal; padding: 1px 6px; background: var(--line); color: var(--muted); }
+  .gcard h3 .tag.solo { color: #9fe3b0; } .gcard h3 .tag.online { color: #8fd0ff; } .gcard h3 .tag.coop { color: #ffb3d9; } .gcard h3 .tag.daily { color: var(--gold); }
+  .gcard p { margin: 0; font-size: 14px; line-height: 1.5; color: #e6e9f2; }
+  .gcard ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: #c9d0e3; }
+  .gcard ul li { margin: 1px 0; }
+  .gcard .go { margin-top: auto; padding-top: 6px; }
+  .gcard .go .btn { margin: 0; padding: 6px 12px; font-size: 14px; }
+  kbd { display: inline-block; font: inherit; font-size: 12px; padding: 0 5px; background: #1a1f2c; border: 2px solid #4a5570; border-bottom-width: 3px; color: #fff; }
+
+  .faq details { background: var(--card); border: 3px solid var(--line); margin-bottom: 8px; }
+  .faq summary { cursor: pointer; padding: 10px 12px; font-size: 15px; color: #fff; list-style: none; }
+  .faq summary::before { content: '▸ '; color: var(--gold); }
+  .faq details[open] summary::before { content: '▾ '; }
+  .faq details p { margin: 0; padding: 0 12px 12px; font-size: 14px; line-height: 1.55; color: #d7def5; }
+
+  #empty { text-align: center; color: var(--muted); padding: 30px 0; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; line-height: 1.6; }
+
+  #zoom { position: fixed; inset: 0; z-index: 50; background: rgba(8, 10, 16, .92); display: flex; align-items: center; justify-content: center; padding: 14px; cursor: zoom-out; }
+  #zoom img { max-width: 100%; max-height: 100%; image-rendering: auto; border: 3px solid var(--line); }
+  #toTop { position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 6; margin: 0; padding: 8px 12px; }
+
+  @media (max-width: 640px) {
+    .quick { grid-template-columns: 1fr; gap: 8px; }
+    .cards { grid-template-columns: 1fr; }
+    .gcard .shot { aspect-ratio: 16 / 9; }
+    section > h2 { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="gd">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="gd.back">⬅ Town</a>
+    <a class="btn ghost" href="arcade.html" data-t="gd.arcade">🕹️ Arcade</a>
+    <span class="grow"></span>
+    <button class="btn" type="button" data-lang-btn>🌐 EN</button>
+  </div>
+  <div class="title">
+    <h1 data-t="gd.title">📖 VALP Town Guide</h1>
+    <p data-t="gd.sub">Everything you can do in VALP Town, with pictures.</p>
+  </div>
+  <div class="search">
+    <input id="q" type="search" autocomplete="off" data-t-ph="gd.searchPh" placeholder="Search: fishing, poker, pot...">
+    <button class="btn ghost" type="button" id="qClear" hidden>✕</button>
+  </div>
+  <nav class="toc" id="toc"></nav>
+  <div id="quick" class="quick"></div>
+  <div id="list"></div>
+  <div id="empty" hidden data-t="gd.none">Nothing found. Try another word.</div>
+  <div class="foot" data-t-html="gd.foot"></div>
+</div>
+<button class="btn gold" type="button" id="toTop" hidden>▲</button>
+<div id="zoom" hidden><img alt=""></div>
+
+<script src="js/lang.js?v=20261220v"></script>
+<script src="js/guide.js?v=20261220a"></script>
+</body>
+</html>
