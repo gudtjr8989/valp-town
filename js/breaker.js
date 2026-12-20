@@ -16,7 +16,8 @@ VALPLang.add({
     'bk.combo': 'COMBO x{n}', 'bk.stage1': 'Sunny tower', 'bk.stage2': 'Tower at night', 'bk.stage3': 'The lighthouse top',
     'bk.loop': 'Round {r}: faster!',
     'bk.it.wide': '➕ Wide board (15 s)', 'bk.it.multi': '⚡ Three balls', 'bk.it.fire': '🔥 Fire ball: goes through bricks (7 s)',
-    'bk.it.slow': '🐢 Slow ball (10 s)', 'bk.it.life': '❤️ One more life'
+    'bk.it.slow': '🐢 Slow ball (10 s)', 'bk.it.life': '❤️ One more life', 'bk.it.shield': '🛡️ Shield: saves one ball',
+    'bk.aim': 'Aim, then launch!', 'bk.slide': 'Slide your finger', 'bk.lastOnes': 'Only {n} left!'
   },
   ko: {
     'bk.title': '🧱 타워 브레이커',
@@ -31,7 +32,8 @@ VALPLang.add({
     'bk.combo': '콤보 x{n}', 'bk.stage1': '맑은 날의 타워', 'bk.stage2': '밤의 타워', 'bk.stage3': '등대 꼭대기',
     'bk.loop': '{r}바퀴째: 더 빨라요!',
     'bk.it.wide': '➕ 넓은 판자 (15초)', 'bk.it.multi': '⚡ 공 3개', 'bk.it.fire': '🔥 불공: 벽돌을 뚫고 지나가요 (7초)',
-    'bk.it.slow': '🐢 느린 공 (10초)', 'bk.it.life': '❤️ 목숨 하나 더'
+    'bk.it.slow': '🐢 느린 공 (10초)', 'bk.it.life': '❤️ 목숨 하나 더', 'bk.it.shield': '🛡️ 방패: 떨어지는 공을 한 번 막아 줘요',
+    'bk.aim': '화살표를 보고 발사!', 'bk.slide': '손가락을 옆으로 밀어요', 'bk.lastOnes': '{n}개 남았어요!'
   }
 });
 
@@ -42,7 +44,7 @@ VALPLang.add({
 
   // ---------- size: a tall court, 20 bricks across ----------
   const W = 320, H = 480, COLS = 20, BW = 16, BH = 10, TOP = 40;
-  const PAD_Y = 432, BALL_R = 3.5;
+  const PAD_Y = 432, BALL_R = 3.5, SHIELD_Y = 458;
 
   // ---------- the bricks ----------
   // g gold trim · D dome · L lantern light · s stone · S hard stone · C gold crest · B blue roof
@@ -116,7 +118,7 @@ VALPLang.add({
 
   // ---------- falling items ----------
   const ITEMS = [
-    { id: 'wide', e: '➕', w: 3 }, { id: 'multi', e: '⚡', w: 3 }, { id: 'fire', e: '🔥', w: 2 }, { id: 'slow', e: '🐢', w: 2 }, { id: 'life', e: '❤️', w: 1 }
+    { id: 'wide', e: '➕', w: 3 }, { id: 'multi', e: '⚡', w: 3 }, { id: 'fire', e: '🔥', w: 2 }, { id: 'slow', e: '🐢', w: 2 }, { id: 'life', e: '❤️', w: 1 }, { id: 'shield', e: '🛡️', w: 2 }
   ];
   const pickItem = () => { let r = Math.random() * ITEMS.reduce((a, b) => a + b.w, 0); for (const it of ITEMS) { if ((r -= it.w) < 0) return it; } return ITEMS[0]; };
 
@@ -142,7 +144,7 @@ VALPLang.add({
   function renderMenu() {
     const b = getBest();
     $('bestLine').textContent = b ? tr('bk.best', { score: b.score, lv: b.level }) : tr('bk.noBest');
-    $('itemList').innerHTML = ['wide', 'multi', 'fire', 'slow', 'life'].map(k => `<li>${tr('bk.it.' + k)}</li>`).join('');
+    $('itemList').innerHTML = ['wide', 'multi', 'fire', 'slow', 'shield', 'life'].map(k => `<li>${tr('bk.it.' + k)}</li>`).join('');
   }
   VALPLang.onChange(() => { renderMenu(); });
 
@@ -194,7 +196,7 @@ VALPLang.add({
 
   function newGame() {
     G = { score: 0, lives: 3, level: 1, combo: 0, maxCombo: 0, padW: 52, padX: W / 2, balls: [], items: [], bricks: [], left: 0,
-      wideT: 0, fireT: 0, slowT: 0, t: 0 };
+      wideT: 0, fireT: 0, slowT: 0, t: 0, shield: 0, chunks: [], noHitT: 0, squash: 0, hop: 0, moved: 0 };
     buildLevel();
   }
   const stageOf = lv => STAGES[(lv - 1) % STAGES.length];
@@ -213,19 +215,22 @@ VALPLang.add({
         G.left++;
       }
     });
-    G.items = []; G.wideT = G.fireT = G.slowT = 0;
+    G.items = []; G.chunks = []; G.wideT = G.fireT = G.slowT = 0;
     bg = drawBackground(st);
     serve();
   }
   function serve() {
-    G.balls = [{ x: G.padX, y: PAD_Y - BALL_R - 1, vx: 0, vy: 0, stuck: true }];
+    G.balls = [{ x: G.padX + 15, y: PAD_Y - BALL_R - 1, vx: 0, vy: 0, stuck: true }];
     G.combo = 0; state = 'serve';
   }
+  // aim arrow on the board: it swings left and right, the ball flies where it points when you launch
+  const aimDeg = () => Math.sin(G.t * 2.2) * 50;
   function launch() {
     if (state !== 'serve') return;
-    const sp = baseSpeed(), a = (-90 + (Math.random() * 30 - 15)) * Math.PI / 180;
+    const sp = baseSpeed(), a = (-90 + aimDeg()) * Math.PI / 180;
     for (const b of G.balls) if (b.stuck) { b.stuck = false; b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }
-    state = 'play'; sfx('pad');
+    state = 'play'; sfx('pad'); G.noHitT = 0; G.hop = 0.25;
+    fx.ring(G.padX, PAD_Y - 4, { color: '#fff', r: 14, life: 0.25 });
   }
 
   // ---------- background (sky, clouds or stars, town hills) ----------
@@ -275,7 +280,7 @@ VALPLang.add({
     if (e.pointerType === 'mouse') { G.padX = toGameX(e.clientX); return; }
     if (e.pointerId !== touchId) return;
     const r = cv.getBoundingClientRect(), dx = (e.clientX - touchLastX) / r.width * W * 1.4;
-    touchLastX = e.clientX; touchMoved += Math.abs(dx); G.padX += dx;
+    touchLastX = e.clientX; touchMoved += Math.abs(dx); G.padX += dx; G.moved += Math.abs(dx);
   });
   addEventListener('pointerup', e => {
     if (e.pointerId !== touchId) return;
@@ -286,14 +291,20 @@ VALPLang.add({
   // ---------- update ----------
   function hitBrick(br, ball) {
     br.hp--; br.hit = 0.15;
-    if (br.hp > 0) { sfx('hard'); fx.sparks(br.x + BW / 2, br.y + BH / 2, { n: 4, color: '#fff', speed: 60, life: 0.2, size: 2 }); return; }
+    if (br.hp > 0) { sfx('hard'); G.noHitT = 0; fx.sparks(br.x + BW / 2, br.y + BH / 2, { n: 4, color: '#fff', speed: 60, life: 0.2, size: 2 }); return; }
     G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo);
     const mult = 1 + Math.floor(G.combo / 5) * 0.5, pts = Math.round(br.t.pts * mult);
-    G.score += pts; G.left--;
+    G.score += pts; G.left--; G.noHitT = 0;
+    for (let i = 0; i < 4; i++) G.chunks.push({ x: br.x + (i % 2) * 8 + 4, y: br.y + (i >> 1) * 5 + 2, vx: (Math.random() - 0.5) * 90 + (ball ? ball.vx * 0.15 : 0),
+      vy: -40 - Math.random() * 60, r: 0, vr: (Math.random() - 0.5) * 12, c: br.t.c, life: 0.9 });
+    if (G.chunks.length > 160) G.chunks.splice(0, G.chunks.length - 160);
+    if (G.left > 0 && G.left <= 3) fx.text(W / 2, 300, tr('bk.lastOnes', { n: G.left }), { color: '#ffd166', size: 12, life: 1 });
     sfx('brick', G.combo);
     const cx = br.x + BW / 2, cy = br.y + BH / 2;
     fx.sparks(cx, cy, { n: 8, colors: [br.t.c, '#fff', '#ffe08a'], speed: 110, life: 0.4, size: 2 });
-    if (br.ch === 'C' || br.ch === 'O') { fx.burst(cx, cy, 'heavy', '#fde047'); fx.shake(3, 0.2); }
+    if (br.ch === 'C' || br.ch === 'O') { fx.burst(cx, cy, 'heavy', '#fde047'); fx.shake(3, 0.2); fx.hitstop(0.05); }
+    else if (br.ch === 'L') { fx.ring(cx, cy, { color: '#fff1a8', r: 20, life: 0.35 }); }
+    else fx.shake(1.2, 0.08);
     if (G.combo > 0 && G.combo % 5 === 0) fx.text(cx, cy - 6, tr('bk.combo', { n: G.combo }), { color: '#ffd166', size: 10 });
     else fx.text(cx, cy, '+' + pts, { color: '#fff', size: 7, life: 0.6 });
     const chance = br.t.drop || 0.08;
@@ -314,9 +325,10 @@ VALPLang.add({
     // balls
     const sMul = G.slowT > 0 ? 0.65 : 1;
     for (const b of G.balls) {
-      if (b.stuck) { b.x = G.padX; b.y = PAD_Y - BALL_R - 1; continue; }
+      if (b.stuck) { b.x = G.padX + 15; b.y = PAD_Y - BALL_R - 1; continue; }   // next to the rider, not behind it
       const dist = Math.hypot(b.vx, b.vy) * sMul * dt, n = Math.max(1, Math.ceil(dist / 3));
       for (let i = 0; i < n && !b.dead; i++) moveBall(b, dt * sMul / n, pw);
+      (b.trail = b.trail || []).push(b.x, b.y); if (b.trail.length > 16) b.trail.splice(0, 2);
     }
     G.balls = G.balls.filter(b => !b.dead);
     if (!G.balls.length && state === 'play') loseLife();
@@ -329,6 +341,18 @@ VALPLang.add({
     }
     G.items = G.items.filter(i => !i.got);
     for (const br of G.bricks) if (br.hit > 0) br.hit -= dt;
+    stepChunks(dt);
+    if (G.squash > 0) G.squash = Math.max(0, G.squash - dt);
+    if (G.hop > 0) G.hop = Math.max(0, G.hop - dt);
+    // no brick touched for a long time (ball stuck in a loop): give every ball a small random turn
+    if (state === 'play' && (G.noHitT += dt) > 9) {
+      G.noHitT = 0;
+      for (const b of G.balls) { const a = Math.atan2(b.vy, b.vx) + (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.2), sp = Math.hypot(b.vx, b.vy); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }
+    }
+  }
+  function stepChunks(dt) {
+    for (const c of G.chunks) { c.x += c.vx * dt; c.y += c.vy * dt; c.vy += 420 * dt; c.r += c.vr * dt; c.life -= dt; }
+    G.chunks = G.chunks.filter(c => c.life > 0 && c.y < H);
   }
 
   function moveBall(b, dt, pw) {
@@ -344,8 +368,13 @@ VALPLang.add({
       const ang = (-90 + off * 62) * Math.PI / 180;
       const sp = Math.min(baseSpeed() * 1.35, Math.hypot(b.vx, b.vy) * 1.012);
       b.vx = Math.cos(ang) * sp; b.vy = Math.sin(ang) * sp; b.y = PAD_Y - BALL_R;
-      G.combo = 0; sfx('pad'); VALPTouch.buzz(8);
+      G.combo = 0; sfx('pad'); VALPTouch.buzz(8); G.squash = 0.12; G.hop = 0.18;
       fx.dust(b.x, PAD_Y, { n: 4, color: '#fff' });
+      return;
+    }
+    if (G.shield > 0 && b.vy > 0 && b.y + BALL_R >= SHIELD_Y) {
+      b.y = SHIELD_Y - BALL_R; b.vy = -Math.abs(b.vy); G.shield--; sfx('item');
+      fx.ring(b.x, SHIELD_Y, { color: '#7fd3ff', r: 26, life: 0.4 }); fx.sparks(b.x, SHIELD_Y, { n: 10, color: '#bfe9ff', speed: 120 });
       return;
     }
     if (b.y > H + 8) { b.dead = true; return; }
@@ -375,6 +404,7 @@ VALPLang.add({
     else if (id === 'fire') G.fireT = 7;
     else if (id === 'slow') G.slowT = 10;
     else if (id === 'life') G.lives = Math.min(6, G.lives + 1);
+    else if (id === 'shield') G.shield = Math.min(3, G.shield + 1);
     else if (id === 'multi') {
       const src = G.balls.find(b => !b.stuck) || G.balls[0];
       if (!src) return;
@@ -489,14 +519,45 @@ VALPLang.add({
     // the rider stands on the board
     if (riderImg.complete && riderImg.naturalWidth) {
       const bob = state === 'play' ? Math.round(Math.sin(G.t * 10) * 0.6) : 0;
-      ctx.drawImage(riderImg, 0, 0, 32, 32, Math.round(G.padX - 12), PAD_Y - 23 + bob, 24, 24);
+      const hop = G.hop > 0 ? Math.round(Math.sin(G.hop / 0.25 * Math.PI) * 5) : 0;
+      ctx.drawImage(riderImg, 0, 0, 32, 32, Math.round(G.padX - 12), PAD_Y - 23 + bob - hop, 24, 24);
     }
+    const sq = G.squash > 0 ? 2 : 0;
+    ctx.save(); ctx.translate(0, sq);
     ctx.fillStyle = '#10131b'; ctx.fillRect(x - 1, PAD_Y - 1, pw + 2, 8);
     ctx.fillStyle = G.fireT > 0 ? '#ff8a3d' : '#c98b4b'; ctx.fillRect(x, PAD_Y, pw, 6);
     ctx.fillStyle = G.fireT > 0 ? '#ffd166' : '#e8b06e'; ctx.fillRect(x, PAD_Y, pw, 2);
     ctx.fillStyle = '#e8b84a'; ctx.fillRect(x + 2, PAD_Y + 2, 3, 3); ctx.fillRect(x + pw - 5, PAD_Y + 2, 3, 3);
+    ctx.restore();
+    // aim arrow while waiting to launch
+    if (state === 'serve') {
+      const a = (-90 + aimDeg()) * Math.PI / 180, bx = G.padX + 15, by = PAD_Y - BALL_R - 1;
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      for (let i = 1; i <= 7; i++) { const d = 8 + i * 9; ctx.beginPath(); ctx.arc(bx + Math.cos(a) * d, by + Math.sin(a) * d, i === 7 ? 2.6 : 1.4, 0, Math.PI * 2); ctx.fill(); }
+    }
+    // shield bar(s)
+    if (G.shield > 0) {
+      const p = 0.6 + Math.sin(G.t * 6) * 0.2;
+      ctx.fillStyle = `rgba(127,211,255,${p})`; ctx.fillRect(0, SHIELD_Y, W, 3);
+      ctx.fillStyle = '#fff'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText('🛡️'.repeat(G.shield), 4, SHIELD_Y + 10);
+    }
+  }
+  function drawChunks() {
+    for (const c of G.chunks) {
+      ctx.save(); ctx.globalAlpha = Math.min(1, c.life * 2); ctx.translate(c.x, c.y); ctx.rotate(c.r);
+      ctx.fillStyle = c.c; ctx.fillRect(-3, -2, 6, 4); ctx.fillStyle = 'rgba(16,19,27,.4)'; ctx.fillRect(-3, 1, 6, 1);
+      ctx.restore();
+    }
   }
   function drawBall(b) {
+    if (b.trail && !b.stuck) {
+      for (let i = 0; i < b.trail.length; i += 2) {
+        const f = (i + 2) / b.trail.length;
+        ctx.fillStyle = G.fireT > 0 ? `rgba(255,150,60,${f * 0.5})` : `rgba(255,255,255,${f * 0.35})`;
+        ctx.beginPath(); ctx.arc(b.trail[i], b.trail[i + 1], BALL_R * f, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     if (G.fireT > 0) { ctx.fillStyle = 'rgba(255,120,40,.35)'; ctx.beginPath(); ctx.arc(b.x, b.y, BALL_R + 3, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = '#10131b'; ctx.beginPath(); ctx.arc(b.x, b.y, BALL_R + 1, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = G.fireT > 0 ? '#ffb347' : '#ffffff'; ctx.beginPath(); ctx.arc(b.x, b.y, BALL_R, 0, Math.PI * 2); ctx.fill();
@@ -512,6 +573,10 @@ VALPLang.add({
     ctx.fillText(tr('bk.level', { n: G.level }), 102, 12);
     ctx.textAlign = 'right'; ctx.fillStyle = '#ff5d73';
     ctx.fillText('❤'.repeat(Math.max(0, G.lives)), W - 56, 12);
+    // how much of the tower is broken
+    const total = G.bricks.length || 1, done = 1 - G.left / total;
+    ctx.fillStyle = 'rgba(16,19,27,.6)'; ctx.fillRect(0, 24, W, 3);
+    ctx.fillStyle = '#7ee081'; ctx.fillRect(0, 24, W * done, 3);
     // power-up timers
     let px = 6;
     for (const [key, e, max] of [['wideT', '➕', 15], ['fireT', '🔥', 7], ['slowT', '🐢', 10]]) {
@@ -530,6 +595,12 @@ VALPLang.add({
     fx.camera(ctx, W, H);
     ctx.drawImage(bg, 0, 0);
     for (const br of G.bricks) if (br.hp > 0) drawBrick(br);
+    if (G.left > 0 && G.left <= 5) {
+      const p = 1 + Math.sin(G.t * 8) * 0.5;
+      ctx.strokeStyle = `rgba(255,209,102,${0.5 + p * 0.25})`; ctx.lineWidth = 2;
+      for (const br of G.bricks) if (br.hp > 0) ctx.strokeRect(br.x - 1 - p, br.y - 1 - p, BW + 2 + p * 2, BH + 2 + p * 2);
+    }
+    drawChunks();
     for (const it of G.items) {
       ctx.fillStyle = 'rgba(16,19,27,.55)'; ctx.beginPath(); ctx.arc(it.x, it.y, 8, 0, Math.PI * 2); ctx.fill();
       ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.it.e, it.x, it.y + 1);
@@ -542,9 +613,17 @@ VALPLang.add({
     drawHud();
     if (state === 'serve') {
       ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const txt = isTouch ? tr('bk.tapLaunch') : tr('bk.clickLaunch');
-      ctx.fillStyle = 'rgba(16,19,27,.7)'; ctx.fillRect(W / 2 - 80, 352, 160, 20);
-      ctx.fillStyle = '#fff'; ctx.fillText(txt, W / 2, 362);
+      const txt = (isTouch ? tr('bk.tapLaunch') : tr('bk.clickLaunch'));
+      ctx.fillStyle = 'rgba(16,19,27,.7)'; ctx.fillRect(W / 2 - 90, 344, 180, 34);
+      ctx.fillStyle = '#ffd166'; ctx.fillText(tr('bk.aim'), W / 2, 354);
+      ctx.fillStyle = '#fff'; ctx.fillText(txt, W / 2, 369);
+    }
+    // first time on a phone: a finger that slides left and right until the player moves the board
+    if (isTouch && G.level === 1 && G.moved < 40 && (state === 'serve' || state === 'play') && G.t < 25) {
+      const hx = W / 2 + Math.sin(G.t * 3) * 60;
+      ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('👆', hx, 470);
+      ctx.font = 'bold 10px sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText('◀ ' + tr('bk.slide') + ' ▶', W / 2, 400);
     }
     fx.drawScreen(ctx, W, H);
   }
@@ -562,7 +641,7 @@ VALPLang.add({
     const real = Math.min(0.05, (now - last) / 1000); last = now;
     fx.update(real);
     if (G && (state === 'play' || state === 'serve') && !fx.frozen()) step(real);
-    else if (G && state !== 'pause') { G.t += real; for (const br of G.bricks) if (br.hit > 0) br.hit -= real; }
+    else if (G && state !== 'pause') { G.t += real; for (const br of G.bricks) if (br.hit > 0) br.hit -= real; stepChunks(real); }
     draw();
     requestAnimationFrame(frame);
   }
