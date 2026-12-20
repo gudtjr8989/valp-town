@@ -38,7 +38,7 @@ window.VALPNews = (() => {
     today:   { en: 'Today', ko: '오늘', vi: 'Hôm nay' },
     none:    { en: 'No news yet.', ko: '아직 소식이 없어요.', vi: 'Chưa có tin.' }
   };
-  const TOOL_PAGES = /^(letters|me|stamps|guide|photo|guestbook|gallery|calendar|fortune|host|leader)\.html/;
+  const TOOL_PAGES = /^(letters|me|stamps|recap|guide|photo|guestbook|gallery|calendar|fortune|host|leader)\.html/;
   const BOARD = { tx: 44, ty: 53 };   // tile of the board's feet: top of City Hall Plaza, left of centre (hunt 42,55 / polls 50,55)
 
   let o = null, img = null, spot = null, card = null, btn = null, hideT = 0;

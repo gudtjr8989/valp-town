@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VALP Town - Weekly Recap</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  .rc { max-width: 680px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 10px 40px; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  .title { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .title .ico { font-size: 46px; line-height: 1; }
+  .title h1 { margin: 0; font-size: 28px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .tabs { display: flex; gap: 6px; margin: 0 0 10px; }
+  .tabs button { flex: 1; font: inherit; font-size: 14px; padding: 8px 6px; background: var(--card); color: var(--ink); border: 3px solid var(--line); cursor: pointer; min-height: 42px; }
+  .tabs button[aria-selected="true"] { background: var(--gold); color: #2a1d05; font-weight: bold; }
+  .notice { background: #4a3a1c; border: 3px solid var(--line); padding: 8px 12px; margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+  .notice b { color: var(--gold); }
+
+  /* the recap paper */
+  #paper { background: #f6ecd2; color: #3b2a14; border: 4px solid var(--line); box-shadow: 0 6px 0 var(--line); padding: 14px 14px 16px; }
+  .ph { text-align: center; border-bottom: 3px dashed #c9b48a; padding-bottom: 10px; margin-bottom: 12px; }
+  .ph .k { font-size: 12px; letter-spacing: 3px; color: #8a6d3b; }
+  .ph h2 { margin: 4px 0 2px; font-size: 24px; color: #7a3f12; }
+  .ph .d { font-size: 14px; color: #6b5536; }
+  .ph .live { display: inline-block; margin-top: 5px; background: #c0392b; color: #fff; font-size: 11px; padding: 1px 7px; border-radius: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .stat { background: #fffaf0; border: 2px solid #d8c49a; border-radius: 8px; text-align: center; padding: 7px 2px; }
+  .stat .e { font-size: 22px; line-height: 1.1; }
+  .stat .v { font-size: 20px; font-weight: bold; color: #7a3f12; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 11px; color: #6b5536; line-height: 1.25; }
+  .sec { margin: 12px 0 0; }
+  .sec h3 { margin: 0 0 6px; font-size: 16px; color: #7a3f12; }
+  .box { background: #fffaf0; border: 2px solid #d8c49a; border-radius: 8px; padding: 8px 10px; font-size: 14px; line-height: 1.5; }
+  .bar { height: 14px; background: #e6d6b0; border: 2px solid #3b2a14; border-radius: 7px; overflow: hidden; margin: 5px 0 3px; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #3f9f5a, #7bd36b); }
+  .bar.boss i { background: linear-gradient(90deg, #c0392b, #ff7a59); }
+  .small { font-size: 12px; color: #6b5536; }
+  .champs { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+  .champ { display: flex; gap: 8px; align-items: center; background: #fffaf0; border: 2px solid #d8c49a; border-radius: 8px; padding: 6px 8px; min-width: 0; }
+  .champ .ge { font-size: 24px; line-height: 1; }
+  .champ .gt { min-width: 0; flex: 1; }
+  .champ .gn { font-size: 11px; color: #6b5536; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .champ .pn { font-size: 14px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .champ .sc { font-size: 12px; color: #7a3f12; }
+  .people { display: flex; flex-wrap: wrap; gap: 8px; }
+  .person { display: flex; flex-direction: column; align-items: center; width: 72px; font-size: 12px; text-align: center; }
+  .person .pic { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 30px; background: #fffaf0; border: 2px solid #d8c49a; border-radius: 50%; overflow: hidden; }
+  .person .pic img { width: 48px; height: 48px; image-rendering: pixelated; object-fit: contain; }
+  .person span { margin-top: 3px; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .king { display: flex; gap: 12px; align-items: center; }
+  .king .pic { width: 64px; height: 64px; font-size: 40px; display: flex; align-items: center; justify-content: center; position: relative; }
+  .king .pic img { width: 64px; height: 64px; image-rendering: pixelated; object-fit: contain; }
+  .king .crown { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 22px; }
+  .king b { font-size: 18px; color: #7a3f12; }
+  .quiet { text-align: center; color: #6b5536; padding: 14px 4px; font-size: 14px; }
+  .pf { text-align: center; font-size: 11px; color: #8a6d3b; margin-top: 12px; letter-spacing: 1px; }
+
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 4px; }
+  .acts .btn { margin: 0; min-height: 44px; }
+  .hint { font-size: 12px; color: var(--muted); text-align: center; margin: 6px 0 0; line-height: 1.5; }
+  .foot { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 16px; }
+  #msg { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--card2); border: 3px solid var(--line);
+         padding: 6px 12px; font-size: 13px; z-index: 50; max-width: 92vw; text-align: center; }
+  #preview { position: fixed; inset: 0; background: rgba(10, 12, 20, .82); z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; gap: 10px; }
+  #preview img { max-width: 100%; max-height: calc(100vh - 140px); border: 3px solid var(--line); background: #f6ecd2; }
+  #preview p { color: #fff; font-size: 13px; margin: 0; text-align: center; }
+  @media (max-width: 440px) {
+    .title h1 { font-size: 23px; } .title .ico { font-size: 38px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .champs { grid-template-columns: 1fr 1fr; }
+    .champ { padding: 5px 6px; gap: 5px; } .champ .ge { font-size: 20px; } .champ .pn { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="rc">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="rc.back">⬅ Town</a>
+    <a class="btn ghost" href="arcade.html" data-t="rc.arcade">🕹️ Arcade</a>
+    <button class="btn" type="button" data-lang-btn>🌐 EN</button>
+  </div>
+
+  <div class="title">
+    <div class="ico">📰</div>
+    <div><h1 data-t="rc.title">Weekly Town Recap</h1><p data-t="rc.tagline">What happened in VALP Town this week</p></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabLast" aria-selected="true" data-t="rc.tabLast">Last week</button>
+    <button type="button" role="tab" id="tabNow" aria-selected="false" data-t="rc.tabNow">This week so far</button>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div id="paper"><div class="quiet" data-t="rc.loading">Loading…</div></div>
+
+  <div class="acts">
+    <button class="btn gold" type="button" id="saveBtn" data-t="rc.save">🖼️ Save as image</button>
+    <button class="btn" type="button" id="shareBtn" data-t="rc.share" hidden>📤 Share</button>
+    <button class="btn" type="button" id="copyBtn" data-t="rc.copy">📋 Copy text for Discord</button>
+  </div>
+  <p class="hint" data-t="rc.hint">Post the picture or the text in the alliance Discord or chat. Only game names are shown: nothing private.</p>
+
+  <p class="foot" data-t="rc.foot">A week starts on Monday at 00:00 UTC (09:00 Korea, 07:00 Vietnam). Champions are the best score of the week on each online score board.</p>
+</div>
+<div id="msg" hidden></div>
+
+<script src="js/sound_master.js?v=20261220b"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/recap.js?v=20261221a"></script>
+</body>
+</html>

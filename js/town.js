@@ -285,6 +285,8 @@ const TOWN_SPOT_KO = {
   const polls = window.VALPPolls && await VALPPolls.init({ rpc, esc, T, isGuest, isLeader: me.role === 'leader', loadImg, setSolid, spots, ctx,
     openPanel: (a, b) => openPanel(a, b), time: () => t }) ? VALPPolls : null;
   // 📰 What's new board on City Hall Plaza + small welcome card (js/town_news.js, list in js/news_list.js)
+  // 🏆 weekly recap board next to it (js/town_recap.js, full page recap.html)
+  const recapB = window.VALPRecapBoard && await VALPRecapBoard.init({ esc, T, loadImg, setSolid, spots, ctx, openPanel: (a, b) => openPanel(a, b), time: () => t }) ? VALPRecapBoard : null;
   const news = window.VALPNews && await VALPNews.init({ esc, T, loadImg, setSolid, spots, ctx, openPanel: (a, b) => openPanel(a, b), time: () => t }) ? VALPNews : null;
   // House mailboxes for letters (js/town_letters.js + letters.html + supabase/letters.sql)
   const letters = window.VALPLetters && await VALPLetters.init({ rpc, esc, T, isGuest, spots, ctx, homes, livesHere, openPanel: (a, b) => openPanel(a, b),
@@ -333,6 +335,7 @@ const TOWN_SPOT_KO = {
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
     : s.polls ? (polls ? polls.spotName(s) : s.name)
     : s.news ? (news ? news.spotName(s) : s.name)
+    : s.recap ? (recapB ? recapB.spotName(s) : s.name)
     : s.letters ? (letters ? letters.spotName(s) : s.name)
     : s.garden ? (garden ? garden.spotName(s) : s.name)
     : s.npc ? (npc ? npc.spotName(s) : s.name)
@@ -718,6 +721,7 @@ const TOWN_SPOT_KO = {
     if (s.hunt && hunt) return hunt.interact(s);
     if (s.polls && polls) return polls.interact(s);
     if (s.news && news) return news.interact(s);
+    if (s.recap && recapB) return recapB.interact(s);
     if (s.letters && letters) return letters.interact(s);
     if (s.garden && garden) return garden.interact(s);
     if (s.npc && npc) return npc.interact(s);
@@ -1298,6 +1302,7 @@ const TOWN_SPOT_KO = {
     if (hunt) hunt.draw(list);
     if (polls) polls.draw(list);
     if (news) news.draw(list);
+    if (recapB) recapB.draw(list);
     if (ny) ny.draw(list);
     if (letters) letters.draw(list);
     if (houseStyle) houseStyle.draw(list);
@@ -1381,6 +1386,7 @@ const TOWN_SPOT_KO = {
     if (hunt) hunt.drawScreen(toS);
     if (polls) polls.drawScreen(toS);
     if (news) news.drawScreen(toS);
+    if (recapB) recapB.drawScreen(toS);
     if (ny) ny.drawScreen(toS);
     if (letters) letters.drawScreen(toS);
     if (garden) garden.drawScreen(toS);
@@ -1420,6 +1426,7 @@ const TOWN_SPOT_KO = {
     if (hunt) hunt.minimap(ctx, mx, my, s);
     if (polls) polls.minimap(ctx, mx, my, s);
     if (news) news.minimap(ctx, mx, my, s);
+    if (recapB) recapB.minimap(ctx, mx, my, s);
     if (npc) npc.minimap(ctx, mx, my, s);
     if (guide) {                                    // where the guide is taking you
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;

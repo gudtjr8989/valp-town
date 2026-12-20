@@ -20,6 +20,12 @@
 // (items from the last 7 days they have not seen yet). They can reread everything on the board on City Hall Plaza.
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_NEWS = [
+  { id: 'recap', day: '2026-12-21', emoji: '🏆', big: true,
+    title: { en: 'Weekly town recap', ko: '주간 마을 소식', vi: 'Bản tin tuần của thị trấn' },
+    body: { en: "Every Monday: the champion of each game, the stamp king, new residents, the tree and the world boss. Save it as a picture for Discord! Blue board on City Hall Plaza.",
+            ko: '매주 월요일: 게임별 챔피언, 출석왕, 새 주민, 트리와 월드보스 소식. 그림으로 저장해서 디스코드에 올려요! 시청 광장 파란 게시판.',
+            vi: 'Mỗi thứ Hai: nhà vô địch từng trò, vua điểm danh, cư dân mới, cây thông và trùm. Lưu thành ảnh để đăng Discord! Bảng xanh ở Quảng trường.' },
+    page: 'recap.html' },
   { id: 'platform6', day: '2026-12-21', emoji: '🏔️', big: true,
     title: { en: "Big Hop: 3 new worlds", ko: '프럭키 대모험: 새 세계 3개', vi: 'Cú nhảy lớn: 3 thế giới mới' },
     body: { en: 'Snowy mountain, under the sea (you swim!) and the top of VALP Tower. Every stage now hides a ⭐ star behind a secret wall.',
