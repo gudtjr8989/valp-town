@@ -58,7 +58,8 @@ window.VALPScores = (() => {
     hop: ['🐸', 'Road Hop', '폴짝 건너기'], reaction: ['⚡', 'Reaction Test', '반응속도', 'ms'], reaction_trap: ['⚡', 'Reaction Test (trap)', '반응속도 (함정)', 'ms'],
     typing_ko: ['⌨️', 'Typing Race (Korean)', '타자 레이스 (한글)', 'spm'], typing_en: ['⌨️', 'Typing Race (English)', '타자 레이스 (영어)', 'spm'],
     typing_mix: ['⌨️', 'Typing Race (mixed)', '타자 레이스 (섞어서)', 'spm'],
-    fish_derby: ['🎣', 'Weekly Fishing Derby', '주간 낚시 대회', 'fish']
+    fish_derby: ['🎣', 'Weekly Fishing Derby', '주간 낚시 대회', 'fish'],
+    run: ['🏃', 'VALP Dash', '발프 질주']
   };
   // unit 'fish': score = size in mm * 100 + fish number. A page can set VALPScores.fishName = n => 'name' to show the fish.
   const fishText = v => {

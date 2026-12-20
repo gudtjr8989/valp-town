@@ -63,6 +63,7 @@ VALPLang.add({
   const GAMES = [
     ['poker', 'poker.html', '🃏', "VALP Hold'em", 'VALP 홀덤', 'Poker with friends and CPUs', '친구, 컴퓨터와 포커', 'online', 'cpu', 20261220],
     ['kart', 'kart.html', '🏎️', 'VALP Kart', '발프 카트', 'Kart race with items', '아이템 카트 경주', 'online', 'cpu', 20261220],
+    ['run', 'run.html', '🏃', 'VALP Dash', '발프 질주', '3-lane runner: jump, slide, coins', '3줄 달리기: 점프, 슬라이드, 동전', 'solo', 'solo', 20261220],
     ['bombs', 'bombs.html', '💣', 'Boom Berry Maze', '펑펑 열매 미로', 'Berry bombs in a maze battle', '열매 폭탄 미로 대결', 'online', 'cpu', 20261220],
     ['blocks', 'blocks.html', '🟦', 'VALP Blocks', '발프 블록', 'Fill a line, pop it!', '줄을 채워 펑!', 'solo', 'solo', 20261220],
     ['ski', 'ski.html', '⛷️', 'Snow Slope', '눈썰매 스키', 'Ski down, flags and tricks', '깃발 통과, 점프 묘기', 'solo', 'solo', 20261220],
@@ -108,7 +109,7 @@ VALPLang.add({
   ].map(([id, page, ic, en, ko, dEn, dKo, group, kind, added]) => ({ id, page, ic, en, ko, dEn, dKo, group, kind, added }));
   // Tiếng Việt names and lines: [name, line]. A game missing here shows its English name.
   const VI = {
-    poker: ["VALP Hold'em", 'Poker với bạn bè và máy'], cook: ['Quán ăn VALP', 'Cùng nấu ăn, giao món'], blocks: ['Khối VALP', 'Lấp đầy hàng, nổ tung!'],
+    run: ['VALP Chạy Nhanh', 'Chạy 3 làn: nhảy, trượt, nhặt xu'], poker: ["VALP Hold'em", 'Poker với bạn bè và máy'], cook: ['Quán ăn VALP', 'Cùng nấu ăn, giao món'], blocks: ['Khối VALP', 'Lấp đầy hàng, nổ tung!'],
     hop: ['Nhảy qua đường', 'Băng qua đường và sông'], ski: ['Dốc tuyết', 'Trượt tuyết qua cờ, nhào lộn'], match: ['VALP Ghép 3', 'Đổi chỗ để ghép ba'],
     defense: ['Phòng thủ VALP', 'Chặn đội quân zombie của Frank'], redlight: ['Đèn đỏ, đèn xanh', 'Chạy, rồi đứng im!'], jump: ['Fruckee Nhảy', 'Nhảy cao, cao nữa'],
     memory: ['Lật hình tìm cặp', 'Tìm cặp nhân vật VALP'], flies: ['Bắt ruồi', 'Dùng lưỡi bắt ruồi'],

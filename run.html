@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - VALP Dash</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #141a2b; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #8fd0ff; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; padding: 10px; }
+  .overlay .box { width: min(440px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 46px; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 10px; }
+  .score { font-size: 44px; text-align: center; color: var(--gold); text-shadow: 3px 3px 0 var(--line); margin: 0; }
+  .rec { text-align: center; color: #9bd77a; min-height: 1.3em; margin: 4px 0 6px; }
+  .sc { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  .sc td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .sc td.r { text-align: right; color: var(--gold); }
+  .chars { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 6px; }
+  .chars button { width: 54px; height: 54px; padding: 2px; margin: 0; background: #232a40; border: 3px solid #3d4a7a; border-radius: 8px; cursor: pointer; }
+  .chars button.on { border-color: var(--gold); background: #3a3420; }
+  .chars canvas { width: 44px; height: 44px; image-rendering: pixelated; }
+  .how td { padding: 8px 6px; line-height: 1.45; }
+  .how td.ic { font-size: 26px; width: 40px; text-align: center; }
+  .letters { text-align: center; font-size: 20px; letter-spacing: 6px; margin: 2px 0 6px; }
+  #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
+              width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button class="btn" id="soundBtn" type="button">🔊</button>
+
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="rn.title">🏃 VALP Dash</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="rn.intro">Run down the festival road as far as you can! Change lanes, <b>jump</b> over hay bales, <b>slide</b> under garlands and grab <b>🪙 coins</b>.</p>
+    <p class="hint" data-t-html="rn.tips">Phone: <b>swipe</b> ← → ↑ ↓ (a tap = jump). Keyboard: ← → to change lanes, ↑ / Space to jump, ↓ to slide. Collect the letters <b>V·A·L·P</b> for a big bonus!</p>
+    <p class="hint" style="margin-bottom:4px" data-t="rn.pick">Who runs?</p>
+    <div class="chars" id="chars"></div>
+    <p class="big"><span data-t="rn.best">Best</span>: <b id="bestMenu">0</b></p>
+    <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="rn.start">▶ Run!</button><button class="btn ghost" id="howBtn" type="button" data-t="rn.how">❓ How to play</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn ghost" id="rankBtn" type="button" data-t="rn.rank">🏆 Ranking</button></div>
+    <div class="btns"><a class="btn ghost" href="arcade.html" data-t="rn.arcade">🕹️ Arcade</a><a class="btn ghost" href="town.html" data-t="rn.back">Back to town</a><button class="btn" type="button" data-feedback="run" data-t="rn.feedback">💬 Feedback</button></div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<div id="how" class="overlay" hidden>
+  <div class="box">
+    <h2 data-t="rn.how">❓ How to play</h2>
+    <table class="sc how">
+      <tr><td class="ic">↔️</td><td data-t-html="rn.h1">Swipe left / right (or ← →) to change lanes. Dodge the big carts!</td></tr>
+      <tr><td class="ic">⬆️</td><td data-t-html="rn.h2">Swipe up or tap (↑ / Space) to <b>jump</b> over hay bales.</td></tr>
+      <tr><td class="ic">⬇️</td><td data-t-html="rn.h3">Swipe down (↓) to <b>slide</b> under garlands.</td></tr>
+      <tr><td class="ic">🪙</td><td data-t-html="rn.h4">Grab coins and power-ups: 🧲 magnet, 🫧 bubble shield, 🪷 lily dash. Spell <b>V·A·L·P</b>!</td></tr>
+    </table>
+    <div class="row"><button class="btn gold" id="howOk" type="button" data-t="rn.ok">Got it!</button></div>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultTitle">Finish!</p>
+    <p class="score" id="resultScore">0</p>
+    <p class="rec" id="resultRec"></p>
+    <table class="sc">
+      <tr><td data-t="rn.dist">Distance</td><td class="r" id="rDist">0</td></tr>
+      <tr><td data-t="rn.coins">Coins</td><td class="r" id="rCoins">0</td></tr>
+      <tr><td data-t="rn.words">VALP spelled</td><td class="r" id="rWords">0</td></tr>
+      <tr><td data-t="rn.best">Best</td><td class="r" id="rBest">0</td></tr>
+    </table>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="rn.again">Run again</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="rn.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/sound_master.js?v=20261220a"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261220snd"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/scores.js?v=20261220run"></script>
+<script src="js/run.js?v=20261220a"></script>
+</body>
+</html>
