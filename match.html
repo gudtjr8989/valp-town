@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - VALP Match 3</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #1a1326; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #2a1f3d; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; padding: 10px; }
+  .overlay .box { width: min(440px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 46px; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 10px; }
+  .score { font-size: 44px; text-align: center; color: var(--gold); text-shadow: 3px 3px 0 var(--line); margin: 0; }
+  .rec { text-align: center; color: #9bd77a; min-height: 1.3em; margin: 4px 0 10px; }
+  .sc { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+  .sc td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .sc td.r { text-align: right; color: var(--gold); }
+  #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
+              width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button class="btn" id="soundBtn" type="button">🔊</button>
+
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="m3.title">🍬 VALP Match 3</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="m3.intro">Swap two friends next to each other to line up <b>3 or more</b> of the same face. Reach the target score before you run out of moves!</p>
+    <ul class="hint" style="padding-left:18px;margin:6px 0">
+      <li data-t-html="m3.p4">4 in a line: <b>line blast</b> (clears a whole line)</li>
+      <li data-t-html="m3.pL">L or T shape: <b>bomb</b> (clears around it)</li>
+      <li data-t-html="m3.p5">5 in a line: <b>rainbow star</b> (swap it to clear every face of one kind)</li>
+    </ul>
+    <p class="big" id="levelMenu">Level 1</p>
+    <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="m3.play">▶ Play</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn ghost small" id="lvDown" type="button">◀</button><span id="lvPick" style="flex:2;text-align:center;align-self:center"></span><button class="btn ghost small" id="lvUp" type="button">▶</button></div>
+    <div class="btns"><a class="btn ghost" href="town.html" data-t="m3.back">Back to town</a><button class="btn" type="button" data-feedback="match" data-t="m3.feedback">💬 Feedback</button></div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultTitle"></p>
+    <p class="score" id="resultStars" style="letter-spacing:4px">☆☆☆</p>
+    <p class="rec" id="resultRec"></p>
+    <table class="sc">
+      <tr><td data-t="m3.score">Score</td><td class="r" id="rScore">0</td></tr>
+      <tr><td data-t="m3.target">Target</td><td class="r" id="rTarget">0</td></tr>
+      <tr><td data-t="m3.bestCombo">Best chain</td><td class="r" id="rCombo">0</td></tr>
+    </table>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button">▶</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="m3.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/match.js?v=20261220a"></script>
+</body>
+</html>
