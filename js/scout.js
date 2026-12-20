@@ -29,6 +29,24 @@
       lbTitle: '🏆 Scout Survivor Leaderboard', tabTime: 'Longest survival', tabKills: 'Most kills', close: 'Close',
       empty: 'No runs yet. Be the first!', loadFail: 'Could not load: ', killsUnit: 'kills', lvShort: 'Lv',
       repair: 'Emergency Repair', repairDesc: 'Heal 50 HP',
+      evolve: '★ EVOLUTION', evoNeeds: p => `Lv 5 + ${p} → evolves`, evoReady: 'Ready to evolve! Open a boss chest or pick it on level-up',
+      reroll: n => `🎲 Reroll (${n})`, chest: '📦 Treasure chest!', chestUp: name => `${name} +1`, chestEvo: name => `★ ${name}!`,
+      elite: 'ELITE', vacuum: '🧲 All gems!', bomb: '💣 BOOM!',
+      evRing: '⚠ Surrounded! Break out!', evSquad: '⚠ Fighter squadron!', evRush: '⚠ Brute stampede!',
+      dmgTitle: 'Damage by weapon', guide: '📖 Evolutions', guideTitle: '📖 Weapon evolutions',
+      guideText: 'Raise a weapon to Lv 5 and own its partner item. Then a boss chest (or a gold level-up card) evolves it.',
+      sound: on => on ? '🔊 Sound' : '🔇 Sound',
+      tip: 'Tip: bosses come at 2:30, 5:00, 7:30... and drop a 📦 chest.',
+      evos: {
+        vulcan: ['Dragon Gatling', 'A wide fan of piercing bullets'],
+        missile: ['Cluster Swarm', '6 missiles with huge blasts'],
+        orbit: ['Guardian Ring', '8 drones that also block enemy shots'],
+        pulse: ['Nova', 'Giant shockwave that recharges your shield'],
+        lightning: ['Thunder God', 'Every strike chains to 2 more enemies'],
+        laser: ['Prism Laser', '3 beams at once'],
+        interceptor: ['Wing Squadron', '6 fast interceptors'],
+        storm: ['Black Hole', 'Storms that pull enemies in']
+      },
       weapons: {
         vulcan: ['Vulcan Cannon', ['Fires bullets at the nearest enemy', 'More damage, faster fire', '+1 bullet', 'More damage, faster fire', '+1 bullet, more damage']],
         missile: ['Homing Missile', ['Missiles chase enemies and explode (area damage)', '+1 missile', 'Bigger explosion damage', '+1 missile, faster reload', '+1 missile, more damage']],
@@ -66,6 +84,24 @@
       lbTitle: '🏆 스카웃 서바이버 순위표', tabTime: '최장 생존', tabKills: '최다 격추', close: '닫기',
       empty: '아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!', loadFail: '불러오지 못했어요: ', killsUnit: '격추', lvShort: 'Lv',
       repair: '긴급 수리', repairDesc: '체력 50 회복',
+      evolve: '★ 진화', evoNeeds: p => `Lv 5 + ${p} → 진화`, evoReady: '진화 준비 완료! 보스 상자를 열거나 레벨업에서 고르세요',
+      reroll: n => `🎲 다시 뽑기 (${n})`, chest: '📦 보물 상자!', chestUp: name => `${name} +1`, chestEvo: name => `★ ${name}!`,
+      elite: '정예', vacuum: '🧲 보석 전부 흡수!', bomb: '💣 쾅!',
+      evRing: '⚠ 포위당했다! 뚫고 나가세요!', evSquad: '⚠ 전투기 편대 출현!', evRush: '⚠ 거대 벌레 돌진!',
+      dmgTitle: '무기별 피해량', guide: '📖 진화 도감', guideTitle: '📖 무기 진화',
+      guideText: '무기를 Lv 5까지 올리고 짝꿍 아이템을 갖고 있으면, 보스 상자(또는 금색 레벨업 카드)로 진화해요.',
+      sound: on => on ? '🔊 소리' : '🔇 소리',
+      tip: '팁: 보스는 2:30, 5:00, 7:30...에 나오고 📦 상자를 떨어뜨려요.',
+      evos: {
+        vulcan: ['드래곤 개틀링', '관통하는 탄환을 부채꼴로 난사'],
+        missile: ['클러스터 스웜', '미사일 6발, 거대한 폭발'],
+        orbit: ['수호 링', '드론 8기, 적 탄환까지 막아냄'],
+        pulse: ['노바', '거대한 충격파, 맞힐 때마다 쉴드 충전'],
+        lightning: ['뇌신', '낙뢰가 주변 적 2명에게 연쇄'],
+        laser: ['프리즘 레이저', '레이저 3줄 동시 발사'],
+        interceptor: ['윙 편대', '빠른 인터셉터 6기'],
+        storm: ['블랙홀', '적을 빨아들이는 폭풍']
+      },
       weapons: {
         vulcan: ['기관포', ['가장 가까운 적에게 탄환을 자동 발사', '피해량 증가, 연사 속도 증가', '탄환 +1', '피해량 증가, 연사 속도 증가', '탄환 +1, 피해량 증가']],
         missile: ['유도 미사일', ['적을 추적해 폭발하는 미사일 (범위 피해)', '미사일 +1', '폭발 피해 증가', '미사일 +1, 재장전 단축', '미사일 +1, 피해 증가']],
@@ -98,10 +134,89 @@
   const overlay = $('sv-overlay');
   const panel = $('sv-panel');
   const FONT = 'Galmuri11, system-ui, "Malgun Gothic", sans-serif';
-  let W, H;
-  function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+  // W, H = the game world (logical px). On small screens the world is zoomed out so a phone sees as much
+  // sky as a small laptop (the shorter side is at least 560 world px). SW, SH = the real screen in CSS px.
+  let W, H, SW, SH, DPR = 1, VS = 1;
+  function resize() {
+    SW = innerWidth; SH = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
+    VS = Math.min(1, Math.min(SW, SH) / 560);
+    W = SW / VS; H = SH / VS;
+    canvas.width = Math.round(SW * DPR); canvas.height = Math.round(SH * DPR);
+    canvas.style.width = SW + 'px'; canvas.style.height = SH + 'px';
+  }
   addEventListener('resize', resize);
   resize();
+
+  // ================== sound (made in code with Web Audio, no files) ==================
+  const MUTE_KEY = 'valp_scout_mute';
+  let muted = false, actx = null, master = null;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { /* ignore */ }
+  function unlockAudio() {
+    if (muted) return;
+    try {
+      if (!actx) {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        master = actx.createGain(); master.gain.value = 0.5; master.connect(actx.destination);
+      }
+      if (actx.state === 'suspended') actx.resume();
+    } catch (e) { actx = null; }
+  }
+  function tone(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
+    if (muted || !actx) return;
+    const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol = 0.08, hp = 400, delay = 0) {
+    if (muted || !actx) return;
+    const t = actx.currentTime + delay, n = Math.floor(actx.sampleRate * dur);
+    const buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    src.buffer = buf; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(master); src.start(t);
+  }
+  // each sound has a minimum gap, so 200 kills a second never turn into noise
+  const GAP = { shoot: .09, hit: .05, die: .05, gem: .045, missile: .2, zap: .15, laser: .2, pulse: .2, storm: .3, boom: .08 };
+  const lastSfx = {};
+  let gemPitch = 0, gemT = 0;
+  function sfx(k) {
+    if (muted || !actx) return;
+    const now = performance.now() / 1000;
+    if (GAP[k] && now - (lastSfx[k] || 0) < GAP[k]) return;
+    lastSfx[k] = now;
+    switch (k) {
+      case 'shoot': tone(880, 660, .04, 'square', .012); break;
+      case 'hit': tone(300, 180, .04, 'square', .015); break;
+      case 'die': tone(420, 90, .09, 'square', .03); noise(.06, .03, 1200); break;
+      case 'bigdie': tone(220, 50, .35, 'sawtooth', .06); noise(.3, .08, 300); break;
+      case 'bossdie': tone(160, 30, 1.0, 'sawtooth', .09); noise(.9, .12, 150); [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .18, 'square', .04, .5 + i * .1)); break;
+      case 'gem':                                    // pickups climb in pitch while you keep collecting
+        gemPitch = now - gemT < 0.5 ? Math.min(gemPitch + 1, 14) : 0; gemT = now;
+        tone(880 * Math.pow(2, gemPitch / 24), 1320 * Math.pow(2, gemPitch / 24), .06, 'triangle', .025); break;
+      case 'missile': noise(.12, .025, 2000); break;
+      case 'boom': noise(.18, .06, 200); tone(120, 50, .18, 'sine', .06); break;
+      case 'zap': noise(.08, .05, 3000); tone(1600, 400, .1, 'sawtooth', .02); break;
+      case 'laser': tone(1400, 300, .22, 'sawtooth', .03); break;
+      case 'pulse': tone(200, 600, .2, 'sine', .05); break;
+      case 'storm': noise(.4, .03, 800); break;
+      case 'shield': tone(660, 990, .12, 'sine', .05); break;
+      case 'level': [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .12, 'square', .04, i * .07)); break;
+      case 'pick': tone(784, 1175, .1, 'triangle', .05); break;
+      case 'reroll': tone(400, 800, .08, 'square', .03); tone(500, 1000, .08, 'square', .03, .08); break;
+      case 'evolve': [392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f * 1.01, .2, 'square', .045, i * .08)); noise(.5, .04, 2500, .2); break;
+      case 'chest': [659, 784, 988, 1319].forEach((f, i) => tone(f, f, .14, 'triangle', .06, i * .09)); break;
+      case 'vacuum': tone(300, 1500, .4, 'sine', .05); break;
+      case 'bomb': noise(.6, .14, 80); tone(90, 30, .6, 'sine', .12); break;
+      case 'hurt': tone(220, 110, .18, 'sawtooth', .07); break;
+      case 'shieldhit': tone(900, 500, .1, 'sine', .04); break;
+      case 'warn': [0, .25].forEach(d => tone(660, 440, .2, 'square', .05, d)); break;
+      case 'boss': [0, .35, .7].forEach(d => { tone(220, 330, .3, 'sawtooth', .06, d); }); break;
+      case 'over': [392, 330, 262, 196].forEach((f, i) => tone(f, f * .98, .25, 'triangle', .07, i * .18)); break;
+    }
+  }
 
   const rand = (a, b) => Math.random() * (b - a) + a;
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -119,6 +234,21 @@
   };
   const PASSIVES = { speed: { icon: '👟' }, maxhp: { icon: '🩹' }, shield: { icon: '🛡️' }, magnet: { icon: '🧲' }, cooldown: { icon: '❄️' }, damage: { icon: '🔥' } };
   const MAX_LV = 5;
+  // evolutions: weapon at Lv 5 + its partner item (any level) -> Lv 6 (EVO), from a boss chest or a gold level-up card
+  const EVO = {
+    vulcan:      { need: 'damage',   icon: '🐉', s: { cd: .16, n: 5, dmg: 24, pierce: 2 } },
+    missile:     { need: 'magnet',   icon: '🎆', s: { cd: 1.0, n: 6, dmg: 60, blast: 90 } },
+    orbit:       { need: 'shield',   icon: '💠', s: { n: 8, r: 110, dmg: 30, block: true } },
+    pulse:       { need: 'maxhp',    icon: '🌟', s: { cd: 1.7, r: 290, dmg: 70, recharge: 6 } },
+    lightning:   { need: 'cooldown', icon: '🌩', s: { cd: 1.2, n: 7, dmg: 60, chain: 2 } },
+    laser:       { need: 'damage',   icon: '🌈', s: { cd: 1.5, w: 30, dmg: 95, beams: 3 } },
+    interceptor: { need: 'speed',    icon: '✈️', s: { n: 6, cd: .3, dmg: 16, fast: true } },
+    storm:       { need: 'magnet',   icon: '🕳️', s: { cd: 3.0, r: 130, dmg: 18, dur: 4.5, n: 3, pull: 55 } }
+  };
+  for (const id in EVO) WEAPONS[id].lv.push(EVO[id].s);
+  const canEvolve = id => weapons[id] === MAX_LV && (passives[EVO[id].need] || 0) > 0;
+  const wIcon = id => weapons && weapons[id] > MAX_LV ? EVO[id].icon : WEAPONS[id].icon;
+  const wName = id => weapons && weapons[id] > MAX_LV ? L().evos[id][0] : L().weapons[id][0];
 
   // enemies: alien bug swarm + human coalition (original designs)
   // shoot: ranged attack (keep: stops and shoots inside this distance)
@@ -141,6 +271,7 @@
   let state = 'title';
   let player, enemies, bullets, missiles, eBullets, gems, particles, texts, rings, bolts, beams, drones, storms;
   let weapons, passives, timers, time, kills, spawnTimer, nextBoss, pendingLevels, shake, orbitAngle;
+  let rerolls, dmgBy, nextEvent, eventNo, banner;
   let best = 0, runs = 0;               // from the server (my_scout_stats)
   let lastRun = null;                   // { time, kills, level, record, save: 'saving'|'saved'|'fail', err }
   const keys = {};
@@ -156,6 +287,7 @@
     particles = []; texts = []; rings = []; bolts = []; beams = []; drones = []; storms = [];
     weapons = { vulcan: 1 }; passives = {}; timers = {};
     time = 0; kills = 0; spawnTimer = 0; nextBoss = 150; pendingLevels = 0; shake = 0; orbitAngle = 0;
+    rerolls = 2; dmgBy = {}; nextEvent = 75; eventNo = 0; banner = null;
     currentChoices = [];
     juice.clear(); lastBurst = 0;
     state = 'play';
@@ -180,7 +312,8 @@
   }
 
   // ================== spawning ==================
-  function spawnEnemy(typeId) {
+  // o: { elite, x, y, speed } (x/y: a fixed start point for wave events)
+  function spawnEnemy(typeId, o = {}) {
     const t = ENEMY_TYPES[typeId];
     const side = Math.floor(Math.random() * 4), m = 40;
     let x, y;
@@ -188,32 +321,75 @@
     else if (side === 1) { x = W + m; y = rand(-m, H + m); }
     else if (side === 2) { x = rand(-m, W + m); y = H + m; }
     else { x = -m; y = rand(-m, H + m); }
-    const scale = 1 + time / 180;
-    const hp = t.hp * (t.boss ? 1 + time / 300 : scale);
-    enemies.push({ type: typeId, def: t, boss: !!t.boss, x, y, r: t.r, hp, maxHp: hp, speed: t.speed * rand(.9, 1.1),
-                   dmg: t.dmg, xp: t.xp, color: t.color, core: t.core, ang: 0, flash: 0, hitCd: 0,
-                   shootCd: t.shoot ? rand(1, t.shoot.cd) : 2.5, anim: rand(0, 10), dead: false });
+    if (o.x !== undefined) { x = o.x; y = o.y; }
+    // after 5 minutes enemies double in toughness every 2 minutes, so even a maxed-out ship falls in the end
+    const scale = (1 + time / 150) * Math.pow(2, Math.max(0, time - 300) / 120);
+    const elite = !!o.elite;
+    const hp = t.hp * (t.boss ? 1 + time / 300 : scale) * (elite ? 6 : 1);
+    const e = { type: typeId, def: t, boss: !!t.boss, elite, x, y, r: t.r * (elite ? 1.35 : 1), hp, maxHp: hp,
+                speed: (o.speed || t.speed) * rand(.9, 1.1) * (elite ? 0.9 : 1) * Math.min(1.8, 1 + Math.max(0, time - 300) / 500),
+                dmg: t.dmg * (elite ? 1.5 : 1) * dmgScale(), xp: t.xp * (elite ? 5 : 1), color: t.color, core: t.core, ang: 0, flash: 0, hitCd: 0,
+                shootCd: t.shoot ? rand(1, t.shoot.cd) : 2.5, anim: rand(0, 10), dead: false, dir: o.dir };
+    enemies.push(e);
+    return e;
+  }
+
+  // enemy hits get stronger with time, and much stronger after 7 minutes
+  const dmgScale = () => 1 + time / 600 + Math.pow(2, Math.max(0, time - 420) / 180) - 1;
+  // a big message in the middle of the screen for a moment
+  function showBanner(text, color = '#ff5e7e', sec = 2.2) { banner = { text, color, life: sec, max: sec }; }
+
+  // every 60 s (between bosses) something special happens, so the run has a rhythm
+  function waveEvent() {
+    const kind = eventNo++ % 3;
+    if (kind === 0) {                                   // a ring of crawlers closes in
+      const n = Math.min(40, 18 + Math.floor(time / 30)), R = Math.max(W, H) * 0.62;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        spawnEnemy('crawler', { x: player.x + Math.cos(a) * R, y: player.y + Math.sin(a) * R, speed: 70 });
+      }
+      showBanner(L().evRing);
+    } else if (kind === 1) {                            // a line of fighters sweeps across the screen
+      const fromLeft = Math.random() < 0.5, n = Math.min(14, 7 + Math.floor(time / 90));
+      for (let i = 0; i < n; i++) {
+        const e = spawnEnemy('fighter', { x: fromLeft ? -60 - i * 10 : W + 60 + i * 10, y: (i + 0.5) / n * H, speed: 210 });
+        e.dir = fromLeft ? 0 : Math.PI; e.life = 9;
+      }
+      showBanner(L().evSquad, '#4dc3ff');
+    } else {                                            // a few brutes / mechs charge, one of them elite
+      const n = 3 + Math.floor(time / 120);
+      for (let i = 0; i < n; i++) spawnEnemy(Math.random() < 0.5 ? 'brute' : 'mech', { elite: i === 0 });
+      showBanner(L().evRush, '#ffb347');
+    }
+    sfx('warn');
+    VALPTouch.buzz(40);
   }
 
   function spawnWave(dt) {
     spawnTimer -= dt;
     if (spawnTimer <= 0 && enemies.length < 320) {
-      spawnTimer = Math.max(0.25, 1.2 - time * 0.004);
-      const count = 1 + Math.floor(time / 75);
+      // busier from the start (the first half minute used to be empty), then steadily more
+      spawnTimer = Math.max(0.25, 1.05 - time * 0.0035);
+      const count = 1 + Math.floor(time / 60);
       for (let i = 0; i < count; i++) {
         const r = Math.random();
         const bug = Math.random() < 0.55;   // slightly more bugs
-        if (time > 90 && r < 0.12) spawnEnemy(bug ? 'brute' : 'mech');
-        else if (time > 40 && r < 0.4) spawnEnemy(bug ? 'flyer' : 'fighter');
-        else spawnEnemy(bug ? 'crawler' : 'trooper');
+        const elite = time > 50 && Math.random() < 0.012 + time / 30000;
+        if (time > 90 && r < 0.12) spawnEnemy(bug ? 'brute' : 'mech', { elite });
+        else if (time > 35 && r < 0.4) spawnEnemy(bug ? 'flyer' : 'fighter', { elite });
+        else spawnEnemy(bug ? 'crawler' : 'trooper', { elite });
       }
+    }
+    if (time >= nextEvent) {
+      nextEvent += 60;
+      if (Math.abs(nextEvent - 60 - nextBoss) > 8) waveEvent();     // not on top of a boss
     }
     if (time >= nextBoss) {
       const id = (nextBoss / 150) % 2 === 1 ? 'queen' : 'cruiser';
       spawnEnemy(id);
       nextBoss += 150;
-      addText(W / 2, 120, L().bossWarn(L().bosses[id]), '#ff5e7e', 26, true);
-      juice.shake(6, 0.6); juice.flash('#ff3b5c', 0.35, 0.25); VALPTouch.buzz(60);
+      showBanner(L().bossWarn(L().bosses[id]), '#ff5e7e', 3);
+      juice.shake(6, 0.6); juice.flash('#ff3b5c', 0.35, 0.25); VALPTouch.buzz(60); sfx('boss');
     }
   }
 
@@ -228,22 +404,33 @@
     return bestE;
   }
 
-  function hurt(e, dmg) {
+  function hurt(e, dmg, src) {
     if (e.dead) return;
     dmg = Math.round(dmg * player.dmgMul);
     e.hp -= dmg;
     e.flash = 0.08;
-    if (texts.length < 80) addText(e.x + rand(-6, 6), e.y - e.r, dmg, '#fff', 13);
+    if (src) dmgBy[src] = (dmgBy[src] || 0) + Math.min(dmg, dmg + e.hp);   // only damage that landed
+    if (texts.length < 60) addText(e.x + rand(-6, 6), e.y - e.r, dmg, dmg >= 50 ? '#ffd166' : '#fff', dmg >= 50 ? 15 : 13);
     if (e.hp <= 0) {
       e.dead = true;
       kills++;
       feelKill(e);
-      explode(e.x, e.y, e.def.race === 'bug' ? '#9bd13b' : '#ffb347', e.boss ? 60 : 10);
-      const n = e.boss ? 12 : 1;
-      for (let i = 0; i < n; i++)
-        gems.push({ x: e.x + rand(-20, 20) * (n > 1), y: e.y + rand(-20, 20) * (n > 1), v: e.xp / n * (n > 1 ? 5 : 1), sp: 0 });
-      if (Math.random() < 0.03) gems.push({ x: e.x, y: e.y, heal: true, sp: 0 });
-    }
+      explode(e.x, e.y, e.def.race === 'bug' ? '#9bd13b' : '#ffb347', e.boss ? 60 : e.elite ? 24 : 10);
+      if (e.boss) {
+        for (let i = 0; i < 12; i++) gems.push({ x: e.x + rand(-30, 30), y: e.y + rand(-30, 30), v: e.xp / 12 * 5, sp: 0 });
+        gems.push({ x: e.x, y: e.y, chest: true, sp: 0 });               // a treasure chest!
+      } else if (e.elite) {
+        gems.push({ x: e.x, y: e.y, v: e.xp, sp: 0 });
+        gems.push({ x: e.x + 12, y: e.y, item: Math.random() < 0.5 ? 'vacuum' : 'bomb', sp: 0 });
+      } else {
+        gems.push({ x: e.x, y: e.y, v: e.xp, sp: 0 });
+        const r = Math.random();
+        if (r < 0.03) gems.push({ x: e.x, y: e.y, heal: true, sp: 0 });
+        else if (r < 0.0315) gems.push({ x: e.x, y: e.y, item: 'vacuum', sp: 0 });
+        else if (r < 0.0325) gems.push({ x: e.x, y: e.y, item: 'bomb', sp: 0 });
+      }
+      sfx(e.boss ? 'bossdie' : e.elite ? 'bigdie' : 'die');
+    } else sfx('hit');
   }
 
   function explode(x, y, color, n) {
@@ -255,6 +442,23 @@
 
   function addText(x, y, text, color, size, big = false) {
     texts.push({ x, y, text, color, size, life: big ? 2.5 : 0.6, max: big ? 2.5 : 0.6, big });
+  }
+
+  const onScreenEnemies = () => enemies.filter(e => !e.dead && e.x > 0 && e.x < W && e.y > 0 && e.y < H);
+  function bolt(x0, y0, e) {                       // a jagged lightning line from (x0, y0) to the enemy
+    const pts = [[x0, y0]], n = Math.max(2, Math.round(Math.hypot(e.x - x0, e.y - y0) / 30));
+    for (let i = 1; i < n; i++) pts.push([x0 + (e.x - x0) * i / n + rand(-14, 14), y0 + (e.y - y0) * i / n + rand(-14, 14)]);
+    pts.push([e.x, e.y]);
+    bolts.push({ pts, life: .18 });
+  }
+  function fireLaser(a, s) {
+    const len = Math.hypot(W, H), c = Math.cos(a), sn = Math.sin(a);
+    beams.push({ x: player.x, y: player.y, a, len, w: s.w, life: .25, max: .25, evo: !!s.beams });
+    for (const e of enemies) {
+      const dx = e.x - player.x, dy = e.y - player.y;
+      const along = dx * c + dy * sn, perp = Math.abs(-dx * sn + dy * c);
+      if (along > 0 && perp < s.w / 2 + e.r) hurt(e, s.dmg, 'laser');
+    }
   }
 
   // ================== firing ==================
@@ -270,46 +474,55 @@
 
       if (id === 'vulcan') {
         const base = Math.atan2(target.y - player.y, target.x - player.x);
+        const spread = s.pierce ? 0.17 : 0.14;
         for (let i = 0; i < s.n; i++) {
-          const a = base + (i - (s.n - 1) / 2) * 0.14;
-          bullets.push({ x: player.x, y: player.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, dmg: s.dmg, life: 1.2 });
+          const a = base + (i - (s.n - 1) / 2) * spread + (s.pierce ? rand(-0.04, 0.04) : 0);
+          bullets.push({ x: player.x, y: player.y, vx: Math.cos(a) * 600, vy: Math.sin(a) * 600, dmg: s.dmg, life: 1.2,
+                         src: 'vulcan', pierce: s.pierce || 0, color: s.pierce ? '#ff9f43' : null, size: s.pierce ? 4 : 3 });
         }
+        sfx('shoot');
       } else if (id === 'missile') {
         for (let i = 0; i < s.n; i++) {
           const a = player.angle + Math.PI + (i - (s.n - 1) / 2) * 0.6;
-          missiles.push({ x: player.x, y: player.y, a, sp: 160, target, dmg: s.dmg, life: 3.5, trail: 0 });
+          missiles.push({ x: player.x, y: player.y, a, sp: 160, target, dmg: s.dmg, life: 3.5, trail: 0, blast: s.blast || 55 });
         }
+        sfx('missile');
       } else if (id === 'pulse') {
-        rings.push({ x: player.x, y: player.y, r: 10, max: s.r, life: .4 });
+        rings.push({ x: player.x, y: player.y, r: 10, max: s.r, life: .4, color: s.recharge ? '#ffe066' : null });
+        let hits = 0;
         for (const e of enemies) {
           const d = dist(e, player);
           if (d < s.r + e.r) {
-            hurt(e, s.dmg);
-            if (!e.boss && d > 0) { e.x += (e.x - player.x) / d * 40; e.y += (e.y - player.y) / d * 40; }
+            hurt(e, s.dmg, 'pulse'); hits++;
+            // push back only the close ones (a huge Nova must not become a wall nothing can pass)
+            if (!e.boss && !e.elite && d > 0 && d < 170) { e.x += (e.x - player.x) / d * 36; e.y += (e.y - player.y) / d * 36; }
           }
         }
+        if (s.recharge && hits) player.shield = Math.min(player.maxShield, player.shield + Math.min(15, hits * s.recharge));
+        sfx('pulse');
       } else if (id === 'lightning') {
-        const onScreen = enemies.filter(e => !e.dead && e.x > 0 && e.x < W && e.y > 0 && e.y < H);
+        const onScreen = onScreenEnemies();
         for (let i = 0; i < s.n && onScreen.length; i++) {
           const e = onScreen.splice(Math.floor(Math.random() * onScreen.length), 1)[0];
-          const pts = [];
-          let y = 0, x = e.x + rand(-40, 40);
-          while (y < e.y) { pts.push([x, y]); y += rand(20, 45); x += rand(-18, 18); }
-          pts.push([e.x, e.y]);
-          bolts.push({ pts, life: .18 });
-          hurt(e, s.dmg);
+          bolt(e.x + rand(-40, 40), 0, e);
+          hurt(e, s.dmg, 'lightning');
+          // Thunder God: the strike jumps on to the nearest enemies
+          let from = e;
+          for (let k = 0; k < (s.chain || 0); k++) {
+            let next = null, bd = 160;
+            for (const o of enemies) { if (o.dead || o === from) continue; const d = Math.hypot(o.x - from.x, o.y - from.y); if (d < bd) { bd = d; next = o; } }
+            if (!next) break;
+            bolt(from.x, from.y, next); hurt(next, s.dmg * 0.7, 'lightning'); from = next;
+          }
         }
+        sfx('zap');
       } else if (id === 'laser') {
         const a = Math.atan2(target.y - player.y, target.x - player.x);
-        const len = Math.hypot(W, H), c = Math.cos(a), sn = Math.sin(a);
-        beams.push({ x: player.x, y: player.y, a, len, w: s.w, life: .25, max: .25 });
-        for (const e of enemies) {
-          const dx = e.x - player.x, dy = e.y - player.y;
-          const along = dx * c + dy * sn, perp = Math.abs(-dx * sn + dy * c);
-          if (along > 0 && perp < s.w / 2 + e.r) hurt(e, s.dmg);
-        }
+        if (s.beams) for (let k = 0; k < s.beams; k++) fireLaser(a + (k - (s.beams - 1) / 2) * 0.45, s);
+        else fireLaser(a, s);
+        sfx('laser');
       } else if (id === 'storm') {
-        const cands = enemies.filter(e => !e.dead && e.x > 0 && e.x < W && e.y > 0 && e.y < H);
+        const cands = onScreenEnemies();
         if (!cands.length) { timers[id] = 0.3; continue; }
         for (let k = 0; k < (s.n || 1); k++) {
           // the busiest of 12 random candidates
@@ -320,8 +533,9 @@
             for (const o of cands) if (Math.hypot(o.x - c.x, o.y - c.y) < s.r) cnt++;
             if (cnt > bestCnt) { bestCnt = cnt; spot = c; }
           }
-          storms.push({ x: spot.x, y: spot.y, r: s.r, dmg: s.dmg, life: s.dur, max: s.dur, tick: 0 });
+          storms.push({ x: spot.x, y: spot.y, r: s.r, dmg: s.dmg, life: s.dur, max: s.dur, tick: 0, pull: s.pull || 0 });
         }
+        sfx('storm');
       }
     }
   }
@@ -375,7 +589,10 @@
       const s = WEAPONS.orbit.lv[weapons.orbit - 1];
       for (const o of orbitPositions())
         for (const e of enemies)
-          if (!e.dead && e.hitCd <= 0 && Math.hypot(e.x - o.x, e.y - o.y) < e.r + 9) { hurt(e, s.dmg); e.hitCd = 0.35; }
+          if (!e.dead && e.hitCd <= 0 && Math.hypot(e.x - o.x, e.y - o.y) < e.r + 9) { hurt(e, s.dmg, 'orbit'); e.hitCd = 0.35; }
+      if (s.block)                                   // Guardian Ring: drones eat enemy bullets
+        for (const o of orbitPositions())
+          for (const b of eBullets) if (b.life > 0 && Math.hypot(b.x - o.x, b.y - o.y) < b.r + 10) { b.life = 0; juice.sparks(b.x, b.y, { n: 3, color: '#9bf6ff', speed: 90, life: 0.2 }); }
     }
 
     // enemies
@@ -385,10 +602,14 @@
       e.ang = Math.atan2(dy, dx);
       const sh = e.def.shoot;
       const stop = sh && sh.keep && d < sh.keep;   // ranged enemies stop and shoot when in range
-      if (!stop) {
+      if (e.dir !== undefined) {                     // squadron fighters fly straight across, then leave
+        e.x += Math.cos(e.dir) * e.speed * dt; e.y += Math.sin(e.dir) * e.speed * dt;
+        e.life -= dt; if (e.life <= 0) { e.dead = true; continue; }
+      } else if (!stop) {
         e.x += dx / d * e.speed * dt;
         e.y += dy / d * e.speed * dt;
       }
+      if (e.dir !== undefined) e.ang = e.dir;
       e.anim += dt * (stop ? 2 : 8);
       e.flash -= dt; e.hitCd -= dt;
       const onScreen = e.x > -10 && e.x < W + 10 && e.y > -10 && e.y < H + 10;
@@ -399,7 +620,7 @@
           for (let i = 0; i < sh.n; i++) {
             const a = e.ang + (i - (sh.n - 1) / 2) * 0.22;
             eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * sh.speed, vy: Math.sin(a) * sh.speed,
-                            life: 4, color: sh.color, dmg: sh.dmg, r: 4 });
+                            life: 4, color: sh.color, dmg: sh.dmg * dmgScale(), r: 4 });
           }
         }
       }
@@ -411,7 +632,7 @@
           for (let i = 0; i < 18; i++) {
             const a = (i / 18) * Math.PI * 2 + time;
             eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170, life: 6,
-                            color: bug ? '#a6ff3d' : '#ff5e7e', dmg: 12, r: 5 });
+                            color: bug ? '#a6ff3d' : '#ff5e7e', dmg: 12 * dmgScale(), r: 5 });
           }
           // the queen hatches crawlers, the cruiser launches fighters
           if (enemies.length < 300) for (let k = 0; k < 3; k++) {
@@ -428,7 +649,10 @@
     for (const b of bullets) {
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       for (const e of enemies) {
-        if (!e.dead && Math.hypot(e.x - b.x, e.y - b.y) < e.r + 3) { hurt(e, b.dmg); b.life = 0; break; }
+        if (!e.dead && e !== b.last && Math.hypot(e.x - b.x, e.y - b.y) < e.r + 3) {
+          hurt(e, b.dmg, b.src); b.last = e;
+          if (b.pierce > 0) b.pierce--; else { b.life = 0; break; }
+        }
       }
     }
     bullets = bullets.filter(b => b.life > 0);
@@ -451,9 +675,11 @@
       }
       for (const e of enemies) {
         if (!e.dead && Math.hypot(e.x - m.x, e.y - m.y) < e.r + 5) {
-          for (const o of enemies) if (Math.hypot(o.x - m.x, o.y - m.y) < 55 + o.r) hurt(o, m.dmg);
-          rings.push({ x: m.x, y: m.y, r: 5, max: 55, life: .25, color: '#ffb347' });
-          explode(m.x, m.y, '#ffb347', 12);
+          for (const o of enemies) if (Math.hypot(o.x - m.x, o.y - m.y) < m.blast + o.r) hurt(o, m.dmg, 'missile');
+          rings.push({ x: m.x, y: m.y, r: 5, max: m.blast, life: .25, color: '#ffb347' });
+          explode(m.x, m.y, '#ffb347', m.blast > 60 ? 18 : 12);
+          if (m.blast > 60) juice.burst(m.x, m.y, 'heavy', '#ffb347');
+          sfx('boom');
           m.life = 0; break;
         }
       }
@@ -482,13 +708,14 @@
         const want = Math.atan2(ty - d.y, tx - d.x);
         const diff = Math.atan2(Math.sin(want - d.a), Math.cos(want - d.a));
         d.a += Math.max(-8 * dt, Math.min(8 * dt, diff));
-        d.x += Math.cos(d.a) * 310 * dt;
-        d.y += Math.sin(d.a) * 310 * dt;
+        const dsp = s.fast ? 420 : 310;
+        d.x += Math.cos(d.a) * dsp * dt;
+        d.y += Math.sin(d.a) * dsp * dt;
         d.cd -= dt;
         if (d.target && d.cd <= 0 && Math.hypot(d.target.x - d.x, d.target.y - d.y) < 260) {
           d.cd = s.cd * player.cdMul;
           const a = Math.atan2(d.target.y - d.y, d.target.x - d.x);
-          bullets.push({ x: d.x, y: d.y, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, dmg: s.dmg, life: .6, color: '#7df9ff', size: 2 });
+          bullets.push({ x: d.x, y: d.y, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, dmg: s.dmg, life: .6, color: s.fast ? '#ffe066' : '#7df9ff', size: 2, src: 'interceptor' });
         }
       }
     }
@@ -498,8 +725,14 @@
       st.life -= dt; st.tick -= dt;
       if (st.tick <= 0) {
         st.tick = 0.25;
-        for (const e of enemies) if (!e.dead && Math.hypot(e.x - st.x, e.y - st.y) < st.r + e.r) hurt(e, st.dmg);
+        for (const e of enemies) if (!e.dead && Math.hypot(e.x - st.x, e.y - st.y) < st.r + e.r) hurt(e, st.dmg, 'storm');
       }
+      if (st.pull)                                   // Black Hole: drag enemies toward the middle (slower than they walk)
+        for (const e of enemies) {
+          if (e.dead || e.boss) continue;
+          const dx = st.x - e.x, dy = st.y - e.y, d = Math.hypot(dx, dy);
+          if (d > 8 && d < st.r * 1.5) { e.x += dx / d * st.pull * dt; e.y += dy / d * st.pull * dt; }
+        }
     }
     storms = storms.filter(s => s.life > 0);
 
@@ -513,16 +746,37 @@
         g.x += (player.x - g.x) / d * g.sp * dt;
         g.y += (player.y - g.y) / d * g.sp * dt;
       }
-      if (d < player.r + 8) {
+      if (d < player.r + (g.chest ? 16 : 8)) {
         g.got = true;
         if (g.heal) {   // shield battery: refills the shield (never HP)
           player.shield = Math.min(player.maxShield, player.shield + 40);
           addText(player.x, player.y - 20, L().shieldPlus, '#5ce1ff', 16);
+          sfx('shield');
         }
-        else gainXp(g.v);
+        else if (g.chest) openChest();
+        else if (g.item === 'vacuum') {
+          for (const o of gems) if (!o.chest && !o.item) o.sp = 400;
+          showBanner(L().vacuum, '#7dffb0', 1.4); sfx('vacuum');
+        }
+        else if (g.item === 'bomb') {
+          juice.flash('#ffffff', 0.25, 0.5); juice.shake(8, 0.4);
+          for (const e of onScreenEnemies()) hurt(e, e.boss ? 150 : 250 + time);
+          showBanner(L().bomb, '#ffb347', 1.2); sfx('bomb'); VALPTouch.buzz(60);
+        }
+        else { gainXp(g.v); sfx('gem'); }
       }
     }
     gems = gems.filter(g => !g.got);
+    // too many gems on the floor: fold the far ones into one big gem (keeps phones smooth)
+    if (gems.length > 260) {
+      let v = 0, keep = [], fold = null;
+      for (const g of gems) {
+        if (!g.heal && !g.item && !g.chest && g.sp === 0 && keep.length > 120) { v += g.v; fold = fold || g; }
+        else keep.push(g);
+      }
+      if (fold) { fold.v = v; keep.push(fold); gems = keep; }
+    }
+    if (banner) { banner.life -= dt; if (banner.life <= 0) banner = null; }
 
     // effects
     for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy *= .94; p.life -= dt; }
@@ -556,7 +810,7 @@
     while (player.xp >= player.xpNext) {
       player.xp -= player.xpNext;
       player.level++;
-      player.xpNext = Math.floor(5 + player.level * 3 + Math.pow(player.level, 1.3));
+      player.xpNext = Math.floor(5 + player.level * 3.5 + Math.pow(player.level, 1.55));
       pendingLevels++;
     }
     if (pendingLevels > 0 && !player.lvFx) {        // once per level-up screen
@@ -570,9 +824,17 @@
   // ================== level-up choices ==================
   function buildChoices() {
     const pool = [];
-    for (const id in WEAPONS) { const lv = weapons[id] || 0; if (lv < MAX_LV) pool.push({ kind: 'weapon', id, lv }); }
+    const nW = Object.keys(weapons).length;
+    for (const id in WEAPONS) {
+      const lv = weapons[id] || 0;
+      if (lv === 0 && nW >= 6) continue;                       // at most 6 weapons, so upgrades keep coming
+      if (lv < MAX_LV) pool.push({ kind: 'weapon', id, lv });
+    }
     for (const id in PASSIVES) { const lv = passives[id] || 0; if (lv < MAX_LV) pool.push({ kind: 'passive', id, lv }); }
     const picks = [];
+    // an evolution that is ready shows up as a gold card (half the time, so chests still matter)
+    const evo = Object.keys(weapons).filter(canEvolve);
+    if (evo.length && Math.random() < 0.5) picks.push({ kind: 'evo', id: evo[Math.floor(Math.random() * evo.length)] });
     while (picks.length < 3 && pool.length) picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     if (!picks.length) picks.push({ kind: 'heal' });
     return picks;
@@ -584,38 +846,85 @@
     player.lvFx = false;
     currentChoices = buildChoices();
     renderLevelUp();
+    sfx('level');
+  }
+  function evoHint(c) {           // "Lv 5 + 🔥 → evolves" on weapon cards, so players learn the pairs
+    if (c.kind !== 'weapon') return '';
+    const need = EVO[c.id].need;
+    return `<div class="evo-hint">${esc(L().evoNeeds(PASSIVES[need].icon + ' ' + L().passives[need][0]))}${passives[need] ? ' ✔' : ''}</div>`;
   }
   function renderLevelUp() {
     const T = L();
     const html = currentChoices.map((c, i) => {
       if (c.kind === 'heal') return card(i, '❤️', T.repair, '', T.repairDesc);
+      if (c.kind === 'evo') return card(i, EVO[c.id].icon, T.evos[c.id][0], T.evolve, T.evos[c.id][1], false, 'evo');
       const icon = c.kind === 'weapon' ? WEAPONS[c.id].icon : PASSIVES[c.id].icon;
       const [name, desc] = c.kind === 'weapon' ? T.weapons[c.id] : T.passives[c.id];
       const lvText = c.lv === 0 ? (c.kind === 'weapon' ? T.newWeapon : T.newItem) : `Lv ${c.lv} → ${c.lv + 1}`;
-      return card(i, icon, name, lvText, c.kind === 'weapon' ? desc[c.lv] : desc, c.lv === 0);
+      return card(i, icon, name, lvText, c.kind === 'weapon' ? desc[c.lv] : desc, c.lv === 0, '', evoHint(c));
     }).join('');
     panel.innerHTML = `<h2>${T.levelUp} <span style="color:#ffd166">Lv ${player.level}</span></h2>
-      <p style="margin-bottom:18px">${T.pick}</p><div class="sv-cards">${html}</div>`;
+      <p style="margin-bottom:14px">${T.pick}</p><div class="sv-cards">${html}</div>
+      ${rerolls > 0 ? `<button class="btn small ghost" id="rerollBtn" type="button">${esc(T.reroll(rerolls))} [R]</button>` : ''}`;
     showOverlay();
     panel.querySelectorAll('.sv-card').forEach(el => el.onclick = () => choose(+el.dataset.i));
+    const rb = $('rerollBtn'); if (rb) rb.onclick = reroll;
   }
-  function card(i, icon, name, lv, desc, isNew) {
-    return `<button class="sv-card" type="button" data-i="${i}"><div class="icon">${icon}</div><div class="name">${esc(name)}</div>
-      <div class="lv ${isNew ? 'new' : ''}">${esc(lv)}</div><div class="desc">${esc(desc)}</div><div class="key">[${i + 1}]</div></button>`;
+  function reroll() {
+    if (state !== 'levelup' || rerolls <= 0) return;
+    rerolls--;
+    currentChoices = buildChoices();
+    renderLevelUp();
+    sfx('reroll');
+  }
+  function card(i, icon, name, lv, desc, isNew, cls = '', extra = '') {
+    return `<button class="sv-card ${cls}" type="button" data-i="${i}"><div class="icon">${icon}</div><div class="txt"><div class="name">${esc(name)}</div>
+      <div class="lv ${isNew ? 'new' : ''}">${esc(lv)}</div><div class="desc">${esc(desc)}</div>${extra}</div><div class="key">[${i + 1}]</div></button>`;
+  }
+  function evolve(id) {
+    weapons[id] = MAX_LV + 1;
+    juice.flash('#ffe066', 0.3, 0.5); juice.zoom(0.06, 0.6, player.x, player.y);
+    juice.ring(player.x, player.y, { color: '#ffe066', r: 120, life: 0.6, width: 5 });
+    juice.sparks(player.x, player.y, { n: 30, colors: ['#ffe066', '#ffffff', '#ff9f43'], speed: 300, life: 0.8, gravity: 0 });
+    showBanner(L().chestEvo(L().evos[id][0]), '#ffe066', 2.4);
+    sfx('evolve'); VALPTouch.buzz(80);
   }
   function choose(i) {
     const c = currentChoices[i];
     if (!c || state !== 'levelup') return;
-    if (c.kind === 'weapon') weapons[c.id] = c.lv + 1;
-    else if (c.kind === 'passive') {
-      passives[c.id] = c.lv + 1;
-      if (c.id === 'maxhp') { player.maxHp += 20; player.hp = Math.min(player.maxHp, player.hp + 30); }
-      applyPassives();
-      if (c.id === 'shield') player.shield = Math.min(player.maxShield, player.shield + 25);
-    } else player.hp = Math.min(player.maxHp, player.hp + 50);
+    if (c.kind === 'evo') evolve(c.id);
+    else if (c.kind === 'weapon') weapons[c.id] = c.lv + 1;
+    else if (c.kind === 'passive') givePassive(c.id);
+    else player.hp = Math.min(player.maxHp, player.hp + 50);
+    if (c.kind !== 'evo') sfx('pick');
     pendingLevels--;
     if (pendingLevels > 0) showLevelUp();
     else { state = 'play'; hideOverlay(); }
+  }
+  function givePassive(id) {
+    passives[id] = (passives[id] || 0) + 1;
+    if (id === 'maxhp') { player.maxHp += 20; player.hp = Math.min(player.maxHp, player.hp + 30); }
+    applyPassives();
+    if (id === 'shield') player.shield = Math.min(player.maxShield, player.shield + 25);
+  }
+  // boss chest: an evolution if one is ready, otherwise +1 to a weapon (or item), +1 reroll and some HP
+  function openChest() {
+    rerolls++;
+    player.hp = Math.min(player.maxHp, player.hp + 25);
+    juice.burst(player.x, player.y, 'counter', '#ffd166');
+    const evo = Object.keys(weapons).filter(canEvolve);
+    if (evo.length) { evolve(evo[0]); return; }
+    const ups = Object.keys(weapons).filter(id => weapons[id] < MAX_LV);
+    if (ups.length) {
+      const id = ups[Math.floor(Math.random() * ups.length)];
+      weapons[id]++;
+      showBanner(`${L().chest} ${WEAPONS[id].icon} ${L().chestUp(L().weapons[id][0])}`, '#ffd166');
+    } else {
+      const ps = Object.keys(PASSIVES).filter(id => (passives[id] || 0) < MAX_LV);
+      if (ps.length) { const id = ps[Math.floor(Math.random() * ps.length)]; givePassive(id); showBanner(`${L().chest} ${PASSIVES[id].icon} ${L().chestUp(L().passives[id][0])}`, '#ffd166'); }
+      else { player.hp = player.maxHp; showBanner(L().chest, '#ffd166'); }
+    }
+    sfx('chest'); VALPTouch.buzz(50);
   }
 
   // ================== screens ==================
@@ -624,7 +933,7 @@
   // the top bar shows on menus; during play only a small pause button
   function syncChrome() {
     const playing = state === 'play';
-    $('topbar').hidden = playing;
+    $('topbar').hidden = playing || state === 'levelup' || state === 'guide';
     $('pauseBtn').hidden = !playing;
   }
   const fmtTime = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -637,9 +946,32 @@
       <p>${T.intro2}</p>
       <p style="margin-top:12px">${T.controls}</p>
       ${best ? `<p>${T.best}: <b style="color:#ffd166">${fmtTime(best)}</b></p>` : ''}
-      <button class="btn gold" id="startBtn" type="button">${T.start}</button>`;
+      <p style="font-size:13px">${esc(T.tip)}</p>
+      <button class="btn gold" id="startBtn" type="button">${T.start}</button>
+      <div class="sv-row"><button class="btn small" id="guideBtn" type="button">${esc(T.guide)}</button>
+      <button class="btn small ghost" id="soundBtn" type="button">${esc(T.sound(!muted))}</button></div>`;
     showOverlay();
-    $('startBtn').onclick = newGame;
+    $('startBtn').onclick = () => { unlockAudio(); newGame(); };
+    $('guideBtn').onclick = showGuide;
+    $('soundBtn').onclick = toggleSound;
+  }
+  // evolution guide: which item each weapon needs
+  function showGuide() {
+    state = 'guide';
+    const T = L();
+    const rows = Object.keys(EVO).map(id => `<div class="sv-evo">${WEAPONS[id].icon} <b>${esc(T.weapons[id][0])}</b> Lv5
+      + ${PASSIVES[EVO[id].need].icon} ${esc(T.passives[EVO[id].need][0])} → ${EVO[id].icon} <b style="color:#ffe066">${esc(T.evos[id][0])}</b>
+      <div class="desc">${esc(T.evos[id][1])}</div></div>`).join('');
+    panel.innerHTML = `<h2>${esc(T.guideTitle)}</h2><p>${esc(T.guideText)}</p><div class="sv-evos">${rows}</div>
+      <button class="btn gold" id="guideBack" type="button">OK</button>`;
+    showOverlay();
+    $('guideBack').onclick = showTitle;
+  }
+  function toggleSound() {
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) { /* ignore */ }
+    const b = $('soundBtn'); if (b) b.textContent = L().sound(!muted);
+    if (!muted) { unlockAudio(); sfx('pick'); }
   }
 
   function gameOver() {
@@ -649,7 +981,8 @@
     juice.sparks(player.x, player.y, { n: 30, colors: ['#ff6b6b', '#ffd166', '#ffffff'], speed: 300, life: 0.9 });
     VALPTouch.buzz(120);
     const record = time > best;
-    lastRun = { time, kills, level: player.level, weapons: { ...weapons }, record, save: 'saving', err: '' };
+    lastRun = { time, kills, level: player.level, weapons: { ...weapons }, dmg: { ...dmgBy }, record, save: 'saving', err: '' };
+    sfx('over');
     if (record) best = time;
     renderGameOver();
     saveRun(lastRun);
@@ -660,11 +993,22 @@
     panel.innerHTML = `<h2 style="color:#ff6b6b">${T.over}</h2>
       <p class="sv-stats">${T.survived}: <b>${fmtTime(r.time)}</b> ${r.record ? T.record : ''}</p>
       <p class="sv-stats">${T.level}: <b>${r.level}</b> · ${T.kills}: <b>${r.kills}</b></p>
-      <p style="margin-top:10px">${Object.keys(r.weapons).map(id => `${WEAPONS[id].icon} Lv${r.weapons[id]}`).join(' &nbsp; ')}</p>
+      ${dmgTable(r)}
       <p id="saveMsg" style="color:${r.save === 'fail' ? '#ff8a8a' : '#9be0a8'}">${msg}</p>
       <button class="btn gold" id="againBtn" type="button">${T.again}</button>`;
     showOverlay();
-    $('againBtn').onclick = newGame;
+    $('againBtn').onclick = () => { unlockAudio(); newGame(); };
+  }
+  // which weapon did the work: a bar for each
+  function dmgTable(r) {
+    const T = L(), ids = Object.keys(r.weapons).sort((a, b) => (r.dmg[b] || 0) - (r.dmg[a] || 0));
+    const top = Math.max(1, ...ids.map(id => r.dmg[id] || 0));
+    const fmt = n => n >= 10000 ? (n / 1000).toFixed(0) + 'k' : n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n));
+    return `<div class="sv-dmg"><div class="t">${esc(T.dmgTitle)}</div>${ids.map(id => {
+      const evo = r.weapons[id] > MAX_LV, name = evo ? T.evos[id][0] : T.weapons[id][0];
+      return `<div class="row"><span class="n">${evo ? EVO[id].icon : WEAPONS[id].icon} ${esc(name)} <small>${evo ? '★' : 'Lv' + r.weapons[id]}</small></span>
+        <span class="bar"><i style="width:${Math.round((r.dmg[id] || 0) / top * 100)}%;${evo ? 'background:#ffe066' : ''}"></i></span><b>${fmt(r.dmg[id] || 0)}</b></div>`;
+    }).join('')}</div>`;
   }
   async function saveRun(r) {
     if (isGuest) {                                 // count it for this visit only
@@ -687,9 +1031,14 @@
   }
   function renderPause() {
     const T = L();
-    panel.innerHTML = `<h2>${T.paused}</h2><button class="btn gold" id="resumeBtn" type="button">${T.resume}</button>`;
+    const own = Object.keys(weapons).map(id => `${wIcon(id)} ${esc(wName(id))} <small>${weapons[id] > MAX_LV ? '★' : 'Lv' + weapons[id]}</small>${canEvolve(id) ? ' <span style="color:#ffe066">✨</span>' : ''}`).join('<br>');
+    panel.innerHTML = `<h2>${T.paused}</h2><p style="font-size:14px">${own}</p>
+      ${Object.keys(weapons).some(canEvolve) ? `<p style="color:#ffe066;font-size:13px">✨ ${esc(T.evoReady)}</p>` : ''}
+      <button class="btn gold" id="resumeBtn" type="button">${T.resume}</button>
+      <div class="sv-row"><button class="btn small ghost" id="soundBtn" type="button">${esc(T.sound(!muted))}</button></div>`;
     showOverlay();
     $('resumeBtn').onclick = togglePause;
+    $('soundBtn').onclick = toggleSound;
   }
 
   // ================== drawing ==================
@@ -698,7 +1047,7 @@
       if (state === 'play' || state === 'title') s.y += s.z * dt * 0.05;
       if (s.y > 1) { s.y = 0; s.x = Math.random(); }
       ctx.fillStyle = `rgba(200,210,255,${s.z * 0.8})`;
-      ctx.fillRect(s.x * W, s.y * H, s.z * 2, s.z * 2);
+      ctx.fillRect(s.x * SW, s.y * SH, s.z * 2, s.z * 2);
     }
   }
 
@@ -850,10 +1199,14 @@
     ctx.save();
     ctx.translate(e.x, e.y);
     ctx.rotate(e.ang);
-    ENEMY_DRAW[e.type](e, r, e.color);
+    if (e.elite) {                                   // elites glow gold
+      ctx.fillStyle = `rgba(255,209,102,${0.22 + 0.12 * Math.sin(e.anim * 2)})`;
+      ctx.beginPath(); ctx.arc(0, 0, r * 1.35, 0, Math.PI * 2); ctx.fill();
+    }
+    ENEMY_DRAW[e.type](e, r, e.elite ? '#b8862b' : e.color);
     if (e.flash > 0) { ctx.globalAlpha = 0.55; ell(0, 0, r, r * 0.85, '#fff'); ctx.globalAlpha = 1; }
     ctx.restore();
-    if (e.boss || (e.r >= 20 && e.hp < e.maxHp)) {
+    if (e.boss || ((e.r >= 20 || e.elite) && e.hp < e.maxHp)) {
       const w = r * 2;
       ctx.fillStyle = '#300'; ctx.fillRect(e.x - w / 2, e.y - r - 12, w, 4);
       ctx.fillStyle = '#ff5e7e'; ctx.fillRect(e.x - w / 2, e.y - r - 12, w * Math.max(0, e.hp / e.maxHp), 4);
@@ -862,13 +1215,25 @@
 
   function drawWorld() {
     // XP gems
+    const bob = Math.sin(performance.now() / 200);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const g of gems) {
-      ctx.fillStyle = g.heal ? '#5ca8ff' : (g.v >= 4 ? '#ffd166' : '#7dffb0');
+      if (g.chest || g.item) {                       // chest and items: a glowing emoji that bobs
+        const big = g.chest ? 34 : 24;
+        ctx.fillStyle = g.chest ? 'rgba(255,209,102,.3)' : g.item === 'vacuum' ? 'rgba(125,255,176,.28)' : 'rgba(255,179,71,.3)';
+        ctx.beginPath(); ctx.arc(g.x, g.y, big * 0.8 + bob * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.font = `${big}px ${FONT}`;
+        ctx.fillText(g.chest ? '📦' : g.item === 'vacuum' ? '🧲' : '💣', g.x, g.y + bob * 3);
+        continue;
+      }
+      const sz = g.v >= 20 ? 10 : g.v >= 4 ? 7.5 : 6;
+      ctx.fillStyle = g.heal ? '#5ca8ff' : (g.v >= 20 ? '#ff7bd5' : g.v >= 4 ? '#ffd166' : '#7dffb0');
       ctx.beginPath();
       if (g.heal) { ctx.rect(g.x - 4, g.y - 6, 8, 12); }
-      else { ctx.moveTo(g.x, g.y - 6); ctx.lineTo(g.x + 4, g.y); ctx.lineTo(g.x, g.y + 6); ctx.lineTo(g.x - 4, g.y); }
+      else { ctx.moveTo(g.x, g.y - sz); ctx.lineTo(g.x + sz * .66, g.y); ctx.lineTo(g.x, g.y + sz); ctx.lineTo(g.x - sz * .66, g.y); }
       ctx.fill();
     }
+    ctx.textBaseline = 'alphabetic';
     // shockwave / explosion rings
     for (const r of rings) {
       ctx.strokeStyle = r.color || '#9bf6ff';
@@ -905,7 +1270,7 @@
     for (const b of beams) {
       const k = b.life / b.max;
       ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
-      ctx.fillStyle = `rgba(255,120,220,${0.5 * k})`;
+      ctx.fillStyle = b.evo ? `hsla(${(performance.now() / 4 + b.a * 200) % 360},100%,65%,${0.55 * k})` : `rgba(255,120,220,${0.5 * k})`;
       ctx.fillRect(0, -b.w / 2, b.len, b.w);
       ctx.fillStyle = `rgba(255,255,255,${k})`;
       ctx.fillRect(0, -b.w / 6, b.len, b.w / 3);
@@ -969,34 +1334,73 @@
     ctx.globalAlpha = 1;
   }
 
+  // drawn in screen px (not world px), so it stays readable when the world is zoomed out on phones
   function drawHUD() {
-    const T = L();
+    const T = L(), W = SW, H = SH;
+    // a red arrow at the screen edge pointing at a boss that is off screen
+    for (const e of enemies) {
+      if (!e.boss) continue;
+      const ex = e.x * VS, ey = e.y * VS;
+      if (ex > 0 && ex < W && ey > 0 && ey < H) continue;
+      const a = Math.atan2(ey - H / 2, ex - W / 2);
+      const ax = Math.max(24, Math.min(W - 24, ex)), ay = Math.max(84, Math.min(H - 40, ey));
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+      ctx.globalAlpha = 0.6 + 0.4 * Math.sin(performance.now() / 120);
+      poly([[14, 0], [-8, -10], [-4, 0], [-8, 10]], '#ff5e7e');
+      ctx.restore();
+    }
+    // banner (boss / wave event / chest)
+    if (banner) {
+      const k = banner.life / banner.max, a = Math.min(1, banner.life * 3, (banner.max - banner.life) * 6);
+      const size = Math.min(28, W / 16);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = `bold ${size}px ${FONT}`; ctx.textAlign = 'center';
+      const tw = ctx.measureText(banner.text).width + 40;
+      ctx.fillStyle = 'rgba(5,6,15,.7)'; ctx.fillRect(W / 2 - tw / 2, H * 0.22 - size, tw, size * 1.7);
+      ctx.fillStyle = banner.color;
+      ctx.fillText(banner.text, W / 2, H * 0.22 + (1 - k) * 0 + size * 0.2);
+      ctx.restore();
+    }
     // XP bar
     ctx.fillStyle = '#141838'; ctx.fillRect(0, 0, W, 10);
     ctx.fillStyle = '#5ce1e6'; ctx.fillRect(0, 0, W * (player.xp / player.xpNext), 10);
     ctx.font = `bold 18px ${FONT}`;
     ctx.fillStyle = '#fff';
     ctx.textAlign = 'center'; ctx.fillText(fmtTime(time), W / 2, 36);
-    ctx.textAlign = 'left'; ctx.fillText(`Lv ${player.level}`, 16, 36);
-    ctx.textAlign = 'right'; ctx.fillText(`💀 ${kills}`, W - 16, 36);
+    // time left to the next boss, small under the clock
+    ctx.font = `12px ${FONT}`; ctx.fillStyle = '#ccd';
+    ctx.textAlign = 'right'; ctx.fillText(`💀 ${kills}`, W / 2 - 4, 54);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#ff8fa3';
+    ctx.fillText(`👾 ${fmtTime(Math.max(0, nextBoss - time))}`, W / 2 + 4, 54);
+    ctx.font = `bold 18px ${FONT}`; ctx.fillStyle = '#fff';
+    ctx.fillText(`Lv ${player.level}`, 16, 36);
     // shield + HP bars
+    const bw = Math.min(160, W * 0.32), lx = 16 + bw + 6;
     ctx.font = `12px ${FONT}`;
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#0b2140'; ctx.fillRect(16, 46, 160, 9);
-    ctx.fillStyle = '#5ca8ff'; ctx.fillRect(16, 46, 160 * player.shield / player.maxShield, 9);
+    ctx.fillStyle = '#0b2140'; ctx.fillRect(16, 46, bw, 9);
+    ctx.fillStyle = '#5ca8ff'; ctx.fillRect(16, 46, bw * player.shield / player.maxShield, 9);
     ctx.fillStyle = '#9cc8ff';
-    ctx.fillText(`${T.shield} ${Math.floor(player.shield)} / ${player.maxShield}`, 182, 55);
-    ctx.fillStyle = '#300'; ctx.fillRect(16, 60, 160, 9);
+    if (W > 520) ctx.fillText(`${T.shield} ${Math.floor(player.shield)} / ${player.maxShield}`, lx, 55);
+    ctx.fillStyle = '#300'; ctx.fillRect(16, 60, bw, 9);
     ctx.fillStyle = player.hp / player.maxHp > .3 ? '#7dff9b' : '#ff6b6b';
-    ctx.fillRect(16, 60, 160 * player.hp / player.maxHp, 9);
+    ctx.fillRect(16, 60, bw * player.hp / player.maxHp, 9);
     ctx.fillStyle = '#ccd';
-    ctx.fillText(`${T.hp} ${Math.ceil(player.hp)} / ${player.maxHp}`, 182, 69);
-    // weapons owned
+    if (W > 520) ctx.fillText(`${T.hp} ${Math.ceil(player.hp)} / ${player.maxHp}`, lx, 69);
+    // weapons owned (★ = evolved, ✨ = ready to evolve), then items; two rows on narrow screens
     ctx.font = `15px ${FONT}`;
-    let x = 16;
-    for (const id in weapons) { ctx.fillText(`${WEAPONS[id].icon}${weapons[id]}`, x, H - 16); x += 52; }
-    x += 10;
-    for (const id in passives) { ctx.fillText(`${PASSIVES[id].icon}${passives[id]}`, x, H - 16); x += 46; }
+    const glow = Math.sin(performance.now() / 150) > 0;
+    let x = 16, row = W < 520 ? 22 : 0;
+    for (const id in weapons) {
+      const lv = weapons[id] > MAX_LV ? '★' : weapons[id];
+      ctx.fillStyle = weapons[id] > MAX_LV ? '#ffe066' : canEvolve(id) && glow ? '#ffe066' : '#ccd';
+      ctx.fillText(`${wIcon(id)}${lv}${canEvolve(id) ? '✨' : ''}`, x, H - 16 - row); x += canEvolve(id) ? 64 : 50;
+    }
+    ctx.fillStyle = '#aab3e0';
+    if (row) x = 16; else x += 10;
+    for (const id in passives) { ctx.fillText(`${PASSIVES[id].icon}${passives[id]}`, x, H - 16); x += 44; }
+    if (rerolls > 0 && W > 520) { ctx.textAlign = 'right'; ctx.fillText(`🎲${rerolls}`, W - 16, H - 16); }
     // touch joystick
     if (joy) {
       ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2;
@@ -1028,7 +1432,8 @@
     }
   }
   function feelHurt(shieldOnly) {
-    if (shieldOnly) { juice.flash('#5ce1ff', 0.12, 0.15); juice.ring(player.x, player.y, { color: '#5ce1ff', r: 34, life: 0.25 }); VALPTouch.buzz(15); return; }
+    if (shieldOnly) { juice.flash('#5ce1ff', 0.12, 0.15); juice.ring(player.x, player.y, { color: '#5ce1ff', r: 34, life: 0.25 }); VALPTouch.buzz(15); sfx('shieldhit'); return; }
+    sfx('hurt');
     juice.flash('#ff3b3b', 0.18, 0.3); juice.hitstop(0.05);
     juice.burst(player.x, player.y, 'small', '#ff6b6b');
     VALPTouch.buzz(40);
@@ -1043,17 +1448,18 @@
     // a short freeze on a big moment, slow motion when a boss goes down (js/juice.js)
     if (state === 'play' && now >= holdUntil && !juice.frozen()) update(dt * juice.speed());
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.fillStyle = '#05060f';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, SW, SH);
     drawStars(dt);
-    if (player && state !== 'title') {
+    if (player && state !== 'title' && state !== 'guide') {
+      ctx.setTransform(DPR * VS, 0, 0, DPR * VS, 0, 0);
       if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
       juice.camera(ctx, W, H);
       drawWorld();
       juice.drawWorld(ctx);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      juice.drawScreen(ctx, W, H);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      juice.drawScreen(ctx, SW, SH);
       drawHUD();
     }
     requestAnimationFrame(loop);
@@ -1067,15 +1473,17 @@
     if (e.code === 'Space') {
       e.preventDefault();
       if (e.repeat) return;
-      if (state === 'title' || state === 'over') newGame();
+      if (state === 'title' || state === 'over') { unlockAudio(); newGame(); }
     }
     if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
     if (state === 'levelup' && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) choose(+e.code.slice(5) - 1);
+    if (state === 'levelup' && e.code === 'KeyR') reroll();
   });
   addEventListener('keyup', e => { keys[e.code] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; joy = null; if (state === 'play') togglePause(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
 
+  addEventListener('pointerdown', unlockAudio);   // phones only allow sound after a touch
   canvas.addEventListener('pointerdown', e => { if (state === 'play') joy = { ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY }; });
   canvas.addEventListener('pointermove', e => { if (joy) { joy.x = e.clientX; joy.y = e.clientY; } });
   addEventListener('pointerup', () => joy = null);
@@ -1138,6 +1546,7 @@
     if (state === 'title') showTitle();
     else if (state === 'levelup') renderLevelUp();
     else if (state === 'paused') renderPause();
+    else if (state === 'guide') showGuide();
     else if (state === 'over' && lastRun) renderGameOver();
     if (lbOpen()) loadLeaderboard();
   }

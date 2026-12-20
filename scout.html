@@ -39,6 +39,36 @@
   .sv-card .desc { font-size: 13px; color: #aab3e0; line-height: 1.45; }
   .sv-card .key { font-size: 12px; color: #6c76a8; margin-top: 10px; }
   #saveMsg { font-size: 13px; min-height: 1.4em; }
+  .sv-card .evo-hint { font-size: 11px; color: #c9a94a; margin-top: 6px; }
+  .sv-card.evo { border-color: #ffe066; background: linear-gradient(160deg, #3d2f0a, #161b3d 70%); box-shadow: 0 0 18px rgba(255,224,102,.45), 0 4px 0 var(--line); }
+  .sv-card.evo .lv { color: #ffe066; }
+  .sv-row { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+  .sv-row .btn { margin: 0; font-size: 14px; padding: 6px 14px; }
+  #rerollBtn { margin-top: 14px; font-size: 14px; padding: 6px 16px; }
+  .sv-evos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; text-align: left; max-width: 760px; margin: 10px auto 0; }
+  .sv-evo { background: #161b3d; border: 2px solid #34407a; padding: 8px 10px; font-size: 14px; color: #e8ecff; }
+  .sv-evo .desc { font-size: 12px; color: #aab3e0; margin-top: 3px; }
+  .sv-dmg { width: min(420px, 88vw); margin: 12px auto 0; text-align: left; font-size: 13px; }
+  .sv-dmg .t { color: #aab3e0; margin-bottom: 4px; text-align: center; }
+  .sv-dmg .row { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .sv-dmg .n { width: 46%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #e8ecff; }
+  .sv-dmg .n small { color: #ffd166; }
+  .sv-dmg .bar { flex: 1; height: 8px; background: #141838; }
+  .sv-dmg .bar i { display: block; height: 100%; background: #5ce1e6; }
+  .sv-dmg b { width: 44px; text-align: right; color: #ffd166; }
+  /* phones: level-up cards become compact rows so all three fit without scrolling */
+  @media (max-width: 640px) {
+    .sv-panel { width: 100%; }
+    .sv-panel h1 { font-size: 26px; }
+    .sv-panel h2 { font-size: 21px; margin-bottom: 8px; }
+    .sv-cards { flex-direction: column; gap: 8px; align-items: stretch; }
+    .sv-card { width: auto; display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
+    .sv-card .icon { font-size: 28px; flex: none; width: 36px; text-align: center; }
+    .sv-card .txt { flex: 1; }
+    .sv-card .name { margin: 0; font-size: 16px; }
+    .sv-card .lv { margin-bottom: 2px; }
+    .sv-card .key { display: none; }
+  }
 
   /* leaderboard (same look as fishing) */
   .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 30; }
@@ -85,6 +115,6 @@
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/scout.js?v=20261220a"></script>
+<script src="js/scout.js?v=20261220b"></script>
 </body>
 </html>
