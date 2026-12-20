@@ -54,6 +54,9 @@
   .hostbar .btn { flex: 1; }
   .rank { list-style: none; padding: 0; margin: 8px 0 0; counter-reset: r; }
   .rank li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 2px solid var(--card2); }
+  .players.mini { justify-content: center; } .players.mini li { padding: 2px 6px 2px 2px; font-size: 13px; gap: 4px; } .players.mini li .sprite { width: 24px; height: 24px; }
+  .players li.ok { border-color: #7ee08a; } .players li.wait { opacity: .7; }
+  .rank li em { font-style: normal; font-size: 12px; min-width: 26px; } .rank li em.up { color: #7ee08a; } .rank li em.dn { color: #ff8f8f; }
   .rank li::before { counter-increment: r; content: counter(r) '.'; width: 26px; color: var(--muted); }
   .rank li .sprite { width: 30px; height: 30px; }
   .rank li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -76,6 +79,7 @@
 <div id="topbar">
   <a class="btn red" id="exitBtn" href="town.html" data-t="qz.exit">✕ Town</a>
   <span class="grow"></span>
+  <button class="pt-chip" id="codeChip" type="button" hidden></button>
   <button class="btn ghost" id="soundBtn" type="button">🔊</button>
   <button class="btn ghost" type="button" data-lang-btn>🌐</button>
 </div>
@@ -88,6 +92,11 @@
     <h3 data-t="qz.openTitle">Quizzes open now</h3>
     <p class="hint" id="lobbyHint" data-t="qz.connecting">Connecting...</p>
     <ul class="rooms" id="roomList"></ul>
+    <form class="pt-join" id="codeForm" autocomplete="off">
+      <span data-t="pt.joinCode">Have a room code?</span>
+      <input id="codeIn" maxlength="6" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-t-ph="pt.codePh" placeholder="CODE">
+      <button class="btn gold" type="submit" data-t="pt.go">Join</button>
+    </form>
     <div id="hostBox">
       <h3 data-t="qz.hostTitle">🎤 Host a quiz</h3>
       <p class="hint" id="hostNote" data-t="qz.hostNote">For Harry and R4s: open a quiz room, then press Start when everyone is in.</p>
@@ -100,7 +109,7 @@
       <a class="btn ghost" href="town.html" data-t="qz.back">Back to town</a>
       <button class="btn" type="button" data-feedback="town">💬 Feedback</button>
     </div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
   </div>
 </div>
 
@@ -109,6 +118,11 @@
   <div class="box">
     <p class="hint" style="text-align:center;margin:0" id="waitTitle"></p>
     <div class="code" id="waitHost"></div>
+    <div class="pt-codebox" id="codeBox" hidden>
+      <div class="pt-code"><small data-t="pt.code">Room code</small><b id="codeBig"></b></div>
+      <p class="hint" style="margin:0" data-t="pt.codeHint">Friends can type this code, or open the invite link.</p>
+      <div class="row"><button class="btn small" id="shareBtn" type="button" data-t="pt.share">🔗 Invite link</button><button class="btn small ghost pt-lock" id="lockBtn" type="button" hidden></button></div>
+    </div>
     <p class="big" id="waitText" data-t="qz.waiting">Waiting for the host to start...</p>
     <div id="hostOpts" hidden>
       <p class="hint" style="margin:0" data-t="qz.howMany">How many questions:</p>
@@ -133,6 +147,7 @@
     <div class="qtext" id="qText"></div>
     <div class="answers" id="answers"></div>
     <p class="status" id="status"></p>
+    <ul class="players mini" id="hostList" hidden></ul>
     <div class="hostbar" id="hostBar" hidden>
       <button class="btn gold" id="revealBtn" type="button" data-t="qz.reveal">Show answer</button>
       <button class="btn green" id="nextBtn" type="button" hidden data-t="qz.next">Next ▶</button>
@@ -152,7 +167,9 @@
     <div class="podium" id="podium"></div>
     <p class="big" id="finalMe"></p>
     <ol class="rank" id="finalList"></ol>
+    <p class="pt-final-hint" id="finalHint" hidden data-t="pt.finalWait"></p>
     <div class="btns">
+      <button class="btn green" id="quickBtn" type="button" hidden data-t="pt.quick">⚡ Again, same settings</button>
       <button class="btn gold" id="againBtn" type="button" data-t="qz.again">Play again</button>
       <button class="btn ghost" id="menuBtn" type="button" data-t="qz.menu">Menu</button>
     </div>
@@ -164,7 +181,8 @@
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/lang.js?v=20261208a"></script>
+<script src="js/party.js?v=20261220a"></script>
 <script src="js/quiz_questions.js?v=20261220a"></script>
-<script src="js/quiz.js?v=20261220a"></script>
+<script src="js/quiz.js?v=20261220b"></script>
 </body>
 </html>

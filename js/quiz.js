@@ -7,6 +7,8 @@
 //     'quiz-room-<id>'       presence: the players in the room
 //                            'st'  host -> all : the screen everyone should show (sent only when it changes, or when someone joins)
 //                            'ans' player -> host : my answer { i, k, ms }  (one per player per question)
+//                            'kick' host -> one player : leave this room (the host tapped ✕, or the room is locked)
+//   Room ids are 4-letter codes (js/party.js): players can type the code or open an invite link quiz.html?room=CODE.
 //   So a 20-question quiz with 10 players is about 20 x (2 + 10) small messages: far below the realtime limits.
 //
 //   Questions live in js/quiz_questions.js (window.VALP_QUIZ). Practice mode works without any connection.
@@ -79,6 +81,7 @@ VALPLang.add({
   const placeText = p => p === 1 ? tr('qz.p1') : p === 2 ? tr('qz.p2') : p === 3 ? tr('qz.p3') : tr('qz.pn', { n: p });
   const fmt = n => Number(n || 0).toLocaleString('en-US');
   const sb = VALP.sb;
+  const GAME = 'quiz', KIT = VALPParty.sfx(() => soundOn);
 
   // ---------- little sounds (Web Audio, no files) ----------
   let soundOn = localStorage.getItem('valp_quiz_sound') !== 'off', actx = null;
@@ -100,9 +103,9 @@ VALPLang.add({
     } catch (e) { /* no sound */ }
   }
   const SND = {
-    q: () => beep([[523, .09], [784, .12]]), tick: () => beep([[880, .04, 'triangle']]), lock: () => beep([[660, .06]]),
-    right: () => beep([[523, .08], [659, .08], [784, .16]]), wrong: () => beep([[220, .18, 'sawtooth']]),
-    end: () => beep([[523, .1], [659, .1], [784, .1], [1047, .3]])
+    q: () => { KIT.whoosh(); setTimeout(() => beep([[523, .09], [784, .12]]), 160); }, tick: () => beep([[880, .04, 'triangle']]), lock: () => KIT.pop(),
+    right: () => KIT.good(), wrong: () => KIT.bad(), reveal: () => KIT.ding(),
+    end: () => KIT.fanfare()
   };
   function confetti() {
     const em = ['🎉', '⭐', '🐸', '✨', '🎊'];
@@ -114,7 +117,7 @@ VALPLang.add({
   }
 
   // ---------- screens ----------
-  const show = id => ['menu', 'wait', 'play', 'final'].forEach(x => { $(x).hidden = x !== id; });
+  const show = id => { ['menu', 'wait', 'play', 'final'].forEach(x => { $(x).hidden = x !== id; }); drawCodeUI(); };
   let mode = 'menu';          // menu | solo | host | player
   let view = null;            // what the question screen shows: { ph: 'q'|'reveal', i, n, tag, q, a, t, endAt, c, cnt, board }
   let myAns = null;           // { i, k, ms } my answer to the current question
@@ -165,12 +168,19 @@ VALPLang.add({
       $('nextBtn').textContent = v.i + 1 >= v.n ? tr('qz.lastNext') : tr('qz.next');
     }
     drawStatus(); drawRank(); tick();
+    if (v.ph === 'q' && v.enterKey !== v.i) { v.enterKey = v.i; VALPParty.enter($('qText')); [...box.children].forEach((b, k) => { b.classList.add('pt-in'); b.style.animationDelay = (0.08 + k * 0.07) + 's'; }); }
   }
   function drawStatus() {
     const v = view, st = $('status'); st.className = 'status';
     if (!v) return;
+    $('hostList').hidden = mode !== 'host';
     if (mode === 'host') {
       st.textContent = v.ph === 'q' ? tr('qz.answered', { a: H.answers.size, n: H.players().length }) + ' · ' + tr('qz.watch') : '';
+      // who has answered (never which answer), with ✕ to remove someone
+      $('hostList').innerHTML = H.players().map(p => {
+        const done = H.answers.has(p.name);
+        return `<li class="${v.ph === 'q' ? (done ? 'ok' : 'wait') : ''}">${VALP.sprite(p.sprite, 24, p.name)}<span>${v.ph === 'q' ? (done ? '✅ ' : '⏳ ') : ''}${esc(p.name)}</span>${VALPParty.kickBtn(p.name)}</li>`;
+      }).join('');
       return;
     }
     const mine = myAns && myAns.i === v.i ? myAns : null;
@@ -181,13 +191,24 @@ VALPLang.add({
     const myRow = (v.board || []).find(r => r[0] === ME);
     $('qScore').textContent = mode === 'solo' ? tr('qz.score', { n: fmt(S.score) }) : myRow ? tr('qz.score', { n: fmt(myRow[1]) }) : '';
   }
-  function rankRows(board, max) {
-    return board.slice(0, max).map(r => `<li class="${r[0] === ME ? 'me' : ''}">${VALP.sprite(r[3], 30, r[0])}<span>${esc(r[0])}${r[0] === ME ? esc(tr('qz.you')) : ''}</span><i>${r[2] ? '+' + fmt(r[2]) : ''}</i><b>${fmt(r[1])}</b></li>`).join('');
+  // ▲/▼ = places gained or lost since the last answer
+  let lastRank = new Map(), curRank = new Map(), rankFor = -1;
+  function rankRows(board, max, arrows) {
+    return board.slice(0, max).map((r, i) => {
+      const was = lastRank.get(r[0]), d = arrows && was != null ? was - i : 0;
+      const mv = d > 0 ? `<em class="up">▲${d}</em>` : d < 0 ? `<em class="dn">▼${-d}</em>` : arrows ? '<em></em>' : '';
+      return `<li class="${r[0] === ME ? 'me' : ''}">${VALP.sprite(r[3], 30, r[0])}<span>${esc(r[0])}${r[0] === ME ? esc(tr('qz.you')) : ''}</span>${mv}<i>${r[2] ? '+' + fmt(r[2]) : ''}</i><b>${fmt(r[1])}</b></li>`;
+    }).join('');
   }
   function drawRank() {
     const v = view, show = v && v.ph === 'reveal' && v.board && v.board.length && mode !== 'solo';
     $('miniRank').hidden = !show;
-    if (show) $('miniRankList').innerHTML = rankRows(v.board, mode === 'host' ? 10 : 5);
+    if (show) {
+      if (rankFor !== v.i) {     // a new reveal: the places from the last reveal become the arrows' base
+        rankFor = v.i; lastRank = curRank; curRank = new Map(v.board.map((r, i) => [r[0], i]));
+      }
+      $('miniRankList').innerHTML = rankRows(v.board, mode === 'host' ? 10 : 5, lastRank.size > 0);
+    }
   }
   // the clock bar (the host's clock is the real one; mine only draws it)
   function tick() {
@@ -239,8 +260,12 @@ VALPLang.add({
     $('finalMe').innerHTML = extraLine || (myIdx >= 0 ? esc(tr('qz.finalMe', { place: placeText(myIdx + 1), n: fmt(board[myIdx][1]) })) : '');
     $('finalList').innerHTML = mode === 'solo' ? '' : rankRows(board.map(r => [r[0], r[1], 0, r[3]]), 50);
     $('againBtn').hidden = mode === 'player';
-    SND.end();
-    if (mode === 'solo' || myIdx === 0 || mode === 'host') confetti();
+    $('quickBtn').hidden = mode !== 'host';
+    $('finalHint').hidden = mode !== 'player';
+    $('finalList').querySelectorAll('li').forEach((li, i) => { li.classList.add('pt-in'); li.style.animationDelay = (1.6 + i * 0.08) + 's'; });
+    if (mode === 'solo') { SND.end(); confetti(); return; }
+    VALPParty.podium($('podium'), KIT);
+    if (myIdx === 0 || mode === 'host') setTimeout(confetti, 1400);
   }
 
   // ---------- practice alone ----------
@@ -259,8 +284,10 @@ VALPLang.add({
     const v = view; if (!v || v.ph !== 'q') return;
     const q = S.set[S.i];
     v.ph = 'reveal'; v.c = q.c; v.cnt = null;
-    if (myAns && myAns.k === q.c) { v.gain = gainFor(myAns.ms, v.t); S.score += v.gain; S.right++; SND.right(); } else SND.wrong();
+    const ok = myAns && myAns.k === q.c;
+    if (ok) { v.gain = gainFor(myAns.ms, v.t); S.score += v.gain; S.right++; SND.right(); } else SND.wrong();
     drawQuestion();
+    if (ok) { VALPParty.flash('good'); VALPParty.pop('+' + fmt(v.gain), $('answers').children[q.c]); } else { VALPParty.flash('bad'); VALPParty.shake($('answers')); }
     setTimeout(() => {
       if (mode !== 'solo' || view !== v) return;
       S.i++;
@@ -277,25 +304,47 @@ VALPLang.add({
   function trackLobby() {
     if (!lobby || !lobbyReady) return;
     const hosting = mode === 'host' && myRoomId;
-    const info = { name: ME, sprite: MY_SPRITE, room: hosting ? myRoomId : null, n: hosting ? H.players().length : 0, ph: hosting ? H.ph : null };
+    const info = { name: ME, sprite: MY_SPRITE, room: hosting ? myRoomId : null, n: hosting ? H.players().length : 0, ph: hosting ? H.ph : null, lock: hosting && H.locked ? 1 : 0 };
     const key = JSON.stringify(info);
     if (key === lastTracked) return;     // nothing changed: send nothing
     lastTracked = key;
     lobby.track(info).catch(() => { lastTracked = ''; });
   }
+  // a note that stays on the menu until the next room (kicked, locked, no such code)
+  let lobbyNote = '';
+  const setNote = t => { lobbyNote = t || ''; $('lobbyHint').textContent = lobbyNote; };
+  const lobbyRooms = () => lobby ? Object.values(lobby.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.room && x.name !== ME) : [];
   function renderLobby() {
     if (!lobby) return;
-    const list = Object.values(lobby.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.room && x.name !== ME);
-    $('lobbyHint').textContent = list.length ? '' : tr('qz.noRooms');
+    const list = lobbyRooms();
+    if (mode === 'menu') $('lobbyHint').textContent = lobbyNote || (list.length ? '' : tr('qz.noRooms'));
     const ul = $('roomList'); ul.innerHTML = '';
     for (const x of list) {
       const li = document.createElement('li');
-      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(tr('qz.quizOf', { name: x.name }))}<br><i class="hint">${esc(tr('qz.roomInfo', { n: x.n || 0, state: x.ph === 'wait' ? tr('qz.stWait') : tr('qz.stPlay') }))}</i></span>`;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small gold'; b.textContent = tr('qz.join');
+      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(tr('qz.quizOf', { name: x.name }))} <span class="pt-chip">${esc(x.room)}</span><br><i class="hint">${x.lock ? '🔒 ' : ''}${esc(tr('qz.roomInfo', { n: x.n || 0, state: x.ph === 'wait' ? tr('qz.stWait') : tr('qz.stPlay') }))}</i></span>`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small gold'; b.textContent = x.lock ? '🔒' : tr('qz.join');
+      b.disabled = !!x.lock;
       b.onclick = () => joinRoom(x.room, x.name);
       li.appendChild(b); ul.appendChild(li);
     }
+    tryCode();
   }
+  // join by code: typed in the menu, or from an invite link (?room=CODE). Waits a few seconds for the lobby to fill.
+  let wantCode = VALPParty.wantedRoom(), wantUntil = Date.now() + 8000;
+  function tryCode(final) {
+    if (!wantCode || mode !== 'menu' || !lobbyReady) return;
+    const x = lobbyRooms().find(r => String(r.room).toUpperCase() === wantCode);
+    if (x) { wantCode = ''; if (x.lock) setNote(tr('pt.locked')); else joinRoom(x.room, x.name); return; }
+    if (final || Date.now() > wantUntil) { setNote(tr('pt.noCode', { c: wantCode })); wantCode = ''; }
+    else setNote(tr('pt.lookFor', { c: wantCode }));
+  }
+  setInterval(() => { if (wantCode) tryCode(); }, 1000);
+  $('codeForm').onsubmit = e => {
+    e.preventDefault();
+    const c = VALPParty.cleanCode($('codeIn').value); if (!c) return;
+    $('codeIn').value = ''; $('codeIn').blur();
+    wantCode = c; wantUntil = Date.now() + (lobbyReady ? 2500 : 8000); tryCode();
+  };
   function startLobby() {
     try {
       lobby = sb.channel('quiz-lobby', { config: { presence: { key: ME } } });
@@ -308,25 +357,31 @@ VALPLang.add({
   }
 
   // ---------- a quiz room ----------
-  let room = null, hostName = null, sawHost = false;
+  let room = null, hostName = null, sawHost = false, roomCode = '', seen = new Set();
   function people() {
     if (!room) return [];
     return Object.values(room.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.name);
   }
   function leaveRoom() {
+    lobbyNote = '';
     if (room) { try { room.untrack(); sb.removeChannel(room); } catch (e) { /* ignore */ } }
-    room = null; hostName = null; sawHost = false; myRoomId = null; view = null; myAns = null;
-    clearInterval(tickTimer);
+    room = null; hostName = null; sawHost = false; myRoomId = null; view = null; myAns = null; roomCode = ''; seen = new Set(); lastRank = new Map(); curRank = new Map(); rankFor = -1;
+    clearInterval(tickTimer); VALPParty.stopCountdown();
     trackLobby();
   }
   function backToMenu(note) {
     leaveRoom(); mode = 'menu'; show('menu'); updateBest(); renderLobby();
-    if (note) $('lobbyHint').textContent = note;
+    if (note) setNote(note);
   }
   function openChannel(id, onReady) {
     room = sb.channel('quiz-room-' + id, { config: { presence: { key: ME }, broadcast: { self: false } } });
+    roomCode = String(id);
     const r = room;
     r.on('presence', { event: 'sync' }, () => { if (r === room) onPeople(); })
+      .on('broadcast', { event: 'kick' }, ({ payload: k }) => {
+        if (r !== room || mode !== 'player' || !k || k.from !== hostName || k.to !== ME) return;
+        VALPParty.markKicked(GAME, roomCode); KIT.kick(); backToMenu(tr(k.why === 'lock' ? 'pt.locked' : 'pt.kicked'));
+      })
       .on('broadcast', { event: 'st' }, ({ payload }) => { if (r === room && mode === 'player') P.onState(payload); })
       .on('broadcast', { event: 'ans' }, ({ payload }) => { if (r === room && mode === 'host') H.onAnswer(payload); })
       .subscribe(st => {
@@ -339,15 +394,37 @@ VALPLang.add({
     const list = people();
     const pl = list.filter(x => !x.host);
     $('playerCount').textContent = tr('qz.players', { n: pl.length });
-    $('waitList').innerHTML = list.sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0)).map(x =>
-      `<li>${VALP.sprite(x.sprite, 36, x.name)}<span>${esc(x.name)}${x.host ? ' · ' + esc(tr('qz.host')) : ''}${x.name === ME ? esc(tr('qz.you')) : ''}</span></li>`).join('');
+    $('waitList').innerHTML = list.filter(x => x.host || mode !== 'host' || H.ok(x.name)).sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0)).map(x =>
+      `<li>${VALP.sprite(x.sprite, 36, x.name)}<span>${esc(x.name)}${x.host ? ' · ' + esc(tr('qz.host')) : ''}${x.name === ME ? esc(tr('qz.you')) : ''}</span>${mode === 'host' && !x.host ? VALPParty.kickBtn(x.name) : ''}</li>`).join('');
+    drawCodeUI();
   }
+  // the room code: big in the waiting room, a small chip in the top bar during the game (tap = share the invite link)
+  function drawCodeUI() {
+    const inRoom = (mode === 'host' || mode === 'player') && !!roomCode;
+    $('codeBox').hidden = !inRoom || $('wait').hidden;
+    $('codeChip').hidden = !inRoom || !$('wait').hidden || !$('final').hidden;
+    if (!inRoom) return;
+    $('codeBig').textContent = roomCode; $('codeChip').textContent = '# ' + roomCode;
+    $('lockBtn').hidden = mode !== 'host';
+    $('lockBtn').textContent = H.locked ? tr('pt.unlock') : tr('pt.lock');
+    $('lockBtn').classList.toggle('on', H.locked);
+  }
+  $('shareBtn').onclick = () => { if (roomCode) VALPParty.share(roomCode); };
+  $('codeChip').onclick = () => { if (roomCode) VALPParty.share(roomCode); };
+  $('lockBtn').onclick = () => { if (mode === 'host') H.setLock(!H.locked); };
+  VALPParty.onKick(name => { if (mode === 'host') H.kick(name); });
   function onPeople() {
     const list = people();
     if (mode === 'player') {
       if (list.some(x => x.name === hostName)) sawHost = true;
       else if (sawHost) { backToMenu(tr('qz.hostLeft')); return; }
     }
+    const names = new Set(list.filter(x => !x.host && (mode !== 'host' || H.ok(x.name))).map(x => x.name));
+    if (seen.size || names.size) {
+      if ([...names].some(n => !seen.has(n) && n !== ME)) KIT.join();
+      else if ([...seen].some(n => !names.has(n))) KIT.leave();
+    }
+    seen = names;
     if (!$('wait').hidden) drawWait();
     if (mode === 'host') H.onPeople(list);
   }
@@ -359,7 +436,27 @@ VALPLang.add({
     answers: new Map(),      // name -> { k, ms } for the current question
     scores: new Map(),       // name -> { s, sp, gain }
     known: new Set(),        // names already sent the current screen (so a newcomer gets it)
-    players() { return people().filter(x => !x.host); },
+    banned: new Set(), locked: false, allowed: new Set(), kickedAt: new Map(),
+    ok(name) { return !this.banned.has(name) && !(this.locked && !this.allowed.has(name)); },
+    players() { return people().filter(x => !x.host && this.ok(x.name)); },
+    sendKick(name, why) {
+      const t = this.kickedAt.get(name) || 0; if (Date.now() - t < 3000) return;
+      this.kickedAt.set(name, Date.now());
+      if (room) room.send({ type: 'broadcast', event: 'kick', payload: { from: ME, to: name, why } }).catch(() => {});
+    },
+    kick(name) {
+      if (!name || name === ME) return;
+      this.banned.add(name); this.kickedAt.delete(name); this.sendKick(name, 'kick');
+      this.scores.delete(name); this.answers.delete(name);
+      KIT.kick(); VALPParty.toast(tr('pt.removed', { name }), 'bad');
+      onPeople();
+      if (this.ph === 'q') drawStatus();
+    },
+    setLock(on) {
+      this.locked = on; this.allowed = new Set(people().map(x => x.name));
+      if (on) VALPParty.toast(tr('pt.lockHint'));
+      drawCodeUI(); trackLobby();
+    },
     board() {
       for (const p of this.players()) if (!this.scores.has(p.name)) this.scores.set(p.name, { s: 0, sp: p.sprite, gain: 0 });
       return [...this.scores.entries()].map(([n, x]) => [n, x.s, x.gain, x.sp]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -368,6 +465,7 @@ VALPLang.add({
       const base = { ph: this.ph, n: this.set.length, i: this.i, host: ME };
       if (this.ph === 'wait') return base;
       if (this.ph === 'end') return { ...base, board: this.board() };
+      if (this.ph === 'count') return { ...base, left: 3000 };
       const q = this.set[this.i];
       const p = { ...base, tag: q.tag, q: q.q, a: q.a, t: this.t, left: Math.max(0, this.endAt - Date.now()) };
       if (this.ph === 'reveal') {
@@ -381,7 +479,8 @@ VALPLang.add({
       if (!CAN_HOST || !BANK.length) return;
       leaveRoom(); mode = 'host';
       this.ph = 'wait'; this.set = []; this.i = 0; this.scores = new Map(); this.answers = new Map();
-      myRoomId = Math.random().toString(16).slice(2, 8); hostName = ME;
+      this.banned = new Set(); this.locked = false; this.kickedAt = new Map();
+      myRoomId = VALPParty.newCode(lobbyRooms().map(x => x.room)); hostName = ME;
       $('waitTitle').textContent = pick(window.VALP_QUIZ.title);
       $('waitHost').textContent = tr('qz.quizOf', { name: ME });
       $('waitText').textContent = tr('qz.hostWait');
@@ -389,10 +488,23 @@ VALPLang.add({
       drawOpts(); show('wait'); drawWait();
       openChannel(myRoomId, () => { this.send(); });
     },
+    // 3-2-1 for everyone, then question 1
     start() {
+      if (this.ph === 'count') return;
+      this.ph = 'count';
+      if (room) room.send({ type: 'broadcast', event: 'st', payload: { ph: 'count', host: ME, i: -1, n: 0, left: 3000 } }).catch(() => {});
+      trackLobby();
+      VALPParty.countdown(3, KIT, tr('pt.ready')).then(() => { if (mode === 'host' && this.ph === 'count') this.go(); });
+    },
+    go() {
       this.set = makeSet(Math.min(this.count, BANK.length)); this.i = -1;
-      this.scores = new Map(); this.board();
-      this.next();
+      this.scores = new Map(); this.board(); lastRank = new Map(); curRank = new Map(); rankFor = -1;
+      this.ph = 'wait'; this.next();
+    },
+    again(now) {
+      VALPParty.stopCountdown();
+      this.ph = 'wait'; this.set = []; this.send(); show('wait'); drawWait();
+      if (now) this.start();
     },
     next() {
       if (this.ph === 'q') return;
@@ -427,13 +539,14 @@ VALPLang.add({
       this.send();
       const p = this.payload();
       view = { ...view, ph: 'reveal', c: p.c, cnt: p.cnt, board: p.board };
-      SND.right(); drawQuestion();
+      SND.reveal(); drawQuestion();
     },
     finish() {
       this.ph = 'end'; this.send();
       showFinal(this.board());
     },
     onPeople(list) {
+      for (const x of list) if (!x.host && !this.ok(x.name)) this.sendKick(x.name, this.banned.has(x.name) ? 'kick' : 'lock');
       if (!$('wait').hidden) drawWait();
       if (this.ph === 'q') drawStatus();
       trackLobby();
@@ -462,6 +575,7 @@ VALPLang.add({
     }
   }
   $('startBtn').onclick = () => { if (mode === 'host' && H.ph === 'wait') H.start(); };
+  $('quickBtn').onclick = () => { if (mode === 'host') H.again(true); };
   $('revealBtn').onclick = () => H.reveal();
   $('nextBtn').onclick = () => H.next();
   $('endBtn').onclick = () => { if (mode === 'host') H.finish(); };
@@ -475,6 +589,7 @@ VALPLang.add({
       if (s.host && hostName && s.host !== hostName) return;
       const key = s.ph + ':' + s.i;
       if (s.ph === 'wait') { show('wait'); drawWait(); this.lastKey = key; return; }
+      if (s.ph === 'count') { if (this.lastKey !== key) { view = null; show('wait'); drawWait(); VALPParty.countdown(Math.max(1, Math.round((Number(s.left) || 3000) / 1000)), KIT, tr('pt.ready')); } this.lastKey = key; return; }
       if (s.ph === 'end') { if (this.lastKey !== key) { this.lastKey = key; view = null; showFinal(s.board || []); } return; }
       if (!Array.isArray(s.a)) return;
       const same = this.lastKey === key;
@@ -488,13 +603,16 @@ VALPLang.add({
         const mine = myAns && myAns.i === s.i;
         const row = (s.board || []).find(r => r[0] === ME);
         view = { ph: 'reveal', i: s.i, n: s.n, tag: s.tag, q: s.q, a: s.a, t, endAt: 0, c: s.c, cnt: s.cnt, board: s.board, gain: row ? row[2] : null };
-        if (mine && myAns.k === s.c) SND.right(); else SND.wrong();
         show('play'); drawQuestion();
+        if (mine && myAns.k === s.c) { SND.right(); VALPParty.flash('good'); VALPParty.pop('+' + fmt(row ? row[2] : 0), $('answers').children[s.c]); }
+        else if (mine) { SND.wrong(); VALPParty.flash('bad'); VALPParty.shake($('answers')); }
+        else SND.reveal();
       }
       this.lastKey = key;
     }
   };
   function joinRoom(id, host) {
+    if (VALPParty.wasKicked(GAME, id)) { setNote(tr('pt.kicked')); return; }
     leaveRoom(); mode = 'player'; P.lastKey = '';
     hostName = host;
     $('waitTitle').textContent = pick(window.VALP_QUIZ.title);
@@ -512,13 +630,14 @@ VALPLang.add({
   $('hostBtn').onclick = () => H.open();
   $('hostBtn').hidden = !CAN_HOST;
   $('hostNote').textContent = CAN_HOST ? tr('qz.hostNote') : tr('qz.hostGuest');
-  $('againBtn').onclick = () => { if (mode === 'solo') soloStart(); else if (mode === 'host') { H.ph = 'wait'; H.set = []; H.send(); show('wait'); drawWait(); } };
+  $('againBtn').onclick = () => { if (mode === 'solo') soloStart(); else if (mode === 'host') H.again(false); };
   $('menuBtn').onclick = () => backToMenu();
   VALPLang.onChange(() => {
     $('hostNote').textContent = CAN_HOST ? tr('qz.hostNote') : tr('qz.hostGuest');
     updateBest(); renderLobby();
     if (!$('play').hidden) drawQuestion();
     if (!$('wait').hidden) { drawWait(); if (mode === 'host') drawOpts(); }
+    drawCodeUI();
   });
   updateBest();
   startLobby();

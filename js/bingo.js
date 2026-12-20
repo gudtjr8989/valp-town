@@ -11,6 +11,9 @@
 //                            'st'  host -> all : the whole game (numbers drawn, winners). Sent once per draw, and when someone joins.
 //   So a full 75-ball game is about 75 small messages in total, whatever the number of players.
 //
+//                            'kick' host -> one player : leave this room (the host tapped ✕, or the room is locked)
+//   Room ids are 4-letter codes (js/party.js): players can type the code or open an invite link bingo.html?room=CODE.
+//
 //   Practice mode (the computer draws) works without any connection. Best = fewest balls to one line ('valp_best_bingo').
 VALPLang.add({
   en: {
@@ -37,7 +40,7 @@ VALPLang.add({
     'bg.finalTitle': '🎉 Bingo results', 'bg.finalMe': 'You: winner #{p} 🎉', 'bg.finalNot': 'No bingo this time. Next round!',
     'bg.finalSolo': 'BINGO in {n} balls!', 'bg.newBest': '🎉 New best!', 'bg.place': '#{p}', 'bg.ballN': 'ball {n}',
     'bg.again': 'Play again', 'bg.menu': 'Menu',
-    'bg.hostLeft': 'The host left, so the bingo ended.', 'bg.full': 'Could not join that bingo room.', 'bg.speak': '{l}, {n}'
+    'bg.hostLeft': 'The host left, so the bingo ended.', 'bg.full': 'Could not join that bingo room.', 'bg.speak': '{l}, {n}', 'bg.someoneWon': '{name} got BINGO!'
   },
   ko: {
     'bg.exit': '✕ 마을', 'bg.title': '🔢 발프 빙고 나이트',
@@ -63,7 +66,7 @@ VALPLang.add({
     'bg.finalTitle': '🎉 빙고 결과', 'bg.finalMe': '나: {p}등 당첨 🎉', 'bg.finalNot': '이번엔 아쉽게 꽝! 다음 판에 도전!',
     'bg.finalSolo': '{n}개 만에 빙고!', 'bg.newBest': '🎉 최고 기록!', 'bg.place': '{p}등', 'bg.ballN': '{n}번째 공',
     'bg.again': '다시 하기', 'bg.menu': '메뉴',
-    'bg.hostLeft': '방장이 나가서 빙고가 끝났어요.', 'bg.full': '그 빙고 방에 들어갈 수 없어요.', 'bg.speak': '{l}, {n}'
+    'bg.hostLeft': '방장이 나가서 빙고가 끝났어요.', 'bg.full': '그 빙고 방에 들어갈 수 없어요.', 'bg.speak': '{l}, {n}', 'bg.someoneWon': '{name}님 빙고!'
   }
 });
 
@@ -88,6 +91,7 @@ VALPLang.add({
   const WINS = [1, 3, 5];
   const AUTOS = [0, 5, 8, 12];          // seconds between automatic draws (0 = by hand)
   const sb = VALP.sb;
+  const GAME = 'bingo', KIT = VALPParty.sfx(() => soundOn);
   const colOf = n => Math.floor((n - 1) / 15);
   const letterOf = n => LETTERS[colOf(n)];
 
@@ -163,11 +167,11 @@ VALPLang.add({
     } catch (e) { /* no sound */ }
   }
   const SND = {
-    ball: () => beep([[392, .06, 'triangle'], [587, .06, 'triangle'], [784, .1, 'triangle']]),
+    ball: () => { KIT.whoosh(); setTimeout(KIT.ding, 230); },
     stamp: () => beep([[180, .05, 'sawtooth'], [660, .08]]),
     hot: () => beep([[880, .06], [880, .06]]),
-    bingo: () => beep([[523, .1], [659, .1], [784, .1], [1047, .14], [784, .08], [1047, .3]]),
-    other: () => beep([[659, .08], [523, .12]])
+    bingo: () => { KIT.good(); setTimeout(KIT.fanfare, 450); },
+    other: () => KIT.good()
   };
   // the voice reads the numbers (default: on for the host, off for players so one room is not too noisy)
   const canSpeak = 'speechSynthesis' in window;
@@ -198,7 +202,7 @@ VALPLang.add({
   }
 
   // ---------- screens ----------
-  const show = id => ['menu', 'wait', 'play', 'final'].forEach(x => { $(x).hidden = x !== id; });
+  const show = id => { ['menu', 'wait', 'play', 'final'].forEach(x => { $(x).hidden = x !== id; }); drawCodeUI(); };
   let mode = 'menu';          // menu | solo | host | player
   // what the game screen shows (the same shape for host, players and practice)
   let G = null;               // { id, round, goal, maxWin, drawn: [], winners: [[name, sprite, balls]], ph }
@@ -228,8 +232,14 @@ VALPLang.add({
     }
     $('board').innerHTML = h;
   }
+  let toastWin = 0;
   function drawWinners() {
     const w = G ? G.winners : [];
+    if (mode !== 'solo' && w.length > toastWin) {
+      for (const x of w.slice(toastWin)) if (x[0] !== ME) VALPParty.toast('🎉 ' + tr('bg.someoneWon', { name: x[0] }), 'gold');
+      if (w.slice(toastWin).some(x => x[0] !== ME)) KIT.good();
+    }
+    toastWin = w.length;
     $('winBox').hidden = mode === 'solo';
     $('winList').innerHTML = w.length ? winnerRows(w) : `<li class="hint">${esc(tr('bg.noWin'))}</li>`;
   }
@@ -307,6 +317,9 @@ VALPLang.add({
       if (mine >= 0 || mode === 'host') confetti();
     }
     $('againBtn').hidden = mode === 'player';
+    $('quickBtn').hidden = mode !== 'host';
+    $('finalHint').hidden = mode !== 'player';
+    $('finalList').querySelectorAll('li').forEach((li, i) => { li.classList.add('pt-in'); li.style.animationDelay = (0.25 + i * 0.18) + 's'; });
     SND.bingo();
   }
 
@@ -337,25 +350,47 @@ VALPLang.add({
   function trackLobby() {
     if (!lobby || !lobbyReady) return;
     const hosting = mode === 'host' && myRoomId;
-    const info = { name: ME, sprite: MY_SPRITE, room: hosting ? myRoomId : null, n: hosting ? H.players().length : 0, ph: hosting ? H.ph : null };
+    const info = { name: ME, sprite: MY_SPRITE, room: hosting ? myRoomId : null, n: hosting ? H.players().length : 0, ph: hosting ? H.ph : null, lock: hosting && H.locked ? 1 : 0 };
     const key = JSON.stringify(info);
     if (key === lastTracked) return;
     lastTracked = key;
     lobby.track(info).catch(() => { lastTracked = ''; });
   }
+  // a note that stays on the menu until the next room (kicked, locked, no such code)
+  let lobbyNote = '';
+  const setNote = t => { lobbyNote = t || ''; $('lobbyHint').textContent = lobbyNote; };
+  const lobbyRooms = () => lobby ? Object.values(lobby.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.room && x.name !== ME) : [];
   function renderLobby() {
     if (!lobby) return;
-    const list = Object.values(lobby.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.room && x.name !== ME);
-    $('lobbyHint').textContent = list.length ? '' : tr('bg.noRooms');
+    const list = lobbyRooms();
+    if (mode === 'menu') $('lobbyHint').textContent = lobbyNote || (list.length ? '' : tr('bg.noRooms'));
     const ul = $('roomList'); ul.innerHTML = '';
     for (const x of list) {
       const li = document.createElement('li');
-      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(tr('bg.roomOf', { name: x.name }))}<br><i class="hint">${esc(tr('bg.roomInfo', { n: x.n || 0, state: x.ph === 'wait' ? tr('bg.rWait') : tr('bg.rPlay') }))}</i></span>`;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small gold'; b.textContent = tr('bg.join');
+      li.innerHTML = `${VALP.sprite(x.sprite, 40, x.name)}<span>${esc(tr('bg.roomOf', { name: x.name }))} <span class="pt-chip">${esc(x.room)}</span><br><i class="hint">${x.lock ? '🔒 ' : ''}${esc(tr('bg.roomInfo', { n: x.n || 0, state: x.ph === 'wait' ? tr('bg.rWait') : tr('bg.rPlay') }))}</i></span>`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small gold'; b.textContent = x.lock ? '🔒' : tr('bg.join');
+      b.disabled = !!x.lock;
       b.onclick = () => joinRoom(x.room, x.name);
       li.appendChild(b); ul.appendChild(li);
     }
+    tryCode();
   }
+  // join by code: typed in the menu, or from an invite link (?room=CODE). Waits a few seconds for the lobby to fill.
+  let wantCode = VALPParty.wantedRoom(), wantUntil = Date.now() + 8000;
+  function tryCode(final) {
+    if (!wantCode || mode !== 'menu' || !lobbyReady) return;
+    const x = lobbyRooms().find(r => String(r.room).toUpperCase() === wantCode);
+    if (x) { wantCode = ''; if (x.lock) setNote(tr('pt.locked')); else joinRoom(x.room, x.name); return; }
+    if (final || Date.now() > wantUntil) { setNote(tr('pt.noCode', { c: wantCode })); wantCode = ''; }
+    else setNote(tr('pt.lookFor', { c: wantCode }));
+  }
+  setInterval(() => { if (wantCode) tryCode(); }, 1000);
+  $('codeForm').onsubmit = e => {
+    e.preventDefault();
+    const c = VALPParty.cleanCode($('codeIn').value); if (!c) return;
+    $('codeIn').value = ''; $('codeIn').blur();
+    wantCode = c; wantUntil = Date.now() + (lobbyReady ? 2500 : 8000); tryCode();
+  };
   function startLobby() {
     try {
       lobby = sb.channel('bingo-lobby', { config: { presence: { key: ME } } });
@@ -368,25 +403,31 @@ VALPLang.add({
   }
 
   // ---------- a bingo room ----------
-  let room = null, hostName = null, sawHost = false;
+  let room = null, hostName = null, sawHost = false, roomCode = '', seen = new Set();
   function people() {
     if (!room) return [];
     return Object.values(room.presenceState()).map(a => a[a.length - 1]).filter(x => x && x.name);
   }
   function leaveRoom() {
+    lobbyNote = '';
     if (room) { try { room.untrack(); sb.removeChannel(room); } catch (e) { /* ignore */ } }
-    room = null; hostName = null; sawHost = false; myRoomId = null; G = null; myKey = ''; myLast = null;
-    stopTimers();
+    room = null; hostName = null; sawHost = false; myRoomId = null; G = null; myKey = ''; myLast = null; roomCode = ''; seen = new Set(); toastWin = 0;
+    stopTimers(); VALPParty.stopCountdown();
     trackLobby();
   }
   function backToMenu(note) {
     leaveRoom(); mode = 'menu'; show('menu'); updateBest(); renderLobby();
-    if (note) $('lobbyHint').textContent = note;
+    if (note) setNote(note);
   }
   function openChannel(id, onReady) {
     room = sb.channel('bingo-room-' + id, { config: { presence: { key: ME }, broadcast: { self: false } } });
+    roomCode = String(id);
     const r = room;
     r.on('presence', { event: 'sync' }, () => { if (r === room) onPeople(); })
+      .on('broadcast', { event: 'kick' }, ({ payload: k }) => {
+        if (r !== room || mode !== 'player' || !k || k.from !== hostName || k.to !== ME) return;
+        VALPParty.markKicked(GAME, roomCode); KIT.kick(); backToMenu(tr(k.why === 'lock' ? 'pt.locked' : 'pt.kicked'));
+      })
       .on('broadcast', { event: 'st' }, ({ payload }) => { if (r === room && mode === 'player') P.onState(payload); })
       .subscribe(st => {
         if (r !== room) return;
@@ -397,15 +438,38 @@ VALPLang.add({
   function drawWait() {
     const list = people();
     $('playerCount').textContent = tr('bg.players', { n: list.filter(x => !x.host).length });
-    $('waitList').innerHTML = list.sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0)).map(x =>
-      `<li>${VALP.sprite(x.sprite, 32, x.name)}<span>${esc(x.name)}${x.host ? ' · ' + esc(tr('bg.host')) : ''}${x.name === ME ? esc(tr('bg.you')) : ''}</span></li>`).join('');
+    $('waitList').innerHTML = list.filter(x => x.host || mode !== 'host' || H.ok(x.name)).sort((a, b) => (b.host ? 1 : 0) - (a.host ? 1 : 0)).map(x =>
+      `<li>${VALP.sprite(x.sprite, 32, x.name)}<span>${esc(x.name)}${x.host ? ' · ' + esc(tr('bg.host')) : ''}${x.name === ME ? esc(tr('bg.you')) : ''}</span>${mode === 'host' && !x.host ? VALPParty.kickBtn(x.name) : ''}</li>`).join('');
+    drawCodeUI();
   }
+  // the room code: big in the waiting room, a small chip in the top bar during the game (tap = share the invite link)
+  function drawCodeUI() {
+    const inRoom = (mode === 'host' || mode === 'player') && !!roomCode;
+    $('codeBox').hidden = !inRoom || $('wait').hidden;
+    $('codeChip').hidden = !inRoom || !$('wait').hidden || !$('final').hidden;
+    if (!inRoom) return;
+    $('codeBig').textContent = roomCode; $('codeChip').textContent = '# ' + roomCode;
+    $('lockBtn').hidden = mode !== 'host';
+    $('lockBtn').textContent = H.locked ? tr('pt.unlock') : tr('pt.lock');
+    $('lockBtn').classList.toggle('on', H.locked);
+  }
+  $('shareBtn').onclick = () => { if (roomCode) VALPParty.share(roomCode); };
+  $('codeChip').onclick = () => { if (roomCode) VALPParty.share(roomCode); };
+  $('lockBtn').onclick = () => { if (mode === 'host') H.setLock(!H.locked); };
+  VALPParty.onKick(name => { if (mode === 'host') H.kick(name); });
   function onPeople() {
     const list = people();
     if (mode === 'player') {
       if (list.some(x => x.name === hostName)) sawHost = true;
       else if (sawHost) { backToMenu(tr('bg.hostLeft')); return; }
     }
+    // a little sound when someone comes in or leaves (only for people allowed in)
+    const names = new Set(list.filter(x => !x.host && (mode !== 'host' || H.ok(x.name))).map(x => x.name));
+    if (seen.size || names.size) {
+      if ([...names].some(n => !seen.has(n) && n !== ME)) KIT.join();
+      else if ([...seen].some(n => !names.has(n))) KIT.leave();
+    }
+    seen = names;
     if (!$('wait').hidden) drawWait();
     if (mode === 'host') H.onPeople(list);
   }
@@ -415,7 +479,28 @@ VALPLang.add({
   const H = {
     ph: 'wait', round: 0, goal: 1, maxWin: 3, auto: 0, autoOn: false, autoTimer: null,
     drawn: [], bag: [], winners: [], known: new Set(),
-    players() { return people().filter(x => !x.host); },
+    banned: new Set(), locked: false, allowed: new Set(), kickedAt: new Map(),
+    ok(name) { return !this.banned.has(name) && !(this.locked && !this.allowed.has(name)); },
+    players() { return people().filter(x => !x.host && this.ok(x.name)); },
+    // tell one player to leave (sent again if they come back while still removed)
+    sendKick(name, why) {
+      const t = this.kickedAt.get(name) || 0; if (Date.now() - t < 3000) return;
+      this.kickedAt.set(name, Date.now());
+      if (room) room.send({ type: 'broadcast', event: 'kick', payload: { from: ME, to: name, why } }).catch(() => {});
+    },
+    kick(name) {
+      if (!name || name === ME) return;
+      this.banned.add(name); this.kickedAt.delete(name); this.sendKick(name, 'kick');
+      KIT.kick(); VALPParty.toast(tr('pt.removed', { name }), 'bad');
+      this.winners = this.winners.filter(w => w[0] !== name);
+      if (this.ph !== 'wait') { this.syncView(); this.send(); if (!$('play').hidden) drawGame(); } else this.send();
+      onPeople();
+    },
+    setLock(on) {
+      this.locked = on; this.allowed = new Set(people().map(x => x.name));
+      if (on) VALPParty.toast(tr('pt.lockHint'));
+      drawCodeUI(); trackLobby();
+    },
     payload() { return { ph: this.ph, host: ME, id: myRoomId, round: this.round, goal: this.goal, maxWin: this.maxWin, drawn: this.drawn, winners: this.winners }; },
     send() {
       if (room) room.send({ type: 'broadcast', event: 'st', payload: this.payload() }).catch(() => {});
@@ -426,18 +511,32 @@ VALPLang.add({
     open() {
       if (!CAN_HOST) return;
       leaveRoom(); mode = 'host'; setVoiceDefault();
-      this.ph = 'wait'; this.drawn = []; this.winners = [];
-      myRoomId = Math.random().toString(16).slice(2, 8); hostName = ME;
+      this.ph = 'wait'; this.drawn = []; this.winners = []; this.banned = new Set(); this.locked = false; this.kickedAt = new Map();
+      myRoomId = VALPParty.newCode(lobbyRooms().map(x => x.room)); hostName = ME;
       $('waitHost').textContent = tr('bg.roomOf', { name: ME });
       $('waitText').textContent = tr('bg.hostWait');
       $('hostOpts').hidden = false; $('startBtn').hidden = false;
       drawOpts(); show('wait'); drawWait();
       openChannel(myRoomId, () => { this.send(); });
     },
+    // 3-2-1 for everyone, then the first screen of the game
     start() {
+      if (this.ph === 'count') return;
+      this.ph = 'count';
+      if (room) room.send({ type: 'broadcast', event: 'st', payload: { ph: 'count', host: ME, id: myRoomId, left: 3000 } }).catch(() => {});
+      trackLobby();
+      VALPParty.countdown(3, KIT, tr('pt.ready')).then(() => { if (mode === 'host' && this.ph === 'count') this.go(); });
+    },
+    go() {
       this.round++; this.ph = 'play'; this.drawn = []; this.winners = []; this.bag = shuffledBag();
       this.autoOn = this.auto > 0;
       this.syncView(); this.send(); drawGame(); this.armAuto();
+    },
+    again(now) {
+      VALPParty.stopCountdown(); this.stopAuto();
+      this.ph = 'wait'; this.drawn = []; this.winners = []; this.send();
+      $('hostOpts').hidden = false; $('startBtn').hidden = false; drawOpts(); show('wait'); drawWait();
+      if (now) this.start();
     },
     draw() {
       if (this.ph !== 'play' || !this.bag.length) return;
@@ -485,11 +584,13 @@ VALPLang.add({
         .sort((a, b) => a.left - b.left || a.p.name.localeCompare(b.p.name));
       $('hostList').innerHTML = rows.map(({ p, left }) => {
         const tag = won.has(p.name) ? tr('bg.won') : left === 1 ? tr('bg.oneLeft') : tr('bg.left', { n: left });
-        return `<li class="${won.has(p.name) ? 'won' : left === 1 ? 'hot' : ''}">${VALP.sprite(p.sprite, 32, p.name)}<span>${esc(p.name)}<br><i>${esc(tag)}</i></span></li>`;
+        return `<li class="${won.has(p.name) ? 'won' : left === 1 ? 'hot' : ''}">${VALP.sprite(p.sprite, 32, p.name)}<span>${esc(p.name)}<br><i>${esc(tag)}</i></span>${VALPParty.kickBtn(p.name)}</li>`;
       }).join('');
       this.drawButtons();
     },
     onPeople(list) {
+      // removed players, or newcomers while the room is locked, are asked to leave
+      for (const x of list) if (!x.host && !this.ok(x.name)) this.sendKick(x.name, this.banned.has(x.name) ? 'kick' : 'lock');
       if (!$('wait').hidden) drawWait();
       if (!$('play').hidden) this.drawPanel();
       trackLobby();
@@ -511,6 +612,7 @@ VALPLang.add({
     make('autoOpts', AUTOS, H.auto, v => v ? tr('bg.everyS', { n: v }) : tr('bg.manual'), v => { H.auto = v; });
   }
   $('startBtn').onclick = () => { if (mode === 'host' && H.ph === 'wait') H.start(); };
+  $('quickBtn').onclick = () => { if (mode === 'host') H.again(true); };
   $('drawBtn').onclick = () => { if (mode === 'host') H.draw(); };
   $('autoBtn').onclick = () => { if (mode === 'host') { H.autoOn = !H.autoOn; H.armAuto(); } };
   $('endBtn').onclick = () => { if (mode === 'host') H.finish(); };
@@ -522,8 +624,10 @@ VALPLang.add({
   // ----- player -----
   const P = {
     onState(s) {
-      if (!s || typeof s.ph !== 'string' || !Array.isArray(s.drawn)) return;
+      if (!s || typeof s.ph !== 'string') return;
       if (s.host && hostName && s.host !== hostName) return;
+      if (s.ph === 'count') { G = null; show('wait'); drawWait(); VALPParty.countdown(Math.max(1, Math.round((Number(s.left) || 3000) / 1000)), KIT, tr('pt.ready')); return; }
+      if (!Array.isArray(s.drawn)) return;
       if (s.ph === 'wait') { G = null; show('wait'); drawWait(); return; }
       const drawn = s.drawn.map(Number).filter(n => n >= 1 && n <= 75);
       const old = G && G.round === s.round ? new Set(G.drawn) : null;
@@ -538,6 +642,7 @@ VALPLang.add({
     }
   };
   function joinRoom(id, host) {
+    if (VALPParty.wasKicked(GAME, id)) { setNote(tr('pt.kicked')); return; }
     leaveRoom(); mode = 'player'; setVoiceDefault();
     hostName = host;
     $('waitHost').textContent = tr('bg.roomOf', { name: host });
@@ -555,7 +660,7 @@ VALPLang.add({
   $('hostNote').textContent = CAN_HOST ? tr('bg.hostNote') : tr('bg.hostGuest');
   $('againBtn').onclick = () => {
     if (mode === 'solo') soloStart();
-    else if (mode === 'host') { H.ph = 'wait'; H.drawn = []; H.winners = []; H.send(); $('hostOpts').hidden = false; $('startBtn').hidden = false; drawOpts(); show('wait'); drawWait(); }
+    else if (mode === 'host') H.again(false);
   };
   $('menuBtn').onclick = () => backToMenu();
   VALPLang.onChange(() => {
@@ -563,6 +668,7 @@ VALPLang.add({
     updateBest(); renderLobby();
     if (!$('play').hidden) drawGame();
     if (!$('wait').hidden) { drawWait(); if (mode === 'host') drawOpts(); }
+    drawCodeUI();
   });
   voiceLabel();
   updateBest();

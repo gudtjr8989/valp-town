@@ -104,6 +104,7 @@
 <div id="topbar">
   <a class="btn red" id="exitBtn" href="town.html" data-t="dr.exit">✕ Town</a>
   <span class="grow"></span>
+  <button class="pt-chip" id="codeChip" type="button" hidden></button>
   <button class="btn ghost" id="soundBtn" type="button">🔊</button>
   <button class="btn ghost" type="button" data-lang-btn>🌐</button>
 </div>
@@ -116,6 +117,11 @@
     <h3 data-t="dr.openTitle">Rooms open now</h3>
     <p class="hint" id="lobbyHint" data-t="dr.connecting">Connecting...</p>
     <ul class="rooms" id="roomList"></ul>
+    <form class="pt-join" id="codeForm" autocomplete="off">
+      <span data-t="pt.joinCode">Have a room code?</span>
+      <input id="codeIn" maxlength="6" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-t-ph="pt.codePh" placeholder="CODE">
+      <button class="btn gold" type="submit" data-t="pt.go">Join</button>
+    </form>
     <button class="btn gold wide" id="hostBtn" type="button" data-t="dr.hostBtn">🎨 Open a room</button>
     <h3 data-t="dr.soloTitle">Draw alone</h3>
     <button class="btn green wide" id="soloBtn" type="button" data-t="dr.soloBtn">✏️ Practice drawing</button>
@@ -123,7 +129,7 @@
       <a class="btn ghost" href="town.html" data-t="dr.back">Back to town</a>
       <button class="btn" type="button" data-feedback="town">💬 Feedback</button>
     </div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
   </div>
 </div>
 
@@ -131,6 +137,11 @@
 <div id="wait" class="screen" hidden>
   <div class="box">
     <div class="code" id="waitHost"></div>
+    <div class="pt-codebox" id="codeBox" hidden>
+      <div class="pt-code"><small data-t="pt.code">Room code</small><b id="codeBig"></b></div>
+      <p class="hint" style="margin:0" data-t="pt.codeHint">Friends can type this code, or open the invite link.</p>
+      <div class="row"><button class="btn small" id="shareBtn" type="button" data-t="pt.share">🔗 Invite link</button><button class="btn small ghost pt-lock" id="lockBtn" type="button" hidden></button></div>
+    </div>
     <p class="big" id="waitText"></p>
     <div id="hostOpts" hidden>
       <p class="hint" style="margin:0" data-t="dr.howRounds">Rounds (everyone draws once per round):</p>
@@ -184,7 +195,9 @@
     <div class="podium" id="podium"></div>
     <p class="big" id="finalMe"></p>
     <ol class="rank" id="finalList"></ol>
+    <p class="pt-final-hint" id="finalHint" hidden data-t="pt.finalWait"></p>
     <div class="btns">
+      <button class="btn green" id="quickBtn" type="button" hidden data-t="pt.quick">⚡ Again, same settings</button>
       <button class="btn gold" id="againBtn" type="button" data-t="dr.again">Play again</button>
       <button class="btn ghost" id="menuBtn" type="button" data-t="dr.menu">Menu</button>
     </div>
@@ -196,7 +209,8 @@
 <script src="js/valp.js?v=20261208f"></script>
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/lang.js?v=20261208a"></script>
+<script src="js/party.js?v=20261220a"></script>
 <script src="js/draw_words.js?v=20261220a"></script>
-<script src="js/draw.js?v=20261220a"></script>
+<script src="js/draw.js?v=20261220b"></script>
 </body>
 </html>
