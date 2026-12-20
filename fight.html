@@ -73,43 +73,43 @@
 <!-- main menu -->
 <div id="menu" class="overlay">
   <div class="box">
-    <button class="btn small ghost" id="lang" type="button">한국어</button>
-    <h2 data-t="title">⚔️ ARENA</h2>
-    <p class="hint" data-t="intro"></p>
-    <div class="fighter"><canvas id="myCard" width="64" height="64"></canvas><div><div class="hint" data-t="yourFighter"></div><b id="myName"></b><div class="hint" id="mySpecial"></div></div></div>
+    <button class="btn small ghost" id="lang" type="button" data-lang-btn>🌐</button>
+    <h2 data-gt="title">⚔️ ARENA</h2>
+    <p class="hint" data-gt="intro"></p>
+    <div class="fighter"><canvas id="myCard" width="64" height="64"></canvas><div><div class="hint" data-gt="yourFighter"></div><b id="myName"></b><div class="hint" id="mySpecial"></div></div></div>
     <div id="pickBox" hidden>
       <p class="hint" id="pickHint"></p>
       <div class="picks" id="picks"></div>
     </div>
-    <h3 data-t="vsCpu"></h3>
+    <h3 data-gt="vsCpu"></h3>
     <div class="row">
-      <button class="btn green" data-ai="easy" type="button" data-t="easy"></button>
-      <button class="btn" data-ai="normal" type="button" data-t="normal"></button>
-      <button class="btn red" data-ai="hard" type="button" data-t="hard"></button>
+      <button class="btn green" data-ai="easy" type="button" data-gt="easy"></button>
+      <button class="btn" data-ai="normal" type="button" data-gt="normal"></button>
+      <button class="btn red" data-ai="hard" type="button" data-gt="hard"></button>
     </div>
     <p class="hint" id="winsLine"></p>
-    <div class="row"><button class="btn gold" id="ladderBtn" type="button" data-t="ladder"></button></div>
+    <div class="row"><button class="btn gold" id="ladderBtn" type="button" data-gt="ladder"></button></div>
     <p class="hint" id="ladderHint"></p>
-    <h3 data-t="online"></h3>
-    <div class="row"><button class="btn gold" id="createRoom" type="button" data-t="createRoom"></button></div>
+    <h3 data-gt="online"></h3>
+    <div class="row"><button class="btn gold" id="createRoom" type="button" data-gt="createRoom"></button></div>
     <p class="hint" id="lobbyHint"></p>
     <ul class="players" id="lobbyList"></ul>
-    <h3 data-t="controls"></h3>
+    <h3 data-gt="controls"></h3>
     <div class="keys">
-      <span data-t="kMove"></span><b>← →</b>
-      <span data-t="kJump"></span><b>↑</b>
-      <span data-t="kCrouch"></span><b>↓</b>
-      <span data-t="kPunch"></span><b>A</b>
-      <span data-t="kKick"></span><b>S</b>
-      <span data-t="kSpecial"></span><b>D</b>
-      <span data-t="kGuard"></span><b>Shift</b>
-      <span data-t="kBack"></span><b data-t="backKeys"></b>
-      <span data-t="kThrow"></span><b><span data-t="throwKeys"></span> / F</b>
-      <span data-t="kCombo"></span><b data-t="comboKeys"></b>
+      <span data-gt="kMove"></span><b>← →</b>
+      <span data-gt="kJump"></span><b>↑</b>
+      <span data-gt="kCrouch"></span><b>↓</b>
+      <span data-gt="kPunch"></span><b>A</b>
+      <span data-gt="kKick"></span><b>S</b>
+      <span data-gt="kSpecial"></span><b>D</b>
+      <span data-gt="kGuard"></span><b>Shift</b>
+      <span data-gt="kBack"></span><b data-gt="backKeys"></b>
+      <span data-gt="kThrow"></span><b><span data-gt="throwKeys"></span> / F</b>
+      <span data-gt="kCombo"></span><b data-gt="comboKeys"></b>
     </div>
-    <p class="hint" data-t="rules"></p>
-    <p class="hint" data-t="rules2"></p>
-    <div class="btns"><a class="btn ghost" href="town.html" data-t="back"></a><button class="btn" type="button" data-feedback="arena">💬 Feedback</button></div>
+    <p class="hint" data-gt="rules"></p>
+    <p class="hint" data-gt="rules2"></p>
+    <div class="btns"><a class="btn ghost" href="town.html" data-gt="back"></a><button class="btn" type="button" data-feedback="arena">💬 Feedback</button></div>
     <p class="hint" style="text-align:right;margin:6px 0 0">v 12-20 (v2)</p>
   </div>
 </div>
@@ -118,7 +118,7 @@
 <div id="wait" class="overlay" hidden>
   <div class="box">
     <p class="big" id="waitText"></p>
-    <div class="row"><button class="btn ghost" id="waitCancel" type="button" data-t="cancel"></button></div>
+    <div class="row"><button class="btn ghost" id="waitCancel" type="button" data-gt="cancel"></button></div>
   </div>
 </div>
 
@@ -128,9 +128,9 @@
     <p class="big" id="resultText"></p>
     <p class="hint" id="resultSub" style="text-align:center"></p>
     <div class="row">
-      <button class="btn gold" id="nextBtn" type="button" data-t="next" hidden></button>
-      <button class="btn gold" id="againBtn" type="button" data-t="again"></button>
-      <button class="btn ghost" id="menuBtn" type="button" data-t="menu"></button>
+      <button class="btn gold" id="nextBtn" type="button" data-gt="next" hidden></button>
+      <button class="btn gold" id="againBtn" type="button" data-gt="again"></button>
+      <button class="btn ghost" id="menuBtn" type="button" data-gt="menu"></button>
     </div>
   </div>
 </div>
@@ -139,9 +139,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
+<script src="js/lang.js?v=20261220v"></script>
 <script src="js/feedback.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261220snd"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/fight.js?v=20261220a"></script>
+<script src="js/fight.js?v=20261220vi"></script>
 </body>
 </html>

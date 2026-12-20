@@ -210,5 +210,6 @@ window.VALPFeedback = (() => {
     if (b) { e.preventDefault(); open(b.dataset.feedback); }
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', label); else label();
+  if (window.VALPLang) VALPLang.onChange(label);   // the 🌐 menu changes the button label too (lang.js loads first)
   return { open, close, unread, label, mountInbox, isOpen: () => !!(root && !root.hidden) };
 })();

@@ -1,6 +1,6 @@
 // VALP Town - Scout Survivor (the arcade machine next to the Tavern)
 //   Survive the bug swarm and the human coalition. Weapons fire by themselves; level up to pick new ones.
-//   English / Korean: the language button in the top bar (remembered on this device).
+//   English / Korean / Vietnamese: the shared 🌐 language menu in the top bar (js/lang.js, one choice for the whole site).
 (async () => {
   const { esc, rpc } = VALP;
   const $ = id => document.getElementById(id);
@@ -24,7 +24,7 @@
       bossWarn: name => `⚠ ${name} incoming!`, shieldPlus: 'Shield +40', shield: 'Shield', hp: 'HP',
       saving: 'Saving to the leaderboard...', saved: 'Saved to the leaderboard!', saveFail: 'Could not save: ',
       guestRun: 'Guest runs are not saved to the leaderboard.',
-      back: '⬅ Back to town', lb: '🏆 Leaderboard', lang: '한국어',
+      back: '⬅ Back to town', lb: '🏆 Leaderboard',
       stats: (b, n) => `Best: <b>${b}</b> · Runs: <b>${n}</b>`, statsNA: 'Stats unavailable', loading: 'Loading...',
       lbTitle: '🏆 Scout Survivor Leaderboard', tabTime: 'Longest survival', tabKills: 'Most kills', close: 'Close',
       empty: 'No runs yet. Be the first!', loadFail: 'Could not load: ', killsUnit: 'kills', lvShort: 'Lv',
@@ -67,6 +67,61 @@
       },
       bosses: { queen: 'Swarm Queen', cruiser: 'Coalition Cruiser' }
     },
+    vi: {
+      title: '🛩️ Trinh sát sinh tồn',
+      intro1: 'Sống sót trước <b style="color:#9bd13b">bầy bọ</b> bất tận và <b style="color:#4dc3ff">liên quân loài người</b>!',
+      intro2: 'Vũ khí tự bắn. Nhặt XP, lên cấp và chọn vũ khí mới.',
+      controls: 'Di chuyển: <b>WASD / mũi tên</b> (điện thoại: kéo) · Tạm dừng: <b>P / Esc</b>',
+      best: 'Kỷ lục của bạn', start: 'Cất cánh (Space)',
+      levelUp: '⬆ Lên cấp!', pick: 'Chọn một nâng cấp', newWeapon: 'MỚI! vũ khí', newItem: 'MỚI!',
+      over: 'Bị bắn hạ!', survived: 'Sống sót', record: '🏆 Kỷ lục mới!', level: 'Cấp', kills: 'Hạ gục', again: 'Cất cánh lại (Space)',
+      paused: 'Tạm dừng', resume: 'Tiếp tục (P)',
+      bossWarn: name => `⚠ ${name} đang tới!`, shieldPlus: 'Khiên +40', shield: 'Khiên', hp: 'Máu',
+      saving: 'Đang lưu vào bảng xếp hạng...', saved: 'Đã lưu vào bảng xếp hạng!', saveFail: 'Không lưu được: ',
+      guestRun: 'Lượt chơi của khách không được lưu vào bảng xếp hạng.',
+      back: '⬅ Về thị trấn', lb: '🏆 Bảng xếp hạng',
+      stats: (b, n) => `Kỷ lục: <b>${b}</b> · Lượt chơi: <b>${n}</b>`, statsNA: 'Không có số liệu', loading: 'Đang tải...',
+      lbTitle: '🏆 Bảng xếp hạng Trinh sát sinh tồn', tabTime: 'Sống lâu nhất', tabKills: 'Hạ nhiều nhất', close: 'Đóng',
+      empty: 'Chưa có lượt nào. Hãy là người đầu tiên!', loadFail: 'Không tải được: ', killsUnit: 'hạ', lvShort: 'Cấp',
+      repair: 'Sửa khẩn cấp', repairDesc: 'Hồi 50 máu',
+      evolve: '★ TIẾN HÓA', evoNeeds: p => `Cấp 5 + ${p} → tiến hóa`, evoReady: 'Sẵn sàng tiến hóa! Mở rương trùm hoặc chọn nó khi lên cấp',
+      reroll: n => `🎲 Đổi lại (${n})`, chest: '📦 Rương báu!', chestUp: name => `${name} +1`, chestEvo: name => `★ ${name}!`,
+      elite: 'TINH ANH', vacuum: '🧲 Hút hết ngọc!', bomb: '💣 BÙM!',
+      evRing: '⚠ Bị bao vây! Phá vòng vây!', evSquad: '⚠ Phi đội chiến đấu!', evRush: '⚠ Đàn khổng lồ lao tới!',
+      dmgTitle: 'Sát thương theo vũ khí', guide: '📖 Tiến hóa', guideTitle: '📖 Tiến hóa vũ khí',
+      guideText: 'Nâng một vũ khí lên cấp 5 và có món đồ đi kèm. Sau đó rương trùm (hoặc thẻ lên cấp vàng) sẽ tiến hóa nó.',
+      sound: on => on ? '🔊 Âm thanh' : '🔇 Âm thanh',
+      tip: 'Mẹo: trùm xuất hiện lúc 2:30, 5:00, 7:30... và rơi ra 📦 rương.',
+      evos: {
+        vulcan: ['Súng máy Rồng', 'Một quạt đạn xuyên rộng'],
+        missile: ['Bầy tên lửa chùm', '6 tên lửa nổ cực lớn'],
+        orbit: ['Vòng hộ vệ', '8 drone, chặn cả đạn của địch'],
+        pulse: ['Siêu tân tinh', 'Sóng xung kích khổng lồ, nạp lại khiên'],
+        lightning: ['Thần sấm', 'Mỗi tia sét lan sang thêm 2 kẻ địch'],
+        laser: ['Laser lăng kính', '3 tia cùng lúc'],
+        interceptor: ['Phi đội cánh', '6 máy bay đánh chặn nhanh'],
+        storm: ['Hố đen', 'Bão hút kẻ địch vào trong']
+      },
+      weapons: {
+        vulcan: ['Pháo Vulcan', ['Bắn đạn vào kẻ địch gần nhất', 'Mạnh hơn, bắn nhanh hơn', '+1 viên đạn', 'Mạnh hơn, bắn nhanh hơn', '+1 viên đạn, mạnh hơn']],
+        missile: ['Tên lửa đuổi', ['Tên lửa đuổi theo kẻ địch và phát nổ (sát thương vùng)', '+1 tên lửa', 'Vụ nổ mạnh hơn', '+1 tên lửa, nạp nhanh hơn', '+1 tên lửa, mạnh hơn']],
+        orbit: ['Drone quỹ đạo', ['Drone bay vòng quanh máy bay và đánh kẻ địch chạm phải', '+1 drone', '+1 drone, mạnh hơn', '+1 drone, vòng rộng hơn', '+1 drone, mạnh hơn']],
+        pulse: ['Sóng xung kích', ['Đánh và đẩy lùi kẻ địch ở gần', 'Tầm và sát thương lớn hơn', 'Tầm và sát thương lớn hơn, hồi chiêu ngắn hơn', 'Tầm và sát thương lớn hơn', 'Tầm lớn hơn nhiều, mạnh hơn']],
+        lightning: ['Tia sét', ['Đánh ngẫu nhiên kẻ địch trên màn hình', '+1 tia', '+1 tia, mạnh hơn', '+1 tia, mạnh hơn', '+2 tia, mạnh hơn']],
+        laser: ['Laser xuyên', ['Tia laser xuyên qua mọi kẻ địch trên một đường', 'To hơn, mạnh hơn', 'To hơn, mạnh hơn', 'To hơn, mạnh hơn, hồi chiêu ngắn hơn', 'Laser nâng cấp cực mạnh']],
+        interceptor: ['Máy bay đánh chặn', ['Drone tấn công nhỏ bay quanh và bắn kẻ địch', '+1 máy bay', 'Mạnh hơn, bắn nhanh hơn', '+1 máy bay', '+1 máy bay, mạnh và bắn nhanh hơn']],
+        storm: ['Bão', ['Bão sét ở nơi kẻ địch tụ tập, gây sát thương theo thời gian', 'Tầm và sát thương lớn hơn', 'Tầm, sát thương và thời gian lớn hơn', 'Tầm và sát thương lớn hơn, hồi chiêu ngắn hơn', '2 cơn bão cùng lúc, mạnh hơn']]
+      },
+      passives: {
+        speed: ['Động cơ đẩy', 'Tốc độ di chuyển +10%'],
+        maxhp: ['Giáp tấm', 'Máu tối đa +20, hồi 30 máu (máu chỉ hồi khi nâng cấp)'],
+        shield: ['Tăng khiên', 'Khiên tối đa +25, hồi khiên +25%'],
+        magnet: ['Nam châm', 'Tầm hút XP +30%'],
+        cooldown: ['Hệ thống làm mát', 'Hồi chiêu mọi vũ khí -8%'],
+        damage: ['Hỏa lực', 'Sát thương mọi vũ khí +12%']
+      },
+      bosses: { queen: 'Nữ hoàng bầy bọ', cruiser: 'Tuần dương hạm liên quân' }
+    },
     ko: {
       title: '🛩️ 스카웃 서바이버',
       intro1: '끝없이 몰려오는 <b style="color:#9bd13b">벌레 군체</b>와 <b style="color:#4dc3ff">인간 연합군</b>에게서 살아남으세요!',
@@ -79,7 +134,7 @@
       bossWarn: name => `⚠ ${name} 출현!`, shieldPlus: '쉴드 +40', shield: '쉴드', hp: '체력',
       saving: '순위표에 저장하는 중...', saved: '순위표에 저장했어요!', saveFail: '저장하지 못했어요: ',
       guestRun: '게스트 기록은 순위표에 저장되지 않아요.',
-      back: '⬅ 마을로 돌아가기', lb: '🏆 순위표', lang: 'English',
+      back: '⬅ 마을로 돌아가기', lb: '🏆 순위표',
       stats: (b, n) => `최고: <b>${b}</b> · 플레이: <b>${n}</b>회`, statsNA: '기록을 불러오지 못했어요', loading: '불러오는 중...',
       lbTitle: '🏆 스카웃 서바이버 순위표', tabTime: '최장 생존', tabKills: '최다 격추', close: '닫기',
       empty: '아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!', loadFail: '불러오지 못했어요: ', killsUnit: '격추', lvShort: 'Lv',
@@ -123,8 +178,8 @@
       bosses: { queen: '군체 여왕', cruiser: '연합 순양함' }
     }
   };
-  const LANG_KEY = 'valp_lang';
-  let lang = localStorage.getItem(LANG_KEY) || (/^ko/i.test(navigator.language || '') ? 'ko' : 'en');
+  // the language comes from the shared 🌐 menu (js/lang.js): English / 한국어 / Tiếng Việt for the whole site
+  let lang = window.VALPLang ? VALPLang.get() : 'en';
   if (!TEXT[lang]) lang = 'en';
   const L = () => TEXT[lang];
 
@@ -295,9 +350,9 @@
     // "Get ready!" and 3 seconds before the bugs come (nothing moves until GO)
     holdUntil = performance.now() + 3000;
     VALPTouch.countdown([VALPTouch.isTouch
-      ? { en: 'Drag on the screen to fly · weapons fire by themselves', ko: '화면을 끌어서 이동 · 무기는 저절로 쏴요' }
-      : { en: 'WASD / arrows to fly · weapons fire by themselves', ko: 'WASD / 방향키로 이동 · 무기는 저절로 쏴요' },
-      { en: 'Pick up gems to level up!', ko: '보석을 모으면 레벨 업!' }]);
+      ? { en: 'Drag on the screen to fly · weapons fire by themselves', ko: '화면을 끌어서 이동 · 무기는 저절로 쏴요', vi: 'Kéo trên màn hình để bay · vũ khí tự bắn' }
+      : { en: 'WASD / arrows to fly · weapons fire by themselves', ko: 'WASD / 방향키로 이동 · 무기는 저절로 쏴요', vi: 'WASD / mũi tên để bay · vũ khí tự bắn' },
+      { en: 'Pick up gems to level up!', ko: '보석을 모으면 레벨 업!', vi: 'Nhặt ngọc để lên cấp!' }]);
   }
   let holdUntil = 0;
 
@@ -1537,7 +1592,6 @@
     document.documentElement.lang = lang;
     $('backBtn').textContent = T.back;
     $('lbBtn').textContent = T.lb;
-    $('langBtn').textContent = T.lang;
     $('lbTitle').textContent = T.lbTitle;
     $('tabTime').textContent = T.tabTime;
     $('tabKills').textContent = T.tabKills;
@@ -1550,11 +1604,7 @@
     else if (state === 'over' && lastRun) renderGameOver();
     if (lbOpen()) loadLeaderboard();
   }
-  $('langBtn').onclick = () => {
-    lang = lang === 'en' ? 'ko' : 'en';
-    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* private mode */ }
-    applyLang();
-  };
+  if (window.VALPLang) VALPLang.onChange(l => { lang = TEXT[l] ? l : 'en'; applyLang(); });
 
   // ================== start ==================
   // ✕ in the corner of every screen: back to town (asks first during a run)

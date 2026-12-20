@@ -3,7 +3,7 @@
 //   diagonally. A wrong frog costs a heart (3 hearts). 500 levels (js/fruckdoku_levels.js), unlocked in order.
 //   Score per clear = 100 + level + 50 per heart left + speed bonus (150, minus 1 per 2 seconds).
 //   Members: best score per level and progress saved (supabase/fruckdoku.sql); guests: this device only.
-//   English / Korean: the language button (remembered on this device, shared with the other games).
+//   English / Korean / Vietnamese: the shared 🌐 language menu (js/lang.js, one choice for the whole site).
 (async () => {
   const LV = window.FRUCK_LEVELS, TRICK = window.FRUCK_TRICK, CHAP = window.FRUCK_CHAPTERS;
   const N = 10, MAX_HEARTS = 3, COUNT = LV.length, PAGE = 50;
@@ -20,7 +20,7 @@
   // ================== texts ==================
   const TEXT = {
     en: {
-      back: '⬅ Back to town', lb: '🏆 Leaderboard', lang: '한국어', close: 'Close',
+      back: '⬅ Back to town', lb: '🏆 Leaderboard', close: 'Close',
       sub: 'Fruckee\'s pond puzzle · 500 levels',
       play: n => `▶ Play level ${n}`, allDone: '🏆 All 500 cleared!', rules: '📖 Rules',
       page: (a, b) => `Levels ${a}–${b}`, level: n => `Level ${n}`,
@@ -69,8 +69,58 @@
       },
       reveal: 'No easy step found, so here is a frog (costs a heart).'
     },
+    vi: {
+      back: '⬅ Về thị trấn', lb: '🏆 Bảng xếp hạng', close: 'Đóng',
+      sub: 'Câu đố ao của Fruckee · 500 màn',
+      play: n => `▶ Chơi màn ${n}`, allDone: '🏆 Đã qua cả 500 màn!', rules: '📖 Luật chơi',
+      page: (a, b) => `Màn ${a}–${b}`, level: n => `Màn ${n}`,
+      chap: t => `Mẹo ${t}: ${TRICKS.vi[t - 1][0]}`,
+      stats: (m, s) => `Xa nhất <b>${m}</b> · Tổng <b>${s}</b>`, guestStats: (m, s) => `Xa nhất <b>${m}</b> · Tổng <b>${s}</b> (khách: chỉ trên máy này)`,
+      loading: 'Đang tải...', statsNA: 'Không tải được tiến độ',
+      undo: '↶ Hoàn tác', restart: '⟳ Làm lại', hint: '💡 Gợi ý', autoX: 'Tự ✕', levels: '☰ Các màn',
+      help: 'Chạm một lần: ✕. Chạm lại ô đó trong 2 giây: ếch. Chạm vào ✕ cũ: xóa nó. Kéo để đánh ✕ nhiều ô (hoặc xóa chúng).',
+      hintCost: 'Một gợi ý đặt một con ếch và tốn một trái tim.', hintNo: 'Cần ít nhất 2 trái tim để dùng gợi ý.',
+      rulesTitle: '📖 Cách chơi',
+      rulesList: [
+        'Đặt 10 con ếch: <b>mỗi hàng một con</b>, <b>mỗi cột một con</b> và <b>mỗi vùng màu một con</b>.',
+        'Các con ếch <b>không bao giờ chạm nhau</b>, kể cả theo đường chéo.',
+        'Chạm một ô một lần: ✕ (không có ếch ở đây). Chạm <b>lại ô đó trong 2 giây</b>: ếch. Chạm vào ✕ cũ sẽ xóa nó, nên không lỡ tay đặt ếch. Kéo để đánh ✕ nhiều ô.',
+        'Đặt sai ếch sẽ mất một <b>trái tim</b>. Bạn có 3. Mỗi màn chỉ có đúng một đáp án, nên không cần đoán.',
+        'Điểm: 100 + số màn, +50 cho mỗi trái tim còn lại, + tối đa 150 cho tốc độ. Điểm cao nhất của mỗi màn được tính.',
+        'Bí? <b>💡 Gợi ý</b> làm sáng bước tiếp theo và giải thích tại sao. Mỗi gợi ý cộng 20 giây vào thời gian.'
+      ],
+      tricksTitle: 'Các mẹo bạn đã học',
+      newTrick: t => `Mẹo mới! (${t}/5)`, gotIt: 'Hiểu rồi!', ok: 'OK',
+      clear: n => `Qua màn ${n}!`, time: 'Thời gian', heartsLeft: 'Tim còn lại', base: 'Qua màn (100 + số màn)', speed: 'Thưởng tốc độ', total: 'Điểm',
+      saving: 'Đang lưu...', saved: (b, t) => `Đã lưu. Cao nhất màn này: ${b} · Tổng: ${t}`, newBest: 'Kỷ lục mới!',
+      saveFail: 'Chưa lưu: ', guestNote: 'Khách: tiến độ chỉ lưu trên máy này và không lên bảng xếp hạng.',
+      next: 'Màn tiếp ▶', toMenu: '☰ Các màn', again: '⟳ Chơi lại',
+      lost: 'Hết tim rồi!', lostBody: 'Lũ ếch nhảy đi mất rồi. Thử lại cái ao này nhé?', retry: '⟳ Thử lại',
+      locked: 'Hãy qua màn trước đó trước.',
+      lbTitle: '🏆 Bảng xếp hạng Fruckdoku', tabLevel: 'Màn xa nhất', tabScore: 'Tổng điểm',
+      lbNote: 'Bằng nhau: ai tới trước xếp trên.', empty: 'Chưa có ai. Hãy là người đầu tiên!', loadFail: 'Không tải được: ',
+      lvShort: 'Màn', pts: 'điểm',
+      pick: 'Ếch của bạn:', pieceNames: ['Fruckee', 'Blushy', 'Derpy'],
+      sound: on => on ? '🔊 Âm thanh' : '🔈 Tắt tiếng', frogs: n => `🐸 ${n}/10`,
+      doIt: '✓ Làm luôn', hintOk: 'OK', hintPen: s => `+${s} giây`, hintsUsed: (n, s) => `💡 Đã dùng gợi ý: ${n} (+${s} giây mỗi lần)`,
+      help2: 'Bàn phím: mũi tên để di chuyển · X hoặc Space = ✕ · F hoặc Enter = ếch · Z = hoàn tác · H = gợi ý',
+      colors: ['xanh lá', 'hồng', 'vàng', 'xanh dương', 'tím', 'cam', 'kem', 'xanh bạc hà', 'nâu', 'xám'],
+      unit: u => u.t === 'row' ? `hàng ${u.n + 1}` : (u.t === 'col' ? `cột ${u.n + 1}` : `vùng ${TEXT.vi.colors[u.n]}`),
+      units: us => us.length < 3 ? us.join(' và ') : us.slice(0, -1).join(', ') + ' và ' + us[us.length - 1],
+      why: {
+        wrong: () => 'Một dấu ✕ của bạn đang che một con ếch (ô phát sáng). Hãy xóa nó và nhìn lại.',
+        near: () => 'Các ô phát sáng chung hàng, cột hoặc vùng với một con ếch, hoặc chạm vào nó. Không con ếch nào đặt được ở đó: tất cả đều là ✕.',
+        t1: U => `${cap(U[0])} chỉ còn <b>một ô trống</b>, nên ếch phải ở đó.`,
+        t2: U => `Mọi ô trống của ${U[0]} đều nằm trong ${U[1]}. Vậy ếch của ${U[1]} thuộc về ${U[0]}, và <b>các ô còn lại của ${U[1]}</b> là ✕.`,
+        t3: U => `Thử tưởng tượng có ếch ở ô đỏ: ${U[0]} sẽ <b>không còn ô trống nào</b>. Vậy ô đỏ là ✕.`,
+        t4: (A, B) => `Mọi ô trống của ${A} đều nằm trong ${B}. Vậy các con ếch của ${B} đều thuộc về ${A}, và <b>các ô đỏ</b> là ✕.`,
+        t5: U => U[0] ? `Thử đặt ếch ở ô đỏ rồi làm theo các mẹo dễ: ${U[0]} <b>hết chỗ</b>. Vậy ô đỏ là ✕.`
+                      : 'Thử đặt ếch ở ô đỏ rồi làm theo các mẹo dễ: có chỗ <b>hết chỗ</b>. Vậy ô đỏ là ✕.'
+      },
+      reveal: 'Không tìm thấy bước dễ nào, nên đây là một con ếch (tốn một trái tim).'
+    },
     ko: {
-      back: '⬅ 마을로 돌아가기', lb: '🏆 순위표', lang: 'English', close: '닫기',
+      back: '⬅ 마을로 돌아가기', lb: '🏆 순위표', close: '닫기',
       sub: '프러키의 연못 퍼즐 · 500 레벨',
       play: n => `▶ ${n} 레벨 하기`, allDone: '🏆 500 레벨 모두 클리어!', rules: '📖 규칙',
       page: (a, b) => `${a}–${b} 레벨`, level: n => `${n} 레벨`,
@@ -129,6 +179,13 @@
       ['Groups', 'If <b>2 patches</b> fit inside the same <b>2 rows</b>, those two rows\' frogs belong to them, so the other cells of those rows are empty. It works with 3 or 4 patches too, and with columns.'],
       ['Try a frog', 'Pick a cell and imagine a frog there. Follow the easy tricks: if something <b>runs out of room</b>, the frog can\'t go there, so mark it ✕.']
     ],
+    vi: [
+      ['Một ô trống', 'Nếu một hàng, cột hoặc vùng chỉ còn <b>một ô trống</b>, ếch phải ở đó. Quanh mỗi con ếch, cả 8 ô đều trống, và phần còn lại của hàng, cột và vùng của nó cũng vậy.'],
+      ['Vùng trên một đường', 'Nếu mọi ô trống của một vùng nằm trên <b>một hàng</b>, ếch của hàng đó thuộc về vùng ấy, nên <b>phần còn lại của hàng</b> đều trống. Với cột cũng vậy, và ngược lại (một hàng có mọi ô trống nằm trong một vùng).'],
+      ['Chặn đường', 'Tưởng tượng có ếch ở một ô. Nếu nó khiến một hàng, cột hoặc vùng nào đó <b>không còn ô trống nào</b>, ô đó phải là ✕.'],
+      ['Nhóm', 'Nếu <b>2 vùng</b> nằm gọn trong cùng <b>2 hàng</b>, ếch của hai hàng đó thuộc về hai vùng ấy, nên các ô khác của hai hàng đều trống. Với 3 hoặc 4 vùng cũng vậy, và với cột cũng thế.'],
+      ['Thử đặt ếch', 'Chọn một ô và tưởng tượng có ếch ở đó. Làm theo các mẹo dễ: nếu có chỗ <b>hết chỗ</b>, ếch không thể ở đó, nên đánh ✕.']
+    ],
     ko: [
       ['마지막 한 칸', '가로줄, 세로줄, 구역에 <b>빈칸이 하나만</b> 남으면 개구리는 거기예요. 개구리 주변 8칸, 그리고 같은 줄과 같은 구역의 나머지 칸은 모두 비어 있어요.'],
       ['한 줄에 모인 구역', '어떤 구역의 빈칸이 모두 <b>한 가로줄</b>에 있으면, 그 줄의 개구리는 그 구역 거예요. 그래서 <b>그 줄의 나머지 칸</b>은 비어 있어요. 세로줄도 같고, 반대로(빈칸이 모두 한 구역에 있는 줄)도 돼요.'],
@@ -138,9 +195,8 @@
     ]
   };
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-  const LANG_KEY = 'valp_lang';
-  let lang = 'en';
-  try { lang = localStorage.getItem(LANG_KEY) || (/^ko/i.test(navigator.language || '') ? 'ko' : 'en'); } catch (e) { /* private mode */ }
+  // the language comes from the shared 🌐 menu (js/lang.js): English / 한국어 / Tiếng Việt for the whole site
+  let lang = window.VALPLang ? VALPLang.get() : 'en';
   if (!TEXT[lang]) lang = 'en';
   const L = () => TEXT[lang];
 
@@ -677,7 +733,7 @@
     const T = L(), body = $('lbBody');
     body.innerHTML = `<p class="hint">${esc(T.loading)}</p>`;
     const mine = n => n && n.toLowerCase() === me.game_name.toLowerCase() ? ' class="me"' : '';
-    const day = d => { try { return new Date(d).toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-GB', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
+    const day = d => { try { return new Date(d).toLocaleDateString(({ ko: 'ko-KR', vi: 'vi-VN' })[lang] || 'en-GB', { month: 'short', day: 'numeric' }); } catch (e) { return ''; } };
     try {
       const rows = await rpc(lbTab === 'level' ? 'fruck_top_level' : 'fruck_top_score');
       body.innerHTML = rows.length ? `<table class="lb">${rows.map((r, i) => lbTab === 'level'
@@ -704,7 +760,7 @@
   function applyLang() {
     const T = L();
     document.documentElement.lang = lang;
-    $('backBtn').textContent = T.back; $('lbBtn').textContent = T.lb; $('langBtn').textContent = T.lang;
+    $('backBtn').textContent = T.back; $('lbBtn').textContent = T.lb;
     $('lbTitle').textContent = T.lbTitle; $('tabLevel').textContent = T.tabLevel; $('tabScore').textContent = T.tabScore;
     $('lbClose').textContent = T.close; $('lbNote').textContent = T.lbNote;
     showStats();
@@ -715,11 +771,7 @@
     }
     if (!$('lb').hidden) loadLeaderboard();
   }
-  $('langBtn').onclick = () => {
-    lang = lang === 'en' ? 'ko' : 'en';
-    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* private mode */ }
-    applyLang();
-  };
+  if (window.VALPLang) VALPLang.onChange(l => { lang = TEXT[l] ? l : 'en'; applyLang(); });
 
   // ================== start ==================
   page = Math.floor(Math.min(prog.max, COUNT - 1) / PAGE);

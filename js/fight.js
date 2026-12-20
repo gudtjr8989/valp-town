@@ -47,6 +47,42 @@
       winsLine: 'Wins vs CPU · Easy {e} · Normal {n} · Hard {h}',
       statsLine: 'Hits {h} · Best combo {c} · Throws {t} · Counters {k}'
     },
+    vi: {
+      title: '⚔️ ĐẤU TRƯỜNG', intro: 'Chiến đấu bằng nhân vật của bạn. Thắng 2 hiệp là thắng trận. Nối các đòn thành combo!',
+      yourFighter: 'Võ sĩ của bạn', notReady: 'Nhân vật của bạn chưa sẵn sàng cho Đấu trường. Ở bản thử này, hãy chọn một võ sĩ:',
+      vsCpu: 'Đấu với máy', easy: 'Dễ', normal: 'Thường', hard: 'Khó', online: 'Đấu với thành viên (online)', soon: 'Sắp có.',
+      controls: 'Điều khiển', kMove: 'Di chuyển', kJump: 'Nhảy', kCrouch: 'Ngồi', kPunch: 'Đấm', kKick: 'Đá', kGuard: 'Đỡ (giữ nút)', kSpecial: 'Tuyệt chiêu',
+      rules: 'Đỡ chặn được hầu hết đòn. Đá quét thấp (ngồi + đá) phải ngồi để đỡ. Đòn nhảy phải đứng để đỡ.',
+      back: 'Về thị trấn', again: 'Chơi lại', menu: 'Menu', leave: 'Rời đi',
+      round: 'ROUND', fight: 'FIGHT!', ko: 'K.O.', time: 'TIME', draw: 'DRAW',
+      youWin: 'BẠN THẮNG!', youLose: 'BẠN THUA...', drawGame: 'HÒA', cpu: 'MÁY', ready: 'SP', you: 'BẠN',
+      special_bubble: 'Tuyệt chiêu: Bong bóng lớn (chậm, mạnh)', special_carrots: 'Tuyệt chiêu: Loạt cà rốt (3 củ cà rốt nhanh)',
+      special_ball: 'Tuyệt chiêu: Cú sút mạnh (quả bóng đá bay nhanh)', special_hearts: 'Tuyệt chiêu: Sóng trái tim (2 trái tim)',
+      special_petals: 'Tuyệt chiêu: Cánh hoa hồng (4 cánh hoa)',
+      special_flames: 'Tuyệt chiêu: Tên lửa lửa hồng (3 ngọn lửa đuổi theo đối thủ)',
+      special_zzz: 'Tuyệt chiêu: Zzz buồn ngủ (3 chữ Z chậm ở độ cao khác nhau)',
+      special_frogs: 'Tuyệt chiêu: Ném ếch (2 con ếch nhảy, con thứ hai bay thấp)',
+      pickGuest: 'Nhân vật của bạn chưa sẵn sàng cho Đấu trường. Hãy đấu bằng nhân vật khách:',
+      createRoom: '➕ Tạo phòng 1:1', join: 'Vào', cancel: 'Hủy', connecting: 'Đang kết nối...',
+      needLogin: 'Hãy đăng nhập để đấu online với thành viên.',
+      openRooms: 'Phòng đang mở - bấm Vào để đấu:', noRooms: 'Chưa có phòng nào. Hãy tạo phòng, hoặc chờ người khác tạo.',
+      nobody: 'Bây giờ chưa có ai. Hãy tạo phòng và rủ một thành viên vào!',
+      waitingOpp: 'đang chờ đối thủ', playing: 'đang bận (đang đấu)', looking: 'đang dạo xem', roomOf: 'Phòng của {n}',
+      roomOpen: 'Phòng của bạn đã mở! Đang chờ người vào...', joining: 'Đang vào phòng của {n}...',
+      roomClosed: 'Phòng đó đã đóng.', cantJoin: 'Không vào được phòng đó. Có thể phòng đã đóng - hãy thử lại.',
+      roomFull: 'Phòng đó đã đủ người.', cantConnect: 'Không kết nối được. Hãy thử lại.',
+      offline: 'Hiện không chơi online được (không kết nối được). Tải lại trang để thử lại.',
+      oppLeft: 'Đối thủ đã rời trận.', lostConn: 'Mất kết nối với người chơi kia.',
+      kThrow: 'Vật (khi ở gần)', kBack: 'Đỡ (cách dễ)', kCombo: 'Combo',
+      throwKeys: 'A + S cùng lúc', backKeys: 'giữ ← hướng ra xa đối thủ', comboKeys: 'A → A → S, rồi D',
+      rules2: 'Vật thắng đỡ. Đá quét (ngồi + đá) làm ngã. Đánh trúng lúc đối thủ đang ra đòn sẽ thành PHẢN ĐÒN.',
+      perfect: 'PERFECT!', hits: '{n} HITS', counter: 'COUNTER!', throwTxt: 'THROW!', down: 'DOWN!',
+      ladder: '🏆 Thử thách: hạ tất cả', ladderHint: 'Đấu lần lượt với mọi võ sĩ. Càng về sau càng khó. Kỷ lục: {n} / {m}',
+      ladderStage: 'Màn {n} / {m}', ladderClear: 'Qua màn {n}!', ladderNext: 'Tiếp theo: {f}', next: 'Trận tiếp ▶',
+      ladderDone: '🏆 VÔ ĐỊCH! Bạn đã hạ cả {m} võ sĩ!', ladderLost: 'Bạn đã tới màn {n} / {m}.', newBest: 'Kỷ lục mới!',
+      winsLine: 'Thắng máy · Dễ {e} · Thường {n} · Khó {h}',
+      statsLine: 'Trúng đòn {h} · Combo cao nhất {c} · Vật {t} · Phản đòn {k}'
+    },
     ko: {
       title: '⚔️ 투기장', intro: '내 캐릭터로 싸워요. 먼저 2라운드를 이기면 승리! 공격을 이어서 콤보를 만들어 보세요!',
       yourFighter: '내 파이터', notReady: '내 캐릭터는 아직 투기장 준비 중이에요. 데모에서는 파이터를 골라 주세요:',
@@ -84,20 +120,20 @@
       statsLine: '타격 {h} · 최고 콤보 {c} · 잡기 {t} · 카운터 {k}'
     }
   };
-  const LANG_KEY = 'valp_lang';
-  let lang = localStorage.getItem(LANG_KEY) || (/^ko/i.test(navigator.language || '') ? 'ko' : 'en');
+  // the language comes from the shared 🌐 menu (js/lang.js): English / 한국어 / Tiếng Việt for the whole site
+  let lang = window.VALPLang ? VALPLang.get() : 'en';
   if (!TEXT[lang]) lang = 'en';
   const T = key => TEXT[lang][key] ?? TEXT.en[key] ?? key;
   function applyLang() {
-    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
-    $('lang').textContent = lang === 'en' ? '한국어' : 'English';
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-gt]').forEach(el => { el.textContent = T(el.dataset.gt); });
     $('leaveBtn').textContent = T('leave');
     try { padLabels(); } catch (e) { /* the pad is set up a little later */ }
     showMyFighter();
     renderLobby();
     try { showRecords(); } catch (e) { /* set up a little later */ }
   }
-  $('lang').addEventListener('click', () => { lang = lang === 'en' ? 'ko' : 'en'; localStorage.setItem(LANG_KEY, lang); applyLang(); });
+  if (window.VALPLang) VALPLang.onChange(l => { lang = TEXT[l] ? l : 'en'; applyLang(); });
 
   // ---------- fighters ----------
   // Every sheet: 64x64 frames in this order, facing right; feet on row 61.
@@ -859,7 +895,7 @@
   const isTouch = VALPTouch.isTouch;
   VALPTouch.bindButtons('#pad button', touch);
   // the action buttons say what they do, in the chosen language
-  const PAD_NAMES = { en: { g: 'guard', s: 'special', p: 'punch', k: 'kick' }, ko: { g: '막기', s: '필살기', p: '펀치', k: '킥' } };
+  const PAD_NAMES = { en: { g: 'guard', s: 'special', p: 'punch', k: 'kick' }, ko: { g: '막기', s: '필살기', p: '펀치', k: '킥' }, vi: { g: 'đỡ', s: 'chiêu', p: 'đấm', k: 'đá' } };
   function padLabels() {
     document.querySelectorAll('#pad button[data-k]').forEach(b => {
       b.innerHTML = `${{ g: 'G', s: 'SP', p: 'P', k: 'K' }[b.dataset.k]}<small>${(PAD_NAMES[lang] || PAD_NAMES.en)[b.dataset.k]}</small>`;
@@ -872,12 +908,12 @@
     holdUntil = performance.now() + 3000;
     if (game && game.phase === 'intro') game.timer = 40;   // the countdown replaces "ROUND 1": only a short "FIGHT!" after GO
     VALPTouch.countdown([isTouch
-      ? { en: 'Stick: move · up = jump · down = crouch', ko: '조이스틱: 이동 · 위 = 점프 · 아래 = 앉기' }
-      : { en: 'Arrows: move / jump / crouch', ko: '방향키: 이동 / 점프 / 앉기' },
-    isTouch ? { en: 'P punch · K kick · G guard · SP special', ko: 'P 펀치 · K 킥 · G 막기 · SP 필살기' }
-      : { en: 'A punch · S kick · D special · Shift guard', ko: 'A 펀치 · S 킥 · D 필살기 · Shift 막기' },
-    isTouch ? { en: 'P+K together = throw · hold back = guard', ko: 'P+K 동시에 = 잡기 · 뒤로 누르기 = 막기' }
-      : { en: 'A+S (or F) = throw · hold back = guard', ko: 'A+S (또는 F) = 잡기 · 뒤로 누르기 = 막기' }]);
+      ? { en: 'Stick: move · up = jump · down = crouch', ko: '조이스틱: 이동 · 위 = 점프 · 아래 = 앉기', vi: 'Cần điều khiển: di chuyển · lên = nhảy · xuống = ngồi' }
+      : { en: 'Arrows: move / jump / crouch', ko: '방향키: 이동 / 점프 / 앉기', vi: 'Phím mũi tên: di chuyển / nhảy / ngồi' },
+    isTouch ? { en: 'P punch · K kick · G guard · SP special', ko: 'P 펀치 · K 킥 · G 막기 · SP 필살기', vi: 'P đấm · K đá · G đỡ · SP tuyệt chiêu' }
+      : { en: 'A punch · S kick · D special · Shift guard', ko: 'A 펀치 · S 킥 · D 필살기 · Shift 막기', vi: 'A đấm · S đá · D tuyệt chiêu · Shift đỡ' },
+    isTouch ? { en: 'P+K together = throw · hold back = guard', ko: 'P+K 동시에 = 잡기 · 뒤로 누르기 = 막기', vi: 'P+K cùng lúc = vật · giữ lùi = đỡ' }
+      : { en: 'A+S (or F) = throw · hold back = guard', ko: 'A+S (또는 F) = 잡기 · 뒤로 누르기 = 막기', vi: 'A+S (hoặc F) = vật · giữ lùi = đỡ' }]);
   }
 
   // ---------- match flow ----------

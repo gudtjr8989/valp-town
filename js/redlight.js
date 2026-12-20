@@ -98,6 +98,10 @@
   const MY_CHAR = me.character_id || 'guest_boy';
   const pixelOf = ch => `images/character/${ch}_pixel.png`;
   const walkOf = ch => `images/character/${ch}_walk.png`;
+  // CPU names stay the same on every screen (online games find players by name); only the shown text changes:
+  // Hangul for Korean, the romanized name for English / Tiếng Việt
+  const CPU_ROMAN = { '토비': 'Tobi', '미아': 'Mia', '렉스': 'Rex', '점미': 'Jummy', '토끼': 'Bunny', '개불': 'Gaebul', '탐구': 'Tamgu', '호호': 'Hoho' };
+  const cpuShow = n => { const s = String(n == null ? '' : n); return window.VALPLang && VALPLang.get() === 'ko' ? s : s.replace(/^CPU (\S+)$/, (m, k) => 'CPU ' + (CPU_ROMAN[k] || k)); };
   const CPU_CHARS = [['토비', 'guest_boy'], ['미아', 'guest_girl'], ['렉스', 'little_ghost'], ['점미', 'jummy1'], ['토끼', 'blue_rabbit'], ['개불', 'gaebulbul'], ['탐구', 'tamgu'], ['호호', 'hohoia']];
 
   // ---------- sound ----------
@@ -307,7 +311,7 @@
       if (x.st === 2 && x.place) { c.font = 'bold 13px Galmuri11, monospace'; c.textAlign = 'center'; c.fillStyle = '#ffd166'; c.fillText(x.place === 1 ? '🥇' : x.place === 2 ? '🥈' : x.place === 3 ? '🥉' : '#' + x.place, sx, sy - S - 2); }
       // name (short)
       c.font = (x.me ? 'bold ' : '') + '9px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'top';
-      const nm = x.me ? '▲ ' + t('rl.you').replace(/[()]/g, '').trim() : x.name.length > 7 ? x.name.slice(0, 6) + '…' : x.name;
+      const nm = x.me ? '▲ ' + t('rl.you').replace(/[()]/g, '').trim() : cpuShow(x.name).length > 7 ? cpuShow(x.name).slice(0, 6) + '…' : cpuShow(x.name);
       c.fillStyle = 'rgba(0,0,0,.5)'; c.fillText(nm, sx + 1, sy + 5); c.fillStyle = x.me ? '#ffd166' : '#fff'; c.fillText(nm, sx, sy + 4);
       c.textBaseline = 'middle';
       if (x.gone) { c.fillStyle = '#ddd'; c.fillText(t('rl.left'), sx, sy - S - 4); }
@@ -436,7 +440,7 @@
     $('resultTable').innerHTML = rows.map((x, k) => {
       const res = x.st === 2 ? x.ft.toFixed(1) + 's' : x.st === 1 ? '✖ ' + Math.floor(x.y) + 'm' : x.gone ? t('rl.left') : Math.floor(x.y) + 'm';
       const medal = x.st === 2 ? (k === 0 ? '🥇' : k === 1 ? '🥈' : k === 2 ? '🥉' : k + 1) : '-';
-      return `<tr class="${x.me ? 'me' : ''}"><td>${medal}</td><td><img src="${esc(pixelOf(x.ch))}" alt="">${esc(x.name)}${x.me ? esc(t('rl.you')) : ''}</td><td class="r">${esc(res)}</td></tr>`;
+      return `<tr class="${x.me ? 'me' : ''}"><td>${medal}</td><td><img src="${esc(pixelOf(x.ch))}" alt="">${esc(cpuShow(x.name))}${x.me ? esc(t('rl.you')) : ''}</td><td class="r">${esc(res)}</td></tr>`;
     }).join('');
     $('againBtn').textContent = mode === 'solo' ? t('rl.again') : t('rl.backRoom');
     $('againBtn').hidden = mode === 'guest' && !room;

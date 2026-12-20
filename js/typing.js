@@ -211,6 +211,10 @@ window.VALPTyping = (() => {
   }
   const spriteOf = (url, charId) => url || (charId ? `images/character/${charId}_pixel.png` : 'images/character/guest_boy_pixel.png');
   const MY_SPRITE = spriteOf(me.sprite_url, me.character_id);
+  // CPU names stay the same on every screen (online games find players by name); only the shown text changes:
+  // Hangul for Korean, the romanized name for English / Tiếng Việt
+  const CPU_ROMAN = { '토비': 'Tobi', '미아': 'Mia', '렉스': 'Rex', '점미': 'Jummy', '토끼': 'Bunny', '개불': 'Gaebul', '탐구': 'Tamgu', '호호': 'Hoho' };
+  const cpuShow = n => { const s = String(n == null ? '' : n); return window.VALPLang && VALPLang.get() === 'ko' ? s : s.replace(/^CPU (\S+)$/, (m, k) => 'CPU ' + (CPU_ROMAN[k] || k)); };
   const CPUS = [
     { name: 'CPU 토비', sprite: 'images/character/guest_boy_pixel.png' },
     { name: 'CPU 미아', sprite: 'images/character/guest_girl_pixel.png' },
@@ -254,7 +258,7 @@ window.VALPTyping = (() => {
   }
   function buildTrack() {
     $('track').innerHTML = R.racers.map((r, i) =>
-      `<div class="lane${r.me ? ' me' : ''}" id="lane${i}"><div class="runner" id="run${i}">${VALP.sprite(r.sprite, 34, r.name)}<b>${esc(r.name)}</b></div><span class="place" id="pl${i}"></span></div>`
+      `<div class="lane${r.me ? ' me' : ''}" id="lane${i}"><div class="runner" id="run${i}">${VALP.sprite(r.sprite, 34, cpuShow(r.name))}<b>${esc(cpuShow(r.name))}</b></div><span class="place" id="pl${i}"></span></div>`
     ).join('') + '<div class="finish"></div>';
     R.racers.forEach((r, i) => moveRunner(i));
   }
@@ -389,7 +393,7 @@ window.VALPTyping = (() => {
     $('resTitle').textContent = mine.t == null ? tr('ty.dnf') : myPlace === 1 ? tr('ty.won') : tr('ty.place', { p: placeText(myPlace) });
     $('resSpm').textContent = spm; $('resAcc').textContent = acc + '%'; $('resTime').textContent = tr('ty.done', { s: time.toFixed(1) });
     $('resTable').innerHTML = order.map((r, k) =>
-      `<tr class="${r.me ? 'me' : ''}"><td>${k === 0 ? '🥇' : k === 1 ? '🥈' : k === 2 ? '🥉' : k + 1}</td><td>${VALP.sprite(r.sprite, 30, r.name)}${esc(r.name)}${r.me ? esc(tr('ty.you')) : ''}</td>` +
+      `<tr class="${r.me ? 'me' : ''}"><td>${k === 0 ? '🥇' : k === 1 ? '🥈' : k === 2 ? '🥉' : k + 1}</td><td>${VALP.sprite(r.sprite, 30, cpuShow(r.name))}${esc(cpuShow(r.name))}${r.me ? esc(tr('ty.you')) : ''}</td>` +
       `<td class="r">${r.gone ? esc(tr('ty.gone')) : r.t != null ? esc(tr('ty.done', { s: r.t.toFixed(1) })) : esc(tr('ty.wordsOf', { n: r.n, t: R.words.length }))}</td></tr>`).join('');
     // best record (only a full race counts)
     const best = getBest();

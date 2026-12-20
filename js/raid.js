@@ -38,7 +38,7 @@
   // ---------- text ----------
   const TEXT = {
     en: {
-      back: '⬅ Back to town', lang: '한국어', title: '🧟‍♂️ Frank Boss Raid',
+      back: '⬅ Back to town', title: '🧟‍♂️ Frank Boss Raid',
       intro: 'Frank, the VALP mutant, is loose! Pick your class and deal as much damage as you can in 3 minutes. It gets harder every minute.',
       solo: '▶ Start (solo)', online: '🌐 Online raid (2-4 players)', createRoom: '➕ Create a room', connecting: 'Connecting...', join: 'Join', start: '▶ Start', cancel: 'Leave',
       roomOf: n => `${n}'s raid`, roomsOpen: 'Open rooms - press Join. You bring the class chosen above.', noRooms: 'No open rooms right now. Create one and tell your friends!',
@@ -79,8 +79,50 @@
         ['💚', '<b>Items</b> - 💚 heals 35%, ⚡ makes your attacks much faster for 8 s.'],
         ['🤝', '<b>Teamwork</b> - revive friends by standing next to them; all 3 classes in a team = +10% damage.']]
     },
+    vi: {
+      back: '⬅ Về thị trấn', title: '🧟‍♂️ Đánh trùm Frank',
+      intro: 'Frank, quái vật đột biến của VALP, đã xổng ra! Chọn nghề và gây càng nhiều sát thương càng tốt trong 3 phút. Mỗi phút lại khó hơn.',
+      solo: '▶ Bắt đầu (một mình)', online: '🌐 Đánh trùm online (2-4 người)', createRoom: '➕ Tạo phòng', connecting: 'Đang kết nối...', join: 'Vào', start: '▶ Bắt đầu', cancel: 'Rời đi',
+      roomOf: n => `Phòng đánh trùm của ${n}`, roomsOpen: 'Phòng đang mở - bấm Vào. Bạn dùng nghề đã chọn ở trên.', noRooms: 'Chưa có phòng nào. Hãy tạo phòng và rủ bạn bè!',
+      offline: 'Hiện không chơi online được. Tải lại trang để thử lại.', waitTitle: '🧟‍♂️ Phòng đánh trùm',
+      waitHost: 'Phòng của bạn đã mở (tối đa 4 người). Bấm Bắt đầu khi mọi người đã vào.', waitGuest: n => `Đang ở phòng của ${n}. Chờ ${n} bắt đầu...`,
+      joining: n => `Đang vào phòng của ${n}...`, roomClosed: 'Phòng đó đã đóng.', roomFull: 'Phòng đã đủ người hoặc đã bắt đầu.',
+      noConnect: 'Không kết nối được. Hãy thử lại.', hostLeft: '📡 Chủ phòng đã rời đi', leftTxt: 'đã rời', youTag: ' (bạn)', mvp: '👑 MVP', rTeamDmg: 'Sát thương lên Frank theo người chơi',
+      controls: 'Điều khiển', keys: 'Di chuyển: WASD / mũi tên · Kỹ năng: Space · Bạn tự động tấn công. Trên điện thoại: kéo bên trái để di chuyển, chạm nút kỹ năng.',
+      again: 'Chơi lại', change: 'Đổi nghề', classes: {
+        fighter: { name: 'Chiến binh', role: 'Cận chiến · kiếm và khiên', desc: 'Chém kiếm ở gần; giáp giảm 20% sát thương và khiên chặn 30% đòn. Kỹ năng: Phòng thủ - khiên 2 giây cho bạn và 1 giây an toàn cho mọi đồng đội trong vòng xanh.', skill: 'PHÒNG THỦ' },
+        shooter: { name: 'Xạ thủ', role: 'Đánh xa', desc: 'Bắn đạn riêng của nhân vật bạn từ xa. Kỹ năng: Phát bắn lớn - đứng yên 1 giây để tích, rồi bắn một quả đạn nổ lớn vào chỗ bạn nhắm (+15% nếu có đồng đội ở gần).', skill: 'BẮN LỚN' },
+        rider: { name: 'Tay lái', role: 'Xe máy gắn gai', desc: 'Rất nhanh; gai làm đau mọi thứ bạn lao vào. Hồi sinh đồng đội nhanh gấp đôi. Kỹ năng: Lao tới - một cú lao dài xuyên qua mọi thứ.', skill: 'LAO TỚI' } },
+      hp: 'Máu', speed: 'Tốc độ', low: 'Thấp', mid: 'Vừa', high: 'Cao', vhigh: 'Rất nhanh', normal: 'Thường',
+      frank: 'FRANK', rage: 'NỔI ĐIÊN!', m1: 'Phút 1', m2: 'Phút 2: Frank nổi giận!', m3: 'CHẾ ĐỘ NỔI ĐIÊN!',
+      win: '🎉 Đã hạ Frank!', time: '⏱ Hết giờ!', down: '💀 Bạn đã gục!', total: n => `${n} sát thương`,
+      teamPct: p => `Cả đội: ${p}% máu của Frank`, grade: 'Hạng', reward: 'Phần thưởng', noGrade: 'Chưa có hạng - đạt 25% để được hạng C',
+      rewardSoon: 'Phần thưởng sắp được gửi vào Túi của thành viên (khách chỉ nhận hạng).', layer: n => `x${n}`, guardTxt: 'Đỡ!', protect: '🤝 Được bảo vệ!',
+      rTeam: 'Máu Frank đã mất', rMine: 'Sát thương của tôi lên Frank',
+      rFrank: 'Sát thương lên Frank', rZomb: 'Sát thương lên zombie', rKills: 'Zombie đã hạ', rTime: 'Thời gian sống sót', rClass: 'Nghề', rBonus: 'Thưởng đội đủ nghề',
+      soon: 'Bảng xếp hạng sắp có.', revives: n => `Lượt hồi sinh còn: ${n}`, ready: 'SẴN SÀNG',
+      tips: { stomp: '🔴 Dậm đất! Ra khỏi vòng đỏ', goo: '🟢 Chất nhờn đang tới - tránh xa các dấu', slam: '🟥 Đập xuống! Bước sang ngang ra khỏi dải đỏ',
+        charge: '💨 Lao tới! Né sang ngang cạnh tường - hắn sẽ đâm vào tường và choáng', zap: '⚡ Sét đuổi theo bạn - cứ di chuyển!',
+        coil: '🔋 Đứng trên cuộn điện để nạp tia sét đánh Frank (đứng cùng bạn bè thì nhanh hơn)', stun: '💫 Frank bị choáng! Đánh ngay: +40% sát thương',
+        pick: '💚 hồi máu · ⚡ đánh nhanh hơn - đi qua để nhặt', brute: '💪 Zombie khổng lồ! Hạ nó để lấy vật phẩm', power: '⚡ SỨC MẠNH! Đánh nhanh hơn trong 8 giây' },
+      stunned: '💫 CHOÁNG! +40%', crash: 'RẦM!', coilZap: '⚡ XẸT!', healed: n => `+${n}`, brute: '💪 Khổng lồ!',
+      moves: '📖 Chiêu của Frank và mẹo', newBest: '🏅 Kỷ lục mới!', best: 'Kỷ lục của tôi', board: '🏆 Xếp hạng đánh trùm (% tốt nhất của đội)', boardEmpty: 'Chưa có lượt nào. Hãy là người đầu tiên!',
+      boardLoading: 'Đang tải...', boardOff: 'Bảng xếp hạng sẽ mở sau lần cập nhật máy chủ tới.', players: n => n > 1 ? `${n} người` : 'một mình',
+      paid: (n, max) => `🎒 Đã gửi vào Túi! (hôm nay ${n}/${max})`, capped: max => `Đã dùng hết ${max} lượt có thưởng hôm nay - bảng xếp hạng vẫn tính.`,
+      guestReward: 'Khách chỉ nhận hạng - hãy tham gia VALP Town để nhận thưởng.', paying: 'Đang gửi phần thưởng...', notYet: 'Phần thưởng sắp được gửi vào Túi của thành viên.',
+      noGradeNoPay: 'Đạt hạng C (25%) để nhận thưởng.', payFail: 'Không lưu được lượt này. Lần sau sẽ có thưởng.',
+      movesList: [['🔴', '<b>Dậm đất</b> - một vòng đỏ quanh Frank. Đi ra trước khi vòng đầy.'],
+        ['🟥', '<b>Đập / Lao tới</b> - một dải đỏ hướng về ai đó. Bước sang ngang. Nếu hắn lao vào <b>tường</b>, hắn sẽ đâm sầm và bị <b>choáng</b>.'],
+        ['🟢', '<b>Chất nhờn</b> - cục nhờn xanh rơi xuống chỗ đánh dấu và để lại vũng độc.'],
+        ['⚡', '<b>Sét</b> (từ phút 2) - dấu sét đuổi theo bạn vài giây. Cứ di chuyển!'],
+        ['🔋', '<b>Cuộn Tesla</b> - đứng trên tấm để nạp. Đầy = sét đánh mạnh vào Frank và hắn choáng 3 giây. Càng nhiều bạn đứng cùng = càng nhanh.'],
+        ['💫', '<b>Frank bị choáng</b> nhận thêm 40% sát thương. Mọi người cùng đánh!'],
+        ['💪', '<b>Zombie khổng lồ</b> - xuất hiện mỗi phút và khi thanh máu của Frank vỡ. Nó rơi ra 💚 và ⚡.'],
+        ['💚', '<b>Vật phẩm</b> - 💚 hồi 35% máu, ⚡ giúp bạn đánh nhanh hơn nhiều trong 8 giây.'],
+        ['🤝', '<b>Đồng đội</b> - đứng cạnh bạn bè đã gục để hồi sinh họ; đội có đủ 3 nghề = +10% sát thương.']]
+    },
     ko: {
-      back: '⬅ 마을로', lang: 'English', title: '🧟‍♂️ 프랭크 보스 레이드',
+      back: '⬅ 마을로', title: '🧟‍♂️ 프랭크 보스 레이드',
       intro: 'VALP 돌연변이 프랭크가 풀려났어요! 직업을 고르고 3분 동안 최대한 많은 피해를 주세요. 1분마다 더 어려워져요.',
       solo: '▶ 시작 (혼자)', online: '🌐 온라인 레이드 (2-4명)', createRoom: '➕ 방 만들기', connecting: '연결 중...', join: '참가', start: '▶ 시작', cancel: '나가기',
       roomOf: n => `${n}의 레이드`, roomsOpen: '열린 방이에요 - 참가를 누르세요. 위에서 고른 직업으로 들어가요.', noRooms: '지금 열린 방이 없어요. 방을 만들고 친구에게 알려 주세요!',
@@ -122,7 +164,8 @@
         ['🤝', '<b>협동</b> - 쓰러진 친구 옆에 서 있으면 살아나요. 세 직업이 다 있으면 피해 +10%.']]
     }
   };
-  let lang = (() => { try { const l = localStorage.getItem('valp_lang'); if (TEXT[l]) return l; } catch (e) { /* ignore */ } return /^ko/i.test(navigator.language || '') ? 'ko' : 'en'; })();
+  // the language comes from the shared 🌐 menu (js/lang.js): English / 한국어 / Tiếng Việt for the whole site
+  let lang = (() => { const l = window.VALPLang ? VALPLang.get() : 'en'; return TEXT[l] ? l : 'en'; })();
   const L = () => TEXT[lang];
 
   // ---------- classes and signature shots ----------
@@ -1175,8 +1218,7 @@
   function applyText() {
     const T = L();
     document.documentElement.lang = lang;
-    document.querySelectorAll('[data-t]').forEach(el => { const v = T[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
-    $('langBtn').textContent = T.lang;
+    document.querySelectorAll('[data-gt]').forEach(el => { const v = T[el.dataset.gt]; if (typeof v === 'string') el.textContent = v; });
     $('classes').innerHTML = Object.keys(CLASSES).map(k => {
       const c = CLASSES[k], ct = T.classes[k];
       return `<button class="cls ${k === chosen ? 'on' : ''}" type="button" data-cls="${k}"><div class="ic">${c.icon}</div><b>${ct.name}</b><small>${ct.role}</small>
@@ -1222,7 +1264,7 @@
     if (Q.get('demo') || Q.get('sim')) return;
     try { localStorage.setItem('valp_raid_plays', String(Number(localStorage.getItem('valp_raid_plays') || 0) + 1)); } catch (e) { /* ignore */ }
   }
-  $('langBtn').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; try { localStorage.setItem('valp_lang', lang); } catch (e) { /* ignore */ } applyText(); };
+  if (window.VALPLang) VALPLang.onChange(l => { lang = TEXT[l] ? l : 'en'; applyText(); });
   // every raid starts with "Get ready!" and 3 seconds to get a grip on the controls (nothing moves until GO)
   let holdUntil = 0;
   const held = () => performance.now() < holdUntil;
@@ -1231,9 +1273,9 @@
     holdUntil = performance.now() + 3000;
     const T = L();
     VALPTouch.countdown([touch
-      ? { en: 'Drag on the screen to move · attacks are automatic', ko: '화면을 끌어서 이동 · 공격은 자동이에요' }
-      : { en: 'WASD / arrows to move · attacks are automatic', ko: 'WASD / 방향키로 이동 · 공격은 자동이에요' },
-      (touch ? { en: 'Skill button: ', ko: '스킬 버튼: ' } : { en: 'Space: ', ko: 'Space: ' })[lang === 'ko' ? 'ko' : 'en'] + T.classes[myP().cls].skill]);
+      ? { en: 'Drag on the screen to move · attacks are automatic', ko: '화면을 끌어서 이동 · 공격은 자동이에요', vi: 'Kéo trên màn hình để di chuyển · tấn công tự động' }
+      : { en: 'WASD / arrows to move · attacks are automatic', ko: 'WASD / 방향키로 이동 · 공격은 자동이에요', vi: 'WASD / mũi tên để di chuyển · tấn công tự động' },
+      (touch ? { en: 'Skill button: ', ko: '스킬 버튼: ', vi: 'Nút kỹ năng: ' } : { en: 'Space: ', ko: 'Space: ', vi: 'Space: ' })[lang] + T.classes[myP().cls].skill]);
   }
   function startSolo(startT = 0) {
     const p = newPlayer(myName, myChar, chosen, myLook);

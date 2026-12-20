@@ -53,41 +53,42 @@
 <body>
 <canvas id="game"></canvas>
 <div id="topbar">
-  <a class="btn ghost" href="town.html" data-t="back"></a>
-  <button class="btn" id="langBtn" type="button">한국어</button>
+  <a class="btn ghost" href="town.html" data-gt="back"></a>
+  <button class="btn" id="langBtn" type="button" data-lang-btn>🌐</button>
 </div>
 <button id="skillBtn" type="button"></button>
 
 <!-- class choice -->
 <div class="overlay" id="menu">
   <div class="box">
-    <h2 data-t="title"></h2>
-    <p class="hint" data-t="intro"></p>
+    <button class="btn small ghost" type="button" data-lang-btn style="float:right;margin:0">🌐</button>
+    <h2 data-gt="title"></h2>
+    <p class="hint" data-gt="intro"></p>
     <div class="classes" id="classes"></div>
     <div class="btns">
-      <button class="btn gold wide" id="startSolo" type="button" data-t="solo" style="margin-top:4px"></button>
+      <button class="btn gold wide" id="startSolo" type="button" data-gt="solo" style="margin-top:4px"></button>
     </div>
     <p class="myBest" id="myBest"></p>
-    <details class="moves" id="moves"><summary data-t="moves"></summary><div class="mv" id="movesList"></div></details>
-    <details class="moves" id="boardBox"><summary data-t="board"></summary><div id="boardList" class="hint"></div></details>
-    <h3 style="margin:14px 0 4px" data-t="online"></h3>
+    <details class="moves" id="moves"><summary data-gt="moves"></summary><div class="mv" id="movesList"></div></details>
+    <details class="moves" id="boardBox"><summary data-gt="board"></summary><div id="boardList" class="hint"></div></details>
+    <h3 style="margin:14px 0 4px" data-gt="online"></h3>
     <p class="hint" id="roomHint"></p>
     <ul class="rooms" id="roomList"></ul>
-    <button class="btn wide" id="createRoom" type="button" data-t="createRoom"></button>
-    <h3 style="margin:12px 0 4px" data-t="controls"></h3>
-    <p class="hint" data-t="keys"></p>
+    <button class="btn wide" id="createRoom" type="button" data-gt="createRoom"></button>
+    <h3 style="margin:12px 0 4px" data-gt="controls"></h3>
+    <p class="hint" data-gt="keys"></p>
   </div>
 </div>
 
 <!-- online: waiting in a room -->
 <div class="overlay" id="wait" hidden>
   <div class="box">
-    <h2 data-t="waitTitle"></h2>
+    <h2 data-gt="waitTitle"></h2>
     <p class="hint" id="waitText"></p>
     <ul class="rooms" id="waitList"></ul>
     <div class="btns">
-      <button class="btn gold" id="waitStart" type="button" data-t="start"></button>
-      <button class="btn ghost" id="waitCancel" type="button" data-t="cancel"></button>
+      <button class="btn gold" id="waitStart" type="button" data-gt="start"></button>
+      <button class="btn ghost" id="waitCancel" type="button" data-gt="cancel"></button>
     </div>
   </div>
 </div>
@@ -100,9 +101,9 @@
     <p class="payline" id="payLine"></p>
     <table class="res" id="resTable"></table>
     <div class="btns">
-      <button class="btn gold" id="again" type="button" data-t="again"></button>
-      <button class="btn" id="toMenu" type="button" data-t="change"></button>
-      <a class="btn ghost" href="town.html" data-t="back"></a>
+      <button class="btn gold" id="again" type="button" data-gt="again"></button>
+      <button class="btn" id="toMenu" type="button" data-gt="change"></button>
+      <a class="btn ghost" href="town.html" data-gt="back"></a>
     </div>
   </div>
 </div>
@@ -111,9 +112,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script src="js/config.js?v=20261206a"></script>
 <script src="js/valp.js?v=20261208f"></script>
-<script src="js/raid_art.js?v=20261220b"></script>
+<script src="js/lang.js?v=20261220v"></script>
+<script src="js/raid_art.js?v=20261220vi"></script>
 <script src="js/touchpad.js?v=20261220snd"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/raid.js?v=20261220b"></script>
+<script src="js/raid.js?v=20261220vi"></script>
 </body>
 </html>

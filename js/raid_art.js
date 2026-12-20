@@ -73,7 +73,7 @@ window.RaidArt = (() => {
   // the "REVIVE ⬇" arrow bouncing over a downed player; progress 0..1 draws the revive ring around them
   function drawRevive(ctx, x, y, t, progress, lang) {
     const bob = Math.sin(t * 6) * 3;
-    const label = lang === 'ko' ? '부활' : 'REVIVE';
+    const label = lang === 'ko' ? '부활' : lang === 'vi' ? 'HỒI SINH' : 'REVIVE';
     ctx.save();
     ctx.font = 'bold 11px Galmuri11, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     ctx.lineWidth = 3; ctx.strokeStyle = '#10131b'; ctx.fillStyle = '#ffd166';

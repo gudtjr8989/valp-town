@@ -148,6 +148,10 @@
   const MY_CHAR = me.character_id || 'guest_boy';
   const pixelOf = ch => `images/character/${ch}_pixel.png`;
   const walkOf = ch => `images/character/${ch}_walk.png`;
+  // CPU names stay the same on every screen (online games find players by name); only the shown text changes:
+  // Hangul for Korean, the romanized name for English / Tiếng Việt
+  const CPU_ROMAN = { '토비': 'Tobi', '미아': 'Mia', '렉스': 'Rex', '점미': 'Jummy', '토끼': 'Bunny', '개불': 'Gaebul', '탐구': 'Tamgu', '호호': 'Hoho' };
+  const cpuShow = n => { const s = String(n == null ? '' : n); return window.VALPLang && VALPLang.get() === 'ko' ? s : s.replace(/^CPU (\S+)$/, (m, k) => 'CPU ' + (CPU_ROMAN[k] || k)); };
   const CPU_CHARS = [['토비', 'guest_boy'], ['미아', 'guest_girl'], ['렉스', 'little_ghost'], ['점미', 'jummy1'], ['토끼', 'blue_rabbit'], ['개불', 'gaebulbul'], ['탐구', 'tamgu'], ['호호', 'hohoia']];
   const COLORS = ['#ff6b6b', '#4dabf7', '#ffd43b', '#b197fc'];
 
@@ -447,7 +451,7 @@
     const msg = !by ? '' : by === p.name ? t('bm.self', { b: shortName(p.name) }) : t('bm.ko', { a: shortName(by), b: shortName(p.name) });
     if (msg) R.feed = { text: msg, until: R.tm + 2.4 };
   }
-  const shortName = n => String(n).replace(/^CPU /, '');
+  const shortName = n => cpuShow(n).replace(/^CPU /, '');
   function isFire(i) { return R.fireUntil[i] > R.tm; }
 
   // ---------- the flood (both host and guests count it from their own round clock) ----------
