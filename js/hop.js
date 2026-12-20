@@ -6,6 +6,10 @@
 //   so standing still too long is not safe either. Clovers on the grass are a little bonus (+1 each).
 //   Score = rows forward + clovers. Best: localStorage 'valp_best_hop'. Chosen hopper: 'valp_hop_char'. Mute: 'valp_hop_mute'.
 //   Controls: tap = forward, swipe = left / right / back, arrows / WASD.
+//   Polish 2026-12-20: a swipe hops as soon as the finger has moved far enough (no wait for lifting it),
+//   a 👑 flag shows where your best score is (moves closer as you pick clovers), cheers every 25 steps,
+//   a red edge + heartbeat when Frank is close, first-time tips at the first river / train track in
+//   practice games, landing squash and dust, a shake when a train roars past.
 (() => {
   const L = window.VALPLang;
   // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
@@ -14,8 +18,9 @@
       'hp.intro': 'Nhảy qua đường, sông và đường ray càng xa càng tốt! <b>Chạm</b> để nhảy tới, <b>vuốt</b> trái / phải / lùi. Bàn phím: phím mũi tên hoặc WASD.',
       'hp.tips': 'Đứng trên khúc gỗ và lá sen để qua sông. Đừng chần chừ: <b>Frank</b> đang từ từ đuổi theo phía sau!',
       'hp.pick': 'Ai sẽ nhảy?', 'hp.best': 'Kỷ lục', 'hp.steps': 'Số bước tiến', 'hp.clovers': 'Cỏ bốn lá', 'hp.again': 'Chơi lại', 'hp.menu': 'Menu',
-      'hp.newBest': '🎉 Kỷ lục mới!', 'hp.car': 'Bíp bíp! Bị xe tông', 'hp.train': 'Tu tu! Tàu hỏa tông rồi', 'hp.water': 'Tõm! Rơi xuống sông',
-      'hp.drift': 'Bị nước cuốn trôi', 'hp.frank': 'Frank bắt được bạn rồi!', 'hp.tap': 'Chạm để nhảy!', 'hp.hurry': 'Frank đang tới!'
+      'hp.newBest': '🎉 Kỷ lục mới!', 'hp.car': 'Bíp bíp! Bị xe tông', 'hp.train': 'Tu tu! Tàu hỏa tông rồi', 'hp.water': 'Tõm! Rơi xuống sông', 'hp.saved': 'Lượt tập: thử lại từ bãi cỏ!',
+      'hp.drift': 'Bị nước cuốn trôi', 'hp.frank': 'Frank bắt được bạn rồi!', 'hp.tap': 'Chạm để nhảy!', 'hp.hurry': 'Frank đang tới!',
+      'hp.tipRiver': '🪵 Chỉ nhảy lên khúc gỗ hoặc lá sen!', 'hp.tipRail': '🚨 Đèn đỏ nhấp nháy = tàu sắp tới. Chờ đã!', 'hp.record': '🎉 Kỷ lục mới!', 'hp.flag': 'KỶ LỤC', 'hp.miles': '{n} bước! 👏'
     } });
   L.add({
     en: {
@@ -23,16 +28,18 @@
       'hp.intro': 'Hop across roads, rivers and train tracks as far as you can! <b>Tap</b> to hop forward, <b>swipe</b> left / right / back. Keyboard: arrow keys or WASD.',
       'hp.tips': 'Ride the logs and lily pads on the river. Do not dawdle: <b>Frank</b> is slowly coming from behind!',
       'hp.pick': 'Who hops?', 'hp.best': 'Best', 'hp.steps': 'Steps forward', 'hp.clovers': 'Clovers', 'hp.again': 'Play again', 'hp.menu': 'Menu',
-      'hp.newBest': '🎉 New best score!', 'hp.car': 'Beep beep! Hit by a car', 'hp.train': 'Choo choo! The train got you', 'hp.water': 'Splash! Fell in the river',
-      'hp.drift': 'Floated away down the river', 'hp.frank': 'Frank caught you!', 'hp.tap': 'Tap to hop!', 'hp.hurry': 'Frank is coming!'
+      'hp.newBest': '🎉 New best score!', 'hp.car': 'Beep beep! Hit by a car', 'hp.train': 'Choo choo! The train got you', 'hp.water': 'Splash! Fell in the river', 'hp.saved': 'Practice: one more try from the grass!',
+      'hp.drift': 'Floated away down the river', 'hp.frank': 'Frank caught you!', 'hp.tap': 'Tap to hop!', 'hp.hurry': 'Frank is coming!',
+      'hp.tipRiver': '🪵 Only hop on logs and lily pads!', 'hp.tipRail': '🚨 Red light blinking = train coming. Wait!', 'hp.record': '🎉 New record!', 'hp.flag': 'BEST', 'hp.miles': '{n} steps! 👏'
     },
     ko: {
       'hp.title': '🐸 폴짝 건너기', 'hp.start': '▶ 시작', 'hp.back': '마을로', 'hp.feedback': '💬 의견',
       'hp.intro': '길과 강과 기찻길을 폴짝폴짝 최대한 멀리 건너요! <b>탭</b>하면 앞으로, <b>밀면(스와이프)</b> 왼쪽·오른쪽·뒤로. 키보드는 화살표나 WASD.',
       'hp.tips': '강에서는 통나무와 연잎을 타요. 너무 꾸물대면 뒤에서 <b>프랭크</b>가 천천히 쫓아와요!',
       'hp.pick': '누가 뛸까요?', 'hp.best': '최고 기록', 'hp.steps': '앞으로 간 칸', 'hp.clovers': '네잎클로버', 'hp.again': '다시 하기', 'hp.menu': '메뉴',
-      'hp.newBest': '🎉 최고 기록 달성!', 'hp.car': '빵빵! 차에 부딪혔어요', 'hp.train': '칙칙폭폭! 기차에 부딪혔어요', 'hp.water': '풍덩! 강에 빠졌어요',
-      'hp.drift': '강물에 떠내려갔어요', 'hp.frank': '프랭크에게 잡혔어요!', 'hp.tap': '탭해서 폴짝!', 'hp.hurry': '프랭크가 와요!'
+      'hp.newBest': '🎉 최고 기록 달성!', 'hp.car': '빵빵! 차에 부딪혔어요', 'hp.train': '칙칙폭폭! 기차에 부딪혔어요', 'hp.water': '풍덩! 강에 빠졌어요', 'hp.saved': '연습판: 풀밭에서 한 번 더!',
+      'hp.drift': '강물에 떠내려갔어요', 'hp.frank': '프랭크에게 잡혔어요!', 'hp.tap': '탭해서 폴짝!', 'hp.hurry': '프랭크가 와요!',
+      'hp.tipRiver': '🪵 통나무와 연잎만 밟아요!', 'hp.tipRail': '🚨 빨간 불이 깜빡이면 기차가 와요. 기다려요!', 'hp.record': '🎉 최고 기록 돌파!', 'hp.flag': '최고', 'hp.miles': '{n}칸! 👏'
     }
   });
   const t = (k, v) => L.t(k, v);
@@ -85,7 +92,12 @@
     splash: () => { for (let i = 0; i < 4; i++) tone(rnd(500, 900), 120, 0.12, 'sine', 0.06, i * 0.04); },
     bell: () => tone(1250, 1250, 0.08, 'square', 0.04),
     horn: () => { tone(330, 330, 0.18, 'sawtooth', 0.05); tone(415, 415, 0.18, 'sawtooth', 0.04); },
-    grr: () => tone(110, 70, 0.4, 'sawtooth', 0.12)
+    grr: () => tone(110, 70, 0.4, 'sawtooth', 0.12),
+    land: () => tone(200, 140, 0.04, 'triangle', 0.04),
+    beat: () => { tone(90, 60, 0.09, 'sine', 0.16); tone(80, 55, 0.09, 'sine', 0.12, 0.14); },
+    record: () => [0, 0.09, 0.18, 0.3].forEach((d, i) => tone([660, 830, 990, 1320][i], [660, 830, 990, 1320][i] * 1.01, 0.14, 'triangle', 0.08, d)),
+    miles: () => { tone(990, 990, 0.08, 'square', 0.05); tone(1320, 1320, 0.12, 'square', 0.05, 0.08); },
+    whoosh: () => tone(500, 120, 0.35, 'sawtooth', 0.05)
   };
 
   // ---------- the world, row by row ----------
@@ -96,20 +108,25 @@
   let lanes = [];
   let planType = 'grass', planLeft = 0;
 
+  // The first 3 games on this device start gentler (kids were hit after 3-7 hops): the first 16 rows have
+  // more grass, one road/river at a time, slower cars (no buses) and slower logs. 'valp_hop_runs' counts games.
+  const RUNS_KEY = 'valp_hop_runs', EASY_ROWS = 16;
+  let easy = false;
   function makeLane(r) {
-    const d = Math.min(1, r / 160);
+    const d = Math.min(1, r / 160), e = easy && r < EASY_ROWS;
     if (r < 4) return grassLane(r, r === 0 ? 0 : 0.12);
     if (planLeft <= 0) {
       const prev = planType;
-      const choices = [['grass', 3], ['road', 3.5 + d * 2], ['river', 2.2 + d], ['rail', r > 12 ? 0.9 + d : 0]].filter(c => c[0] !== prev || c[0] === 'road');
+      const choices = [['grass', e ? 5 : 3], ['road', 3.5 + d * 2], ['river', 2.2 + d], ['rail', r > 12 ? 0.9 + d : 0]].filter(c => c[0] !== prev || c[0] === 'road');
       let x = Math.random() * choices.reduce((a, c) => a + c[1], 0);
       planType = choices.find(c => (x -= c[1]) <= 0)[0];
       planLeft = planType === 'grass' ? 1 + Math.floor(rnd(0, 2.5)) : planType === 'rail' ? 1 + (Math.random() < 0.3 ? 1 : 0) : 1 + Math.floor(rnd(0, 2 + d * 3));
     }
+    if (e && planType !== 'grass') planLeft = Math.min(planLeft, 1);
     planLeft--;
     if (planType === 'grass') return grassLane(r, 0.22);
-    if (planType === 'road') return roadLane(r, d);
-    if (planType === 'river') return riverLane(r, d);
+    if (planType === 'road') return roadLane(r, d, e);
+    if (planType === 'river') return riverLane(r, d, e);
     return railLane(r, d);
   }
   function grassLane(r, treeChance) {
@@ -124,14 +141,14 @@
     for (let i = 0; i < n; i++) { const w = wFn(); items.push({ x: off + i * gap + rnd(0, Math.max(0, gap - w - 1.4)) - 4, w, ...kindFn() }); }
     return items;
   }
-  function roadLane(r, d) {
-    const dir = Math.random() < 0.5 ? 1 : -1, bus = Math.random() < 0.3;
-    const speed = rnd(1.4, 2.4) + d * 2.6 + (bus ? -0.4 : 0);
-    const n = bus ? 2 + (d > 0.5 ? 1 : 0) : 2 + Math.floor(rnd(0, 1.6 + d * 2));
+  function roadLane(r, d, e) {
+    const dir = Math.random() < 0.5 ? 1 : -1, bus = !e && Math.random() < 0.3;
+    const speed = (rnd(1.4, 2.4) + d * 2.6 + (bus ? -0.4 : 0)) * (e ? 0.6 : 1);
+    const n = e ? 2 : bus ? 2 + (d > 0.5 ? 1 : 0) : 2 + Math.floor(rnd(0, 1.6 + d * 2));
     const items = spreadItems(n, () => bus ? 2.6 : rnd(1.3, 1.6), () => ({ kind: bus ? 'bus' : 'car', color: pick(CAR_COLORS) }));
     return { type: 'road', dir, speed, items, trees: new Set(), clovers: new Set() };
   }
-  function riverLane(r, d) {
+  function riverLane(r, d, e) {
     if (Math.random() < 0.28 && lanes[r - 1] && lanes[r - 1].type !== 'river' || Math.random() < 0.12) {   // still lily pads
       const pads = new Set();
       const n = 3 + Math.floor(rnd(0, 3 - d * 1.5));
@@ -139,7 +156,7 @@
       return { type: 'river', dir: 0, speed: 0, items: [], pads, trees: new Set(), clovers: new Set() };
     }
     const dir = lanes[r - 1] && lanes[r - 1].type === 'river' && lanes[r - 1].dir ? -lanes[r - 1].dir : (Math.random() < 0.5 ? 1 : -1);
-    const speed = rnd(0.9, 1.6) + d * 1.6;
+    const speed = (rnd(0.9, 1.6) + d * 1.6) * (e ? 0.7 : 1);
     const n = 3 + (d < 0.4 ? 1 : 0);
     const items = spreadItems(n, () => Math.max(2, Math.round(rnd(2, 4.2 - d * 1.5))), () => ({ kind: 'log' }));
     return { type: 'river', dir, speed, items, pads: new Set(), trees: new Set(), clovers: new Set() };
@@ -157,7 +174,8 @@
     for (let r = 0; r < ROWS_SHOWN + 4; r++) lane(r);
     G = {
       on: false, dead: false, col: 4, row: 0, fromCol: 4, fromRow: 0, hopT: 1, face: 3, maxRow: 0, clovers: 0,
-      cam: -PLAYER_FROM_BOTTOM, creep: 0, idleT: 0, time: 0, deathKind: '', deadT: 0, frankY: 0, warned: false
+      cam: -PLAYER_FROM_BOTTOM, spare: true, creep: 0, idleT: 0, time: 0, deathKind: '', deadT: 0, frankY: 0, warned: false,
+      best0: getBest(), beat: false, beatT: 0, landT: 0, tips: {}, tip: null, cloverRun: 0, lastCloverRow: -9
     };
     fx.clear();
   }
@@ -183,22 +201,55 @@
   const faceOf = (dc, dr) => dr > 0 ? 3 : dr < 0 ? 0 : dc < 0 ? 1 : 2;   // walk sheet rows: 0 down, 1 left, 2 right, 3 up
   function landed() {
     const ln = lane(G.row);
-    if (G.row > G.maxRow) { G.maxRow = G.row; }
+    G.landT = 0.1;
+    if (ln.type === 'grass' || ln.type === 'road' || ln.type === 'rail') { fx.dust(px(G.col), rowY(G.row) + CELL * 0.85, { n: 3, color: ln.type === 'grass' ? '#e8f5d0' : '#c9ccd6' }); }
+    if (ln.type === 'river') fx.ring(px(G.col), rowY(G.row) + CELL * 0.7, { color: '#e6f7ff', r: 14 });
+    SND.land();
+    if (G.row > G.maxRow) {
+      G.maxRow = G.row;
+      if (G.maxRow % 25 === 0) { fx.text(W / 2, H * 0.32, t('hp.miles', { n: G.maxRow }), { color: '#ffd166', size: 24, life: 1.3 }); SND.miles(); VALPTouch.buzz(20); }
+    }
     if (ln.type === 'grass' && ln.clovers.has(Math.round(G.col))) {
       ln.clovers.delete(Math.round(G.col)); G.clovers++;
+      G.cloverRun = G.row - G.lastCloverRow < 12 ? G.cloverRun + 1 : 0; G.lastCloverRow = G.row;
       fx.text(px(G.col), rowY(G.row), '🍀 +1', { color: '#9bd77a', size: 15 }); fx.sparks(px(G.col), rowY(G.row) + 20, { n: 10, colors: ['#9bd77a', '#fff'] });
-      SND.clover();
+      const up = Math.pow(1.06, Math.min(8, G.cloverRun)); tone(880 * up, 1320 * up, 0.07, 'square', 0.06); tone(1320 * up, 1760 * up, 0.08, 'square', 0.05, 0.06);
     }
     if (ln.type === 'river') {
       if (ln.speed === 0) { if (!ln.pads.has(Math.round(G.col))) die('water'); else G.col = Math.round(G.col); }
       else if (!onLog(ln)) die('water');
     }
+    if (!G.dead && G.best0 > 0 && !G.recorded && G.maxRow + G.clovers > G.best0) {
+      G.recorded = true; SND.record(); VALPTouch.buzz(40);
+      fx.text(W / 2, H * 0.28, t('hp.record'), { color: '#ffd166', size: 24, life: 1.6 });
+      fx.sparks(px(G.col), rowY(G.row) + 10, { n: 30, colors: ['#ffd166', '#fff', '#9bd77a'], speed: 240 });
+    }
     if (G.queued) { const q = G.queued; G.queued = null; tryMove(q[0], q[1]); }
   }
   const onLog = ln => ln.items.find(it => G.col + 0.5 > it.x + 0.1 && G.col + 0.5 < it.x + it.w - 0.1);
 
+  function respawn() {
+    for (let r = G.row; r >= 0 && r >= Math.ceil(G.cam) + 2; r--) {
+      const ln = lane(r);
+      if (ln.type !== 'grass') continue;
+      const c0 = Math.max(0, Math.min(COLS - 1, Math.round(G.col)));
+      for (let k = 0; k < COLS; k++) for (const c of [c0 - k, c0 + k]) {
+        if (c < 0 || c >= COLS || ln.trees.has(c)) continue;
+        G.row = G.fromRow = r; G.col = G.fromCol = c; G.hopT = 1; G.queued = null; G.idleT = 0;
+        return true;
+      }
+    }
+    return false;
+  }
   function die(kind) {
     if (G.dead) return;
+    if (easy && G.spare && kind !== 'frank' && respawn()) {   // practice games: one second chance on the grass
+      G.spare = false;
+      if (kind === 'water' || kind === 'drift') SND.splash(); else SND.crash();
+      fx.shake(5, 0.25); VALPTouch.buzz(60);
+      fx.text(W / 2, rowY(G.row) - 10, t('hp.saved'), { color: '#ffd166', size: 13, life: 1.8 });
+      return;
+    }
     G.dead = true; G.deathKind = kind; G.deadT = 0;
     if (kind === 'car' || kind === 'train') { fx.shake(9, 0.35); fx.flash('#ffffff', 0.15, 0.4); SND.crash(); fx.burst(px(G.col), rowY(G.row) + 20, 'heavy', '#ffd166'); VALPTouch.buzz(120); }
     else if (kind === 'water' || kind === 'drift') { SND.splash(); fx.sparks(px(G.col), rowY(G.row) + 20, { n: 18, colors: ['#bfe9ff', '#ffffff'], speed: 170, up: true }); fx.ring(px(G.col), rowY(G.row) + 22, { color: '#e6f7ff', r: 26 }); VALPTouch.buzz(60); }
@@ -224,7 +275,7 @@
           tr.t -= dt;
           tr.warn = tr.t < 1.4;
           if (tr.warn && Math.floor(tr.t * 6) !== Math.floor((tr.t + dt) * 6) && Math.abs(r - G.row) < 9) SND.bell();
-          if (tr.t <= 0) { tr.on = true; tr.x = ln.dir > 0 ? -tr.len - 1 : COLS + 1; if (Math.abs(r - G.row) < 6) SND.horn(); }
+          if (tr.t <= 0) { tr.on = true; tr.x = ln.dir > 0 ? -tr.len - 1 : COLS + 1; if (Math.abs(r - G.row) < 6) SND.horn(); if (Math.abs(r - G.row) <= 1 && !G.dead) { fx.shake(3, 0.5); SND.whoosh(); } }
         } else {
           tr.x += ln.dir * tr.speed * dt;
           if ((ln.dir > 0 && tr.x > COLS + 2) || (ln.dir < 0 && tr.x < -tr.len - 2)) { tr.on = false; tr.warn = false; tr.t = rnd(3, 7); }
@@ -232,6 +283,13 @@
       }
     }
     if (G.dead) { G.deadT += dt; return; }
+    if (G.landT > 0) G.landT -= dt;
+    // first-time tips (practice games): the first river and the first train track ahead of you
+    if (easy) for (let r = G.row + 1; r <= G.row + 2; r++) {
+      const ty = lane(r).type, key = ty === 'river' ? 'tipRiver' : ty === 'rail' ? 'tipRail' : null;
+      if (key && !G.tips[key]) { G.tips[key] = true; G.tip = { text: t('hp.' + key), t: 0 }; }
+    }
+    if (G.tip) { G.tip.t += dt; if (G.tip.t > 3.2) G.tip = null; }
 
     // hop animation
     if (G.hopT < 1) { G.hopT = Math.min(1, G.hopT + dt / HOP); if (G.hopT >= 1) landed(); }
@@ -260,6 +318,9 @@
     if (!G.warned && G.row - G.cam < 1.6 && G.time > 3) { G.warned = true; fx.text(W / 2, H - 120, t('hp.hurry'), { color: '#ff7b54', size: 20, life: 1.2 }); }
     if (G.row - G.cam >= 2.5) G.warned = false;
     if (G.row < G.cam - 0.3) die('frank');
+    // heartbeat when Frank is close behind
+    G.beat = G.time > 3 && G.row - G.cam < 2;
+    if (G.beat) { G.beatT -= dt; if (G.beatT <= 0) { G.beatT = 0.6; SND.beat(); } } else G.beatT = 0;
   }
 
   // ---------- drawing ----------
@@ -371,11 +432,43 @@
     if (G.dead && (G.deathKind === 'car' || G.deathKind === 'train')) { sx = 1.5; sy = 0.35; }
     else if (k < 1) { sx = 0.9; sy = 1.12; }
     else if (G.squish > 0) { sx = 1.15; sy = 0.88; }
+    else if (G.landT > 0) { const q = G.landT / 0.1; sx = 1 + 0.18 * q; sy = 1 - 0.16 * q; }
+    else if (!G.dead && lane(G.row).type === 'river') { sy = 1 + Math.sin(clock * 6) * 0.03; }
     const S = 46, frame = k < 1 ? (k < 0.5 ? 0 : 2) : 1;
     c.translate(x, y + CELL - 4 - jump); c.scale(sx, sy);
     c.imageSmoothingEnabled = false;
     if (sheet.complete && sheet.naturalWidth) c.drawImage(sheet, frame * 32, G.face * 32, 32, 32, -S / 2, -S, S, S);
     else { c.fillStyle = '#5cbf5a'; c.fillRect(-14, -28, 28, 28); }
+    c.restore();
+  }
+  // 👑 the row where you would beat your best score (it comes closer with every clover)
+  function drawFlag(c) {
+    if (!G.best0 || G.recorded) return;
+    const fr = G.best0 - G.clovers + 1; if (fr <= G.maxRow) return;
+    const y = rowY(fr) + CELL; if (y < -10 || y > H + 10) return;
+    c.save();
+    c.strokeStyle = 'rgba(255,209,102,.9)'; c.lineWidth = 3; c.setLineDash([10, 8]); c.lineDashOffset = -clock * 20;
+    c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); c.setLineDash([]);
+    const fx0 = W - 46; c.fillStyle = '#5b4632'; c.fillRect(fx0, y - 34, 3, 34);
+    c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(fx0 + 3, y - 34); c.lineTo(fx0 + 40, y - 27 + Math.sin(clock * 5) * 2); c.lineTo(fx0 + 3, y - 20); c.fill();
+    c.fillStyle = '#10131b'; c.font = 'bold 9px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t('hp.flag'), fx0 + 17, y - 27);
+    c.restore();
+  }
+  function drawDanger(c) {
+    if (!G.beat || G.dead) return;
+    const a = 0.25 + 0.2 * Math.max(0, Math.sin(clock * Math.PI * 2 / 0.6 * 1)), g = c.createLinearGradient(0, H, 0, H - 140);
+    g.addColorStop(0, `rgba(255,60,60,${a})`); g.addColorStop(1, 'rgba(255,60,60,0)');
+    c.fillStyle = g; c.fillRect(0, H - 140, W, 140);
+  }
+  function drawTip(c) {
+    if (!G.tip) return;
+    const k = G.tip.t, a = Math.min(1, k / 0.2, (3.2 - k) / 0.3);
+    c.save(); c.globalAlpha = Math.max(0, a);
+    c.font = 'bold 14px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const w = Math.min(W - 16, c.measureText(G.tip.text).width + 28), y = 96 + (1 - Math.min(1, k / 0.2)) * -10;
+    c.fillStyle = 'rgba(16,19,27,.85)'; roundRect(c, (W - w) / 2, y - 18, w, 36, 12); c.fill();
+    c.strokeStyle = '#ffd166'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = '#fff'; c.fillText(G.tip.text, W / 2, y + 1);
     c.restore();
   }
   function drawFrank(c) {
@@ -420,11 +513,14 @@
     // edge fog so things appear softly
     const gt = ctx.createLinearGradient(0, 0, 0, 70); gt.addColorStop(0, 'rgba(255,255,255,.35)'); gt.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = gt; ctx.fillRect(0, 0, W, 70);
+    drawFlag(ctx);
     drawFrank(ctx);
     fx.drawWorld(ctx);
     ctx.restore();
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
+    drawDanger(ctx);
     drawHud(ctx);
+    drawTip(ctx);
     fx.drawScreen(ctx, W, H);
   }
 
@@ -448,13 +544,22 @@
     e.preventDefault();
     touch = { x: e.clientX, y: e.clientY, id: e.pointerId };
   });
+  // a swipe hops as soon as the finger has gone far enough (feels much quicker than waiting for the lift)
+  const swipeMin = () => Math.max(22, Math.min(innerWidth, innerHeight) * 0.05);
+  function swipe(dx, dy) {
+    if (Math.abs(dx) > Math.abs(dy)) tryMove(dx > 0 ? 1 : -1, 0);
+    else tryMove(0, dy < 0 ? 1 : -1);
+  }
+  addEventListener('pointermove', e => {
+    if (!touch || e.pointerId !== touch.id || touch.used) return;
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+    if (Math.hypot(dx, dy) >= swipeMin()) { touch.used = true; swipe(dx, dy); }
+  });
   addEventListener('pointerup', e => {
     if (!touch || e.pointerId !== touch.id) return;
-    const dx = e.clientX - touch.x, dy = e.clientY - touch.y; touch = null;
-    const d = Math.hypot(dx, dy), min = Math.max(24, innerWidth * 0.05);
-    if (d < min) tryMove(0, 1);
-    else if (Math.abs(dx) > Math.abs(dy)) tryMove(dx > 0 ? 1 : -1, 0);
-    else tryMove(0, dy < 0 ? 1 : -1);
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y, used = touch.used; touch = null;
+    if (used) return;
+    if (Math.hypot(dx, dy) < swipeMin()) tryMove(0, 1); else swipe(dx, dy);
   });
   addEventListener('pointercancel', () => { touch = null; });
   addEventListener('keydown', e => {
@@ -487,6 +592,8 @@
     if (starting) return;
     starting = true;
     $('menu').hidden = true; $('result').hidden = true;
+    let runs = 0; try { runs = +localStorage.getItem(RUNS_KEY) || 0; localStorage.setItem(RUNS_KEY, String(runs + 1)); } catch (e) { /* private mode */ }
+    easy = runs < 3;
     newGame();
     tone(1, 1, 0.01, 'sine', 0.0001);
     await VALPTouch.countdown([t('hp.tap')], 2);

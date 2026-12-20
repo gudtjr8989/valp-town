@@ -7,6 +7,9 @@
 //   Every block has a little VALP face; popping lines makes a VALP resident hop out and cheer.
 //   Best score: localStorage 'valp_best_blocks'. The game in progress is kept in 'valp_blocks_save'
 //   (so a phone call or closing the tab does not lose it). Sound: tiny Web Audio blips, mute in 'valp_blocks_mute'.
+//   Polish 2026-12-20: bigger tray pieces, forgiving drop (snaps to the nearest free spot within 1 square),
+//   a missed drop flies back to the tray, cleared squares pop in a wave from where you dropped, placed squares
+//   bounce, the board greys out before game over, and the very first game shows a ghost hand (key 'valp_blocks_tut').
 (() => {
   const L = window.VALPLang;
   // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
@@ -45,12 +48,12 @@
   const t = (k, v) => L.t(k, v);
 
   // ---------- setup ----------
-  const W = 360, H = 600, RES = 2, N = 8, CELL = 40, BX = 20, BY = 90, TRAY_Y = 512, TCELL = 20;
+  const W = 360, H = 600, RES = 2, N = 8, CELL = 40, BX = 20, BY = 90, TRAY_Y = 512, TCELL = 26;
   const SLOT_X = [62, 180, 298];
   const cv = document.getElementById('game'), ctx = cv.getContext('2d');
   cv.width = W * RES; cv.height = H * RES;
   const fx = VALPFx.create();
-  const BEST_KEY = 'valp_best_blocks', SAVE_KEY = 'valp_blocks_save', MUTE_KEY = 'valp_blocks_mute';
+  const BEST_KEY = 'valp_best_blocks', SAVE_KEY = 'valp_blocks_save', MUTE_KEY = 'valp_blocks_mute', TUT_KEY = 'valp_blocks_tut';
   const $ = id => document.getElementById(id);
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
@@ -83,14 +86,17 @@
   }
   const SND = {
     pick: () => tone(520, 700, 0.05, 'triangle', 0.08),
-    drop: () => tone(240, 150, 0.08, 'square', 0.08),
+    drop: n => { const f = 300 - Math.min(9, n) * 14; tone(f, f * 0.6, 0.08, 'square', 0.08); tone(f * 2, f * 1.6, 0.04, 'triangle', 0.04); },
+    back: () => tone(420, 300, 0.1, 'triangle', 0.05),
     bad: () => tone(200, 140, 0.1, 'triangle', 0.06),
-    pop: n => { for (let i = 0; i < Math.min(5, n + 2); i++) tone(520 * Math.pow(1.19, i), 700 * Math.pow(1.19, i), 0.09, 'square', 0.07, i * 0.06); },
+    pop: (n, streak = 1) => { const b = 520 * Math.pow(1.06, Math.min(7, streak - 1)); for (let i = 0; i < Math.min(5, n + 2); i++) tone(b * Math.pow(1.19, i), b * 1.35 * Math.pow(1.19, i), 0.09, 'square', 0.07, i * 0.06); },
     clean: () => [0, 0.08, 0.16, 0.24, 0.32].forEach((d, i) => tone(660 * Math.pow(1.122, i * 2), 700 * Math.pow(1.122, i * 2), 0.12, 'triangle', 0.09, d)),
+    grey: () => tone(300, 200, 0.05, 'triangle', 0.03),
     end: () => [0, 0.14, 0.28].forEach((d, i) => tone(500 / Math.pow(1.19, i), 450 / Math.pow(1.19, i), 0.16, 'triangle', 0.1, d))
   };
 
   // ---------- blocks ----------
+  const GREY = 99;   // board squares turn this colour when the game ends
   const COLORS = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa', '#f783ac', '#3bc9db'];
   const rot = s => s.map(([r, c]) => [c, -r]);
   const norm = s => { const mr = Math.min(...s.map(p => p[0])), mc = Math.min(...s.map(p => p[1])); return s.map(([r, c]) => [r - mr, c - mc]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); };
@@ -124,7 +130,7 @@
   function newGame() {
     G = { on: true, board: emptyBoard(), tray: [], score: 0, shown: 0, lines: 0, placed: 0, streak: 0, sinceClear: 9, maxStreak: 0, over: false };
     dealTray();
-    fx.clear(); pops = []; clearing = []; hoppers = [];
+    fx.clear(); pops = []; clearing = []; hoppers = []; landed = []; beams = []; flyBack = null; greyT = -1;
   }
   function fitsAt(b, cells, r0, c0) {
     for (const [r, c] of cells) { const rr = r0 + r, cc = c0 + c; if (rr < 0 || cc < 0 || rr >= N || cc >= N || b[rr][cc] >= 0) return false; }
@@ -151,6 +157,10 @@
   let clearing = [];  // { r, c, color, t } squares shrinking
   let hoppers = [];   // VALP residents cheering
   let bump = 0;       // score bump animation
+  let landed = [];    // { r, c, t } squares just placed (little bounce)
+  let flyBack = null; // { i, x, y, t } a missed drop flying back to its tray slot
+  let greyT = -1;     // >= 0 while the full board greys out before the result
+  let beams = [];     // { r | c, t } white light along a popped line
 
   // ---------- placing ----------
   function place(i, r0, c0) {
@@ -158,8 +168,10 @@
     if (!p || !fitsAt(G.board, p.cells, r0, c0)) return false;
     for (const [r, c] of p.cells) G.board[r0 + r][c0 + c] = p.color;
     G.tray[i] = null; G.placed++;
+    lsSet(TUT_KEY, '1');
     G.score += p.cells.length;
-    SND.drop(); VALPTouch.buzz(10);
+    SND.drop(p.cells.length); VALPTouch.buzz(10);
+    for (const [r, c] of p.cells) landed.push({ r: r0 + r, c: c0 + c, t: 0 });
     for (const [r, c] of p.cells) fx.dust(BX + (c0 + c + 0.5) * CELL, BY + (r0 + r + 0.5) * CELL, { n: 2, color: '#ffffff' });
 
     // full lines
@@ -175,12 +187,14 @@
       const gone = new Set();
       rows.forEach(r => { for (let c = 0; c < N; c++) gone.add(r * N + c); });
       cols.forEach(c => { for (let r = 0; r < N; r++) gone.add(r * N + c); });
-      let k = 0;
+      // squares pop in a wave that starts where the block was dropped
+      const { w: pw, h: ph } = shapeSize(p.cells), mr = r0 + (ph - 1) / 2, mc = c0 + (pw - 1) / 2;
       gone.forEach(id => {
         const r = Math.floor(id / N), c = id % N;
-        clearing.push({ r, c, color: G.board[r][c], t: -k * 0.012 }); k++;
+        clearing.push({ r, c, color: G.board[r][c], t: -Math.hypot(r - mr, c - mc) * 0.035 });
         G.board[r][c] = -1;
       });
+      rows.forEach(r => beams.push({ r, t: 0 })); cols.forEach(c => beams.push({ c, t: 0 }));
       // where to cheer: middle of the cleared lines
       let cx = W / 2, cy = BY + N * CELL / 2;
       if (rows.length && !cols.length) cy = BY + (rows.reduce((a, b) => a + b, 0) / rows.length + 0.5) * CELL;
@@ -191,10 +205,10 @@
       fx.shake(2 + n * 1.5, 0.2 + n * 0.05);
       if (n >= 3) { fx.flash('#ffffff', 0.15, 0.25); fx.zoom(0.04, 0.25, cx, cy); }
       hoppers.push({ im: FRIENDS[Math.floor(Math.random() * FRIENDS.length)], x: Math.max(40, Math.min(W - 40, cx)), y: Math.max(BY + 110, cy), t: 0 });
-      SND.pop(n); VALPTouch.buzz(25 + n * 15);
+      SND.pop(n, mult); VALPTouch.buzz(25 + n * 15);
       if (G.board.every(row => row.every(v => v < 0))) {
         G.score += 300;
-        setTimeout(() => { fx.text(W / 2, BY + 150, t('bk.clean'), { color: '#9bd77a', size: 20, life: 1.6 }); fx.sparks(W / 2, BY + 160, { n: 40, colors: COLORS, speed: 260 }); SND.clean(); }, 250);
+        setTimeout(() => { fx.text(W / 2, BY + 235, t('bk.clean'), { color: '#9bd77a', size: 20, life: 1.6 }); fx.sparks(W / 2, BY + 240, { n: 40, colors: COLORS, speed: 260 }); SND.clean(); }, 250);
       }
     } else {
       G.sinceClear++;
@@ -204,8 +218,8 @@
     if (G.tray.every(x => !x)) dealTray();
     save();
     if (!G.tray.some(x => x && fitsAnywhere(G.board, x.cells))) {
-      G.over = true;
-      setTimeout(finish, 900);
+      G.over = true; greyT = 0;
+      setTimeout(finish, 1500);
     }
     return true;
   }
@@ -241,8 +255,17 @@
     const p = G.tray[drag.i]; if (!p) return null;
     const { w, h } = shapeSize(p.cells);
     const cx = drag.x, cy = drag.y - drag.lift;
-    const c0 = Math.round((cx - w * CELL / 2 - BX) / CELL), r0 = Math.round((cy - h * CELL / 2 - BY) / CELL);
-    return { r0, c0, ok: fitsAt(G.board, p.cells, r0, c0), cells: p.cells };
+    const fc = (cx - w * CELL / 2 - BX) / CELL, fr = (cy - h * CELL / 2 - BY) / CELL;
+    const c0 = Math.round(fc), r0 = Math.round(fr);
+    if (fitsAt(G.board, p.cells, r0, c0)) return { r0, c0, ok: true, cells: p.cells };
+    // forgiving drop: the nearest spot (up to one square away) where the block fits
+    let best = null, bd = 1.25;
+    for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+      const rr = r0 + dr, cc = c0 + dc, d = Math.hypot(rr - fr, cc - fc);
+      if (d < bd && fitsAt(G.board, p.cells, rr, cc)) { bd = d; best = { r0: rr, c0: cc }; }
+    }
+    if (best) return { ...best, ok: true, cells: p.cells };
+    return { r0, c0, ok: false, cells: p.cells };
   }
   cv.addEventListener('pointerdown', e => {
     if (!G || !G.on || G.over) return;
@@ -250,7 +273,8 @@
     if (i < 0) return;
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (er) { /* ignore */ }
-    drag = { i, x: p.x, y: p.y, lift: e.pointerType === 'mouse' ? 0 : 70, id: e.pointerId };
+    drag = { i, x: p.x, y: p.y, lift: e.pointerType === 'mouse' ? 0 : 70, id: e.pointerId, t: 0 };
+    flyBack = null;
     tone(1, 1, 0.01, 'sine', 0.0001);
     SND.pick(); VALPTouch.buzz(6);
   });
@@ -260,10 +284,12 @@
   });
   function endDrag(e) {
     if (!drag || (e && e.pointerId !== drag.id)) return;
-    const tg = target(), i = drag.i;
+    const tg = target(), i = drag.i, d = drag;
     drag = null;
-    if (tg && tg.ok) place(i, tg.r0, tg.c0);
-    else if (tg && (tg.r0 > -3 && tg.r0 < N)) SND.bad();
+    if (tg && tg.ok) { place(i, tg.r0, tg.c0); return; }
+    // missed: the block flies back to its place in the tray
+    flyBack = { i, x: d.x, y: d.y - d.lift, t: 0 };
+    if (Math.abs(d.y - TRAY_Y) > 60) { SND.bad(); VALPTouch.buzz(15); } else SND.back();
   }
   cv.addEventListener('pointerup', endDrag);
   cv.addEventListener('pointercancel', () => { drag = null; });
@@ -275,7 +301,7 @@
     return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
   }
   function drawCell(c, x, y, s, color, alpha = 1, face = true) {
-    const col = COLORS[color] || '#888';
+    const col = color === GREY ? '#59607a' : (COLORS[color] || '#888');
     c.globalAlpha = alpha;
     const g = Math.max(1, s * 0.06), rr = s * 0.18;
     c.fillStyle = shade(col, 0.62); roundRect(c, x + g, y + g, s - g * 2, s - g * 2, rr); c.fill();
@@ -322,20 +348,32 @@
       for (let r = 0; r < N; r++) if (b[r].every(v => v >= 0)) hiRows.push(r);
       for (let cc = 0; cc < N; cc++) if (b.every(row => row[cc] >= 0)) hiCols.push(cc);
     }
+    const bounce = {};
+    for (const q of landed) bounce[q.r * N + q.c] = 1 + Math.sin(Math.min(1, q.t / 0.2) * Math.PI) * 0.14;
+    const greyRows = greyT >= 0 ? greyT * 14 : -1;
     for (let r = 0; r < N; r++) for (let col = 0; col < N; col++) {
       const v = G.board[r][col];
       if (v >= 0) {
-        const lit = hiRows.includes(r) || hiCols.includes(col);
-        drawCell(c, BX + col * CELL, BY + r * CELL, CELL, lit ? G.tray[drag.i].color : v);
+        const lit = hiRows.includes(r) || hiCols.includes(col), b = bounce[r * N + col] || 1, s = CELL * b;
+        drawCell(c, BX + col * CELL - (s - CELL) / 2, BY + r * CELL - (s - CELL) / 2, s, lit ? G.tray[drag.i].color : r < greyRows ? GREY : v);
         if (lit) { c.fillStyle = `rgba(255,255,255,${0.2 + 0.15 * Math.sin(clock * 12)})`; c.fillRect(BX + col * CELL + 2, BY + r * CELL + 2, CELL - 4, CELL - 4); }
       }
     }
     if (tg && tg.ok) for (const [r, cc] of tg.cells) drawCell(c, BX + (tg.c0 + cc) * CELL, BY + (tg.r0 + r) * CELL, CELL, G.tray[drag.i].color, 0.4, false);
-    // squares shrinking away
+    // squares pop away: a quick swell and white flash, then shrink
     for (const q of clearing) {
       if (q.t < 0) { drawCell(c, BX + q.c * CELL, BY + q.r * CELL, CELL, q.color); continue; }
-      const k = 1 - q.t / 0.25, s = CELL * Math.max(0, k);
-      if (s > 0) drawCell(c, BX + q.c * CELL + (CELL - s) / 2, BY + q.r * CELL + (CELL - s) / 2, s, q.color, 1, false);
+      const k = q.t / 0.25, s = CELL * (k < 0.3 ? 1 + k * 0.5 : Math.max(0, 1.15 * (1 - (k - 0.3) / 0.7)));
+      const x = BX + q.c * CELL + (CELL - s) / 2, y = BY + q.r * CELL + (CELL - s) / 2;
+      if (s > 0) { drawCell(c, x, y, s, q.color, 1, false); if (k < 0.4) { c.fillStyle = `rgba(255,255,255,${0.7 * (1 - k / 0.4)})`; roundRect(c, x + 2, y + 2, s - 4, s - 4, s * 0.18); c.fill(); } }
+      if (!q.spark && q.t >= 0) { q.spark = true; fx.sparks(BX + (q.c + 0.5) * CELL, BY + (q.r + 0.5) * CELL, { n: 3, colors: [COLORS[q.color] || '#fff', '#fff'], speed: 140 }); }
+    }
+    // light along popped lines
+    for (const bm of beams) {
+      const a = Math.max(0, 1 - bm.t / 0.32), th = CELL * (0.3 + 0.7 * a);
+      c.fillStyle = `rgba(255,255,255,${0.55 * a})`;
+      if (bm.r != null) c.fillRect(BX - 6, BY + (bm.r + 0.5) * CELL - th / 2, N * CELL + 12, th);
+      else c.fillRect(BX + (bm.c + 0.5) * CELL - th / 2, BY - 6, th, N * CELL + 12);
     }
   }
   function drawPiece(c, p, cx, cy, s, alpha = 1) {
@@ -343,18 +381,48 @@
     const x0 = cx - w * s / 2, y0 = cy - h * s / 2;
     for (const [r, col] of p.cells) drawCell(c, x0 + col * s, y0 + r * s, s, p.color, alpha);
   }
+  // tray pieces are drawn as big as fits in their slot (bigger = easier to grab on a phone)
+  const traySize = p => { const { w, h } = shapeSize(p.cells); return Math.min(TCELL, 104 / Math.max(w, h)); };
   function drawTray(c) {
     c.fillStyle = 'rgba(255,255,255,.05)'; roundRect(c, 12, TRAY_Y - 70, W - 24, 140, 14); c.fill();
     G.tray.forEach((p, i) => {
-      if (!p || (drag && drag.i === i)) return;
+      if (!p || (drag && drag.i === i) || (flyBack && flyBack.i === i)) return;
       const fits = fitsAnywhere(G.board, p.cells);
-      drawPiece(c, p, SLOT_X[i], TRAY_Y, TCELL, fits ? 1 : 0.3);
+      // a gentle wobble on blocks that no longer fit when the game ends
+      const wob = G.over && !fits ? Math.sin(clock * 30) * 2 : 0;
+      drawPiece(c, p, SLOT_X[i] + wob, TRAY_Y, traySize(p), fits ? 1 : 0.3);
     });
-    if (drag && G.tray[drag.i]) drawPiece(c, G.tray[drag.i], drag.x, drag.y - drag.lift, CELL * 0.98, 0.95);
+    if (flyBack && G.tray[flyBack.i]) {
+      const p = G.tray[flyBack.i], k = Math.min(1, flyBack.t / 0.18), e = 1 - Math.pow(1 - k, 3);
+      const x = flyBack.x + (SLOT_X[flyBack.i] - flyBack.x) * e, y = flyBack.y + (TRAY_Y - flyBack.y) * e;
+      drawPiece(c, p, x, y, CELL * 0.98 + (traySize(p) - CELL * 0.98) * e, 0.95);
+    }
+    if (drag && G.tray[drag.i]) {
+      // the picked block grows from tray size to board size in a blink
+      const p = G.tray[drag.i], k = Math.min(1, drag.t / 0.09), s = traySize(p) + (CELL * 0.98 - traySize(p)) * k;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 10; c.shadowOffsetY = 6;
+      drawPiece(c, p, drag.x, drag.y - drag.lift * k, s, 0.95);
+      c.restore();
+    }
     if (G.placed === 0 && !drag) {
       c.font = 'bold 13px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.globalAlpha = 0.6 + 0.4 * Math.sin(clock * 3); c.fillStyle = '#fff'; c.fillText('☝ ' + t('bk.drag'), W / 2, H - 12); c.globalAlpha = 1;
+      if (G.on && lsGet(TUT_KEY) !== '1') drawGhostHand(c);
     }
+  }
+  // the very first game: a see-through hand drags the middle block onto the board, over and over
+  function drawGhostHand(c) {
+    const i = G.tray[1] ? 1 : G.tray.findIndex(x => x); if (i < 0) return;
+    const p = G.tray[i], k = (clock % 2.4) / 2.4;
+    if (flyBack) return;
+    const { w, h } = shapeSize(p.cells);
+    const tx = BX + (Math.floor((N - w) / 2) + w / 2) * CELL, ty = BY + (Math.floor((N - h) / 2) + 2 + h / 2) * CELL;
+    const m = k < 0.15 ? 0 : k > 0.75 ? 1 : (k - 0.15) / 0.6, e = m * m * (3 - 2 * m);
+    const x = SLOT_X[i] + (tx - SLOT_X[i]) * e, y = TRAY_Y + (ty - TRAY_Y) * e;
+    const a = k > 0.88 ? (1 - k) / 0.12 : 1;
+    drawPiece(c, p, x, y, traySize(p) + (CELL * 0.98 - traySize(p)) * Math.min(1, e * 3), 0.35 * a);
+    c.globalAlpha = 0.9 * a; c.fillStyle = '#fff'; c.font = '30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
+    c.fillText('👆', x + 6, y + 8 + (k < 0.15 ? 4 * (1 - k / 0.15) : 0)); c.globalAlpha = 1;
   }
   function drawHud(c) {
     if (G.shown < G.score) { G.shown = Math.min(G.score, G.shown + Math.max(1, Math.ceil((G.score - G.shown) * 0.15))); bump = 0.15; }
@@ -403,6 +471,13 @@
     clearing = clearing.filter(q => q.t < 0.25);
     for (const h of hoppers) h.t += dt;
     hoppers = hoppers.filter(h => h.t < 1.1);
+    for (const q of landed) q.t += dt;
+    landed = landed.filter(q => q.t < 0.2);
+    for (const bm of beams) bm.t += dt;
+    beams = beams.filter(bm => bm.t < 0.32);
+    if (drag) drag.t += dt;
+    if (flyBack) { flyBack.t += dt; if (flyBack.t >= 0.18) flyBack = null; }
+    if (greyT >= 0 && greyT < 0.7) { const before = Math.floor(greyT * 14); greyT += dt; if (Math.floor(greyT * 14) > before && before < N) SND.grey(); }
     if (G) draw();
     requestAnimationFrame(frame);
   }
@@ -425,7 +500,7 @@
     Object.assign(G, { board: d.b, tray: d.tr, score: d.s | 0, shown: d.s | 0, lines: d.l | 0, placed: d.p | 0, streak: d.st | 0, sinceClear: d.sc == null ? 9 : d.sc, maxStreak: d.ms | 0 });
     if (G.tray.every(x => !x)) dealTray();
     $('menu').hidden = true; $('result').hidden = true;
-    if (!G.tray.some(x => x && fitsAnywhere(G.board, x.cells))) { G.over = true; setTimeout(finish, 600); }
+    if (!G.tray.some(x => x && fitsAnywhere(G.board, x.cells))) { G.over = true; greyT = 0; setTimeout(finish, 1200); }
   }
   function finish() {
     G.on = false; G.over = true; save(); SND.end();

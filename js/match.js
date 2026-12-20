@@ -7,6 +7,9 @@
 //   Levels: target score in a set number of moves. Leftover moves give +150 each. 1-3 stars.
 //   Saves: 'valp_match_level' (highest level open), 'valp_match_stars' (JSON stars per level),
 //   'valp_best_match' (text "Lv n" shown in the arcade). Mute: 'valp_match_mute'. Test hook: window.__match.
+//   Polish 2026-12-20: level card at the start, a ghost hand shows the first swaps (key 'valp_match_tut'),
+//   quicker glowing hints on early levels, a wobble on a wrong swap, names for new powers, and the
+//   VALP Party at the end: every move left becomes a line blast that goes off (+150 each).
 (() => {
   const L = window.VALPLang;
   // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
@@ -18,7 +21,8 @@
       'm3.level': 'Màn {n}', 'm3.moves': 'LƯỢT', 'm3.score': 'Điểm', 'm3.target': 'Mục tiêu', 'm3.bestCombo': 'Chuỗi dài nhất',
       'm3.win': '🎉 Qua màn {n}!', 'm3.lose': 'Hết lượt rồi...', 'm3.next': '▶ Màn tiếp theo', 'm3.retry': '↻ Thử lại',
       'm3.bonus': 'Thưởng lượt còn lại!', 'm3.shuffle': 'Hết nước đi - xáo lại!', 'm3.chain': 'CHUỖI ×{n}', 'm3.go': 'Đạt {s} điểm trong {m} lượt',
-      'm3.c2': 'Ngọt ngào!', 'm3.c3': 'Ngon tuyệt!', 'm3.c4': 'Siêu đỉnh!', 'm3.c5': 'VALP-TUYỆT-VỜI!', 'm3.close': 'Suýt nữa! {p}%', 'm3.newLv': 'Màn {n} đã mở!'
+      'm3.c2': 'Ngọt ngào!', 'm3.c3': 'Ngon tuyệt!', 'm3.c4': 'Siêu đỉnh!', 'm3.c5': 'VALP-TUYỆT-VỜI!', 'm3.close': 'Suýt nữa! {p}%', 'm3.newLv': 'Màn {n} đã mở!',
+      'm3.tut': 'Kéo một khuôn mặt sang bên cạnh!', 'm3.mkLine': 'Nổ hàng!', 'm3.mkBomb': 'Bom!', 'm3.mkStar': 'Ngôi sao cầu vồng!', 'm3.party': '🎉 Tiệc VALP!', 'm3.left5': 'Còn 5 lượt!', 'm3.movesWord': 'lượt'
     } });
   L.add({
     en: {
@@ -29,7 +33,8 @@
       'm3.level': 'Level {n}', 'm3.moves': 'MOVES', 'm3.score': 'Score', 'm3.target': 'Target', 'm3.bestCombo': 'Best chain',
       'm3.win': '🎉 Level {n} clear!', 'm3.lose': 'Out of moves...', 'm3.next': '▶ Next level', 'm3.retry': '↻ Try again',
       'm3.bonus': 'Moves left bonus!', 'm3.shuffle': 'No moves - shuffle!', 'm3.chain': 'CHAIN ×{n}', 'm3.go': 'Target {s} in {m} moves',
-      'm3.c2': 'Sweet!', 'm3.c3': 'Delicious!', 'm3.c4': 'Super!', 'm3.c5': 'VALP-TASTIC!', 'm3.close': 'So close! {p}%', 'm3.newLv': 'Level {n} is open!'
+      'm3.c2': 'Sweet!', 'm3.c3': 'Delicious!', 'm3.c4': 'Super!', 'm3.c5': 'VALP-TASTIC!', 'm3.close': 'So close! {p}%', 'm3.newLv': 'Level {n} is open!',
+      'm3.tut': 'Drag a face onto its neighbour!', 'm3.mkLine': 'Line blast!', 'm3.mkBomb': 'Bomb!', 'm3.mkStar': 'Rainbow star!', 'm3.party': '🎉 VALP Party!', 'm3.left5': '5 moves left!', 'm3.movesWord': 'moves'
     },
     ko: {
       'm3.title': '🍬 발프 3매치', 'm3.play': '▶ 시작', 'm3.back': '마을로', 'm3.feedback': '💬 의견', 'm3.menu': '메뉴',
@@ -39,7 +44,8 @@
       'm3.level': '{n}단계', 'm3.moves': '남은 이동', 'm3.score': '점수', 'm3.target': '목표', 'm3.bestCombo': '최고 연쇄',
       'm3.win': '🎉 {n}단계 성공!', 'm3.lose': '이동 횟수 끝...', 'm3.next': '▶ 다음 단계', 'm3.retry': '↻ 다시 하기',
       'm3.bonus': '남은 이동 보너스!', 'm3.shuffle': '맞출 게 없어요 - 섞기!', 'm3.chain': '연쇄 ×{n}', 'm3.go': '{m}번 안에 {s}점',
-      'm3.c2': '달콤해요!', 'm3.c3': '맛있어요!', 'm3.c4': '최고!', 'm3.c5': '발프-타스틱!', 'm3.close': '아까워요! {p}%', 'm3.newLv': '{n}단계가 열렸어요!'
+      'm3.c2': '달콤해요!', 'm3.c3': '맛있어요!', 'm3.c4': '최고!', 'm3.c5': '발프-타스틱!', 'm3.close': '아까워요! {p}%', 'm3.newLv': '{n}단계가 열렸어요!',
+      'm3.tut': '얼굴을 옆 칸으로 밀어 보세요!', 'm3.mkLine': '줄 폭발!', 'm3.mkBomb': '폭탄!', 'm3.mkStar': '무지개 별!', 'm3.party': '🎉 발프 파티!', 'm3.left5': '5번 남았어요!', 'm3.movesWord': '번'
     }
   });
   const t = (k, v) => L.t(k, v);
@@ -49,7 +55,7 @@
   const cv = document.getElementById('game'), ctx = cv.getContext('2d');
   cv.width = W * RES; cv.height = H * RES;
   const fx = VALPFx.create();
-  const LV_KEY = 'valp_match_level', STARS_KEY = 'valp_match_stars', BEST_KEY = 'valp_best_match', MUTE_KEY = 'valp_match_mute';
+  const LV_KEY = 'valp_match_level', STARS_KEY = 'valp_match_stars', BEST_KEY = 'valp_best_match', MUTE_KEY = 'valp_match_mute', TUT_KEY = 'valp_match_tut';
   const $ = id => document.getElementById(id);
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
@@ -85,13 +91,20 @@
     pop: n => { const f = 520 * Math.pow(1.12, Math.min(10, n)); tone(f, f * 1.5, 0.08, 'square', 0.07); },
     power: () => { tone(200, 900, 0.18, 'sawtooth', 0.07); tone(900, 1400, 0.12, 'square', 0.05, 0.1); },
     boom: () => { tone(180, 50, 0.3, 'sawtooth', 0.12); },
+    make: () => { tone(660, 990, 0.08, 'triangle', 0.08); tone(990, 1480, 0.1, 'triangle', 0.07, 0.07); tone(1480, 1980, 0.12, 'sine', 0.05, 0.14); },
+    land: () => tone(240, 180, 0.03, 'triangle', 0.025),
+    tick: i => tone(700 + i * 40, 1000 + i * 40, 0.05, 'square', 0.05),
+    warn: () => { tone(880, 880, 0.08, 'square', 0.05); tone(660, 660, 0.1, 'square', 0.05, 0.1); },
     star: () => [0, 0.05, 0.1, 0.15, 0.2, 0.25].forEach((d, i) => tone(700 * Math.pow(1.12, i), 900 * Math.pow(1.12, i), 0.07, 'square', 0.05, d)),
     win: () => [0, 0.12, 0.24, 0.36].forEach((d, i) => tone(523 * Math.pow(1.26, i), 523 * Math.pow(1.26, i) * 1.01, 0.16, 'triangle', 0.1, d)),
     lose: () => [0, 0.15, 0.3].forEach((d, i) => tone(400 / Math.pow(1.19, i), 380 / Math.pow(1.19, i), 0.18, 'triangle', 0.09, d))
   };
 
   // ---------- levels ----------
-  const levelInfo = n => ({ target: 1200 + (n - 1) * 450 + Math.floor((n - 1) / 5) * 300, moves: Math.max(16, 22 - Math.floor((n - 1) / 6)), kinds: n <= 3 ? 5 : 6 });
+  // Balance 2026-12-20 (bot sim, 6-10 runs per level): with 6 kinds a careful player scores only ~1300-1800 in 22 moves,
+  // so the old curve (Lv4 2550, Lv6 3750) was a wall at Lv4. Now 5 kinds everywhere; target grows slowly and
+  // moves shrink a little. Casual bot (70% best move): Lv1 always, Lv5 ~3 in 4, Lv10 ~2 in 3, later ~1 in 2.
+  const levelInfo = n => ({ target: n <= 10 ? 1000 + (n - 1) * 250 : 3250 + (n - 10) * 50, moves: Math.max(19, 22 - Math.floor((n - 1) / 7)), kinds: 5 });
   const getOpen = () => Math.max(1, +lsGet(LV_KEY) || 1);
   const getStars = () => { try { return JSON.parse(lsGet(STARS_KEY) || '{}') || {}; } catch (e) { return {}; } };
 
@@ -117,7 +130,8 @@
   function newLevel(n) {
     const li = levelInfo(n);
     G = { on: true, level: n, target: li.target, maxMoves: li.moves, moves: 0, kinds: li.kinds, score: 0, shown: 0, chain: 0, bestChain: 0,
-      grid: null, sel: null, busy: false, queue: [], idle: 0, hint: null, done: false, ending: false };
+      grid: null, sel: null, busy: false, queue: [], idle: 0, hint: null, done: false, ending: false,
+      introT: 2.4, nope: null, nopeT: 0, party: -1, partyT: 0, partyDone: false, warned5: false, swaps: 0 };
     G.grid = fillNew();
     let tries = 0; while (!findMove() && tries++ < 20) G.grid = fillNew();
     fx.clear();
@@ -160,7 +174,8 @@
     SND.star(); fx.flash('#ffffff', 0.15, 0.3);
   }
   let beams = [], zaps = [];
-  function beam(r, c, horiz) { beams.push({ r, c, h: horiz, t: 0 }); SND.power(); fx.shake(3, 0.2); }
+  let lastPower = 0;
+  function beam(r, c, horiz) { beams.push({ r, c, h: horiz, t: 0 }); if (clock - lastPower > 0.08) { lastPower = clock; SND.power(); } fx.shake(3, 0.2); }
   function zap(r0, c0, r, c) { zaps.push({ x0: cx(c0), y0: cy(r0), x1: cx(c), y1: cy(r), t: 0 }); }
   const cx = c => BX + (c + 0.5) * CELL, cy = r => BY + (r + 0.5) * CELL;
 
@@ -202,7 +217,11 @@
     G.score += pts;
     let sx = 0, sy = 0; set.forEach(id => { sx += cx(id % N); sy += cy(Math.floor(id / N)); });
     if (set.size) { sx /= set.size; sy /= set.size; fx.text(sx, sy, '+' + pts, { color: '#fff', size: 14 + Math.min(10, set.size) }); }
-    if (G.chain >= 2) { fx.text(W / 2, BY - 18, t('m3.chain', { n: G.chain }) + '  ' + t('m3.c' + Math.min(5, G.chain)), { color: '#ffd166', size: 18, life: 1 }); }
+    if (G.chain >= 2) {
+      fx.text(W / 2, BY + N * CELL / 2 - 40, t('m3.c' + Math.min(5, G.chain)), { color: '#ffd166', size: 22 + Math.min(4, G.chain) * 3, life: 1 });
+      fx.text(W / 2, BY + N * CELL / 2 - 12, t('m3.chain', { n: G.chain }), { color: '#fff', size: 15, life: 1 });
+      fx.zoom(Math.min(0.06, 0.015 * G.chain), 0.25, W / 2, BY + N * CELL / 2);
+    }
     SND.pop(G.chain + set.size / 4);
     VALPTouch.buzz(Math.min(60, 8 + set.size * 2));
     // mark dying tiles; new powers stay (they take the place of one cleared face)
@@ -211,9 +230,14 @@
       const r = Math.floor(id / N), c = id % N, tl = g[r][c]; if (!tl) return;
       if (keep.has(id)) return;
       tl.die = 0.001;
-      fx.sparks(cx(c), cy(r), { n: 4, colors: [FACES[tl.k] ? FACES[tl.k].bg : '#fff', '#fff'], speed: 120 });
+      fx.sparks(cx(c), cy(r), { n: 6, colors: [FACES[tl.k] ? FACES[tl.k].bg : '#fff', '#fff'], speed: 150 });
     });
-    make.forEach(m => { const r = Math.floor(m.id / N), c = m.id % N, tl = g[r][c]; tl.p = m.p; tl.k = m.p === 'star' ? -1 : m.k; tl.pop = 0.35; fx.ring(cx(c), cy(r), { color: '#fff', r: 30 }); });
+    make.forEach(m => {
+      const r = Math.floor(m.id / N), c = m.id % N, tl = g[r][c]; tl.p = m.p; tl.k = m.p === 'star' ? -1 : m.k; tl.pop = 0.45;
+      fx.ring(cx(c), cy(r), { color: '#fff', r: 34 });
+      if (!G.done) fx.text(cx(c), cy(r) - 26, t(m.p === 'star' ? 'm3.mkStar' : m.p === 'bomb' ? 'm3.mkBomb' : 'm3.mkLine'), { color: '#c8b6ff', size: 14, life: 1 });
+    });
+    if (make.length && !G.done) SND.make();
     G.busy = true;
     G.after = 'fall';
     return true;
@@ -256,9 +280,9 @@
     const what = G.after; G.after = null;
     if (what === 'swapcheck') {
       const [a, b] = G.swap;
-      if (resolve(a, b)) { G.moves++; return; }
+      if (resolve(a, b)) { G.moves++; if (++G.swaps >= 2) lsSet(TUT_KEY, '1'); return; }
       const g = G.grid; [g[a[0]][a[1]], g[b[0]][b[1]]] = [g[b[0]][b[1]], g[a[0]][a[1]]];
-      SND.nope(); G.after = 'idle'; return;
+      SND.nope(); VALPTouch.buzz(20); G.nope = [a, b]; G.nopeT = 0.45; G.after = 'idle'; return;
     }
     if (what === 'forced') { const f = G.pendingForced; G.pendingForced = null; resolveForced(f, G.pendingPowers); return; }
     if (what === 'fall') { fall(); return; }
@@ -277,7 +301,9 @@
   }
   function endTurn() {
     G.busy = false; G.chain = 0;
+    if (G.done) { if (G.partyDone) showWin(); return; }
     if (G.score >= G.target && !G.done) { win(); return; }
+    if (G.maxMoves - G.moves === 5 && !G.warned5) { G.warned5 = true; SND.warn(); fx.text(W / 2, BY + N * CELL / 2, t('m3.left5'), { color: '#ff9f6b', size: 20, life: 1.3 }); }
     if (G.moves >= G.maxMoves && !G.done) { lose(); return; }
     if (!findMove()) { fx.text(W / 2, BY + N * CELL / 2, t('m3.shuffle'), { color: '#fff', size: 18, life: 1.4 }); shuffle(); }
   }
@@ -293,11 +319,37 @@
 
   // ---------- end of level ----------
   function starsFor(score) { return score >= G.target * 1.8 ? 3 : score >= G.target * 1.35 ? 2 : score >= G.target ? 1 : 0; }
+  // the VALP Party: every move left turns a random face into a line blast (+150), then they all go off
   function win() {
     G.done = true;
     const left = G.maxMoves - G.moves;
-    if (left > 0) { G.score += left * 150; fx.text(W / 2, BY + 140, t('m3.bonus') + ' +' + left * 150, { color: '#9bd77a', size: 18, life: 1.5 }); }
     SND.win(); fx.sparks(W / 2, BY + 160, { n: 50, colors: FACES.map(f => f.bg), speed: 280 });
+    fx.text(W / 2, BY + N * CELL / 2 - 20, left > 0 ? t('m3.party') : t('m3.win', { n: G.level }), { color: '#ffd166', size: 26, life: 1.4 });
+    if (left > 0) { G.party = left; G.partyT = 0.9; }
+    else { G.partyDone = true; showWin(); }
+  }
+  function partyTick() {
+    const g = G.grid, plain = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (g[r][c] && !g[r][c].p && !g[r][c].die) plain.push([r, c]);
+    if (G.party > 0 && plain.length) {
+      const [r, c] = plain[Math.floor(Math.random() * plain.length)], tl = g[r][c];
+      tl.p = Math.random() < 0.5 ? 'row' : 'col'; tl.pop = 0.4;
+      G.moves++; G.score += 150; G.party--;
+      fx.text(cx(c), cy(r), '+150', { color: '#9bd77a', size: 15 });
+      fx.ring(cx(c), cy(r), { color: '#ffd166', r: 26 });
+      SND.tick(G.maxMoves - G.party); VALPTouch.buzz(8);
+      G.partyT = 0.16;
+      return;
+    }
+    // set them all off
+    G.party = 0; G.partyDone = true;
+    const ids = [], powers = [];
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) { const tl = g[r][c]; if (tl && tl.p && !tl.die) { ids.push(r * N + c); powers.push([r, c, tl]); } }
+    if (!ids.length) { showWin(); return; }
+    G.pendingForced = ids; G.pendingPowers = powers; G.busy = true; G.after = 'forced';
+  }
+  function showWin() {
+    if (G.shownWin) return; G.shownWin = true;
     const st = starsFor(G.score), all = getStars();
     all[G.level] = Math.max(all[G.level] || 0, st); lsSet(STARS_KEY, JSON.stringify(all));
     const opened = getOpen() <= G.level;
@@ -309,7 +361,7 @@
       $('resultRec').textContent = opened ? t('m3.newLv', { n: G.level + 1 }) : '';
       fillResult(); $('againBtn').textContent = t('m3.next'); $('againBtn').onclick = () => start(G.level + 1);
       $('result').hidden = false;
-    }, 1300);
+    }, 900);
   }
   function lose() {
     G.done = true; SND.lose();
@@ -334,6 +386,7 @@
   }
   cv.addEventListener('pointerdown', e => {
     if (!G || !G.on || G.busy || G.done) return;
+    if (G.introT > 0.25) G.introT = 0.25;
     const p = cellAt(e); if (!p.ok) { G.sel = null; return; }
     e.preventDefault();
     tone(1, 1, 0.01, 'sine', 0.0001);
@@ -362,7 +415,7 @@
     const f = FACES[tl.k];
     c.save(); c.translate(x + s / 2, y + s / 2);
     let sc = 1;
-    if (tl.die) sc = Math.max(0, 1 - tl.die / 0.2);
+    if (tl.die) sc = tl.die < 0.06 ? 1 + tl.die * 3 : Math.max(0, 1.18 - (tl.die - 0.06) / 0.14 * 1.18);
     if (tl.pop > 0) sc *= 1 + Math.sin(tl.pop / 0.35 * Math.PI) * 0.25;
     c.scale(sc, sc);
     const h = s / 2 - 2;
@@ -379,6 +432,7 @@
     c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(-h + 4, h - 5, h * 2 - 8, 3);
     c.imageSmoothingEnabled = false;
     if (f.im.complete && f.im.naturalWidth) c.drawImage(f.im, -h + 3, -h + 3, h * 2 - 6, h * 2 - 6);
+    if (tl.die) { c.fillStyle = `rgba(255,255,255,${Math.max(0, 0.8 - tl.die * 4)})`; roundRect(c, -h, -h, h * 2, h * 2, 9); c.fill(); }
     if (tl.p === 'row' || tl.p === 'col') {
       c.strokeStyle = '#fff'; c.lineWidth = 3; c.globalAlpha = 0.6 + 0.4 * Math.sin(clock * 8);
       for (const d of [-1, 1]) { c.beginPath(); if (tl.p === 'row') { c.moveTo(-h + 2, d * (h - 4)); c.lineTo(h - 2, d * (h - 4)); } else { c.moveTo(d * (h - 4), -h + 2); c.lineTo(d * (h - 4), h - 2); } c.stroke(); }
@@ -400,7 +454,11 @@
     for (let r = 0; r < N; r++) for (let cc = 0; cc < N; cc++) {
       const tl = G.grid[r][cc]; if (!tl) continue;
       let ox = 0, oy = 0;
-      if (G.hint && !G.busy && G.hint.some(([hr, hc]) => hr === r && hc === cc)) { ox = Math.sin(clock * 14) * 2.5; }
+      if (G.hint && !G.busy && G.hint.some(([hr, hc]) => hr === r && hc === cc)) {
+        ox = Math.sin(clock * 14) * 2.5;
+        c.fillStyle = `rgba(255,236,150,${0.25 + 0.2 * Math.sin(clock * 6)})`; roundRect(c, BX + cc * CELL, BY + r * CELL, CELL, CELL, 10); c.fill();
+      }
+      if (G.nopeT > 0 && G.nope && G.nope.some(([nr, nc]) => nr === r && nc === cc)) ox = Math.sin(G.nopeT * 60) * 4 * (G.nopeT / 0.45);
       drawTile(c, tl, BX + tl.x * CELL + ox, BY + tl.y * CELL + oy, CELL);
     }
     c.restore();
@@ -409,9 +467,36 @@
       const a = 1 - b.t / 0.35; c.fillStyle = `rgba(255,255,255,${a * 0.85})`;
       if (b.h) c.fillRect(BX, cy(b.r) - 8 * a, N * CELL, 16 * a); else c.fillRect(cx(b.c) - 8 * a, BY, 16 * a, N * CELL);
     }
+    if (G.hint && !G.busy && G.on && !G.done && tutOn()) drawHand(c);
     c.strokeStyle = '#fff'; c.lineWidth = 2;
     for (const z of zaps) { c.globalAlpha = 1 - z.t / 0.35; c.beginPath(); c.moveTo(z.x0, z.y0); c.lineTo(z.x1, z.y1); c.stroke(); }
     c.globalAlpha = 1;
+  }
+  // first levels on a new device: a see-through hand slides one hinted face onto the other
+  const tutOn = () => G.level <= 2 && lsGet(TUT_KEY) !== '1';
+  function drawHand(c) {
+    const [[r0, c0], [r1, c1]] = G.hint, k = (clock % 1.6) / 1.6;
+    const m = k < 0.2 ? 0 : k > 0.7 ? 1 : (k - 0.2) / 0.5, e = m * m * (3 - 2 * m), a = k > 0.85 ? (1 - k) / 0.15 : 1;
+    const x = cx(c0) + (cx(c1) - cx(c0)) * e, y = cy(r0) + (cy(r1) - cy(r0)) * e;
+    c.save(); c.globalAlpha = 0.95 * a; c.font = '30px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillStyle = '#fff';
+    c.fillText('👆', x + 6, y + 2); c.restore();
+    c.save(); c.font = 'bold 14px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(0,0,0,.6)'; roundRect(c, W / 2 - 150, BY + N * CELL + 12, 300, 28, 10); c.fill();
+    c.fillStyle = '#fff'; c.fillText(t('m3.tut'), W / 2, BY + N * CELL + 26); c.restore();
+  }
+  // the level card shown for a moment at the start (tap anywhere hides it)
+  function drawIntro(c) {
+    const k = G.introT, a = Math.min(1, k / 0.3, (2.4 - k) / 0.2);
+    if (a <= 0) return;
+    c.save(); c.globalAlpha = a;
+    const y = BY + N * CELL / 2 - 60 + (1 - Math.min(1, (2.4 - k) / 0.25)) * 20;
+    c.fillStyle = 'rgba(20,12,36,.88)'; roundRect(c, 40, y, W - 80, 120, 16); c.fill();
+    c.strokeStyle = '#ffd166'; c.lineWidth = 3; c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#c8b6ff'; c.font = 'bold 16px Galmuri11, monospace'; c.fillText(t('m3.level', { n: G.level }), W / 2, y + 26);
+    c.fillStyle = '#ffd166'; c.font = 'bold 30px Galmuri11, monospace'; c.fillText('🎯 ' + G.target, W / 2, y + 62);
+    c.fillStyle = '#fff'; c.font = 'bold 14px Galmuri11, monospace'; c.fillText(`${t('m3.moves')}: ${G.maxMoves}`, W / 2, y + 96);
+    c.restore();
   }
   function drawHud(c) {
     if (G.shown < G.score) G.shown = Math.min(G.score, G.shown + Math.max(3, Math.ceil((G.score - G.shown) * 0.12)));
@@ -444,29 +529,35 @@
     ctx.restore();
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     drawHud(ctx);
+    if (G.introT > 0) drawIntro(ctx);
     fx.drawScreen(ctx, W, H);
   }
 
   // ---------- loop ----------
-  let last = performance.now();
+  let last = performance.now(), lastLand = 0;
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     clock += dt; fx.update(dt);
     beams.forEach(b => b.t += dt); beams = beams.filter(b => b.t < 0.35);
     zaps.forEach(z => z.t += dt); zaps = zaps.filter(z => z.t < 0.35);
     if (G) {
-      let moving = false;
+      let moving = false, landedNow = false;
+      if (G.introT > 0) G.introT = Math.max(0, G.introT - dt);
+      if (G.nopeT > 0) G.nopeT = Math.max(0, G.nopeT - dt);
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
         const tl = G.grid[r][c]; if (!tl) continue;
         if (tl.pop > 0) tl.pop = Math.max(0, tl.pop - dt);
         if (tl.die) { tl.die += dt; if (tl.die < 0.2) moving = true; continue; }
         const sp = 11 * dt;
         if (tl.x !== c) { tl.x += Math.sign(c - tl.x) * Math.min(Math.abs(c - tl.x), sp); moving = true; }
-        if (tl.y !== r) { tl.y += Math.sign(r - tl.y) * Math.min(Math.abs(r - tl.y), sp * (tl.y < r ? 1.4 : 1)); moving = true; if (tl.y === r) tl.pop = Math.max(tl.pop, 0.12); }
+        if (tl.y !== r) { tl.y += Math.sign(r - tl.y) * Math.min(Math.abs(r - tl.y), sp * (tl.y < r ? 1.4 : 1)); moving = true; if (tl.y === r) { tl.pop = Math.max(tl.pop, 0.12); landedNow = true; } }
       }
+      if (landedNow && clock - lastLand > 0.09) { lastLand = clock; SND.land(); }
       if (!moving && G.after) step();
       else if (!moving && G.busy && !G.after) G.busy = false;
-      if (G.on && !G.busy && !G.done) { G.idle += dt; if (G.idle > 6 && !G.hint) G.hint = findMove(); }
+      if (!moving && !G.busy && G.party >= 0 && !G.partyDone) { G.partyT -= dt; if (G.partyT <= 0) partyTick(); }
+      const hintAfter = tutOn() ? 1.2 : G.level <= 3 ? 3.5 : 6;
+      if (G.on && !G.busy && !G.done) { G.idle += dt; if (G.idle > hintAfter && !G.hint) G.hint = findMove(); }
       draw();
     }
     requestAnimationFrame(frame);
@@ -488,7 +579,6 @@
   function start(n) {
     $('menu').hidden = true; $('result').hidden = true;
     newLevel(n || pickLv);
-    fx.text(W / 2, BY + N * CELL / 2, t('m3.go', { s: G.target, m: G.maxMoves }), { color: '#fff', size: 18, life: 1.8 });
   }
   $('startBtn').onclick = () => start(pickLv);
   $('lvDown').onclick = () => { pickLv--; paintMenu(); };
@@ -499,5 +589,5 @@
 
   newLevel(getOpen()); G.on = false;
   showMenu();
-  window.__match = { get G() { return G; }, swap: trySwap, findMove };
+  window.__match = { get G() { return G; }, swap: trySwap, findMove, runs: () => findRuns(G.grid), start: n => start(n) };
 })();
