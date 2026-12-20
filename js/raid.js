@@ -870,12 +870,75 @@
     // banner
     if (G.banner.t > 0) txt(G.banner.text, W / 2, 110, G.banner.rage ? 20 : 14, G.banner.rage ? '#ff3030' : '#ffd166');
   }
+  // ---------- game feel (js/juice.js): only drawing, the raid itself is not changed ----------
+  // Each effect in G.fx is "felt" once (the host makes them; guests get the same ones in the state messages).
+  const juice = VALPFx.create();
+  const felt = new WeakSet();
+  let feltG = null, wasDown = false, lastStar = 0;
+  function feel(e) {
+    if (e.type === 'hit') {                                  // a hit on Frank
+      if (e.crit) {
+        juice.burst(e.x, e.y, 'heavy');
+        juice.sparks(e.x, e.y, { n: 10, colors: ['#ffd166', '#ffffff', '#ff8a5c'], speed: 200, life: 0.35 });
+        juice.shake(2, 0.12);
+      } else if (clock - lastStar > 0.05) {                  // fast weapons: at most ~20 stars a second
+        lastStar = clock;
+        juice.burst(e.x, e.y, 'small');
+        juice.sparks(e.x, e.y, { n: 4, colors: ['#ffd166', '#ffffff'], speed: 120, life: 0.25, size: 2 });
+      }
+    } else if (e.type === 'poof') {                          // a zombie is gone
+      juice.sparks(e.x, e.y, { n: 8, colors: ['#9fd88c', '#5c8f4a', '#ffffff'], speed: 130, life: 0.4, gravity: 260 });
+      juice.ring(e.x, e.y, { color: '#b4ef8e', r: 18, life: 0.25, width: 2 });
+    } else if (e.type === 'boom') {                          // the Shooter's big shot
+      juice.burst(e.x, e.y, 'heavy', '#ffb347');
+      juice.sparks(e.x, e.y, { n: 18, colors: ['#ffb347', '#ffd166', '#ffffff'], speed: 240, life: 0.5 });
+      juice.shake(4, 0.3); juice.zoom(0.04, 0.3, e.x, e.y);
+    } else if (e.type === 'shock') {
+      juice.dust(e.x, e.y, { n: 10, speed: 110, size: 7 });
+      juice.shake(e.r >= 110 ? 7 : 4, 0.35);
+      if (e.r >= 110) {                                      // Frank's health bar broke (or the raid was won)
+        juice.flash('#ffffff', 0.3, 0.6); juice.zoom(0.08, 1.0, e.x, e.y - 30);
+        juice.burst(e.x, e.y - 36, 'counter');
+        juice.sparks(e.x, e.y - 36, { n: 30, colors: ['#ffd166', '#ffffff', '#ff6b6b'], speed: 300, life: 0.8 });
+        if (mode === 'solo') { juice.hitstop(0.14); juice.slowmo(0.35, 0.9); }
+        VALPTouch.buzz(80);
+      }
+    } else if (e.type === 'dust') {                          // Frank's slam
+      juice.dust(e.x, e.y, { n: 4, speed: 90 });
+    } else if (e.type === 'num' && G) {
+      const me = myP(), close = me && Math.hypot(e.x - me.x, e.y + 30 - me.y) < 30;
+      if (e.color === '#ff6b5e') {                           // someone got hurt
+        juice.sparks(e.x, e.y + 16, { n: 6, colors: ['#ff6b5e', '#ffffff'], speed: 140, life: 0.3, size: 2 });
+        if (close) { juice.flash('#ff3b3b', 0.14, 0.22); VALPTouch.buzz(25); }
+      } else if (e.color === '#7ad3ff') {                    // the shield blocked it
+        juice.burst(e.x, e.y + 16, 'parry');
+        if (close) VALPTouch.buzz(10);
+      }
+    }
+  }
+  function feelAll() {
+    if (G !== feltG) { feltG = G; juice.clear(); wasDown = false; }
+    for (const e of G.fx) if (!felt.has(e)) { felt.add(e); feel(e); }
+    const me = myP(), down = !!(me && me.down);
+    if (down && !wasDown) {                                  // I went down
+      juice.flash('#ff3b3b', 0.4, 0.45); juice.shake(6, 0.4); juice.burst(me.x, me.y - 14, 'heavy', '#ff6b6b');
+      if (mode === 'solo') juice.hitstop(0.1);
+      VALPTouch.buzz(90);
+    } else if (!down && wasDown && me && !me.out) {          // back on my feet
+      juice.ring(me.x, me.y - 10, { color: '#6fe36a', r: 40, life: 0.45, width: 3 });
+      juice.sparks(me.x, me.y - 10, { n: 12, colors: ['#6fe36a', '#ffffff'], speed: 160, life: 0.5, up: true });
+    }
+    wasDown = down;
+  }
+
   function render(t) {
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
     ctx.imageSmoothingEnabled = false;
     if (G && G.shake > 0) ctx.translate(rnd(-2, 2), rnd(-2, 2));
+    juice.camera(ctx, W, H);
     ctx.drawImage(bg, 0, 0);
     if (!G) return;
+    feelAll();
     for (const u of G.puddles) RaidArt.puddle(ctx, u.x, u.y, u.r, t, u.life / u.max);
     for (const p of G.players) if (p.aura > 0) RaidArt.guardArea(ctx, p.x, p.y, GUARD_R, p.aura / GUARD_SAFE, t);
     for (const p of G.players) if (p.cls === 'shooter' && !p.down && (p.charging > 0 || p.skillCd <= 0))
@@ -893,6 +956,9 @@
     for (const s of G.spits) RaidArt.spit(ctx, s.x, s.y, s.ang, t);
     drawGooFlight(t);
     for (const e of G.fx) drawFx(e, t);
+    juice.drawWorld(ctx);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    juice.drawScreen(ctx, W, H);
     drawHud(t);
     if (joy.on && !joyRing) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1248,6 +1314,7 @@
   const bot = Q.get('bot') === '1';
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt;
+    juice.update(dt);
     if (ghost) ghost.show(state === 'play' && !joy.on && !(G && G.over));
     if (joyRing) { const on = state === 'play' && joy.on; joyRing.show(on); if (on) joyRing.at(joy.bx, joy.by, joy.x, joy.y); }
     if (G && state === 'play' && held()) {
@@ -1257,7 +1324,9 @@
       if (mode === 'guest') guestTick(dt);
       else {
         if (bot) botInput(G.players[0]); else readInput(G.players[0]);
-        update(dt);
+        // solo only: a short freeze and slow motion on big moments (the host keeps normal speed for everyone)
+        if (mode !== 'solo') update(dt);
+        else if (!juice.frozen()) update(dt * juice.speed());
         if (mode === 'host' && room && (sendT += dt) >= 1 / 15) { sendT = 0; room.send({ type: 'broadcast', event: 'state', payload: packState() }); }
       }
     }

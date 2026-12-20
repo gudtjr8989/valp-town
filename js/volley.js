@@ -408,11 +408,64 @@ VALPLang.add({
   }).catch(err => console.error('Could not load your volley character.', err));
   const teamName = t => sides.filter((s, i) => i % 2 === t).map(s => s.name).join(' & ');
 
+  // ---------- game feel (js/juice.js) ----------
+  // Only drawing: it watches what changed since the last frame (so it works the same for the host and the guests)
+  // and never changes the game itself, so online matches stay in sync.
+  const juice = VALPFx.create();
+  let seen = null;
+  function feel(g) {
+    const b = g.ball;
+    if (!seen || seen.g !== g) {
+      juice.clear();
+      seen = { g, vx: b.vx, vy: b.vy, flash: g.flash, phase: g.phase, score: [...g.score], ys: g.p.map(p => p.y) };
+      return;
+    }
+    const near = g.p.reduce((a, p) => { const d = Math.hypot(b.x - p.x, b.y - (p.y - PCY)); return d < a.d ? { p, d } : a; }, { p: null, d: 1e9 });
+    const mine = near.p && near.p.idx === mySide;
+    if (g.flash > seen.flash + 3) {                                   // SMASH!
+      juice.burst(b.x, b.y, 'heavy');
+      juice.sparks(b.x, b.y, { n: 16, colors: ['#ffd166', '#ffffff', '#ff8a5c'], speed: 260, life: 0.45 });
+      juice.shake(5, 0.25); juice.zoom(0.05, 0.35, b.x, b.y);
+      if (mode === 'ai') juice.hitstop(0.08);
+      VALPTouch.buzz(mine ? 35 : 15);
+    } else if (g.phase === 'play' && b.vy - seen.vy < -4 && near.d < BR + PR + 10) {   // a normal hit
+      const cx = (b.x + near.p.x) / 2, cy = (b.y + near.p.y - PCY) / 2;
+      juice.burst(cx, cy, 'small', '#fff3b0');
+      juice.sparks(cx, cy, { n: 6, colors: ['#ffffff', '#ffd166'], speed: 130, life: 0.25, size: 2 });
+      if (mine) VALPTouch.buzz(12);
+    } else if (g.phase === 'play' && Math.sign(b.vx) !== Math.sign(seen.vx) && seen.vx && Math.abs(b.x - NET_X) < BR + NET_HW + 6 && b.y > NET_TOP - BR - 6) {
+      juice.sparks(b.x, b.y, { n: 6, colors: ['#ffffff', '#c9d4ea'], speed: 110, life: 0.25, size: 2 });   // off the net
+    }
+    // a point: the ball hits the sand
+    const scorer = g.score[0] > seen.score[0] ? 0 : g.score[1] > seen.score[1] ? 1 : -1;
+    if (scorer >= 0) {
+      const gx = b.x, gy = GROUND;
+      juice.dust(gx, gy, { n: 14, speed: 120, size: 7 });
+      juice.ring(gx, gy - 4, { color: '#ffd166', r: 46, life: 0.35 });
+      juice.shake(4, 0.3);
+      const ours = scorer === mySide % 2;
+      juice.text(gx, gy - 40, '+1', { color: ours ? '#ffd166' : '#ff8fa3', size: 20, life: 0.9, drift: 0 });
+      if (ours) juice.sparks(gx, gy - 10, { n: 14, colors: ['#ffd166', '#b4ef8e', '#ffffff'], speed: 220, life: 0.6, up: true });
+      else juice.flash('#ff3b3b', 0.15, 0.15);
+      if (g.score[scorer] >= WIN) {                                   // the match point: a big finish
+        juice.flash('#ffffff', 0.3, 0.6); juice.zoom(0.07, 1.0, gx, gy - 30);
+        juice.burst(gx, gy - 20, 'counter');
+        if (mode === 'ai') { juice.hitstop(0.12); juice.slowmo(0.35, 0.9); }
+        VALPTouch.buzz(80);
+      }
+    }
+    // landing after a jump: a puff of sand
+    g.p.forEach((p, i) => { if (seen.ys[i] < GROUND - 8 && p.y >= GROUND) juice.dust(p.x, GROUND, { n: 6, speed: 60 }); });
+    seen.vx = b.vx; seen.vy = b.vy; seen.flash = g.flash; seen.phase = g.phase; seen.score = [...g.score]; seen.ys = g.p.map(p => p.y);
+  }
+
   function render() {
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
+    juice.camera(ctx, W, H);
     ctx.drawImage(bg, 0, 0);
     if (!game) return;
+    feel(game);
     if (game.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${game.flash * 0.03})`; ctx.fillRect(0, 0, W, H); }
     game.p.forEach((p, i) => {
       const s = sides[i] || { name: '...', spr: null };
@@ -434,6 +487,9 @@ VALPLang.add({
       ctx.fillStyle = '#10131b'; ctx.fillText(tr('vb.point'), W / 2 + 2, 92);
       ctx.fillStyle = '#ffd166'; ctx.fillText(tr('vb.point'), W / 2, 90);
     }
+    juice.drawWorld(ctx);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    juice.drawScreen(ctx, W, H);
     if (mode === 'guest' && !gotState) { ctx.font = 'bold 14px Galmuri11, monospace'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(tr('vb.connecting'), W / 2, 120); }
   }
 
@@ -751,7 +807,10 @@ VALPLang.add({
   const inputFor = (g, i) => ctrl[i] === 'me' ? localInput() : ctrl[i] === 'ai' ? aiInput(g, i, mode === 'ai' ? LEVELS[level] : LEVELS.normal) : (remoteInputs[i] || {});
   let acc = 0, last = performance.now();
   function frame(now) {
-    acc += Math.min(250, now - last); last = now;
+    const real = Math.min(250, now - last); last = now;
+    juice.update(real / 1000);
+    // against the computer only: a short freeze on a smash, slow motion on the winning point (online keeps normal speed)
+    acc += mode !== 'ai' ? real : juice.frozen() ? 0 : real * juice.speed();
     while (acc >= STEP) {
       acc -= STEP;
       if (mode === 'ai' && game) {

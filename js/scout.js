@@ -157,6 +157,7 @@
     weapons = { vulcan: 1 }; passives = {}; timers = {};
     time = 0; kills = 0; spawnTimer = 0; nextBoss = 150; pendingLevels = 0; shake = 0; orbitAngle = 0;
     currentChoices = [];
+    juice.clear(); lastBurst = 0;
     state = 'play';
     hideOverlay();
     // "Get ready!" and 3 seconds before the bugs come (nothing moves until GO)
@@ -212,6 +213,7 @@
       spawnEnemy(id);
       nextBoss += 150;
       addText(W / 2, 120, L().bossWarn(L().bosses[id]), '#ff5e7e', 26, true);
+      juice.shake(6, 0.6); juice.flash('#ff3b5c', 0.35, 0.25); VALPTouch.buzz(60);
     }
   }
 
@@ -235,6 +237,7 @@
     if (e.hp <= 0) {
       e.dead = true;
       kills++;
+      feelKill(e);
       explode(e.x, e.y, e.def.race === 'bug' ? '#9bd13b' : '#ffb347', e.boss ? 60 : 10);
       const n = e.boss ? 12 : 1;
       for (let i = 0; i < n; i++)
@@ -543,6 +546,7 @@
     player.shieldDelay = 3;   // the shield starts recharging after 3 s without a hit
     player.inv = 0.9;
     shake = absorbed === d ? 4 : 8;
+    feelHurt(absorbed === d);
     explode(player.x, player.y, absorbed === d ? '#5ce1ff' : '#ff6b6b', 8);
     if (player.hp <= 0) { player.hp = 0; gameOver(); }
   }
@@ -554,6 +558,12 @@
       player.level++;
       player.xpNext = Math.floor(5 + player.level * 3 + Math.pow(player.level, 1.3));
       pendingLevels++;
+    }
+    if (pendingLevels > 0 && !player.lvFx) {        // once per level-up screen
+      player.lvFx = true;
+      juice.ring(player.x, player.y, { color: '#ffd166', r: 70, life: 0.45, width: 4 });
+      juice.sparks(player.x, player.y, { n: 18, colors: ['#ffd166', '#5ce1e6', '#ffffff'], speed: 240, life: 0.6, up: true, gravity: 200 });
+      juice.text(player.x, player.y - 30, 'LEVEL UP!', { color: '#ffd166', size: 18, life: 1, drift: 0 });
     }
   }
 
@@ -571,6 +581,7 @@
   let currentChoices = [];
   function showLevelUp() {
     state = 'levelup';
+    player.lvFx = false;
     currentChoices = buildChoices();
     renderLevelUp();
   }
@@ -633,6 +644,10 @@
 
   function gameOver() {
     state = 'over';
+    juice.flash('#ffffff', 0.5, 0.6); juice.shake(12, 0.7); juice.zoom(0.08, 0.8, player.x, player.y);
+    juice.burst(player.x, player.y, 'ult', '#ff6b6b');
+    juice.sparks(player.x, player.y, { n: 30, colors: ['#ff6b6b', '#ffd166', '#ffffff'], speed: 300, life: 0.9 });
+    VALPTouch.buzz(120);
     const record = time > best;
     lastRun = { time, kills, level: player.level, weapons: { ...weapons }, record, save: 'saving', err: '' };
     if (record) best = time;
@@ -991,12 +1006,42 @@
     }
   }
 
+  // ================== game feel (js/juice.js): sparks, flashes, freeze frames ==================
+  const juice = VALPFx.create();
+  let lastBurst = 0;
+  function feelKill(e) {
+    const col = e.def.race === 'bug' ? '#b6f25a' : '#ffd166';
+    if (e.boss) {                                          // a boss goes down: the big moment
+      juice.flash('#ffffff', 0.3, 0.7);
+      juice.zoom(0.08, 1.1, e.x, e.y);
+      juice.burst(e.x, e.y, 'counter');
+      juice.ring(e.x, e.y, { color: col, r: 140, life: 0.6, width: 5 });
+      juice.sparks(e.x, e.y, { n: 40, colors: [col, '#ffffff', '#ff6b6b'], speed: 360, life: 0.9, gravity: 0 });
+      juice.hitstop(0.15); juice.slowmo(0.3, 1.0); juice.shake(12, 0.8);
+      VALPTouch.buzz(100);
+      return;
+    }
+    if (time - lastBurst > 0.06) {                         // many kills at once: at most ~16 stars a second
+      lastBurst = time;
+      juice.burst(e.x, e.y, e.r >= 20 ? 'heavy' : 'small', col);
+      if (e.r >= 20) { juice.shake(3, 0.2); juice.ring(e.x, e.y, { color: col, r: 46, life: 0.3 }); }
+    }
+  }
+  function feelHurt(shieldOnly) {
+    if (shieldOnly) { juice.flash('#5ce1ff', 0.12, 0.15); juice.ring(player.x, player.y, { color: '#5ce1ff', r: 34, life: 0.25 }); VALPTouch.buzz(15); return; }
+    juice.flash('#ff3b3b', 0.18, 0.3); juice.hitstop(0.05);
+    juice.burst(player.x, player.y, 'small', '#ff6b6b');
+    VALPTouch.buzz(40);
+  }
+
   // ================== main loop ==================
   let last = performance.now();
   function loop(now) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    if (state === 'play' && now >= holdUntil) update(dt);
+    juice.update(dt);
+    // a short freeze on a big moment, slow motion when a boss goes down (js/juice.js)
+    if (state === 'play' && now >= holdUntil && !juice.frozen()) update(dt * juice.speed());
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#05060f';
@@ -1004,8 +1049,11 @@
     drawStars(dt);
     if (player && state !== 'title') {
       if (shake > 0) ctx.translate(rand(-shake, shake), rand(-shake, shake));
+      juice.camera(ctx, W, H);
       drawWorld();
+      juice.drawWorld(ctx);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      juice.drawScreen(ctx, W, H);
       drawHUD();
     }
     requestAnimationFrame(loop);
