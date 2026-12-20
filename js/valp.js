@@ -120,5 +120,66 @@ window.VALP = (() => {
     return 'm' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('') + '@' + cfg.loginDomain;
   }
 
-  return { cfg, sb, esc, sprite, rpc, getProfile, getPlayer, getGuestProfile, createGuestProfile, clearGuestProfile, cleanError, randomLoginEmail };
+  // ---------- page error collection (supabase/errors.sql, read on leader.html) ----------
+  // When something breaks on a player's device, send ONE short, anonymous note: page, error text, file:line,
+  // device kind (phone/tablet/desktop + browser). No name, account, address or query string. Same error only once
+  // per page visit, at most 5 notes per visit. Not sent from file://, localhost or ?test=1 pages. If the server
+  // or the SQL is not there yet, the note is simply dropped (the page never notices).
+  const errSeen = new Set();
+  let errSent = 0;
+  const errOn = !sb.offline && location.protocol !== 'file:' &&
+    !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname) && !/[?&]test=1\b/.test(location.search);
+  const errPage = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const errDevice = (() => {
+    const ua = navigator.userAgent || '';
+    const kind = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) ? 'tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'phone' : 'desktop';
+    const br = /SamsungBrowser/i.test(ua) ? 'samsung' : /KAKAOTALK/i.test(ua) ? 'kakao' : /Edg\//.test(ua) ? 'edge'
+      : /Firefox|FxiOS/i.test(ua) ? 'firefox' : /Chrome|CriOS/i.test(ua) ? 'chrome' : /Safari/i.test(ua) ? 'safari' : 'other';
+    return kind + '/' + br;
+  })();
+  const errClean = (s, max) => String(s ?? '')
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/g, '[email]')
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[id]')
+    .replace(/[?#][^\s)'"]*/g, '')
+    .replace(/[A-Za-z0-9_-]{24,}/g, '[token]')
+    .replace(/\s+/g, ' ').trim().slice(0, max);
+  // "file.js:12:5" from a file address, or from the first line of a stack that points at our own files
+  function errWhere(file, line, col, stack) {
+    if (!file && stack) {
+      const m = String(stack).match(/([\w.-]+\.(?:js|html))(?:\?[^:\s)]*)?:(\d+):(\d+)/);
+      if (m) return `${m[1]}:${m[2]}:${m[3]}`;
+    }
+    const f = String(file || '').split(/[?#]/)[0].split('/').pop();
+    return f ? `${errClean(f, 50)}:${line || 0}:${col || 0}` : '';
+  }
+  // ignore noise that is not our bug: other sites' scripts, browser extensions, lost internet
+  const ERR_IGNORE = /^Script error\.?$|ResizeObserver loop|Failed to fetch|NetworkError|Load failed|network connection was lost|chrome-extension|moz-extension|safari-extension|AbortError|The play\(\) request was interrupted|play\(\) failed because the user didn't interact/i;
+  function reportError(kind, message, where = '') {
+    if (!errOn || errSent >= 5) return;
+    const msg = errClean(message, 200);
+    if (msg.length < 2 || ERR_IGNORE.test(msg) || /extension:\/\//.test(where)) return;
+    const key = kind + '|' + msg + '|' + where;
+    if (errSeen.has(key)) return;
+    errSeen.add(key); errSent++;
+    setTimeout(() => {
+      try {
+        Promise.resolve(sb.rpc('log_client_error', { p_page: errPage, p_kind: kind, p_message: msg, p_where: errClean(where, 80), p_device: errDevice }))
+          .then(() => {}, () => {});
+      } catch (e) { /* never let the reporter break the page */ }
+    }, 300);
+  }
+  if (errOn) {
+    window.addEventListener('error', e => {
+      if (!(e instanceof ErrorEvent)) return;                 // image/sound failed to load: not a code error
+      const err = e.error;
+      reportError('error', e.message || (err && err.message), errWhere(e.filename, e.lineno, e.colno, err && err.stack));
+    });
+    window.addEventListener('unhandledrejection', e => {
+      const r = e.reason;
+      const msg = r && r.message ? (r.name && r.name !== 'Error' ? r.name + ': ' : '') + r.message : String(r);
+      reportError('promise', msg, errWhere('', 0, 0, r && r.stack));
+    });
+  }
+
+  return { cfg, sb, esc, sprite, rpc, getProfile, getPlayer, getGuestProfile, createGuestProfile, clearGuestProfile, cleanError, randomLoginEmail, reportError };
 })();
