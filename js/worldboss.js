@@ -1518,9 +1518,12 @@
     render(clock);
     requestAnimationFrame(loop);
   }
-  function showHow(on) { $('howto').hidden = !on; if (!on) ls.set('valp_wb_intro', '1'); }
+  // the how-to opens by itself only on the first visit: it counts as seen the moment it shows, however it is closed
+  function showHow(on) { $('howto').hidden = !on; ls.set('valp_wb_intro', '1'); }
   $('howBtn').onclick = () => showHow(true);
   $('howOk').onclick = () => showHow(false);
+  $('howto').addEventListener('click', e => { if (e.target === $('howto')) showHow(false); });   // tap outside the card closes it
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('howto').hidden) showHow(false); });
   applyText();
   if (ls.get('valp_wb_intro') !== '1' && !Q.get('demo') && !Q.get('sim')) showHow(true);
   loadStatus().then(applyText);
