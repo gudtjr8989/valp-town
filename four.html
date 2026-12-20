@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Frog Four</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #0d1a1c; }
+  body::before { display: none; }
+  #game { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 14, 16, .72); z-index: 10; padding: 8px; }
+  .overlay[hidden] { display: none; }
+  .overlay .box { width: min(520px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .overlay h3 { margin: 14px 0 6px; font-size: 15px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 44px; margin: 0; }
+  .players { list-style: none; padding: 0; margin: 8px 0 0; }
+  .players li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
+  .players li .sprite { width: 40px; height: 40px; }
+  .players li span { flex: 1; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 14px; }
+  .rec { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .rec b { color: var(--gold); }
+  #topbar { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 5; display: flex; gap: 6px; justify-content: space-between; pointer-events: none; }
+  #topbar > * { pointer-events: auto; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  #react { position: fixed; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: 6px; }
+  #react[hidden] { display: none; }
+  #react button { font-size: 20px; width: 44px; height: 44px; padding: 0; margin: 0; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="topbar" hidden>
+  <button class="btn red" id="leaveBtn" type="button" data-t="f4.leave">Leave</button>
+  <span>
+    <button class="btn ghost" id="soundBtn" type="button">🔊</button>
+    <button class="btn ghost" id="helpBtn2" type="button" data-t="f4.howBtn">❓ How</button>
+  </span>
+</div>
+
+<!-- quick reactions in online games -->
+<div id="react" hidden>
+  <button class="btn ghost" type="button" data-e="👍">👍</button>
+  <button class="btn ghost" type="button" data-e="😮">😮</button>
+  <button class="btn ghost" type="button" data-e="😂">😂</button>
+  <button class="btn ghost" type="button" data-e="🐸">🐸</button>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="f4.title">🐸 Frog Four</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="f4.intro">Take turns dropping frogs into the pond. The first to line up <b>4 frogs in a row</b> (across, up-down or slanted) wins!</p>
+    <h3 data-t="f4.vsCpu">vs Computer</h3>
+    <div class="row">
+      <button class="btn green" data-ai="easy" type="button" data-t="f4.easy">Easy</button>
+      <button class="btn" data-ai="normal" type="button" data-t="f4.normal">Normal</button>
+      <button class="btn red" data-ai="hard" type="button" data-t="f4.hard">Hard</button>
+    </div>
+    <p class="rec" id="recText"></p>
+    <h3 data-t="f4.local">2 players, one screen</h3>
+    <button class="btn wide" id="localBtn" type="button" data-t="f4.localBtn">👫 Play together here</button>
+    <h3 data-t="f4.online">Online with members</h3>
+    <button class="btn gold wide" id="createRoom" type="button" data-t="f4.createRoom">➕ Make a pond (room)</button>
+    <p class="hint" id="lobbyHint" data-t="f4.connecting">Connecting...</p>
+    <ul class="players" id="lobbyList"></ul>
+    <div class="btns">
+      <button class="btn ghost" id="helpBtn" type="button" data-t="f4.howBtn">❓ How</button>
+      <a class="btn ghost" href="town.html" data-t="f4.back">Back to town</a>
+      <button class="btn" type="button" data-feedback="town" data-t="f4.feedback">💬 Feedback</button>
+    </div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<!-- waiting room -->
+<div id="wait" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="waitText" data-t="f4.waiting">Waiting...</p>
+    <ul class="players" id="waitList"></ul>
+    <div class="btns"><button class="btn ghost" id="waitCancel" type="button" data-t="f4.cancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- result -->
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultText"></p>
+    <p class="hint" id="resultNote" style="text-align:center"></p>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="f4.again">Play again</button>
+      <button class="btn ghost" id="lookBtn" type="button" data-t="f4.look">See the board</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="f4.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- how to play -->
+<div id="help" class="overlay" hidden>
+  <div class="box">
+    <h2 data-t="f4.howTitle">❓ How to play</h2>
+    <ul style="padding-left:20px;line-height:1.7" data-t-html="f4.howList">
+      <li>Tap a column. Your frog drops to the lowest empty spot.</li>
+      <li>Players take turns. 🟢 green frogs go first.</li>
+      <li>Make 4 of your frogs in a row: across ➖, up-down ⬆, or slanted ↗ ↘.</li>
+      <li>If the pond fills up with no 4-in-a-row, it is a draw.</li>
+      <li>Tip: block your friend when they have 3 in a row!</li>
+    </ul>
+    <p class="hint" data-t="f4.keys">Keyboard: ← → to move, Enter or Space to drop, 1-7 to drop in a column.</p>
+    <div class="btns"><button class="btn gold" id="helpClose" type="button" data-t="f4.close">Close</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/net.js?v=20261208a"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/four_engine.js?v=20261220a"></script>
+<script src="js/four.js?v=20261220a"></script>
+</body>
+</html>
