@@ -256,12 +256,16 @@ const TOWN_SPOT_KO = {
   // Town NPCs (js/town_npc.js): 4 townsfolk walking around, daily lines, small errands
   const npc = window.VALPNpc && await VALPNpc.init({ esc, T, loadImg, spots, ctx, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t, player: () => p }) ? VALPNpc : null;
+  // New Year fireworks Dec 31 + Jan 1, each viewer's own midnight (js/town_newyear.js): launcher on the tower plaza
+  const ny = window.VALPNewYear && VALPNewYear.init({ T, ctx, spots, setSolid, tag: (...a) => tag(...a), zoom: () => zoom, player: () => p, isGuest,
+    send: pl => { if (live && liveReady) live.send({ type: 'broadcast', event: 'ny', payload: { n: me.game_name, ...pl } }); } }) ? VALPNewYear : null;
   if (window.VALPSky) VALPSky.init({ T, D, homes });   // day/night by the viewer's own clock + December snow (js/town_sky.js)
   // the name shown for a place, in the chosen language (js/town_text.js "names" first, so places can be renamed there)
   const placeName = id => (TXT.names && TXT.names[id]) ? pk(TXT.names[id]) : null;
   const spotName = s => s.id === 'imposter_fruckee' ? imposterTag()
     : s.id === 'pot' && s.friend ? tr(iWatered(s.friend) ? 'town.potFriendDone' : 'town.potFriend', { name: s.friend })
     : s.xmas ? xmas.spotName(s)
+    : s.newyear ? ny.spotName(s)
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
     : s.letters ? (letters ? letters.spotName(s) : s.name)
     : s.npc ? (npc ? npc.spotName(s) : s.name)
@@ -557,6 +561,7 @@ const TOWN_SPOT_KO = {
         if (o.lastEmo != null && t - o.lastEmo < 0.8) return;                     // ignore floods
         o.lastEmo = t; showEmote(o.name, i);
       })
+      .on('broadcast', { event: 'ny' }, ({ payload: m }) => { if (ny && m && m.n && others.has(String(m.n).toLowerCase())) ny.recv(m); })
       .on('broadcast', { event: 'chat_del' }, ({ payload: m }) => {
         if (isGuest || !m || !Number.isFinite(+m.id) || !chatRows.some(r => r.id === +m.id)) return;
         // anyone can send this signal, so do not trust it: ask the server for the real list (once, a moment later)
@@ -632,6 +637,7 @@ const TOWN_SPOT_KO = {
     if (s.id === 'home') return openHome(s.home);
     if (s.id === 'pot') return waterPot(s);
     if (s.xmas) return xmas.interact(s);
+    if (s.newyear) return ny.interact(s);
     if (s.hunt && hunt) return hunt.interact(s);
     if (s.letters && letters) return letters.interact(s);
     if (s.npc && npc) return npc.interact(s);
@@ -1193,6 +1199,7 @@ const TOWN_SPOT_KO = {
     list.push({ y: p.y, x: p.x, draw: () => drawChar(mySprite, p.x, p.y - emoHop(me.game_name), p.dir, p.moving ? frame : 0, wear && wear.mine()), name: me.game_name, me: true });
     if (xmas) xmas.draw(list);
     if (hunt) hunt.draw(list);
+    if (ny) ny.draw(list);
     if (letters) letters.draw(list);
     if (npc) npc.draw(list);
     list.sort((a, b) => a.y - b.y);
@@ -1269,6 +1276,7 @@ const TOWN_SPOT_KO = {
     }
     if (xmas) xmas.drawScreen(toS);
     if (hunt) hunt.drawScreen(toS);
+    if (ny) ny.drawScreen(toS);
     if (letters) letters.drawScreen(toS);
     if (friends) friends.drawScreen(toS, list);
     if (npc) npc.drawScreen(toS);
