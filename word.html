@@ -12,7 +12,10 @@
   #app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
          padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)); box-sizing: border-box; }
   #topbar { width: 100%; max-width: 520px; display: flex; gap: 6px; align-items: center; }
-  #topbar .btn { padding: 4px 9px; font-size: 13px; margin: 0; }
+  #topbar .btn { padding: 6px 9px; font-size: 16px; margin: 0; min-height: 42px; min-width: 42px; box-sizing: border-box; white-space: nowrap;
+                 display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  #topbar [data-lang-btn] { font-size: 14px; padding: 6px 8px; }
+  @media (max-width: 380px) { #topbar { gap: 4px; } #topbar .btn { min-width: 38px; padding: 6px 6px; font-size: 15px; } #topbar [data-lang-btn] { font-size: 12px; } }
   #topbar .sp { flex: 1; }
   header { text-align: center; margin: 4px 0 2px; }
   header h1 { margin: 0; font-size: clamp(20px, 5.5vw, 28px); color: var(--gold); text-shadow: 3px 3px 0 var(--line); letter-spacing: 1px; }
@@ -41,15 +44,26 @@
   @keyframes hop { 40% { transform: translateY(-14px); } 70% { transform: translateY(2px); } }
 
   #msg { min-height: 22px; font-size: 14px; color: #fff; text-align: center; margin: 4px 0; text-shadow: 2px 2px 0 var(--line); }
-  #hintLine { min-height: 0; font-size: 13px; color: #ffe8a3; text-align: center; }
+  #hintLine { min-height: 0; font-size: 15px; color: #ffe8a3; text-align: center; margin-top: 4px; }
+  #hintBtn { margin: 0; padding: 6px 16px; font-size: 15px; min-height: 40px; }
 
   /* keyboard */
   #keys { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 5px; }
   .krow { display: flex; gap: 4px; justify-content: center; }
-  .key { flex: 1; min-width: 0; height: clamp(44px, 7.2vh, 56px); border: 3px solid var(--line); border-radius: 6px; background: #8a96ad;
-         color: #10131b; font: inherit; font-weight: bold; font-size: 16px; text-transform: uppercase; padding: 0; cursor: pointer; }
-  .key.wide { flex: 1.6; font-size: 13px; }
-  .key:active { transform: translateY(2px); }
+  .key { flex: 1; min-width: 0; height: clamp(50px, 8.2vh, 62px); border: 3px solid var(--line); border-radius: 7px; background: #9aa6bd;
+         color: #10131b; font: inherit; font-weight: bold; font-size: 19px; text-transform: uppercase; padding: 0; cursor: pointer;
+         box-shadow: 0 3px 0 var(--line); touch-action: manipulation; }
+  .key.wide { flex: 1.55; font-size: 13px; }
+  .key.enter { background: #e9a72b; }
+  .key:active, .key.down { transform: translateY(3px); box-shadow: 0 0 0 var(--line); filter: brightness(1.15); }
+  #keys { padding-bottom: 2px; }
+  .krow { gap: 5px; }
+  .krow.mid { padding: 0 4%; }
+  .tile.cur { border-color: #ffe08a; box-shadow: 0 0 0 2px #ffe08a inset; }
+  .tile.glow { animation: glow .9s ease-out; }
+  @keyframes glow { 0% { box-shadow: 0 0 0 0 rgba(255, 224, 138, .9); } 100% { box-shadow: 0 0 0 16px rgba(255, 224, 138, 0); } }
+  .gotit { width: 100%; min-height: 50px; font-size: 18px; margin: 10px 0 0; }
+  @media (max-height: 640px) { .key { height: 46px; font-size: 17px; } #board { gap: 4px; padding: 7px; } .row { gap: 4px; } }
   .key.hit { background: #e9a72b; } .key.near { background: #3aa7d9; } .key.miss { background: #3b404c; color: #8b90a0; }
 
   /* windows */
@@ -87,6 +101,7 @@
     <a class="btn ghost" href="town.html" data-t="wd.back">⬅ Town</a>
     <a class="btn ghost" href="arcade.html" data-t="wd.arcade">🕹️</a>
     <span class="sp"></span>
+    <button class="btn" type="button" id="soundBtn" aria-label="Sound">🔊</button>
     <button class="btn" type="button" id="helpBtn" aria-label="How to play">❓</button>
     <button class="btn" type="button" id="statBtn" aria-label="Stats">📊</button>
     <button class="btn" type="button" data-lang-btn>🌐 한국어</button>
@@ -121,6 +136,7 @@
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/word_words.js?v=20261220a"></script>
-<script src="js/word.js?v=20261220a"></script>
+<script src="js/arcade_kit.js?v=20261220a"></script>
+<script src="js/word.js?v=20261220c"></script>
 </body>
 </html>

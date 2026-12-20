@@ -21,10 +21,13 @@
       'rx.early': 'Too early!', 'rx.earlySub': 'Foul +50 ms. Tap to try again.', 'rx.fooled': 'Fooled by the imposter!',
       'rx.ms': '{ms} ms', 'rx.next': 'Tap for the next try', 'rx.last': 'Tap to see your result', 'rx.dodged': 'Nice, you did not fall for it!',
       'rx.resultTitle': 'Result', 'rx.avg': 'Average', 'rx.fouls': 'Fouls: {n} (+{ms} ms)', 'rx.newBest': '🎉 New best ever!',
-      'rx.newToday': '✨ Today\'s best!', 'rx.again': '↻ Again', 'rx.share': '📋 Copy result', 'rx.menu': 'Menu',
+      'rx.newToday': '✨ Today\'s best!', 'rx.again': '↻ Again', 'rx.share': '📤 Share', 'rx.menu': 'Menu',
       'rx.copied': 'Copied! Paste it in the chat.', 'rx.copyFail': 'Could not copy. Text: {text}',
-      'rx.shareText': '⚡ VALP Town reaction speed ({mode}): {ms} ms — {rank}', 'rx.cleanBest': 'Best tap {ms} ms',
-      'rx.r0': '⚡ Lightning!', 'rx.r1': '🐆 Cheetah', 'rx.r2': '🐇 Rabbit', 'rx.r3': '🐸 Fruckee', 'rx.r4': '🐱 Cat', 'rx.r5': '🐢 Turtle'
+      'rx.shareText': '⚡ VALP Town reaction speed ({mode}): {ms} ms, {rank}', 'rx.cleanBest': 'Best tap {ms} ms',
+      'rx.r0': '⚡ Lightning!', 'rx.r1': '🐆 Cheetah', 'rx.r2': '🐇 Rabbit', 'rx.r3': '🐸 Fruckee', 'rx.r4': '🐱 Cat', 'rx.r5': '🐢 Turtle',
+      'rx.howBtn': '❓ How to play', 'rx.howTitle': 'How to play', 'rx.how1': 'RED: wait...', 'rx.how2': 'GREEN: tap fast!', 'rx.how3': 'PURPLE fake: don\'t tap!',
+      'rx.howText': 'Tap anywhere on the screen (or press Space). 5 tries: your average is your score. Lower is better!', 'rx.howOk': '▶ Got it!',
+      'rx.shared': 'Shared!', 'rx.wow': v => ['Wow!', 'Super fast!', 'Nice!', 'Good', 'OK', 'Sleepy?'][v.t] || ''
     },
     ko: {
       'rx.back': '⬅ 마을', 'rx.title': '반응속도', 'rx.tagline': '내 손가락은 얼마나 빠를까?',
@@ -39,10 +42,13 @@
       'rx.early': '너무 빨라요!', 'rx.earlySub': '반칙 +50ms. 탭해서 다시 해요.', 'rx.fooled': '가짜 프러키에게 속았다!',
       'rx.ms': '{ms}ms', 'rx.next': '탭하면 다음 도전', 'rx.last': '탭하면 결과 보기', 'rx.dodged': '잘했어요, 안 속았네요!',
       'rx.resultTitle': '결과', 'rx.avg': '평균', 'rx.fouls': '반칙 {n}번 (+{ms}ms)', 'rx.newBest': '🎉 역대 최고 기록!',
-      'rx.newToday': '✨ 오늘의 최고 기록!', 'rx.again': '↻ 다시 하기', 'rx.share': '📋 결과 복사', 'rx.menu': '메뉴',
+      'rx.newToday': '✨ 오늘의 최고 기록!', 'rx.again': '↻ 다시 하기', 'rx.share': '📤 공유', 'rx.menu': '메뉴',
       'rx.copied': '복사했어요! 채팅에 붙여넣기 하세요.', 'rx.copyFail': '복사하지 못했어요. 내용: {text}',
-      'rx.shareText': '⚡ 발프타운 반응속도 ({mode}): {ms}ms — {rank}', 'rx.cleanBest': '가장 빠른 탭 {ms}ms',
-      'rx.r0': '⚡ 번개급!', 'rx.r1': '🐆 치타급', 'rx.r2': '🐇 토끼급', 'rx.r3': '🐸 프러키급', 'rx.r4': '🐱 고양이급', 'rx.r5': '🐢 거북이급'
+      'rx.shareText': '⚡ 발프타운 반응속도 ({mode}): {ms}ms, {rank}', 'rx.cleanBest': '가장 빠른 탭 {ms}ms',
+      'rx.r0': '⚡ 번개급!', 'rx.r1': '🐆 치타급', 'rx.r2': '🐇 토끼급', 'rx.r3': '🐸 프러키급', 'rx.r4': '🐱 고양이급', 'rx.r5': '🐢 거북이급',
+      'rx.howBtn': '❓ 하는 방법', 'rx.howTitle': '하는 방법', 'rx.how1': '빨강: 기다려요...', 'rx.how2': '초록: 빨리 탭!', 'rx.how3': '보라 가짜: 누르지 마요!',
+      'rx.howText': '화면 아무 곳이나 탭하세요 (스페이스바도 돼요). 5번 도전, 평균이 내 점수예요. 낮을수록 빨라요!', 'rx.howOk': '▶ 알겠어요!',
+      'rx.shared': '공유했어요!', 'rx.wow': v => ['와우!', '엄청 빨라!', '좋아요!', '괜찮아요', '음...', '졸려요?'][v.t] || ''
     }
   });
 
@@ -55,6 +61,22 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pickOne = a => a[Math.floor(Math.random() * a.length)];
   const buzz = ms => { if (window.VALPTouch) VALPTouch.buzz(ms); };
+  const SITE = 'https://gudtjr8989.github.io/valp-town/reaction.html';
+  const SFX = VALPKit.sound('valp_reaction_mute');
+  SFX.button($('soundBtn'));
+  const tier = ms => ms < 190 ? 0 : ms < 230 ? 1 : ms < 270 ? 2 : ms < 330 ? 3 : ms < 420 ? 4 : 5;
+  const TIER_COL = ['#fff36b', '#ffd166', '#8fe3a0', '#9fe3ff', '#e0e6f0', '#c9ccd6'];
+  const SND = {
+    arm: () => SFX.tone(180, 170, 0.06, 'triangle', 0.05),
+    go: () => SFX.tone(1200, 1500, 0.08, 'square', 0.07),
+    fake: () => { SFX.tone(300, 520, 0.12, 'sawtooth', 0.05); SFX.tone(520, 300, 0.12, 'sawtooth', 0.04, 0.12); },
+    tap: ms => { const t = tier(ms); SFX.notes([880 + (5 - t) * 90, 1100 + (5 - t) * 120], 'triangle', 0.09, 0.06, 0.09); },
+    foul: () => { SFX.tone(200, 110, 0.22, 'sawtooth', 0.08); },
+    dodge: () => SFX.tone(600, 900, 0.1, 'triangle', 0.06),
+    done: t => t <= 1 ? SFX.notes([523, 659, 784, 1047, 1319], 'triangle', 0.1, 0.09, 0.16)
+                      : t <= 3 ? SFX.notes([523, 659, 784, 1047], 'triangle', 0.09, 0.11, 0.15) : SFX.notes([392, 523, 659], 'triangle', 0.08, 0.13, 0.15)
+  };
+  let tapX = innerWidth / 2, tapY = innerHeight / 2;
 
   // ---------- records (this device) ----------
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -86,7 +108,7 @@
     }
   }
   function show(cls, a, b, picName, fake) {
-    stage.className = cls; big.textContent = a || ''; sub.textContent = b || ''; setPic(picName, fake);
+    stage.className = cls; big.textContent = a || ''; big.classList.remove('ms'); big.style.color = ''; sub.textContent = b || ''; setPic(picName, fake);
     dots.innerHTML = Array.from({ length: TRIES }, (_, i) => `<i class="${i < times.length ? 'on' : ''}"></i>`).join('');
   }
 
@@ -102,7 +124,7 @@
   }
   function arm() {
     clearTimeout(timer); st = 'wait';
-    show('wait', T('rx.wait'), T('rx.waitSub'));
+    show('wait', T('rx.wait'), T('rx.waitSub')); SND.arm();
     // in trap mode, 0-2 fakes come first, then the real one
     const fakes = mode === 'trap' ? (Math.random() < 0.55 ? (Math.random() < 0.3 ? 2 : 1) : 0) : 0;
     schedule(fakes);
@@ -112,15 +134,15 @@
     timer = setTimeout(() => {
       if (id !== signalId || st !== 'wait') return;
       if (fakesLeft > 0) {
-        st = 'fake'; show('fake', T('rx.fake'), T('rx.fakeSub'), pickOne(FAKES), true);
+        st = 'fake'; show('fake', T('rx.fake'), T('rx.fakeSub'), pickOne(FAKES), true); SND.fake();
         timer = setTimeout(() => {
           if (id !== signalId || st !== 'fake') return;
-          st = 'wait'; show('wait', T('rx.wait'), T('rx.waitSub'));
+          st = 'wait'; show('wait', T('rx.wait'), T('rx.waitSub')); SND.dodge(); buzz(10);
           schedule(fakesLeft - 1);
         }, FAKE_SHOW);
       } else {
         show('go', T('rx.go'), '', pickOne(CAST));
-        t0 = performance.now(); st = 'go';
+        t0 = performance.now(); st = 'go'; SND.go();
         // the frame that shows green starts at the next animation frame: measure from there
         requestAnimationFrame(ts => { if (id === signalId && st === 'go' && ts > t0 && ts - t0 < 100) t0 = ts; });
       }
@@ -136,15 +158,21 @@
     }
     if (st === 'wait' || st === 'fake') {
       const fooled = st === 'fake';
-      clearTimeout(timer); signalId++; fouls++; st = 'early'; buzz(120);
+      clearTimeout(timer); signalId++; fouls++; st = 'early'; buzz(120); SND.foul();
+      VALPKit.pop(tapX, tapY, '+50ms', { color: '#ff8a7a', size: 26 });
       show('early', fooled ? T('rx.fooled') : T('rx.early'), T('rx.earlySub'), fooled ? 'imposter_fruckee_purple' : null, fooled);
       return;
     }
     if (st === 'go') {
       const ms = Math.max(1, Math.round(now - t0));
-      times.push(ms); st = 'shown'; buzz(25);
-      const tip = times.length >= TRIES ? T('rx.last') : T('rx.next');
-      show('shown', T('rx.ms', { ms }), tip, null);
+      times.push(ms); st = 'shown'; buzz(25); SND.tap(ms);
+      const tip = times.length >= TRIES ? T('rx.last') : T('rx.next'), t = tier(ms);
+      show('shown', '', tip, null);
+      big.classList.add('ms');
+      big.innerHTML = `${T('rx.ms', { ms })}<small>${rankOf(ms)}</small>`;
+      big.style.color = TIER_COL[t];
+      VALPKit.ring(tapX, tapY, TIER_COL[t]);
+      VALPKit.pop(tapX, tapY - 30, T('rx.wow', { t }), { color: TIER_COL[t], size: 24 });
     }
   }
 
@@ -160,18 +188,22 @@
     save('valp_reaction_today', d);
     const newBest = prevBest == null || avg < prevBest;
     if (newBest) try { localStorage.setItem(bestKey(mode), avg + 'ms'); } catch (e) { /* private mode */ }   // text, so the Arcade hub shows "195ms"
-    lastRun = { avg, fastest, mode };
+    lastRun = { avg, fastest, mode, times: times.slice(), fouls };
 
     show('idle', '', '', null);
     $('resAvg').textContent = T('rx.ms', { ms: avg });
     $('resRank').textContent = rankOf(avg);
     $('resNew').textContent = newBest ? T('rx.newBest') : (prevToday == null || avg < prevToday) ? T('rx.newToday') : '';
-    $('resTaps').innerHTML = times.map(t => `<span class="${t === fastest ? 'best' : ''}">${t}</span>`).join('') +
+    const mxT = Math.max(...times);
+    $('resBars').innerHTML = times.map((t, i) => `<div class="col"><i class="${t === fastest ? 'best' : ''}" style="height:${Math.round(12 + 60 * t / mxT)}%;animation-delay:${i * 0.08}s"></i><span>${t === fastest ? '⚡' : ''}${t}</span></div>`).join('');
+    $('resTaps').innerHTML = 
       (fouls ? `<span style="background:#6b3a2a">${T('rx.fouls', { n: fouls, ms: fouls * FOUL_MS })}</span>` : '');
     $('resInfo').innerHTML = recordsHtml();
     $('copyMsg').textContent = '';
     $('result').hidden = false;
     if (newBest || prevToday == null || avg < prevToday) buzz(80);
+    SND.done(tier(avg));
+    if (newBest && prevBest != null || tier(avg) <= 1) VALPKit.confetti(['⚡', '⭐', '✨', '🎉'], 30);
   }
 
   function recordsHtml() {
@@ -204,10 +236,12 @@
   }
 
   // ---------- input ----------
-  stage.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); press(e); });
+  stage.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); tapX = e.clientX; tapY = e.clientY; press(e); });
   document.addEventListener('keydown', e => {
     if (e.repeat) return;
     if (e.code === 'Space' || e.code === 'Enter') {
+      tapX = innerWidth / 2; tapY = innerHeight / 2;
+      if (!$('howto').hidden) { e.preventDefault(); closeHow(); return; }
       if (!$('menu').hidden) { if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); startGame(); } return; }
       if (!$('result').hidden) { e.preventDefault(); startGame(); return; }
       e.preventDefault(); press(e);
@@ -219,14 +253,23 @@
   $('menuBtn').onclick = openMenu;
   $('shareBtn').onclick = async () => {
     if (!lastRun) return;
-    const text = T('rx.shareText', { mode: modeName(lastRun.mode), ms: lastRun.avg, rank: rankOf(lastRun.avg) }) + ' · ' + T('rx.cleanBest', { ms: lastRun.fastest });
-    try { await navigator.clipboard.writeText(text); $('copyMsg').textContent = T('rx.copied'); }
-    catch (e) { $('copyMsg').textContent = T('rx.copyFail', { text }); }
+    const dots = lastRun.times.map(t => ['⚡', '🟩', '🟩', '🟨', '🟧', '🟥'][tier(t)]).join('') + (lastRun.fouls ? ' ' + '❌'.repeat(Math.min(5, lastRun.fouls)) : '');
+    const text = T('rx.shareText', { mode: modeName(lastRun.mode), ms: lastRun.avg, rank: rankOf(lastRun.avg) }) + '\n' + dots + '  ' + T('rx.cleanBest', { ms: lastRun.fastest });
+    const how = await VALPKit.share(text, SITE);
+    $('copyMsg').textContent = how === 'shared' ? T('rx.shared') : how === 'copied' ? T('rx.copied') : how === 'cancel' ? '' : T('rx.copyFail', { text: text + ' ' + SITE });
   };
+  function openHow() {
+    $('tut3').classList.toggle('off', mode !== 'trap'); $('howto').hidden = false;
+  }
+  function closeHow() { $('howto').hidden = true; try { localStorage.setItem('valp_reaction_seen', '1'); } catch (e) { /* ignore */ } }
+  $('helpBtn2').onclick = openHow;
+  $('howOk').onclick = closeHow;
   // leaving mid-game: pause the round so a hidden tab does not count
   document.addEventListener('visibilitychange', () => { if (document.hidden && (st === 'wait' || st === 'fake' || st === 'go')) ready(); });
   VALPLang.onChange(() => { if (st === 'menu') paintMenu(); else if (st === 'done') $('resInfo').innerHTML = recordsHtml(); else if (st === 'ready') ready(); });
 
   if (window.VALPTouch) VALPTouch.exitButton({ href: 'town.html', gear: false, ask: () => st !== 'menu' && st !== 'done' && times.length > 0 });
   openMenu();
+  let seen = null; try { seen = localStorage.getItem('valp_reaction_seen'); } catch (e) { /* ignore */ }
+  if (!seen) openHow();
 })();

@@ -26,10 +26,12 @@
       'wd.win1': '🐸 Genius frog!', 'wd.win2': '🌟 Amazing!', 'wd.win3': '🎉 Great job!', 'wd.win4': '👍 Well done!', 'wd.win5': '😅 Phew, got it!', 'wd.win6': '😮 Just in time!',
       'wd.lose': '🥲 So close! The word was', 'wd.winTitle': 'You got it in {n}!', 'wd.loseTitle': 'Better luck tomorrow',
       'wd.played': 'Played', 'wd.winPct': 'Win %', 'wd.streak': 'Streak', 'wd.maxStreak': 'Best streak', 'wd.dist': 'How many tries',
-      'wd.next': 'Next word in', 'wd.newReady': 'A new word is ready!', 'wd.share': '📋 Copy result', 'wd.practice': '🎲 Practice word',
+      'wd.next': 'Next word in', 'wd.newReady': 'A new word is ready!', 'wd.share': '📤 Share result', 'wd.practice': '🎲 Practice word',
       'wd.newPractice': '🎲 Another word', 'wd.backDaily': '📅 Today\'s word', 'wd.close': 'Close',
       'wd.copied': 'Copied! Paste it in the chat.', 'wd.copyFail': 'Could not copy. Text:\n{text}',
-      'wd.shareHead': '🔤 VALP Town Word #{n} {score}', 'wd.practiceTag': 'practice', 'wd.done': 'Today\'s word is done. See you tomorrow!'
+      'wd.shareHead': '🔤 VALP Town Word #{n} {score}', 'wd.practiceTag': 'practice', 'wd.done': 'Today\'s word is done. See you tomorrow!',
+      'wd.gotIt': '▶ Let\'s play!', 'wd.shared': 'Shared!', 'wd.firstTip': 'Tip: start with a word with many vowels, like ADIEU or OCEAN!',
+      'wd.korKeys': 'Your keyboard is in Korean mode, but it still works!'
     },
     ko: {
       'wd.back': '⬅ 마을', 'wd.arcade': '🕹️', 'wd.title': '🔤 단어 연못',
@@ -46,10 +48,12 @@
       'wd.win1': '🐸 천재 개구리!', 'wd.win2': '🌟 대단해요!', 'wd.win3': '🎉 멋져요!', 'wd.win4': '👍 잘했어요!', 'wd.win5': '😅 휴, 성공!', 'wd.win6': '😮 아슬아슬 성공!',
       'wd.lose': '🥲 아깝다! 정답은', 'wd.winTitle': '{n}번 만에 맞혔어요!', 'wd.loseTitle': '내일 다시 도전해요',
       'wd.played': '플레이', 'wd.winPct': '성공률', 'wd.streak': '연속', 'wd.maxStreak': '최고 연속', 'wd.dist': '몇 번 만에 맞혔나',
-      'wd.next': '다음 단어까지', 'wd.newReady': '새 단어가 나왔어요!', 'wd.share': '📋 결과 복사', 'wd.practice': '🎲 연습 단어',
+      'wd.next': '다음 단어까지', 'wd.newReady': '새 단어가 나왔어요!', 'wd.share': '📤 결과 공유', 'wd.practice': '🎲 연습 단어',
       'wd.newPractice': '🎲 다른 단어', 'wd.backDaily': '📅 오늘의 단어', 'wd.close': '닫기',
       'wd.copied': '복사했어요! 채팅에 붙여넣기 하세요.', 'wd.copyFail': '복사하지 못했어요. 내용:\n{text}',
-      'wd.shareHead': '🔤 발프타운 오늘의 단어 #{n} {score}', 'wd.practiceTag': '연습', 'wd.done': '오늘의 단어 끝! 내일 또 만나요!'
+      'wd.shareHead': '🔤 발프타운 오늘의 단어 #{n} {score}', 'wd.practiceTag': '연습', 'wd.done': '오늘의 단어 끝! 내일 또 만나요!',
+      'wd.gotIt': '▶ 시작할게요!', 'wd.shared': '공유했어요!', 'wd.firstTip': '팁: ADIEU, OCEAN처럼 모음이 많은 단어로 시작해 보세요!',
+      'wd.korKeys': '키보드가 한글 상태여도 괜찮아요, 그대로 쳐도 돼요!'
     }
   });
 
@@ -59,6 +63,17 @@
   const ANSWERS = VALPWords.ANSWERS, ALLOWED = VALPWords.ALLOWED, NWORDS = ALLOWED.length / LEN;
   const $ = id => document.getElementById(id);
   const buzz = ms => { if (window.VALPTouch) VALPTouch.buzz(ms); };
+  const SFX = VALPKit.sound('valp_word_mute');
+  SFX.button($('soundBtn'));
+  const SND = {
+    key: () => SFX.tone(520 + Math.random() * 60, 600, 0.035, 'square', 0.04),
+    back: () => SFX.tone(330, 260, 0.05, 'square', 0.04),
+    bad: () => { SFX.tone(220, 160, 0.09, 'sawtooth', 0.06); SFX.tone(200, 140, 0.1, 'sawtooth', 0.05, 0.1); },
+    flip: kind => kind === 'hit' ? SFX.tone(880, 1320, 0.12, 'triangle', 0.08) : kind === 'near' ? SFX.tone(620, 760, 0.1, 'triangle', 0.07) : SFX.tone(260, 230, 0.07, 'triangle', 0.05),
+    win: () => SFX.notes([523, 659, 784, 1047, 0, 1319], 'triangle', 0.1, 0.1, 0.16),
+    lose: () => SFX.notes([392, 330, 262], 'triangle', 0.08, 0.17, 0.2),
+    hint: () => SFX.tone(700, 1100, 0.15, 'sine', 0.07)
+  };
   const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   const dayIndex = () => Math.floor((Date.now() - EPOCH) / 864e5);
@@ -135,7 +150,10 @@
       for (let c = 0; c < LEN; c++) {
         const t = document.createElement('div'); t.className = 'tile';
         if (g) { t.textContent = g[c]; t.classList.add(sc[c]); }
-        else if (r === guesses.length && !over && cur[c]) { t.textContent = cur[c]; t.classList.add('full'); }
+        else if (r === guesses.length && !over) {
+          if (cur[c]) { t.textContent = cur[c]; t.classList.add('full'); }
+          if (c === Math.min(cur.length, LEN - 1) && !busy) t.classList.add('cur');
+        }
         row.appendChild(t);
       }
       board.appendChild(row);
@@ -145,8 +163,8 @@
   function paintKeys() {
     const best = {}, rank = { miss: 1, near: 2, hit: 3 };
     for (const g of guesses) score(g, ans).forEach((s, i) => { if (!best[g[i]] || rank[s] > rank[best[g[i]]]) best[g[i]] = s; });
-    $('keys').innerHTML = KEYROWS.map(r => `<div class="krow">${[...r].map(k => {
-      if (k === '>') return '<button class="key wide" type="button" data-k="enter">ENTER</button>';
+    $('keys').innerHTML = KEYROWS.map((r, ri) => `<div class="krow${ri === 1 ? ' mid' : ''}">${[...r].map(k => {
+      if (k === '>') return '<button class="key wide enter" type="button" data-k="enter">ENTER</button>';
       if (k === '<') return '<button class="key wide" type="button" data-k="back" aria-label="Backspace">⌫</button>';
       return `<button class="key ${best[k] || ''}" type="button" data-k="${k}">${k}</button>`;
     }).join('')}</div>`).join('');
@@ -157,7 +175,7 @@
     if (hint || over) hl.textContent = T('wd.hintShown', { ko });
     else hl.innerHTML = `<button class="btn ghost" type="button" id="hintBtn" style="margin:0;padding:2px 10px;font-size:13px">${T('wd.hint')}</button>`;
     const hb = $('hintBtn');
-    if (hb) hb.onclick = () => { hint = true; persist(); paintTop(); buzz(10); };
+    if (hb) hb.onclick = () => { hint = true; persist(); paintTop(); buzz(10); SND.hint(); };
   }
   function paintAll() { paintTop(); paintBoard(); paintKeys(); }
   let msgTimer = null;
@@ -167,8 +185,8 @@
   function press(k) {
     if (busy || over || !$('help').hidden || !$('result').hidden) return;
     if (k === 'enter') return submit();
-    if (k === 'back') { cur = cur.slice(0, -1); paintBoard(); return; }
-    if (/^[a-z]$/.test(k) && cur.length < LEN) { cur += k; buzz(6); paintBoard(); }
+    if (k === 'back') { if (cur) SND.back(); cur = cur.slice(0, -1); paintBoard(); return; }
+    if (/^[a-z]$/.test(k) && cur.length < LEN) { cur += k; buzz(6); SND.key(); paintBoard(); }
   }
   function submit() {
     const row = board.children[guesses.length];
@@ -176,16 +194,21 @@
     if (!isWord(cur)) return bad(row, T('wd.notWord'));
     const g = cur; guesses.push(g); cur = ''; persist(); busy = true;
     const sc = score(g, ans), tiles = [...row.children];
+    tiles.forEach(t => t.classList.remove('cur'));
     tiles.forEach((t, i) => setTimeout(() => {
       t.classList.add('flip');
-      setTimeout(() => { t.classList.remove('full'); t.classList.add(sc[i]); }, 250);
+      setTimeout(() => { t.classList.remove('full'); t.classList.add(sc[i]); SND.flip(sc[i]); if (sc[i] === 'hit') t.classList.add('glow'); }, 250);
     }, i * 220));
     setTimeout(() => {
       busy = false; finishCheck(); paintKeys();
       if (won) {
         tiles.forEach((t, i) => setTimeout(() => { t.classList.remove('flip'); t.classList.add('jump'); }, i * 90));
-        buzz(40); msg(T('wd.win' + guesses.length));
-      } else if (over) { msg(`${T('wd.lose')} ${ans.toUpperCase()}`); buzz(80); }
+        buzz(40); msg(T('wd.win' + guesses.length)); SND.win();
+        const b = board.getBoundingClientRect();
+        VALPKit.pop(b.left + b.width / 2, b.top + b.height * ((guesses.length - 0.5) / TRIES), T('wd.win' + guesses.length), { size: 26 });
+        VALPKit.confetti(['⭐', '🐸', '✨', '💧', '🎉'], guesses.length <= 3 ? 36 : 24);
+      } else if (over) { msg(`${T('wd.lose')} ${ans.toUpperCase()}`); buzz(80); SND.lose(); }
+      else paintBoard();   // move the yellow cursor to the next row
       if (over) {
         if (mode === 'daily') record(won, guesses.length, day);
         paintTop(); setTimeout(openResult, 1400);
@@ -193,7 +216,7 @@
     }, LEN * 220 + 350);
   }
   function bad(row, text) {
-    msg(text, 1800); buzz(60);
+    msg(text, 1800); buzz(60); SND.bad();
     row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
   }
   $('keys').addEventListener('click', e => { const b = e.target.closest('.key'); if (b) press(b.dataset.k); });
@@ -203,7 +226,14 @@
     if (e.key === 'Enter') { e.preventDefault(); if (e.target.closest && e.target.closest('button')) e.target.blur(); press('enter'); }
     else if (e.key === 'Backspace') { e.preventDefault(); press('back'); }
     else if (/^[a-zA-Z]$/.test(e.key)) press(e.key.toLowerCase());
+    else if (/^Key[A-Z]$/.test(e.code || '')) {   // keyboard in Korean (or another) mode: use the key's place, not its letter
+      e.preventDefault(); press(e.code.slice(3).toLowerCase());
+      if (!korWarned && /[\u3131-\uD7A3]/.test(e.key || '')) { korWarned = true; msg(T('wd.korKeys'), 2500); }
+    }
   });
+  let korWarned = false;
+  // the on-screen keys react the moment a finger touches them (feels faster on phones)
+  $('keys').addEventListener('pointerdown', e => { const b = e.target.closest('.key'); if (b) { b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 120); } });
 
   // ---------- windows ----------
   function closeAll() { $('help').hidden = true; $('result').hidden = true; clearInterval(clockTimer); }
@@ -215,7 +245,9 @@
       ${exTiles('frogs', [0, 'hit'])}<p>${T('wd.howHit')}</p>
       ${exTiles('lemon', [2, 'near'])}<p>${T('wd.howNear')}</p>
       ${exTiles('stone', [3, 'miss'])}<p>${T('wd.howMiss')}</p>
-      <p>${T('wd.how3')}</p><p><small>${T('wd.howSmall')}</small></p>`;
+      <p>${T('wd.how3')}</p><p><small>${T('wd.howSmall')}</small></p>
+      <button class="btn gold gotit" type="button" id="gotItBtn">${T('wd.gotIt')}</button>`;
+    $('gotItBtn').onclick = () => { closeAll(); if (!guesses.length && !over && mode === 'daily') msg(T('wd.firstTip'), 5000); };
     $('help').hidden = false;
   }
   $('helpBtn').onclick = openHelp;
@@ -230,7 +262,7 @@
     const grid = guesses.map(g => score(g, ans).map(s => s === 'hit' ? '⭐' : s === 'near' ? '💧' : '🪨').join('')).join('\n');
     const sc = `${won ? guesses.length : 'X'}/${TRIES}${hint ? ' 💡' : ''}`;
     const head = mode === 'daily' ? T('wd.shareHead', { n: day + 1, score: sc }) : `🔤 VALP Town (${T('wd.practiceTag')}) ${sc}`;
-    return `${head}\n${grid}\n${SITE}`;
+    return `${head}\n${grid}`;
   }
   function openResult() {
     const s = stats(), showGame = over;
@@ -254,9 +286,8 @@
     $('resBtns').innerHTML = btns.join('');
     $('copyMsg').textContent = '';
     if ($('shareBtn')) $('shareBtn').onclick = async () => {
-      const text = shareText();
-      try { await navigator.clipboard.writeText(text); $('copyMsg').textContent = T('wd.copied'); }
-      catch (e) { $('copyMsg').textContent = T('wd.copyFail', { text }); }
+      const text = shareText(), how = await VALPKit.share(text, SITE);
+      $('copyMsg').textContent = how === 'shared' ? T('wd.shared') : how === 'copied' ? T('wd.copied') : how === 'cancel' ? '' : T('wd.copyFail', { text: text + '\n' + SITE });
     };
     $('pracBtn').onclick = startPractice;
     if ($('dailyBtn')) $('dailyBtn').onclick = () => { closeAll(); startDaily(); };

@@ -9,7 +9,20 @@
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   #topbar { position: fixed; top: 8px; left: max(8px, env(safe-area-inset-left)); z-index: 40; display: flex; gap: 8px; }
-  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  #topbar .btn { padding: 6px 12px; font-size: 16px; margin: 0; min-height: 42px; min-width: 44px; box-sizing: border-box; }
+  .tut { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .tut div { border: 3px solid var(--line); padding: 10px 4px 8px; text-align: center; font-size: 13px; line-height: 1.35; color: #fff; }
+  .tut div b { display: block; font-size: 30px; margin-bottom: 4px; }
+  .tut .t1 { background: #b33a3a; } .tut .t2 { background: #2f9e55; } .tut .t3 { background: #6a3fb0; }
+  .tut .t3.off { display: none; }
+  #helpBtn2 { width: 100%; margin: 8px 0 0; min-height: 44px; }
+  #stage .big.ms { font-size: clamp(54px, 15vw, 96px); }
+  #stage .big.ms small { display: block; font-size: .32em; margin-top: 6px; }
+  .bar5 { display: flex; gap: 8px; height: 96px; align-items: flex-end; justify-content: center; margin: 8px 0 2px; }
+  .bar5 .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; width: 52px; font-size: 13px; }
+  .bar5 i { width: 34px; background: #3aa7d9; border: 3px solid var(--line); box-sizing: border-box; animation: grow .5s ease-out both; transform-origin: bottom; }
+  .bar5 i.best { background: #2f9e55; }
+  @keyframes grow { from { transform: scaleY(0); } }
 
   /* the big tap area: the whole screen */
   #stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -66,6 +79,7 @@
 <body>
 <div id="topbar">
   <a class="btn ghost" href="town.html" data-t="rx.back">⬅ Town</a>
+  <button class="btn" type="button" id="soundBtn" aria-label="Sound">🔊</button>
   <button class="btn" type="button" data-lang-btn>🌐 한국어</button>
 </div>
 
@@ -89,6 +103,20 @@
     <div class="rec" id="recBox"></div>
     <button class="btn gold start" type="button" id="startBtn" data-t="rx.start">▶ Start (5 tries)</button>
     <p class="help" data-t="rx.help">Wait while the screen is red. When it turns green, tap as fast as you can (or press Space). Tapping too early is a foul: +50 ms.</p>
+    <button class="btn ghost" type="button" id="helpBtn2" data-t="rx.howBtn">❓ How to play</button>
+  </div>
+</div>
+
+<div id="howto" class="overlay" hidden>
+  <div class="box">
+    <h2 data-t="rx.howTitle">How to play</h2>
+    <div class="tut">
+      <div class="t1"><b>✋</b><span data-t="rx.how1">RED: wait...</span></div>
+      <div class="t2"><b>👆</b><span data-t="rx.how2">GREEN: tap fast!</span></div>
+      <div class="t3" id="tut3"><b>🙅</b><span data-t="rx.how3">PURPLE fake: don't tap!</span></div>
+    </div>
+    <p class="help" style="color:#fff;font-size:14px" data-t="rx.howText">Tap anywhere on the screen (or press Space). 5 tries, your average is your score. Lower is better!</p>
+    <button class="btn gold start" type="button" id="howOk" data-t="rx.howOk">▶ Got it!</button>
   </div>
 </div>
 
@@ -98,11 +126,12 @@
     <div class="res-big" id="resAvg"></div>
     <div class="res-rank" id="resRank"></div>
     <div class="res-new" id="resNew"></div>
+    <div class="bar5" id="resBars"></div>
     <div class="taps" id="resTaps"></div>
     <div class="rec" id="resInfo"></div>
     <div class="btns">
       <button class="btn gold" type="button" id="againBtn" data-t="rx.again">↻ Again</button>
-      <button class="btn" type="button" id="shareBtn" data-t="rx.share">📋 Copy result</button>
+      <button class="btn" type="button" id="shareBtn" data-t="rx.share">📤 Share</button>
       <button class="btn ghost" type="button" id="menuBtn" data-t="rx.menu">Menu</button>
     </div>
     <div id="copyMsg"></div>
@@ -111,6 +140,7 @@
 
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
-<script src="js/reaction.js?v=20261220b"></script>
+<script src="js/arcade_kit.js?v=20261220a"></script>
+<script src="js/reaction.js?v=20261220c"></script>
 </body>
 </html>

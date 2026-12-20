@@ -26,6 +26,13 @@ VALPLang.add({
     'ty.place': 'You finished {p}', 'ty.dnf': "Time's up!", 'ty.best': 'Best: <b>{n}</b> strokes/min', 'ty.noBest': 'Best: -',
     'ty.done': '{s}s', 'ty.wordsOf': '{n}/{t} words', 'ty.gone': 'left', 'ty.backRoom': '▶ Back to the room',
     'wl.ko': 'Korean', 'wl.en': 'English', 'wl.mix': 'Mixed',
+    'ty.howTitle': '⌨️ How to play', 'ty.how1': 'Look at the big word', 'ty.how2': 'Type it the same', 'ty.how3': 'Space or Enter: next word!',
+    'ty.how4': '20 words. Reach the 🏁 flag before the others! Green letters = right, a red line = a mistake. Type right words in a row for a 🔥 combo.',
+    'ty.how5': 'On a computer, the 한/영 key switches between Korean and English typing.', 'ty.howOk': '▶ Got it!',
+    'ty.combo': '🔥 {n} combo', 'ty.needEn': '⌨️ This word is English: switch your keyboard to English (한/영 key)',
+    'ty.needKo': '⌨️ This word is Korean: switch your keyboard to Korean (한/영 key)',
+    'ty.share': '📤 Share result', 'ty.shared': 'Shared!', 'ty.copied': 'Copied! Paste it in the chat.', 'ty.copyFail': 'Could not copy. Text:\n{text}',
+    'ty.shareText': '⌨️ VALP Town Typing Race ({wl}): {spm} strokes/min · {acc}% · {place}', 'ty.bestCombo': 'best combo 🔥{n}',
     'p.1': '1st', 'p.2': '2nd', 'p.3': '3rd', 'p.n': '{n}th'
   },
   ko: {
@@ -48,6 +55,13 @@ VALPLang.add({
     'ty.place': '{p}로 들어왔어요', 'ty.dnf': '시간 끝!', 'ty.best': '최고: <b>{n}</b>타', 'ty.noBest': '최고: -',
     'ty.done': '{s}초', 'ty.wordsOf': '{n}/{t} 단어', 'ty.gone': '나감', 'ty.backRoom': '▶ 방으로 돌아가기',
     'wl.ko': '한글', 'wl.en': '영어', 'wl.mix': '섞어서',
+    'ty.howTitle': '⌨️ 하는 방법', 'ty.how1': '큰 글씨 단어를 보고', 'ty.how2': '똑같이 쳐요', 'ty.how3': '스페이스나 엔터: 다음 단어!',
+    'ty.how4': '단어 20개. 다른 선수보다 먼저 🏁 깃발에 닿아요! 초록 글자 = 맞음, 빨간 밑줄 = 틀림. 연속으로 맞히면 🔥 콤보!',
+    'ty.how5': '컴퓨터에서는 한/영 키로 한글과 영어를 바꿔요.', 'ty.howOk': '▶ 알겠어요!',
+    'ty.combo': '🔥 {n} 콤보', 'ty.needEn': '⌨️ 영어 단어예요: 한/영 키를 눌러 영어로 바꿔요',
+    'ty.needKo': '⌨️ 한글 단어예요: 한/영 키를 눌러 한글로 바꿔요',
+    'ty.share': '📤 결과 공유', 'ty.shared': '공유했어요!', 'ty.copied': '복사했어요! 채팅에 붙여넣기 하세요.', 'ty.copyFail': '복사하지 못했어요. 내용:\n{text}',
+    'ty.shareText': '⌨️ 발프타운 타자 레이스 ({wl}): {spm}타 · 정확도 {acc}% · {place}', 'ty.bestCombo': '최고 콤보 🔥{n}',
     'p.1': '1등', 'p.2': '2등', 'p.3': '3등', 'p.n': '{n}등'
   }
 });
@@ -114,6 +128,52 @@ window.VALPTyping = (() => {
   const T = VALPTyping;
   const WORDS = 20, END_AFTER_FIRST = 20, MAX_RACE = 240;   // words per race, seconds left after the first finisher, hard limit
   const BEST_KEY = 'valp_best_typing';
+  const SITE = 'https://gudtjr8989.github.io/valp-town/typing.html';
+  const SFX = VALPKit.sound('valp_typing_mute');
+  SFX.button($('soundBtn'));
+  const SND = {
+    key: () => SFX.tone(1400 + Math.random() * 300, 1200, 0.02, 'square', 0.025),
+    ok: c => { const f = 660 * Math.pow(1.06, Math.min(12, c)); SFX.tone(f, f * 1.5, 0.09, 'triangle', 0.08); },
+    bad: () => { SFX.tone(220, 150, 0.12, 'sawtooth', 0.06); },
+    count: last => SFX.tone(last ? 1046 : 523, last ? 1046 : 523, last ? 0.25 : 0.12, 'square', 0.07),
+    win: () => SFX.notes([523, 659, 784, 1047, 0, 784, 1047], 'triangle', 0.1, 0.1, 0.16),
+    end: () => SFX.notes([523, 659, 784], 'triangle', 0.08, 0.12, 0.15),
+    other: () => SFX.tone(400, 600, 0.1, 'triangle', 0.05)
+  };
+  const HANGUL = /[\u1100-\u11FF\u3131-\u318E\uAC00-\uD7A3]/, LATIN = /[a-z]/i;
+  let combo = 0;
+  function paintCombo(bump) {
+    const el = $('combo'); el.textContent = combo >= 3 ? tr('ty.combo', { n: combo }) : '';
+    if (bump && combo >= 3) { el.classList.remove('big'); void el.offsetWidth; el.classList.add('big'); }
+  }
+  function flashBox(cls) { const b = $('wordbox'); b.classList.remove('okflash', 'badflash'); void b.offsetWidth; b.classList.add(cls); setTimeout(() => b.classList.remove(cls), 180); }
+  // keyboard in the wrong language? (typing Hangul for an English word, or English letters for a Korean word)
+  function imeCheck(v) {
+    const w = R && R.words[R.idx], tip = $('imeTip');
+    let need = null;
+    if (w && v) {
+      if (!HANGUL.test(w) && HANGUL.test(v)) need = 'ty.needEn';
+      else if (HANGUL.test(w) && !HANGUL.test(v) && LATIN.test(v)) need = 'ty.needKo';
+    }
+    tip.hidden = !need; if (need) tip.textContent = tr(need);
+  }
+  // phone keyboard open -> compact race screen with the word and the input in view
+  if (window.visualViewport) {
+    const vv = window.visualViewport;
+    const onVV = () => {
+      const open = !!(R && !R.over && document.activeElement === $('typeIn') && vv.height < window.innerHeight * 0.78);
+      document.body.classList.toggle('kbd', open);
+      if (open) requestAnimationFrame(() => { const r = $('track').getBoundingClientRect(); window.scrollBy(0, r.top - 4); });
+    };
+    vv.addEventListener('resize', onVV);
+    document.addEventListener('focusin', () => setTimeout(onVV, 300));
+    document.addEventListener('focusout', () => setTimeout(onVV, 100));
+  }
+  function openHow() { $('howto').hidden = false; }
+  function closeHow() { $('howto').hidden = true; try { localStorage.setItem('valp_typing_seen', '1'); } catch { /* ignore */ } }
+  $('howBtn').onclick = openHow; $('howOk').onclick = closeHow;
+  $('howto').addEventListener('click', e => { if (e.target.id === 'howto') closeHow(); });
+  try { if (!localStorage.getItem('valp_typing_seen')) openHow(); } catch { /* ignore */ }
 
   // ---- who am I (members and guests; a visitor without a guest profile gets a temporary guest name) ----
   let me = null;
@@ -151,14 +211,15 @@ window.VALPTyping = (() => {
   function paintBest() { const b = getBest(); $('best').innerHTML = b && b.spm ? tr('ty.best', { n: b.spm }) : tr('ty.noBest'); }
   paintBest();
 
-  const show = id => ['menu', 'wait', 'race', 'result'].forEach(x => { $(x).hidden = x !== id; });
+  const show = id => { ['menu', 'wait', 'race', 'result'].forEach(x => { $(x).hidden = x !== id; }); document.body.classList.toggle('racing', id === 'race'); };
   let mode = 'menu';   // menu | solo | host | guest
 
   // ---------- the race ----------
   let R = null;   // { words, racers:[{name,sprite,me,cpu,spm,done,n,t,gone}], idx, startAt, ok, tries, over, firstAt, online }
   let tick = null;
   function newRace(seed, words, racers, online) {
-    R = { seed, words, racers, idx: 0, startAt: 0, ok: 0, tries: 0, strokes: 0, over: false, firstAt: 0, online, started: false };
+    R = { seed, words, racers, idx: 0, startAt: 0, ok: 0, tries: 0, strokes: 0, over: false, firstAt: 0, online, started: false, maxCombo: 0 };
+    combo = 0; paintCombo(false); $('imeTip').hidden = true; $('shareMsg').textContent = '';
     const cum = []; let s = 0;
     for (const w of words) { s += T.strokes(w); cum.push(s); }
     R.cum = cum;
@@ -202,12 +263,12 @@ window.VALPTyping = (() => {
 
   function countdown(then) {
     let n = 3; const el = $('count');
-    el.hidden = false; el.textContent = n;
+    el.hidden = false; el.textContent = n; SND.count(false);
     $('typeIn').readOnly = true;
     const iv = setInterval(() => {
       n--;
-      if (n > 0) el.textContent = n;
-      else if (n === 0) { el.textContent = 'GO!'; then(); }
+      if (n > 0) { el.textContent = n; SND.count(false); }
+      else if (n === 0) { el.textContent = 'GO!'; SND.count(true); then(); }
       else { clearInterval(iv); el.hidden = true; }
     }, 800);
   }
@@ -236,7 +297,7 @@ window.VALPTyping = (() => {
     r.place = R.racers.filter(x => x.t != null).length;
     if (!R.firstAt) R.firstAt = performance.now();
     moveRunner(i);
-    if (!r.me && meRacer().t == null) $('raceMsg').textContent = tr('ty.leftSec', { name: r.name, s: END_AFTER_FIRST });
+    if (!r.me && meRacer().t == null) { $('raceMsg').textContent = tr('ty.leftSec', { name: r.name, s: END_AFTER_FIRST }); SND.other(); }
   }
   function checkEnd() {
     if (!R || R.over || !R.started) return;
@@ -262,6 +323,11 @@ window.VALPTyping = (() => {
     if (T.same(v, w)) {
       R.ok++; R.strokes += T.strokes(w); R.idx++;
       inp.value = ''; inp.classList.remove('wrong');
+      combo++; R.maxCombo = Math.max(R.maxCombo, combo); SND.ok(combo); flashBox('okflash'); paintCombo(true); imeCheck('');
+      if (combo >= 5 && combo % 5 === 0) {
+        const b = $('wordbox').getBoundingClientRect();
+        VALPKit.pop(b.left + b.width / 2, b.top + 10, tr('ty.combo', { n: combo }), { size: 24 });
+      }
       const i = R.racers.findIndex(r => r.me), r = R.racers[i];
       r.n = R.idx; moveRunner(i); hop(i);
       if (R.online) sendProgress();
@@ -269,6 +335,7 @@ window.VALPTyping = (() => {
       paintWord(); paintHud(); checkEnd();
     } else {
       inp.value = v; inp.classList.remove('wrong'); void inp.offsetWidth; inp.classList.add('wrong');
+      combo = 0; paintCombo(false); SND.bad(); flashBox('badflash'); imeCheck(v);
       if (navigator.vibrate) try { navigator.vibrate(40); } catch { /* ignore */ }
       inp.select();
     }
@@ -277,7 +344,7 @@ window.VALPTyping = (() => {
   $('typeIn').addEventListener('input', e => {
     const inp = e.target;
     if (/\s/.test(inp.value) && !e.isComposing) { submit(); if (/\s/.test(inp.value)) inp.value = inp.value.replace(/\s+/g, ''); return; }
-    if (R) paintWord(inp.value);
+    if (R && R.started && !R.over) { paintWord(inp.value); imeCheck(inp.value); if (e.inputType !== 'deleteContentBackward') SND.key(); }
     $('raceMsg').textContent = R && R.firstAt ? $('raceMsg').textContent : '';
   });
   $('typeIn').addEventListener('compositionend', e => { if (/\s/.test(e.target.value)) submit(); });
@@ -307,8 +374,20 @@ window.VALPTyping = (() => {
     $('againBtn').textContent = mode === 'solo' ? tr('ty.again') : tr('ty.backRoom');
     $('againBtn').hidden = mode === 'guest' && !room;
     show('result');
-    if (myPlace === 1 && mine.t != null || isNew) confetti();
+    document.body.classList.remove('kbd'); window.scrollTo(0, 0);
+    if (myPlace === 1 && mine.t != null || isNew) { confetti(); SND.win(); } else SND.end();
+    lastShare = { wl: R.wl || wl, spm, acc, place: mine.t == null ? tr('ty.dnf') : placeText(myPlace) + '/' + R.racers.length, combo: R.maxCombo };
   }
+  let lastShare = null;
+  $('shareBtn').onclick = async () => {
+    if (!lastShare) return;
+    const text = tr('ty.shareText', { wl: tr('wl.' + lastShare.wl), spm: lastShare.spm, acc: lastShare.acc, place: lastShare.place }) +
+      (lastShare.combo >= 3 ? ' · ' + tr('ty.bestCombo', { n: lastShare.combo }) : '');
+    const how = await VALPKit.share(text, SITE);
+    $('shareMsg').textContent = how === 'shared' ? tr('ty.shared') : how === 'copied' ? tr('ty.copied') : how === 'cancel' ? '' : tr('ty.copyFail', { text: text + '\n' + SITE });
+  };
+  // tapping anywhere on the race screen brings the keyboard back
+  $('race').addEventListener('click', e => { if (R && R.started && !R.over && !e.target.closest('button')) $('typeIn').focus(); });
   function confetti() {
     const em = ['🎉', '⭐', '✨', '🎊', '⌨️'];
     for (let k = 0; k < 26; k++) {
