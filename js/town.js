@@ -853,15 +853,17 @@ const TOWN_SPOT_KO = {
   // ---------- view ----------
   let dpr = 1, zoom = 2;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = window.VALPPerf ? VALPPerf.dpr() : Math.min(window.devicePixelRatio || 1, 2);   // light mode = 1x (js/town_perf.js)
     cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
     zoom = Math.max(1.5, Math.min(3, Math.round(Math.min(innerWidth, innerHeight) / 260 * 2) / 2));
   }
   addEventListener('resize', resize); resize();
 
   function drawChar(sprite, x, y, dir, frame, w) {
-    ctx.fillStyle = 'rgba(0,0,0,.25)';
-    ctx.beginPath(); ctx.ellipse(x, y - 1, 10, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    if (!(window.VALPPerf && VALPPerf.low)) {      // no shadows in light mode
+      ctx.fillStyle = 'rgba(0,0,0,.25)';
+      ctx.beginPath(); ctx.ellipse(x, y - 1, 10, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
     if (sprite && sprite.img) {
       if (sprite.sheet) ctx.drawImage(sprite.img, frame * F, dir * F, F, F, Math.round(x - F / 2), Math.round(y - F + 1), F, F);
       else ctx.drawImage(sprite.img, 0, 0, sprite.img.width, sprite.img.height, Math.round(x - F / 2), Math.round(y - F + 1), F, F);
@@ -1130,7 +1132,11 @@ const TOWN_SPOT_KO = {
     ctx.fillStyle = '#1b1f2a'; ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.imageSmoothingEnabled = false;
     ctx.setTransform(k, 0, 0, k, -camX * k, -camY * k);
-    if (mapImg) ctx.drawImage(mapImg, 0, 0);
+    if (mapImg) {                                  // only the part on screen (the whole 3200 px map every frame is slow on phones)
+      const mx0 = Math.max(0, Math.floor(camX)), my0 = Math.max(0, Math.floor(camY));
+      const mw0 = Math.min(mapImg.width, Math.ceil(camX + vw) + 1) - mx0, mh0 = Math.min(mapImg.height, Math.ceil(camY + vh) + 1) - my0;
+      if (mw0 > 0 && mh0 > 0) ctx.drawImage(mapImg, mx0, my0, mw0, mh0, mx0, my0, mw0, mh0);
+    }
     for (const h of homes) if (h.styleImg) ctx.drawImage(mapImg, GRASS.x * T, GRASS.y * T, 3 * T, 3 * T, h.x * T, h.y * T, 3 * T, 3 * T);   // hide the normal house
     if (FRUCK_POND.img) ctx.drawImage(FRUCK_POND.img, FRUCK_POND.tx * T, (FRUCK_POND.ty + 1) * T - FRUCK_POND.img.height);
 
@@ -1269,11 +1275,18 @@ const TOWN_SPOT_KO = {
     }
   }
 
+  let miniCache = null;
   function drawMinimap() {
     if (!mapImg) return;
     const mw = Math.min(180, innerWidth * 0.32), mh = mw * WORLD_H / WORLD_W, mx = innerWidth - mw - 10, my = 10;
     ctx.fillStyle = '#10131b'; ctx.fillRect(mx - 3, my - 3, mw + 6, mh + 6);
-    ctx.imageSmoothingEnabled = true; ctx.drawImage(mapImg, mx, my, mw, mh); ctx.imageSmoothingEnabled = false;
+    const mk = Math.round(mw * dpr) + 'x' + Math.round(mh * dpr);
+    if (!miniCache || miniCache.key !== mk) {        // shrink the big map once, not every frame
+      const c = document.createElement('canvas'); c.width = Math.round(mw * dpr); c.height = Math.round(mh * dpr);
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      g.drawImage(mapImg, 0, 0, c.width, c.height); miniCache = { key: mk, c };
+    }
+    ctx.drawImage(miniCache.c, mx, my, mw, mh);
     const s = mw / WORLD_W;
     ctx.fillStyle = '#ff4fa3'; ctx.fillRect(mx + ARCADE.tx * T * s - 1, my + ARCADE.ty * T * s - 1, 4, 5);   // arcade machine
     ctx.fillStyle = '#6fcf5a'; ctx.fillRect(mx + (FRUCK_POND.tx + 1) * T * s - 2, my + FRUCK_POND.ty * T * s - 1, 5, 4);   // Fruckdoku pond
@@ -1297,6 +1310,7 @@ const TOWN_SPOT_KO = {
   }
 
   function loop(now) {
+    if (window.VALPPerf && VALPPerf.skip(now)) { requestAnimationFrame(loop); return; }   // light mode: 30 fps
     const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
     if (!paused && !chatOpen && !fbOpen()) { update(dt); if (xmas) xmas.update(p); if (hunt) hunt.update(p); if (npc) npc.update(p); } else { p.moving = false; p.vx = p.vy = 0; }
     if (whoOn) whoOn.update();

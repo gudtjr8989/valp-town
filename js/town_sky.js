@@ -104,7 +104,8 @@ window.VALPSky = (() => {
     return !off && new Date().getMonth() === 11;
   }
   function makeFlakes() {
-    const n = Math.round(Math.max(40, Math.min(130, innerWidth * innerHeight / 9000)));
+    const lowFx = window.VALPPerf && VALPPerf.low;                // light mode (js/town_perf.js): a third of the snow
+    const n = Math.round(Math.max(40, Math.min(130, innerWidth * innerHeight / 9000)) / (lowFx ? 3 : 1));
     flakes = [];
     for (let i = 0; i < n; i++) flakes.push({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, s: 1 + Math.random() * 2, v: 18 + Math.random() * 30, ph: Math.random() * 6.3 });
   }
@@ -139,7 +140,22 @@ window.VALPSky = (() => {
     if (Math.floor(v.t) !== skyAt) { skyAt = Math.floor(v.t); computeSky(); }
     const W = innerWidth, H = innerHeight, z = v.zoom;
     const plain = sky.r > 252 && sky.g > 252 && sky.b > 252 && sky.lit <= 0;
-    if (!plain) {
+    if (!plain && window.VALPPerf && VALPPerf.low) {      // light mode: one flat tint + lamp halos, no glow layer or windows
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.62, (255 - (sky.r + sky.g + sky.b) / 3) / 255 * 1.05);
+      ctx.fillStyle = `rgb(${Math.round(sky.r * 0.28)},${Math.round(sky.g * 0.28)},${Math.round(sky.b * 0.38)})`;
+      ctx.fillRect(0, 0, W, H);
+      if (sky.lit > 0.01) {
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = sky.lit;
+        for (const l of lights) {
+          if (!l.lamp) continue;
+          const sx = (l.x - v.camX) * z, sy = (l.y - v.camY) * z, r = (l.beam ? 1.8 : 1.1) * T * z;
+          if (sx < -r || sy < -r || sx > W + r || sy > H + r) continue;
+          ctx.drawImage(warm, sx - r, sy - r, r * 2, r * 2);
+        }
+      }
+      ctx.restore();
+    } else if (!plain) {
       const lw = Math.ceil(W / SCALE), lh = Math.ceil(H / SCALE);
       if (layer.width !== lw || layer.height !== lh) { layer.width = lw; layer.height = lh; }
       lctx.globalCompositeOperation = 'source-over';
