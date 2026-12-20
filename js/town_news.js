@@ -112,6 +112,7 @@ window.VALPNews = (() => {
       + (items.length > show ? `<span class="hint" style="flex:1;opacity:.8">${esc(L(TX.more, { n: items.length - show }))}</span>` : `<span style="flex:1"></span>`)
       + `<button type="button" class="btn small gold" data-all>${esc(L(TX.all))}</button></div>`;
     document.body.appendChild(card);
+    placeCard(); placeT = setInterval(placeCard, 700);
     requestAnimationFrame(() => { if (card) { card.style.opacity = '1'; card.style.transform = 'none'; } });
     items.forEach(n => fresh.add(n.id));
     markSeen(items.map(n => n.id));             // shown once
@@ -121,8 +122,24 @@ window.VALPNews = (() => {
     card.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { hideCard(); render(b.dataset.id); }; });
     hideT = setTimeout(hideCard, 45000);
   }
+  // the town chat log sits bottom left too on PC (town.html #chatLog, bottom 116px): stand on top of it,
+  // or beside it when it is opened tall; phones put the chat log at the top, so nothing changes there
+  let placeT = 0;
+  function placeCard() {
+    if (!card) return;
+    const cl = document.getElementById('chatLog'), r = cl && cl.getBoundingClientRect();
+    const low = innerHeight < 520, base = { left: low ? 86 : 10, bottom: low ? 8 : 144 };
+    let { left, bottom } = base;
+    if (r && r.height && r.top > innerHeight / 2 - 40 && r.left < left + card.offsetWidth) {   // chat log is in our corner
+      const above = Math.round(innerHeight - r.top + 8);
+      if (innerHeight - above - card.offsetHeight >= 60) bottom = Math.max(bottom, above);
+      else left = Math.round(r.right + 10);
+    }
+    if (card.style.left !== left + 'px') card.style.left = left + 'px';
+    if (card.style.bottom !== bottom + 'px') card.style.bottom = bottom + 'px';
+  }
   function hideCard() {
-    clearTimeout(hideT);
+    clearTimeout(hideT); clearInterval(placeT);
     const c = card; card = null;
     if (!c) return;
     c.style.opacity = '0'; c.style.transform = 'translateY(12px)';

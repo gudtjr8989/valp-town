@@ -130,6 +130,7 @@ window.VALPToday = (() => {
     if (window.VALPTutorial && VALPTutorial.isOn && VALPTutorial.isOn()) { if (tip) { tip.remove(); tip = null; } return; }   // not during the first-visit tour
     if (!has || seen || open) { if (tip) { tip.remove(); tip = null; } if (has && open && !seen) set('valp_quests_intro', '1'); return; }
     if (tip) return;
+    if (window.VALPToasts && VALPToasts.busy()) return;   // wait for the pop-up notes line (town.js) so the two never overlap
     tip = document.createElement('div'); tip.id = 'questTip';
     tip.style.cssText = 'margin-top:4px;background:#2a2f48;color:#ffd166;border:2px solid #ffd166;padding:6px 26px 6px 8px;font-size:12px;line-height:1.4;position:relative;cursor:pointer';
     tip.innerHTML = esc(L(TX.qNew)) + '<button type="button" aria-label="close" style="position:absolute;right:2px;top:2px;background:none;border:0;color:#ffd166;font-size:14px;cursor:pointer">✕</button>';

@@ -111,10 +111,14 @@ const TOWN_SPOT_KO = {
   const toastQ = [];
   const tourOn = () => !!(window.VALPTutorial && VALPTutorial.isOn && VALPTutorial.isOn());
   const shownToasts = () => [...document.querySelectorAll('.townToast')];
+  // the 🎯 quest tip (#questTip, js/town_today.js) is in the line too: it waits while a note is up or waiting
+  // (window.VALPToasts.busy()), and notes that come while it is up sit just below it, never on top of it.
+  const toastTop = () => { const t = document.getElementById('questTip'), r = t && t.getBoundingClientRect(); return r && r.height ? Math.max(64, Math.round(r.bottom + 8)) : 64; };
+  window.VALPToasts = { busy: () => tourOn() || shownToasts().length > 0 || toastQ.length > 0 };
   function nextToast() {
     if (!toastQ.length || tourOn() || shownToasts().length) return;
     const o = toastQ.shift(), c = o.cloneNode(true);   // a copy: the module's own fade/remove timers keep acting on the original
-    c._valpQ = true; c.style.opacity = ''; c.style.top = '64px';
+    c._valpQ = true; c.style.opacity = ''; c.style.top = toastTop() + 'px';
     c.onclick = e => { if (o.onclick) o.onclick.call(o, e); c.remove(); };
     document.body.appendChild(c);
     setTimeout(() => { c.style.opacity = '0'; }, 8000);
@@ -125,7 +129,7 @@ const TOWN_SPOT_KO = {
     for (const m of muts) for (const n of m.addedNodes) if (n.classList && n.classList.contains('townToast') && !n._valpQ) added.push(n);
     let busy = tourOn() || shownToasts().some(d => !added.includes(d)) || toastQ.length > 0;
     for (const n of added) { if (busy) { n.remove(); toastQ.push(n); } busy = true; }   // the first one may stay, the rest wait
-    let y = 64;
+    let y = toastTop();
     shownToasts().forEach(d => { if (d.style.top !== y + 'px') d.style.top = y + 'px'; y += d.offsetHeight + 8; });
     setTimeout(nextToast, 600);
   }).observe(document.body, { childList: true });
