@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>VALP Town - Fruckdoku</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261221a">
 <style>
   body { overflow-x: hidden; }
   .fd { max-width: 620px; margin: 0 auto; padding: 10px 10px 40px; }
   #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; min-height: 36px; }
   #stats { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 4px 10px; font-size: 13px; }
   #stats b { color: var(--gold); }
 
@@ -108,7 +107,7 @@
   /* phone: a slimmer top bar while playing, so the board and buttons fit on one screen */
   @media (max-width: 600px) {
     #topbar { gap: 6px; margin-bottom: 8px; }
-    #topbar .btn { font-size: 12px; padding: 3px 8px; }
+    #topbar .btn { font-size: 12px; padding: 3px 8px; }   /* page exception: keeps the bar on one line */
     body.playing #stats, body.playing #topbar [data-feedback] { display: none; }
     .bar { gap: 6px; margin-bottom: 6px; }
     .bar h2 { font-size: 17px; }
@@ -124,7 +123,7 @@
 
   /* pop-up windows */
   .overlay[hidden] { display: none; }
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 30; padding: 10px; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 30; padding: 10px; }
   .overlay .box { width: min(480px, 94vw); max-height: 88vh; overflow: auto; margin: 0; }
   .overlay .box h2 { margin-top: 0; }
   .overlay ul { padding-left: 20px; line-height: 1.7; margin: 8px 0; }

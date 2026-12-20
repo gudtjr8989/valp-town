@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>VALP Town - Reaction Speed</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261221a">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   #topbar { position: fixed; top: 8px; left: max(8px, env(safe-area-inset-left)); z-index: 40; display: flex; gap: 8px; }
-  #topbar .btn { padding: 6px 12px; font-size: 16px; margin: 0; min-height: 42px; min-width: 44px; box-sizing: border-box; }
+  #topbar .btn { box-sizing: border-box; }
   .tut { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
   .tut div { border: 3px solid var(--line); padding: 10px 4px 8px; text-align: center; font-size: 13px; line-height: 1.35; color: #fff; }
   .tut div b { display: block; font-size: 30px; margin-bottom: 4px; }
@@ -47,8 +47,7 @@
 
   /* menu / result windows */
   .overlay[hidden] { display: none; }
-  .overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
-             background: rgba(10, 12, 18, .78); padding: 10px; }
+  .overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 10px; }
   .overlay .box { width: min(480px, 94vw); max-height: 90vh; overflow: auto; margin: 0; padding: 16px; box-sizing: border-box; }
   .title { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
   .title h1 { margin: 0; font-size: 28px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }

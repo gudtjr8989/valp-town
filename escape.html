@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>VALP Town - Escape Room</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261221a">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #120f1c; }
   body::before { display: none; }
   #game { position: fixed; left: 0; top: 0; display: block; border: 3px solid #000; box-sizing: content-box; image-rendering: pixelated; }
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 6, 16, .72); z-index: 20; padding: 8px; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; padding: 8px; }
   .overlay[hidden] { display: none; }
   .overlay .box { width: min(540px, 94vw); max-height: 92vh; overflow: auto; margin: 0; }
   .overlay h2 { margin-top: 0; }
@@ -29,7 +29,6 @@
   #topbar { position: fixed; top: 6px; left: 6px; right: 6px; z-index: 6; display: flex; gap: 6px; align-items: center; pointer-events: none; }
   #topbar[hidden] { display: none; }
   #topbar > * { pointer-events: auto; }
-  #topbar .btn { padding: 4px 9px; font-size: 13px; margin: 0; min-height: 34px; }
   #topbar .grow { flex: 1; text-align: center; color: #fff; font-size: 14px; text-shadow: 0 2px 0 #000; pointer-events: none; white-space: normal; line-height: 1.15; min-width: 0; overflow: hidden; }
   #topbar .badge { background: #e0453a; color: #fff; border-radius: 9px; padding: 0 5px; font-size: 11px; margin-left: 2px; }
   #topbar .badge[hidden] { display: none; }

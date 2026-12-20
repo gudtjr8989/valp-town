@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>VALP Town - Word of the Day</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261221a">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
@@ -12,10 +12,9 @@
   #app { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
          padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom)); box-sizing: border-box; }
   #topbar { width: 100%; max-width: 520px; display: flex; gap: 6px; align-items: center; }
-  #topbar .btn { padding: 6px 9px; font-size: 16px; margin: 0; min-height: 42px; min-width: 42px; box-sizing: border-box; white-space: nowrap;
-                 display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  #topbar .btn { box-sizing: border-box; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   #topbar [data-lang-btn] { font-size: 14px; padding: 6px 8px; }
-  @media (max-width: 380px) { #topbar { gap: 4px; } #topbar .btn { min-width: 38px; padding: 6px 6px; font-size: 15px; } #topbar [data-lang-btn] { font-size: 12px; } }
+  @media (max-width: 380px) { #topbar { gap: 4px; } #topbar [data-lang-btn] { font-size: 12px; } }
   #topbar .sp { flex: 1; }
   header { text-align: center; margin: 4px 0 2px; }
   header h1 { margin: 0; font-size: clamp(20px, 5.5vw, 28px); color: var(--gold); text-shadow: 3px 3px 0 var(--line); letter-spacing: 1px; }

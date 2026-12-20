@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>VALP Town - VALP Diner</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261221a">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
   body::before { display: none; }
   #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #ead6ae; }
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; }
   .overlay .box { width: min(560px, 92vw); max-height: 88vh; overflow: auto; margin: 0; }
   .overlay h2 { margin-top: 0; }
   .overlay h3 { margin: 14px 0 6px; }
@@ -33,7 +33,6 @@
   .steps { font-size: 13px; line-height: 1.7; margin: 4px 0; }
   #topbar { position: fixed; bottom: 8px; left: 8px; z-index: 5; display: flex; gap: 6px; }
   body.touch #topbar { bottom: auto; top: 8px; }
-  #topbar .btn { padding: 4px 10px; font-size: 13px; }
   #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; align-items: flex-end;
          padding: 0 14px calc(14px + env(safe-area-inset-bottom)); pointer-events: none; opacity: var(--pad-alpha, .9); }
   body.pad-left #pad { flex-direction: row-reverse; }

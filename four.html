@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>VALP Town - Frog Four</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261221a">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #0d1a1c; }
   body::before { display: none; }
   #game { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 14, 16, .72); z-index: 10; padding: 8px; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; padding: 8px; }
   .overlay[hidden] { display: none; }
   .overlay .box { width: min(520px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
   .overlay h2 { margin-top: 0; }
@@ -25,7 +25,6 @@
   .rec b { color: var(--gold); }
   #topbar { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 5; display: flex; gap: 6px; justify-content: space-between; pointer-events: none; }
   #topbar > * { pointer-events: auto; }
-  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
   #react { position: fixed; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 5; display: flex; gap: 6px; }
   #react[hidden] { display: none; }
   #react button { font-size: 20px; width: 44px; height: 44px; padding: 0; margin: 0; }

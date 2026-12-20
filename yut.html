@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>VALP Town - 윷놀이 Yut-nori</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261221a">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #141824; }
   body::before { display: none; }
@@ -14,7 +14,6 @@
   #side { flex: none; display: flex; flex-direction: column; gap: 8px; max-height: 100%; overflow: auto; box-sizing: border-box; padding-right: 2px; }
   #app.portrait #side { width: min(100%, 560px); }
   #topbar { display: flex; gap: 6px; flex-wrap: wrap; padding-right: 44px; }
-  #topbar .btn { padding: 4px 9px; font-size: 13px; margin: 0; }
   .plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
   #app.portrait .plist { grid-template-columns: 1fr 1fr; }
   .plist li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; background: var(--card); border: 3px solid var(--line); min-width: 0; }
@@ -42,7 +41,7 @@
   #netLabel { font-size: 11px; color: var(--muted); text-align: right; min-height: 1em; }
 
   .overlay[hidden] { display: none; }
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .74); z-index: 20; padding: 8px; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; padding: 8px; }
   .overlay .box { width: min(520px, 94vw); max-height: 90vh; overflow: auto; margin: 0; box-sizing: border-box; }
   .overlay h2 { margin-top: 0; }
   .overlay h3 { margin: 14px 0 4px; font-size: 16px; }

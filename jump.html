@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>VALP Town - Fruckee Jump</title>
-<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<link rel="stylesheet" href="css/valp.css?v=20261221a">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
   body::before { display: none; }
   #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #2a6f8f; touch-action: none; }
   .overlay[hidden] { display: none; }
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .66); z-index: 10; padding: 10px; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; padding: 10px; }
   .overlay .box { width: min(420px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
   .overlay h2 { margin-top: 0; }
   .big { font-size: 22px; text-align: center; margin: 6px 0 4px; }
@@ -24,7 +24,6 @@
   .row .btn { flex: 1; min-height: 48px; margin: 0; }
   .legend { list-style: none; padding: 0; margin: 6px 0; font-size: 13px; line-height: 1.7; }
   #hud { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 5; display: flex; gap: 6px; }
-  #hud .btn { padding: 4px 10px; font-size: 13px; margin: 0; min-height: 40px; }
   .ver { text-align: right; margin: 8px 0 0; font-size: 11px; }
 </style>
 </head>
