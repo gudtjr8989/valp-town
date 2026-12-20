@@ -45,6 +45,7 @@
       'ck.end': "Time's up!", 'ck.coins': '{n} coins', 'ck.served': '{n} dishes served', 'ck.missed': '{n} guests left', 'ck.servedBy': '{n} dishes',
       'ck.best': 'Your best: {n} coins.', 'ck.newBest': '🏆 New best: {n} coins!', 'ck.next': 'Next star at {n} coins',
       'ck.waitHost': 'Waiting for the host to start another game...', 'ck.mvp': '⭐ MVP',
+      'ck.guideOn': '🧭 Arrow: on', 'ck.guideOff': '🧭 Arrow: off', 'ck.ready': 'Dish ready! ✨', 'ck.last10': '10 seconds left!',
       'ck.s0': 'Good try! Let\'s cook again!', 'ck.s1': 'Nice cooking!', 'ck.s2': 'Great team!', 'ck.s3': 'Master chefs! 👑'
     },
     ko: {
@@ -77,6 +78,7 @@
       'ck.end': '영업 끝!', 'ck.coins': '{n}코인', 'ck.served': '{n}접시 냈어요', 'ck.missed': '손님 {n}명이 갔어요', 'ck.servedBy': '{n}접시',
       'ck.best': '내 최고 기록: {n}코인.', 'ck.newBest': '🏆 새 기록: {n}코인!', 'ck.next': '다음 별까지 {n}코인',
       'ck.waitHost': '방장이 한 판 더 시작하기를 기다리는 중...', 'ck.mvp': '⭐ MVP',
+      'ck.guideOn': '🧭 화살표: 켜짐', 'ck.guideOff': '🧭 화살표: 꺼짐', 'ck.ready': '요리 완성! ✨', 'ck.last10': '10초 남았어요!',
       'ck.s0': '잘했어요! 다시 요리해 봐요!', 'ck.s1': '맛있게 잘 만들었어요!', 'ck.s2': '멋진 팀이에요!', 'ck.s3': '최고의 요리사들! 👑'
     }
   });
@@ -311,6 +313,15 @@
     if (n === 0 || !I.chop) { em(I.e, x, y, s); return; }
     em(I.e, x - s * 0.26, y + s * 0.14, s * 0.56); em(I.e, x + s * 0.26, y + s * 0.14, s * 0.56); em(I.e, x, y - s * 0.16, s * 0.56);
   }
+  let readySet = new Set();                         // plate codes that match a ticket right now
+  function sparkle(x, y, now) {
+    const t = now / 160;
+    for (let j = 0; j < 3; j++) {
+      const a = t + j * 2.1, r = 12 + Math.sin(t * 1.3 + j) * 2;
+      const sx = x + Math.cos(a) * r, sy = y + Math.sin(a) * r * 0.6, z = 1 + (Math.sin(t * 2 + j) + 1);
+      ctx.fillStyle = '#fff3bf'; ctx.fillRect(sx - z / 2, sy - z * 1.5, z, z * 3); ctx.fillRect(sx - z * 1.5, sy - z / 2, z * 3, z);
+    }
+  }
   function drawPlate(code, x, y, s) {
     ctx.fillStyle = '#868e96'; ctx.beginPath(); ctx.ellipse(x, y + 3, s * 0.72, s * 0.42, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, y + 2, s * 0.7, s * 0.4, 0, 0, 7); ctx.fill();
@@ -361,6 +372,10 @@
     miss: () => [330, 262].forEach((f, i) => tone(f, f * 0.97, 0.18, 'triangle', 0.05, i * 0.14)),
     burn: () => { noise(0.4, 900, 0.1); tone(220, 110, 0.3, 'sawtooth', 0.03); },
     warn: () => tone(1200, 1200, 0.05, 'square', 0.025),
+    sizzle: () => noise(0.14, 4200, 0.018),
+    tick: () => tone(1500, 1500, 0.03, 'square', 0.03),
+    ready: () => [1046, 1318, 1568].forEach((f, i) => tone(f, f, 0.07, 'sine', 0.04, i * 0.05)),
+    coin: () => tone(1318, 1760, 0.08, 'square', 0.03),
     order: () => [1046, 1318].forEach((f, i) => tone(f, f, 0.09, 'sine', 0.05, i * 0.1)),
     end: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.16, 'square', 0.05, i * 0.12))
   };
@@ -779,7 +794,16 @@
       if (ti >= 0 && playing) { faceTile(p, ti); doAct(g, ti); }
     }
     myTarget = playing ? targetOf(g, p) : -1;
-    if (actPressed) { actPressed = false; if (playing && myTarget >= 0) doAct(g, myTarget); }
+    if (actPressed) {
+      actPressed = false;
+      let ti = myTarget;
+      if (playing && ti < 0) {                     // nothing right in front: take the nearest station a step away
+        let bd = REACH + 14;
+        g.tiles.forEach((T, j) => { if (T.c !== '.' && T.reach) { const d = distTo(p, j); if (d < bd) { bd = d; ti = j; } } });
+        if (ti >= 0) faceTile(p, ti);
+      }
+      if (playing && ti >= 0) doAct(g, ti);
+    }
   }
   let lastActAt = 0;
   function doAct(g, ti) {
@@ -836,6 +860,8 @@
         SND.serve(); VALPTouch.buzz(25);
         fx.sparks(e.x, e.y, { n: 22, colors: ['#ffd43b', '#ffffff', '#ff922b'], speed: 120, life: 0.7 });
         fx.text(e.x - 30, e.y - 10, '+' + e.n + ' 🪙', { color: '#e67700', size: 13, life: 1.2 });
+        for (let j = 0; j < 4; j++) coins.push({ x: e.x + rnd(-6, 6), y: e.y + rnd(-6, 6), at: performance.now() + j * 70 });
+        fx.zoom(0.03, 0.2, e.x, e.y);
         break;
       case 'bad': SND.bad(); if (mine) fx.text(e.x - 40, e.y - 12, tr('ck.bad'), { color: '#c92a2a', size: 10, life: 1.2 }); break;
       case 'miss': SND.miss(); fx.text(clamp(e.x, 60, 400), 58, tr('ck.miss'), { color: '#c92a2a', size: 11, life: 1.4 }); break;
@@ -900,11 +926,17 @@
         ctx.fillStyle = '#495057'; ctx.beginPath(); ctx.ellipse(x, y - 2, 11, 9, 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#212529'; ctx.beginPath(); ctx.ellipse(x, y - 2, 9, 7, 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#343a40'; ctx.fillRect(x + 9, y - 3, 7, 2);
+        if (needsCook(T.h) || +T.h[1] === 2) for (let j = 0; j < 2; j++) {     // steam
+          const t = ((now / 1100) + j / 2 + ti * 0.13) % 1;
+          ctx.fillStyle = `rgba(255,255,255,${0.45 * (1 - t)})`;
+          ctx.beginPath(); ctx.arc(x - 3 + j * 6 + Math.sin(t * 7 + j) * 2, y - 10 - t * 16, 2 + t * 3, 0, 7); ctx.fill();
+        }
       }
       if (T.h) {
         let wob = 0;
         if (T.c === 'K' && T.p > 0 && g.seats.some(s => s.busy === ti)) wob = Math.sin(now / 40) * 1.2;
         drawItem(T.h, x + wob, y - 3, T.c === '#' || T.c === 'K' ? 18 : 17);
+        if (readySet.has(T.h)) sparkle(x, y - 3, now);
       }
       if (T.c === 'K' && T.h && T.p > 0) bar(x, y - 18, 22, T.p, '#40c057');
       if (T.c === 'S' && T.h && needsCook(T.h)) bar(x, y - 18, 22, T.p, '#ff922b');
@@ -952,7 +984,7 @@
     ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 6, top - 1, 12, 4);
     ctx.beginPath(); ctx.arc(x - 4, top - 4, 4, 0, 7); ctx.arc(x + 4, top - 4, 4, 0, 7); ctx.arc(x, top - 6, 4.5, 0, 7); ctx.fill();
     // what I carry: in my hands, in front of me
-    if (p.hold) drawItem(p.hold, x + p.dx * 8, y - 12 + (p.dy < -0.5 ? -6 : 0), 15);
+    if (p.hold) { drawItem(p.hold, x + p.dx * 8, y - 12 + (p.dy < -0.5 ? -6 : 0), 15); if (readySet.has(p.hold)) sparkle(x + p.dx * 8, y - 12, now); }
     if (p.busy >= 0) {                                      // the knife going up and down
       const [bx, by] = tc(p.busy), up = Math.floor(now / 110) % 2;
       ctx.fillStyle = '#ced4da'; ctx.fillRect(bx + 4, by - 10 + (up ? -4 : 0), 2, 9);
@@ -965,7 +997,9 @@
     ctx.fillStyle = '#1d2340'; ctx.fillRect(0, 0, W, OY);
     // order tickets
     g.orders.forEach((o, j) => {
-      const x = 4 + j * 92, y = 3, R = RECIPES[o.r], left = clamp(o.t / o.T, 0, 1);
+      if (!born.has(o.id)) born.set(o.id, now);
+      const pop = clamp((now - born.get(o.id)) / 280, 0, 1);
+      const x = 4 + j * 92, y = 3 - (1 - pop) * 36, R = RECIPES[o.r], left = clamp(o.t / o.T, 0, 1);
       const shake = left < 0.25 ? Math.sin(now / 50) * 1 : 0;
       ctx.fillStyle = '#0b0e17'; ctx.fillRect(x + shake, y, 88, 34);
       ctx.fillStyle = '#fff8e7'; ctx.fillRect(x + 1 + shake, y + 1, 86, 32);
@@ -981,7 +1015,14 @@
     ctx.font = 'bold 13px Galmuri11, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.fillStyle = g.time < 20 && Math.floor(now / 300) % 2 ? '#ff6b6b' : '#ffffff';
     ctx.fillText(`⏱ ${mm}:${ss}`, W - 46, 12);
-    ctx.fillStyle = '#ffd43b'; ctx.fillText(`🪙 ${g.score}`, W - 46, 29);
+    const pulse = clamp(1 - (now - scorePulse) / 300, 0, 1);
+    ctx.font = `bold ${13 + Math.round(pulse * 4)}px Galmuri11, monospace`;
+    ctx.fillStyle = pulse > 0 ? '#ffffff' : '#ffd43b'; ctx.fillText(`🪙 ${g.score}`, W - 46, 29);
+    if (g.phase === 'play' && g.time <= 10 && g.time > 0) {
+      ctx.font = `bold ${Math.round(40 + 14 * (g.time % 1))}px Galmuri11, monospace`; ctx.textAlign = 'center';
+      ctx.fillStyle = `rgba(255,107,107,${0.25 + 0.35 * (g.time % 1)})`; ctx.fillText(String(Math.ceil(g.time)), W / 2, OY + 150);
+      ctx.textAlign = 'right';
+    }
     const st = starsFor(g), got = st.filter(v => g.score >= v).length;
     ctx.font = '10px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.textAlign = 'right';
     ctx.fillText('★'.repeat(got) + '☆'.repeat(3 - got), W - 112, 29);
@@ -1009,7 +1050,42 @@
     ctx.fillStyle = 'rgba(16,19,27,.7)'; ctx.fillRect(W / 2 - w / 2, H - 15, w, 13);
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, W / 2, H - 8);
   }
-  let lastOrderIds = '';
+  let lastReadyHold = null, lastOrderIds = '', scorePulse = 0, guideTi = -1, guideAt = 0, sizzleAt = 0, lastSec = 0;
+  const born = new Map(), coins = [];
+  let guideOn = true;
+  // the next place to go, worked out by the frog chef brain for my own cook (first games, or 🧭 on)
+  function drawGuide(g, now) {
+    if (!guideOn || g.mySeat < 0 || g.phase !== 'play') { guideTi = -1; return; }
+    if (now - guideAt > 400) {
+      guideAt = now;
+      const p = g.seats[g.mySeat], saved = p.ai.ti;
+      p.ai.ti = -1;
+      let d = null; try { d = decide(g, g.mySeat); } catch (e) { d = null; }
+      p.ai.ti = saved;
+      guideTi = d && d.ti >= 0 ? d.ti : -1;
+    }
+    if (guideTi < 0 || guideTi === myTarget) return;
+    const [x, y] = tc(guideTi), b = Math.abs(Math.sin(now / 180)) * 5;
+    const up = guideTi < COLS ? -1 : 1;              // top row: the arrow sits below and points up (the tickets are above)
+    const tip = up > 0 ? y - 18 - b : y + 18 + b, base = tip - up * 10;
+    ctx.fillStyle = '#1d2340';
+    ctx.beginPath(); ctx.moveTo(x - 7, base - up); ctx.lineTo(x + 7, base - up); ctx.lineTo(x, tip + up); ctx.fill();
+    ctx.fillStyle = '#ffd43b';
+    ctx.beginPath(); ctx.moveTo(x - 5, base); ctx.lineTo(x + 5, base); ctx.lineTo(x, tip - up); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,212,59,.8)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.strokeRect((guideTi % COLS) * TS + 2.5, OY + Math.floor(guideTi / COLS) * TS + 2.5, TS - 5, TS - 5);
+    ctx.setLineDash([]);
+  }
+  function drawCoins(now) {
+    for (let j = coins.length - 1; j >= 0; j--) {
+      const c = coins[j], t = (now - c.at) / 600;
+      if (t < 0) continue;
+      if (t >= 1) { coins.splice(j, 1); scorePulse = now; if (!quiet) SND.coin(); continue; }
+      const ex = W - 90, ey = 29, mx = (c.x + ex) / 2, my = Math.min(c.y, ey) - 60;
+      const x = (1 - t) * (1 - t) * c.x + 2 * (1 - t) * t * mx + t * t * ex, y = (1 - t) * (1 - t) * c.y + 2 * (1 - t) * t * my + t * t * ey;
+      em('🪙', x, y, 12);
+    }
+  }
   function render(now) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
@@ -1019,14 +1095,25 @@
     ctx.setTransform(k, 0, 0, k, 0, 0);
     const ids = G.orders.map(o => o.id).join(',');
     if (ids !== lastOrderIds) { const was = lastOrderIds.split(',').map(Number); if (G.orders.some(o => !was.includes(o.id)) && G.phase === 'play' && !quiet) SND.order(); lastOrderIds = ids; }
+    // dishes that match a ticket: sparkle, and a little chime the moment one is finished
+    const nextReady = new Set(G.orders.map(o => RECIPES[o.r].key));
+    if (G.mySeat >= 0) { const h = G.seats[G.mySeat].hold; if (h && nextReady.has(h) && !readySet.has(h) && h !== lastReadyHold && !quiet) { SND.ready(); const p = G.seats[G.mySeat]; fx.text(p.x, p.y - 30, tr('ck.ready'), { color: '#e67700', size: 10, life: 1 }); } lastReadyHold = h && nextReady.has(h) ? h : null; }
+    readySet = nextReady;
+    if (G.phase === 'play' && !quiet) {
+      if (now - sizzleAt > 380 && G.tiles.some(T => T.c === 'S' && T.h && needsCook(T.h))) { sizzleAt = now; SND.sizzle(); }
+      const sec = Math.ceil(G.time);
+      if (sec !== lastSec) { if (sec <= 10 && sec > 0) { SND.tick(); if (sec === 10) fx.text(W / 2, OY + 110, tr('ck.last10'), { color: '#c92a2a', size: 14, life: 1.4 }); } lastSec = sec; }
+    }
     ctx.save();
     fx.camera(ctx, W, H);
     drawStations(G, now);
+    drawGuide(G, now);
     G.seats.map((p, i) => ({ p, i })).sort((a, b) => a.p.y - b.p.y).forEach(({ p, i }) => drawCook(G, p, i, now));
     fx.drawWorld(ctx);
     ctx.restore();
     ctx.setTransform(k, 0, 0, k, 0, 0);
     drawHud(G, now);
+    drawCoins(now);
     drawHint(G);
     fx.drawScreen(ctx, W, H);
   }
@@ -1045,13 +1132,13 @@
   const HELPS = [[0, '0'], [1, '1 🐸'], [2, '2 🐸'], [3, '3 🐸']];
   const LVL = [['easy', () => tr('ck.easy')], ['normal', () => tr('ck.normal')], ['hard', () => tr('ck.hard')]];
   const KIT = [['open', () => tr('ck.open')], ['split', () => tr('ck.split')]];
-  let soloHelp = 1, soloLevel = 'easy', soloKit = 'open', games = 0;
+  let soloHelp = 1, soloLevel = 'easy', soloKit = 'open', games = 0, guidePref = null;
   try {
     const s = JSON.parse(localStorage.getItem('valp_cook_opts') || '{}');
-    if (s.h >= 0 && s.h <= 3) soloHelp = s.h; if (LEVELS[s.l]) soloLevel = s.l; if (MAPS[s.k]) soloKit = s.k; games = s.n | 0;
+    if (s.h >= 0 && s.h <= 3) soloHelp = s.h; if (LEVELS[s.l]) soloLevel = s.l; if (MAPS[s.k]) soloKit = s.k; games = s.n | 0; if (typeof s.g === 'boolean') guidePref = s.g;
   } catch (e) { /* ignore */ }
   const room0 = { level: 'easy', kitchen: 'open', help: 0 };
-  const saveOpts = () => { try { localStorage.setItem('valp_cook_opts', JSON.stringify({ h: soloHelp, l: soloLevel, k: soloKit, n: games })); } catch (e) { /* ignore */ } };
+  const saveOpts = () => { try { localStorage.setItem('valp_cook_opts', JSON.stringify({ h: soloHelp, l: soloLevel, k: soloKit, n: games, g: guidePref })); } catch (e) { /* ignore */ } };
   function paintBook(level) {
     const how = c => { const I = ING[c[0]]; return (c[0] === 'R' ? '🌾' : I.e) + (I.chop && +c[1] >= 1 ? '🔪' : '') + (I.cook && +c[1] >= 2 ? '🔥' : ''); };
     $('book').innerHTML = LEVELS[level].menu.map(r => `<div><b>${RECIPES[r].e}${RECIPES[r].b || ''}</b>${esc(tr('ck.r.' + r))}<br><span class="hint">${RECIPES[r].i.map(how).join(' + ')}</span></div>`).join('');
@@ -1068,10 +1155,13 @@
     $('bestLine').textContent = b ? tr('ck.best', { n: b }) : '';
   }
   paintOpts();
+  function paintGuide() { $('guideBtn').textContent = tr(guideOn ? 'ck.guideOn' : 'ck.guideOff'); $('guideBtn').classList.toggle('ghost', !guideOn); }
+  $('guideBtn').onclick = () => { guideOn = !guideOn; guidePref = guideOn; saveOpts(); paintGuide(); };
 
   function enterGame() {
     show(null); $('topbar').hidden = false; $('pad').hidden = !isTouch;
-    fx.clear(); walkTo = null; actPressed = false; lastOrderIds = ''; bgKey = '';
+    fx.clear(); walkTo = null; actPressed = false; lastOrderIds = ''; bgKey = ''; born.clear(); coins.length = 0; lastSec = 0; guideTi = -1;
+    guideOn = guidePref != null ? guidePref : games < 3; paintGuide();
     VALPTouch.countdown([isTouch ? tr('ck.ready1t') : tr('ck.ready1'), tr('ck.ready2')]);
     trackLobby();
   }
@@ -1366,6 +1456,7 @@
   if (TEST) {
     window.__cookG = () => G;
     window.__cookAct = ti => { if (G) doAct(G, ti); };
+    window.__cookGuide = () => guideTi;
     window.__cookWalk = () => walkTo && { path: walkTo.path.slice(), ti: walkTo.ti, stuck: walkTo.stuck };
     // balance check: whole games with frog chefs only (my seat played by the frog brain), fast, no drawing
     window.__cookSim = (level, kitchen, cooks, runs = 4) => {
