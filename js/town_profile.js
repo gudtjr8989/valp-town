@@ -8,6 +8,7 @@
 //     - 👋 wave at them, ✉️ write a letter (letters.html?to=Name, members only), 🏠 at home / in town
 //     - the friendship heart between you and them: only on YOUR card view (js/town_friends.js, never sent anywhere)
 //   Tap yourself to pick your featured badge and favorite game.
+//   Tap a townsfolk NPC to talk (close) or get a wave (far); tap your pet for its window, someone's pet for its owner's card.
 //
 //   No private data: only the game name, character, chosen badge id and chosen game id are shared.
 //   Sharing: the two ids ride along in the existing 'town-live' presence meta as b (badge id) and g (game id).
@@ -23,6 +24,7 @@ window.VALPProfile = (() => {
   const TX = {
     me:       { en: '🪪 My card', ko: '🪪 내 프로필 카드', vi: '🪪 Thẻ của tôi' },
     card:     { en: '🪪 {name}', ko: '🪪 {name}', vi: '🪪 {name}' },
+    find:     { en: '📍 Go to them', ko: '📍 찾아가기', vi: '📍 Đi tới chỗ họ' },
     badge:    { en: 'Featured badge', ko: '대표 배지', vi: 'Huy hiệu nổi bật' },
     game:     { en: 'Favorite game', ko: '좋아하는 게임', vi: 'Trò chơi yêu thích' },
     lastGame: { en: 'Played last', ko: '최근에 한 게임', vi: 'Chơi gần đây' },
@@ -119,6 +121,12 @@ window.VALPProfile = (() => {
     const z = o.zoom();
     people = [];
     for (const e of list) {
+      if (e.npcId) { const [sx, sy] = toS(e.x, e.y); people.push({ npc: e.npcId, sx, sy, z }); continue; }   // townsfolk (js/town_npc.js)
+      if (e.pet) {                                                    // a pet (js/town_pet.js): '' = mine, else the owner's key
+        const ow = e.owner ? o.others().get(e.owner) : null;
+        if (e.owner && !(ow && ow.name)) continue;
+        const [sx, sy] = toS(e.x, e.y); people.push({ pet: true, name: ow ? ow.name : o.myName(), me: !ow, sx, sy, z }); continue;
+      }
       if (!e.name || !(e.me || e.live || e.resting)) continue;
       const [sx, sy] = toS(e.x, e.y);
       people.push({ name: e.name, me: !!e.me, live: !!e.live, resting: !!e.resting, sx, sy, z });
@@ -128,9 +136,10 @@ window.VALPProfile = (() => {
   function pick(x, y) {
     let best = null, bd = 1e9;
     for (const p of people) {
-      const dx = x - p.sx, top = p.sy - 46 * p.z, bot = p.sy + 4 * p.z;
-      if (Math.abs(dx) > 15 * p.z || y < top || y > bot) continue;
-      const d = Math.abs(dx) + Math.abs(y - (p.sy - 16 * p.z)) * 0.5;
+      // pets are small (16 px): a smaller box, and they win over the owner standing right behind them
+      const dx = x - p.sx, top = p.sy - (p.pet ? 18 : 46) * p.z, bot = p.sy + 4 * p.z;
+      if (Math.abs(dx) > (p.pet ? 10 : 15) * p.z || y < top || y > bot) continue;
+      const d = Math.abs(dx) + Math.abs(y - (p.sy - (p.pet ? 7 : 16) * p.z)) * 0.5 - (p.pet ? 6 * p.z : 0);
       if (d < bd) { bd = d; best = p; }
     }
     return best;
@@ -142,7 +151,23 @@ window.VALPProfile = (() => {
     if (performance.now() - d.at > 400 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;   // that was a walk, not a tap
     const r = o.cv.getBoundingClientRect();
     const p = pick(e.clientX - r.left, e.clientY - r.top);
-    if (p) open(p.name, p);
+    if (!p) return;
+    swallowClick();
+    if (p.npc) { if (window.VALPNpc && VALPNpc.tap) VALPNpc.tap(p.npc); return; }   // townsfolk: talk
+    if (p.pet && p.me && window.VALPPet) return VALPPet.open();                     // my pet: its window
+    open(p.name, p);                                                                 // a person (or their pet): their card
+  }
+
+  // on phones the browser sends a "click" right after the tap; the window opened by the tap is already showing then,
+  // so that click would land on its dark background and close it again at once. Eat that one click.
+  function swallowClick() {
+    const until = performance.now() + 700;
+    const eat = ev => {
+      removeEventListener('click', eat, true);
+      if (performance.now() < until && ev.target && ev.target.id === 'panel') { ev.stopPropagation(); ev.preventDefault(); }
+    };
+    addEventListener('click', eat, true);
+    setTimeout(() => removeEventListener('click', eat, true), 800);
   }
 
   // ---------- the card ----------
@@ -193,6 +218,7 @@ window.VALPProfile = (() => {
     if (heart) html += heart.replace('</p>', ` <span style="font-size:11px">(${o.esc(L(TX.heartMine))})</span></p>`);
     const btns = [];
     if (live) btns.push(`<button class="btn" type="button" id="pcWave">${o.esc(L(TX.wave))}</button>`);
+    if (live && window.VALPTownOnline && VALPTownOnline.find) btns.push(`<button class="btn ghost" type="button" id="pcFind">${o.esc(L(TX.find))}</button>`);
     if (!guest && !o.isGuest) btns.push(`<a class="btn" id="pcLetter" href="letters.html?to=${encodeURIComponent(name)}">${o.esc(L(TX.letter))}</a>`);
     if (s && s.g) btns.push(`<a class="btn ghost" href="${o.esc(gameInfo(s.g).page)}">${o.esc(L(TX.play))}</a>`);
     if (!guest && o.hasHome && o.hasHome(name)) btns.push(`<button class="btn" type="button" id="pcHome">${o.esc(L(TX.visit))}</button>`);
@@ -203,6 +229,8 @@ window.VALPProfile = (() => {
     if (w) w.onclick = () => { o.closePanel(); o.emote(0); };
     const hv = document.getElementById('pcHome');
     if (hv) hv.onclick = () => { o.closePanel(); o.visitHome(name); };
+    const fd = document.getElementById('pcFind');
+    if (fd) fd.onclick = () => { o.closePanel(); VALPTownOnline.find(name); };
   }
 
   function openMine() {
@@ -247,6 +275,6 @@ window.VALPProfile = (() => {
     o.cv.addEventListener('pointercancel', () => { down = null; });
     return true;
   }
-  const _debug = () => ({ people: people.map(p => ({ name: p.name, sx: Math.round(p.sx), sy: Math.round(p.sy), me: p.me, live: p.live, resting: p.resting })), shared: [...shared.entries()], mine: mine() });
+  const _debug = () => ({ people: people.map(p => ({ name: p.name, npc: p.npc, pet: p.pet, z: p.z, sx: Math.round(p.sx), sy: Math.round(p.sy), me: p.me, live: p.live, resting: p.resting })), shared: [...shared.entries()], mine: mine() });
   return { init, meta, seen, frame, open: n => open(n), openMine: () => openMine(), pick, _debug };
 })();

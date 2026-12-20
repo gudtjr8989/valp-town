@@ -169,7 +169,7 @@ window.VALPPet = (() => {
     const f = follow(key, ox, oy, odir, moving, now);
     const hop = f.moving && f.step ? 1 : 0;
     const bob = !f.moving ? (Math.sin(now * 2.2 + key.length) > 0.92 ? 1 : 0) : 0;   // little wiggle while sitting
-    list.push({ y: f.y, x: f.x, pet: true, draw: () => {
+    list.push({ y: f.y, x: f.x, pet: true, owner: mine ? '' : key, draw: () => {
       const g = ref.ctx;
       if (!(window.VALPPerf && VALPPerf.low)) { g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(f.x, f.y - 1, 6, 2.2, 0, 0, Math.PI * 2); g.fill(); }
       drawPet(g, k[0], f.x, f.y - hop - bob, f.dir, f.step, 16);
@@ -234,6 +234,12 @@ window.VALPPet = (() => {
     }));
     const go = document.getElementById('petGo');
     if (go) go.addEventListener('click', () => onPick(pick, String(document.getElementById('petName').value || '').trim().slice(0, 10)));
+    const inp = document.getElementById('petName');
+    if (inp) inp.addEventListener('keydown', e => {   // typing a name: Enter saves; the town (Enter/Esc closes the window) never sees it
+      if (e.key === 'Escape') return;
+      e.stopPropagation();
+      if (e.key === 'Enter' && go) { e.preventDefault(); go.click(); }
+    });
   }
   function adopt() {
     chooser(null, (k, n) => {

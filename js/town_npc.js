@@ -15,6 +15,8 @@ window.VALPNpc = (() => {
   const L = v => VALPLang.pick(v);
   const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
   const TX = {
+    sleepy:   { en: '💤 Zzz… see you in the morning!', ko: '💤 쿨쿨… 아침에 만나요!', vi: '💤 Khò khò… sáng mai gặp nhé!' },
+    comeHere: { en: '👋 Come closer to talk!', ko: '👋 가까이 와서 말 걸어줘요!', vi: '👋 Lại gần để nói chuyện nhé!' },
     helped:   { en: '💛 You have helped the townsfolk {n} times.', ko: '💛 지금까지 주민을 {n}번 도와줬어요.', vi: '💛 Bạn đã giúp dân làng {n} lần.' },
     fetchAsk: { en: 'Could you get {item} from {place} and bring it to me?', ko: '{place}에 가서 {item}을(를) 가져다줄 수 있어요?', vi: 'Bạn lấy giúp {item} ở {place} rồi mang về cho mình nhé?' },
     giveAsk:  { en: 'Could you take this {item} to {who}? They walk around town, look on the map!', ko: '이 {item}을(를) {who}에게 전해줄 수 있어요? 마을을 돌아다니니까 지도를 보세요!', vi: 'Bạn mang {item} này tới {who} giúp mình nhé? Họ hay đi quanh thị trấn, xem bản đồ nhé!' },
@@ -417,7 +419,7 @@ window.VALPNpc = (() => {
     if (!ready) return;
     const ctx = o.ctx;
     for (const n of people) {
-      list.push({ y: n.y, x: n.x, npc: true, draw: () => {
+      list.push({ y: n.y, x: n.x, npc: true, npcId: n.def.id, draw: () => {
         ctx.fillStyle = 'rgba(0,0,0,.25)';
         ctx.beginPath(); ctx.ellipse(n.x, n.y - 1, 10, 3.5, 0, 0, Math.PI * 2); ctx.fill();
         const fr = n.route.length && n.hold <= 0 ? CYCLE[Math.floor(n.anim) % 4] : 0;
@@ -442,12 +444,12 @@ window.VALPNpc = (() => {
     for (const w of words) { const tl = line ? line + ' ' + w : w; if (ctx.measureText(tl).width > 170 && line) { lines.push(line); line = w; } else line = tl; }
     if (line) lines.push(line);
     const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 14, lh = 15, h = lines.length * lh + 8;
-    const x = Math.round(sx - w / 2), y = Math.round(bottom - 6 - h);
+    const x = Math.round(Math.max(4, Math.min(innerWidth - w - 4, sx - w / 2))), y = Math.round(bottom - 6 - h);   // stays on screen at the edges
     ctx.fillStyle = '#fffbea'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(sx + 5, y + h); ctx.lineTo(sx, y + h + 6);
-    ctx.lineTo(sx - 5, y + h); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(Math.min(x + w - 2, sx + 5), y + h); ctx.lineTo(sx, y + h + 6);
+    ctx.lineTo(Math.max(x + 2, sx - 5), y + h); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#1d2340'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    lines.forEach((l, i) => ctx.fillText(l, Math.round(sx), y + 4 + lh / 2 + i * lh + 1));
+    lines.forEach((l, i) => ctx.fillText(l, Math.round(x + w / 2), y + 4 + lh / 2 + i * lh + 1));
   }
   // where the errand wants you to go right now (world px), or null
   function goal() {
@@ -465,7 +467,8 @@ window.VALPNpc = (() => {
       o.tag(sx, sy, n.def.emoji + ' ' + L(n.def.short), n.def.color);
       ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const bob = Math.sin(t * 4) * 2;
-      if (n.zz) {
+      if (n.tapUntil > t && n.bubble) bubble(ctx, sx, sy - 13, n.bubble);   // just tapped from far away: answer first
+      else if (n.zz) {
         ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Galmuri11, sans-serif'; ctx.textAlign = 'left';
         const b = Math.sin(t * 2) * 3; ctx.fillText('z', sx + 4, sy - 16 + b); ctx.fillText('z', sx + 11, sy - 24 + b);
       } else if (g && g.npc === n) { ctx.fillText('🎁', sx, sy - 20 + bob); }
@@ -511,5 +514,15 @@ window.VALPNpc = (() => {
     : { today, save: JSON.parse(JSON.stringify(save)), npcs: people.map(n => ({ id: n.def.id, x: +(n.x / T()).toFixed(1), y: +(n.y / T()).toFixed(1), route: n.route.length, zz: n.zz })) };
   // for tests: VALPNpc._gather() puts everybody around you (standing still for 30 s)
   const _gather = () => { const pp = o.player(); people.forEach((n, i) => { n.x = pp.x + (i - 1.5) * 1.6 * T(); n.y = pp.y - 1.3 * T(); n.route = []; n.wait = 30; n.nextBubble = now() + i * 0.3; }); };
-  return { init, update, spotName, interact, draw, drawScreen, minimap, _debug, _gather };
+  // tapped on screen (js/town_profile.js): close enough -> talk, far away -> a little wave so the tap is noticed
+  function tap(id) {
+    const n = byId(id); if (!n || !ready) return false;
+    const pp = o.player();
+    if (Math.hypot(pp.x - n.x, pp.y - n.y) <= 4 * T()) { interact({ npc: id }); return true; }
+    n.hold = 2.5;
+    n.bubble = L(n.zz ? TX.sleepy : TX.comeHere); n.bubbleUntil = n.tapUntil = now() + 2.5;
+    for (const m of people) if (m !== n && m.bubbleUntil > now()) m.bubbleUntil = 0;   // one talker at a time
+    return true;
+  }
+  return { init, update, spotName, interact, tap, draw, drawScreen, minimap, _debug, _gather };
 })();

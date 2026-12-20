@@ -85,7 +85,7 @@ window.VALPTownOnline = (() => {
   function rowHtml(r, where, button) {
     const esc = o.esc;
     return `<div class="whoRow" style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)">
-      <div style="flex:1;min-width:0"><b style="${r.guest ? 'opacity:.75' : 'color:var(--gold)'}">${esc(r.name)}</b>
+      <div style="flex:1;min-width:0"><b data-who="${esc(r.name)}" role="button" tabindex="0" style="cursor:pointer;${r.guest ? 'opacity:.75' : 'color:var(--gold)'}">${esc(r.name)}</b>
       <div class="hint" style="margin:2px 0 0;font-size:13px;overflow-wrap:anywhere">${where}</div></div>${button || ''}</div>`;
   }
   function gameLink(r) {
@@ -122,15 +122,18 @@ window.VALPTownOnline = (() => {
     const box = document.getElementById('whoList');
     if (!box) return;
     box.querySelectorAll('[data-find]').forEach(b => {
-      b.onclick = () => {
-        const name = b.getAttribute('data-find');
-        const p = o.others().get(name.toLowerCase());
-        if (!p || !p.known) return;
-        follow = { key: name.toLowerCase(), g: { px: p.x, py: p.y, rad: o.T * 2, name: '👥 ' + name } };
-        o.setGuide(follow.g);
-        const close = document.getElementById('panelClose'); if (close) close.click();
-      };
+      b.onclick = () => { if (find(b.getAttribute('data-find'))) { const close = document.getElementById('panelClose'); if (close) close.click(); } };
     });
+    // tap a name: their 🪪 card (js/town_profile.js)
+    if (window.VALPProfile) box.querySelectorAll('[data-who]').forEach(b => { b.onclick = () => VALPProfile.open(b.getAttribute('data-who')); });
+  }
+  // the guide arrow walks you to someone in town (also used by the 🪪 card)
+  function find(name) {
+    const p = o && o.others().get(String(name).toLowerCase());
+    if (!p || !p.known) return false;
+    follow = { key: p.name.toLowerCase(), g: { px: p.x, py: p.y, rad: o.T * 2, name: '👥 ' + p.name } };
+    o.setGuide(follow.g);
+    return true;
   }
   function open() {
     const r = render();
@@ -186,6 +189,6 @@ window.VALPTownOnline = (() => {
     if (window.VALPOnline) VALPOnline.onChange(() => { tick = 0; });
     return api;
   }
-  const api = { init, update, open };
+  const api = { init, update, open, find };
   return api;
 })();
