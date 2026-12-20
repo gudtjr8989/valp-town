@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VALP Town - Stamp Card</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  .st { max-width: 620px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) 10px 40px; }
+  #topbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  .title { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .title .ico { font-size: 48px; line-height: 1; }
+  .title h1 { margin: 0; font-size: 30px; color: var(--gold); letter-spacing: 1px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .notice { background: #4a3a1c; border: 3px solid var(--line); padding: 8px 12px; margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+  .notice b { color: var(--gold); }
+  .notice a { color: var(--gold); }
+
+  /* the paper card */
+  .card { background: #f6ecd2; color: #3b2a14; border: 4px solid var(--line); box-shadow: 0 6px 0 var(--line); padding: 12px 12px 14px; margin-bottom: 16px; position: relative; }
+  .card .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .card .head b { font-size: 18px; color: #7a3f12; }
+  .card .head span { font-size: 13px; color: #6b5536; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .slot { aspect-ratio: 1; border: 2px dashed #c9b48a; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+          font-size: 12px; color: #b49c6e; position: relative; background: #fffaf0; }
+  .slot.goal { border: 3px solid #d9a441; background: #fff3cf; }
+  .slot.goal .gi { font-size: clamp(16px, 5vw, 24px); opacity: .45; filter: grayscale(.6); }
+  .slot.next { border-color: #c0392b; border-style: solid; animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 50% { box-shadow: 0 0 0 4px rgba(192, 57, 43, .25); } }
+  .stamp { position: absolute; inset: 4%; border: 3px solid #c0392b; border-radius: 50%; color: #c0392b; display: flex; flex-direction: column;
+           align-items: center; justify-content: center; line-height: 1; background: rgba(255, 255, 255, .35); transform: rotate(var(--rot, -8deg)); }
+  .stamp .e { font-size: clamp(15px, 4.6vw, 24px); }
+  .stamp .d { font-size: clamp(7px, 1.9vw, 10px); font-weight: bold; margin-top: 1px; letter-spacing: .5px; }
+  .stamp.goal { border-color: #b8860b; color: #8a5a00; background: rgba(255, 209, 102, .55); }
+  .stamp.thump { animation: thump .55s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes thump { 0% { transform: scale(2.4) rotate(var(--rot)); opacity: 0; } 60% { transform: scale(.9) rotate(var(--rot)); opacity: 1; } 100% { transform: scale(1) rotate(var(--rot)); } }
+  .card.shake { animation: shake .3s; }
+  @keyframes shake { 30% { transform: translateY(3px); } 60% { transform: translateY(-1px); } }
+
+  .act { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 12px 0 2px; }
+  #stampBtn { font-size: 20px; padding: 10px 22px; min-height: 52px; margin: 0; }
+  #stampBtn:disabled { opacity: .55; cursor: default; }
+  .act .sub { font-size: 13px; color: #6b5536; text-align: center; line-height: 1.5; }
+  .act .sub b { color: #7a3f12; font-variant-numeric: tabular-nums; }
+
+  /* badges */
+  h2 { font-size: 18px; color: var(--gold); margin: 18px 0 8px; text-shadow: 2px 2px 0 var(--line); }
+  .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .badge { background: var(--card); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 10px 6px; text-align: center; cursor: default; color: var(--ink); font: inherit; }
+  .badge .bi { font-size: 34px; line-height: 1.1; }
+  .badge .bn { font-size: 14px; font-weight: bold; margin-top: 4px; }
+  .badge .bd { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .badge.locked .bi { filter: grayscale(1) brightness(.6); opacity: .5; }
+  .badge.got { background: #3a3550; cursor: pointer; }
+  .badge.got .bn { color: var(--gold); }
+  .badge.worn { outline: 3px solid var(--gold); outline-offset: -6px; }
+  .badge .bar { height: 6px; background: var(--line); margin: 6px 6px 0; }
+  .badge .bar i { display: block; height: 100%; background: var(--gold); }
+  .hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+
+  /* board */
+  .board { display: flex; flex-direction: column; gap: 6px; }
+  .row { display: grid; grid-template-columns: 26px 36px 1fr auto; gap: 8px; align-items: center; background: var(--card); border: 3px solid var(--line); padding: 5px 8px; }
+  .row.me { background: #3a3550; }
+  .row .rk { color: var(--muted); font-size: 13px; text-align: right; }
+  .row .pic { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .row .pic img { width: 36px; height: 36px; image-rendering: pixelated; }
+  .row .nm { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .nm .bdg { margin-left: 4px; }
+  .row .tot { font-size: 14px; color: var(--gold); white-space: nowrap; }
+  .row .tot .ok { font-size: 13px; margin-left: 4px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 0; text-align: center; }
+  .foot { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 18px; }
+  #msg { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--card2); border: 3px solid var(--line);
+         padding: 6px 12px; font-size: 13px; z-index: 50; max-width: 92vw; text-align: center; }
+  .burst { position: fixed; pointer-events: none; z-index: 60; font-size: 24px; animation: burst .9s ease-out forwards; }
+  @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(var(--r)); opacity: 0; } }
+  .pop { position: fixed; inset: 0; background: rgba(10, 12, 20, .7); display: flex; align-items: center; justify-content: center; z-index: 70; padding: 16px; }
+  .pop .box { background: #f6ecd2; color: #3b2a14; border: 4px solid var(--line); box-shadow: 0 6px 0 var(--line); padding: 18px; text-align: center; max-width: 320px; animation: popin .4s cubic-bezier(.2, 1.5, .4, 1); }
+  .pop .box .bi { font-size: 64px; line-height: 1.1; }
+  .pop .box b { display: block; font-size: 20px; color: #7a3f12; margin: 6px 0; }
+  .pop .box p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+  .pop .box .btn { margin: 4px; }
+  @keyframes popin { from { transform: scale(.6); opacity: 0; } }
+  @media (max-width: 420px) {
+    .title h1 { font-size: 24px; } .title .ico { font-size: 40px; }
+    .grid { gap: 4px; } .card { padding: 10px 8px 12px; }
+    .badge .bi { font-size: 28px; } .badge .bd { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stamp.thump, .slot.next, .burst, .pop .box { animation: none; } }
+</style>
+</head>
+<body>
+<div class="st">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="st.back">⬅ Town</a>
+    <a class="btn ghost" href="arcade.html" data-t="st.arcade">🕹️ Arcade</a>
+    <button class="btn" type="button" data-lang-btn>🌐 한국어</button>
+  </div>
+
+  <div class="title">
+    <div class="ico">📮</div>
+    <div><h1 data-t="st.title">Stamp Card</h1><p data-t="st.tagline">Visit once a day and get a stamp</p></div>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="card" id="card">
+    <div class="head"><b id="cardName">Card 1</b><span id="total"></span></div>
+    <div class="grid" id="grid"></div>
+    <div class="act">
+      <button class="btn gold" type="button" id="stampBtn" data-t="st.stamp">📮 Stamp today!</button>
+      <div class="sub" id="sub"></div>
+    </div>
+  </div>
+
+  <h2 data-t="st.badges">🏅 Badges</h2>
+  <div class="badges" id="badges"></div>
+  <p class="hint" id="badgeHint"></p>
+
+  <h2 data-t="st.board">📋 Everyone's stamps</h2>
+  <div class="board" id="board"><div class="empty" data-t="st.loading">Loading…</div></div>
+
+  <p class="foot" data-t="st.foot">One stamp per day. A new day starts at 00:00 UTC. Missing a day never takes stamps away. Badges are for decoration only.</p>
+</div>
+<div id="msg" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/stamps.js?v=20261220a"></script>
+</body>
+</html>
