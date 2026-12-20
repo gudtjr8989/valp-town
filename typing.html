@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Typing Race</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  body { overflow-x: hidden; }
+  .ty { max-width: 680px; margin: 0 auto; padding: 8px 10px 40px; }
+  #topbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  #topbar .btn { padding: 4px 10px; font-size: 13px; margin: 0; }
+  #best { background: rgba(20, 24, 36, .88); border: 3px solid var(--line); padding: 4px 10px; font-size: 13px; }
+  #best b { color: var(--gold); }
+  [hidden] { display: none !important; }
+
+  .title { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
+  .title .kb { font-size: 46px; line-height: 1; }
+  .title h1 { margin: 0; font-size: 28px; color: var(--gold); letter-spacing: 2px; text-shadow: 3px 3px 0 var(--line); }
+  .title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .box h2 { margin: 0 0 8px; font-size: 18px; }
+  .seg { display: flex; gap: 6px; margin: 6px 0 10px; }
+  .seg .btn { flex: 1; margin: 0; min-height: 44px; padding: 6px 4px; font-size: 14px; }
+  .seg .btn.on { background: var(--gold); color: #1d2340; }
+  .lbl { color: var(--muted); font-size: 13px; }
+  .bigbtn { width: 100%; min-height: 50px; font-size: 17px; margin: 4px 0 0; }
+  .players { list-style: none; padding: 0; margin: 8px 0 0; }
+  .players li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
+  .players li .sprite { width: 36px; height: 36px; }
+  .players li span { flex: 1; }
+  .players li .btn { margin: 0; }
+
+  /* the race */
+  .track { border: 4px solid var(--line); background: #2d5a3a; padding: 4px 0; position: relative; }
+  .lane { position: relative; height: 40px; border-bottom: 2px dashed rgba(255, 255, 255, .18); }
+  .lane:last-child { border-bottom: 0; }
+  .lane .runner { position: absolute; top: 2px; left: 0; transition: left .35s ease-out; display: flex; align-items: center; gap: 4px; }
+  .lane .runner .sprite { width: 34px; height: 34px; }
+  .lane .runner b { font-size: 10px; background: rgba(13, 16, 24, .75); padding: 1px 4px; white-space: nowrap; font-weight: normal; }
+  .lane.me .runner b { color: var(--gold); }
+  .lane .runner.hop .sprite { animation: hop .3s; }
+  .lane .place { position: absolute; right: 30px; top: 9px; font-size: 16px; }
+  .finish { position: absolute; top: 0; bottom: 0; right: 22px; width: 8px;
+            background: repeating-linear-gradient(0deg, #fff 0 8px, #111 8px 16px); }
+  @keyframes hop { 40% { transform: translateY(-8px); } }
+  .hud { display: flex; justify-content: space-between; gap: 8px; margin: 8px 0; font-size: 14px; flex-wrap: wrap; }
+  .hud b { color: var(--gold); }
+  .wordbox { text-align: center; padding: 14px 8px 10px; }
+  .word { font-size: clamp(30px, 9vw, 48px); color: #fff; letter-spacing: 2px; min-height: 1.3em; word-break: keep-all; }
+  .word .ok { color: #8fe3a0; } .word .bad { color: #ff7b7b; text-decoration: underline; }
+  .next { color: var(--muted); font-size: 15px; min-height: 1.4em; margin-top: 4px; }
+  #typeForm { display: flex; gap: 6px; }
+  #typeIn { flex: 1; font-size: 22px; padding: 10px; text-align: center; min-width: 0; }
+  #typeIn.wrong { border-color: #ff7b7b; animation: shake .35s; }
+  #typeIn.good { border-color: #8fe3a0; }
+  #typeForm .btn { margin: 0; min-width: 70px; }
+  @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .count { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 110px; color: var(--gold);
+           text-shadow: 5px 5px 0 var(--line); background: rgba(10, 12, 18, .45); z-index: 20; pointer-events: none; }
+  .msg { text-align: center; color: var(--gold); min-height: 1.4em; font-size: 14px; }
+  .help { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+  .res { width: 100%; border-collapse: collapse; margin: 8px 0; }
+  .res td { padding: 5px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
+  .res td:first-child { width: 34px; font-size: 18px; }
+  .res td .sprite { width: 30px; height: 30px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .res td.r { text-align: right; white-space: nowrap; color: var(--muted); font-size: 13px; }
+  .res tr.me td { color: var(--gold); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; text-align: center; }
+  .stats div { background: var(--card2); border: 3px solid var(--line); padding: 6px 2px; font-size: 12px; color: var(--muted); }
+  .stats b { display: block; font-size: 22px; color: var(--gold); }
+  .newrec { text-align: center; color: #8fe3a0; font-size: 16px; animation: hop .6s 3; }
+  .confetti { position: fixed; top: -30px; font-size: 22px; pointer-events: none; z-index: 25; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+</style>
+</head>
+<body>
+<div class="ty">
+  <div id="topbar">
+    <a class="btn ghost" href="town.html" data-t="ty.back">⬅ Back to town</a>
+    <button class="btn" type="button" data-lang-btn>🌐 한국어</button>
+    <button class="btn" type="button" data-feedback="typing" data-t="ty.feedback">💬 Feedback</button>
+    <span id="best"></span>
+  </div>
+
+  <!-- menu -->
+  <div id="menu">
+    <div class="title"><span class="kb">⌨️</span><div><h1 data-t="ty.title">Typing Race</h1><p data-t="ty.intro">Type the word and press Space or Enter. Fastest to the flag wins!</p></div></div>
+    <div class="box">
+      <div class="lbl" data-t="ty.words">Words:</div>
+      <div class="seg" id="langSeg">
+        <button class="btn ghost" type="button" data-wl="ko">한글</button>
+        <button class="btn ghost" type="button" data-wl="en">English</button>
+        <button class="btn ghost" type="button" data-wl="mix" data-t="ty.mix">Mixed</button>
+      </div>
+      <h2 data-t="ty.solo">🏃 Solo race vs computer</h2>
+      <div class="lbl" data-t="ty.cpuSpeed">Computer speed:</div>
+      <div class="seg" id="cpuSeg">
+        <button class="btn ghost" type="button" data-cpu="0" data-t="ty.easy">🐢 Slow</button>
+        <button class="btn ghost" type="button" data-cpu="1" data-t="ty.normal">🐇 Normal</button>
+        <button class="btn ghost" type="button" data-cpu="2" data-t="ty.hard">🚀 Fast</button>
+      </div>
+      <button class="btn gold bigbtn" id="soloBtn" type="button" data-t="ty.go">▶ Start race</button>
+    </div>
+    <div class="box">
+      <h2 data-t="ty.online">🌐 Online race with members</h2>
+      <button class="btn bigbtn" id="makeRoom" type="button" data-t="ty.make">➕ Make a race room</button>
+      <p class="hint" id="lobbyHint" data-t="ty.connecting">Connecting...</p>
+      <ul class="players" id="lobbyList"></ul>
+    </div>
+  </div>
+
+  <!-- waiting room -->
+  <div id="wait" hidden>
+    <div class="box">
+      <h2 id="waitTitle"></h2>
+      <p class="hint" id="waitText"></p>
+      <ul class="players" id="waitList"></ul>
+      <button class="btn gold bigbtn" id="waitStart" type="button" data-t="ty.start">▶ Start</button>
+      <button class="btn ghost bigbtn" id="waitCancel" type="button" data-t="ty.cancel">Leave</button>
+    </div>
+  </div>
+
+  <!-- race -->
+  <div id="race" hidden>
+    <div class="track" id="track"></div>
+    <div class="hud"><span id="hudWords"></span><span id="hudSpm"></span><span id="hudTime"></span></div>
+    <div class="box wordbox">
+      <div class="word" id="word"></div>
+      <div class="next" id="next"></div>
+    </div>
+    <form id="typeForm" autocomplete="off">
+      <input id="typeIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <button class="btn gold" type="submit">⏎</button>
+    </form>
+    <p class="msg" id="raceMsg"></p>
+    <p class="help" data-t="ty.help">Space or Enter = next word · wrong words shake</p>
+    <button class="btn ghost small" id="quitBtn" type="button" data-t="ty.quit">✕ Quit race</button>
+  </div>
+
+  <!-- result -->
+  <div id="result" hidden>
+    <div class="box">
+      <h2 id="resTitle"></h2>
+      <div class="stats">
+        <div><b id="resSpm">0</b><span data-t="ty.spmLong">strokes/min</span></div>
+        <div><b id="resAcc">0%</b><span data-t="ty.acc">accuracy</span></div>
+        <div><b id="resTime">0s</b><span data-t="ty.time">time</span></div>
+      </div>
+      <p class="newrec" id="newRec" hidden data-t="ty.newRec">🎉 New best record!</p>
+      <table class="res" id="resTable"></table>
+      <button class="btn gold bigbtn" id="againBtn" type="button" data-t="ty.again">▶ Race again</button>
+      <button class="btn ghost bigbtn" id="menuBtn" type="button" data-t="ty.menu">Menu</button>
+    </div>
+  </div>
+</div>
+<div class="count" id="count" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/typing.js?v=20261220a"></script>
+</body>
+</html>
