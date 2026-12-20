@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>VALP Town - Fruckee Jump</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #game { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); image-rendering: pixelated; background: #2a6f8f; touch-action: none; }
+  .overlay[hidden] { display: none; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .66); z-index: 10; padding: 10px; }
+  .overlay .box { width: min(420px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .big { font-size: 22px; text-align: center; margin: 6px 0 4px; }
+  .best { text-align: center; color: var(--gold); margin: 0 0 10px; }
+  .chars { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; margin: 6px 0 12px; }
+  .chars button { min-height: 60px; padding: 4px 2px; margin: 0; font: inherit; font-size: 10px; color: var(--ink); cursor: pointer;
+                  background: var(--card2); border: 3px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .chars button.on { background: var(--green); outline: 3px solid var(--gold); }
+  .chars canvas { width: 36px; height: 36px; image-rendering: pixelated; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row .btn { flex: 1; min-height: 48px; margin: 0; }
+  .legend { list-style: none; padding: 0; margin: 6px 0; font-size: 13px; line-height: 1.7; }
+  #hud { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 5; display: flex; gap: 6px; }
+  #hud .btn { padding: 4px 10px; font-size: 13px; margin: 0; min-height: 40px; }
+  .ver { text-align: right; margin: 8px 0 0; font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud">
+  <button class="btn" id="pauseBtn" type="button" hidden>⏸</button>
+  <button class="btn" id="muteBtn" type="button">🔊</button>
+</div>
+
+<!-- start menu -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="jp.title">🐸 Fruckee Jump</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="jp.intro">Bounce from lily pad to lily pad and climb as high as you can. Don't fall into the water!</p>
+    <p class="best" id="bestLine"></p>
+    <b data-t="jp.pick">Who jumps?</b>
+    <div class="chars" id="chars"></div>
+    <ul class="legend">
+      <li data-t-html="jp.lg1">🟢 Lily pad: a normal bounce</li>
+      <li data-t-html="jp.lg2">↔️ Drifting pad: it moves sideways</li>
+      <li data-t-html="jp.lg3">🟤 Old pad: it sinks after one jump</li>
+      <li data-t-html="jp.lg4">🌸 Lotus: a super jump!</li>
+      <li data-t-html="jp.lg5">🪰 Fly: +50 points · 🐝 Bee: stomp it from above, or you fall</li>
+    </ul>
+    <p class="hint" data-t-html="jp.controls">PC: ← → or A D. Phone: hold the left or right side of the screen.</p>
+    <div class="row">
+      <button class="btn gold" id="startBtn" type="button" data-t="jp.start">▶ Jump!</button>
+    </div>
+    <div class="btns"><a class="btn ghost" href="town.html" data-t="jp.back">Back to town</a><button class="btn" type="button" data-feedback="jump" data-t="jp.feedback">💬 Feedback</button></div>
+    <p class="hint ver">version 12-20a</p>
+  </div>
+</div>
+
+<!-- paused -->
+<div id="paused" class="overlay" hidden>
+  <div class="box">
+    <p class="big" data-t="jp.paused">Paused</p>
+    <div class="row">
+      <button class="btn gold" id="resumeBtn" type="button" data-t="jp.resume">▶ Keep going</button>
+      <button class="btn ghost" id="quitBtn" type="button" data-t="jp.quit">Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- game over -->
+<div id="over" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="overTitle"></p>
+    <p class="big" style="font-size:34px;color:var(--gold)" id="overScore"></p>
+    <p class="best" id="overBest"></p>
+    <p class="hint" style="text-align:center" id="overNote"></p>
+    <div class="row">
+      <button class="btn gold" id="againBtn" type="button" data-t="jp.again">↻ Again</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="jp.quit">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/jump.js?v=20261220a"></script>
+</body>
+</html>
