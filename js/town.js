@@ -244,6 +244,8 @@ const TOWN_SPOT_KO = {
   // 🗳️ Town polls board on City Hall Plaza (js/town_polls.js + supabase/polls.sql): leader makes polls, 1 vote per member
   const polls = window.VALPPolls && await VALPPolls.init({ rpc, esc, T, isGuest, isLeader: me.role === 'leader', loadImg, setSolid, spots, ctx,
     openPanel: (a, b) => openPanel(a, b), time: () => t }) ? VALPPolls : null;
+  // 📰 What's new board on City Hall Plaza + small welcome card (js/town_news.js, list in js/news_list.js)
+  const news = window.VALPNews && await VALPNews.init({ esc, T, loadImg, setSolid, spots, ctx, openPanel: (a, b) => openPanel(a, b), time: () => t }) ? VALPNews : null;
   // House mailboxes for letters (js/town_letters.js + letters.html + supabase/letters.sql)
   const letters = window.VALPLetters && await VALPLetters.init({ rpc, esc, T, isGuest, spots, ctx, homes, livesHere, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t }) ? VALPLetters : null;
@@ -285,6 +287,7 @@ const TOWN_SPOT_KO = {
     : s.newyear ? ny.spotName(s)
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
     : s.polls ? (polls ? polls.spotName(s) : s.name)
+    : s.news ? (news ? news.spotName(s) : s.name)
     : s.letters ? (letters ? letters.spotName(s) : s.name)
     : s.garden ? (garden ? garden.spotName(s) : s.name)
     : s.npc ? (npc ? npc.spotName(s) : s.name)
@@ -661,6 +664,7 @@ const TOWN_SPOT_KO = {
     if (s.newyear) return ny.interact(s);
     if (s.hunt && hunt) return hunt.interact(s);
     if (s.polls && polls) return polls.interact(s);
+    if (s.news && news) return news.interact(s);
     if (s.letters && letters) return letters.interact(s);
     if (s.garden && garden) return garden.interact(s);
     if (s.npc && npc) return npc.interact(s);
@@ -1236,6 +1240,7 @@ const TOWN_SPOT_KO = {
     if (xmas) xmas.draw(list);
     if (hunt) hunt.draw(list);
     if (polls) polls.draw(list);
+    if (news) news.draw(list);
     if (ny) ny.draw(list);
     if (letters) letters.draw(list);
     if (garden) garden.draw(list);
@@ -1317,6 +1322,7 @@ const TOWN_SPOT_KO = {
     if (xmas) xmas.drawScreen(toS);
     if (hunt) hunt.drawScreen(toS);
     if (polls) polls.drawScreen(toS);
+    if (news) news.drawScreen(toS);
     if (ny) ny.drawScreen(toS);
     if (letters) letters.drawScreen(toS);
     if (garden) garden.drawScreen(toS);
@@ -1354,6 +1360,7 @@ const TOWN_SPOT_KO = {
     if (xmas) xmas.minimap(ctx, mx, my, s);
     if (hunt) hunt.minimap(ctx, mx, my, s);
     if (polls) polls.minimap(ctx, mx, my, s);
+    if (news) news.minimap(ctx, mx, my, s);
     if (npc) npc.minimap(ctx, mx, my, s);
     if (guide) {                                    // where the guide is taking you
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
@@ -1509,6 +1516,9 @@ const TOWN_SPOT_KO = {
       guide = sp ? { px: sp.px, py: sp.py, rad: sp.rad * 0.95, name, spot: id === 'home' ? spots.find(s => s.id === 'home' && s.home === myHome) : sp } : null; } });
   // walk-to-place + big Enter button (js/town_goto.js) and the 📋 Today list under the top bar (js/town_today.js)
   if (window.VALPGoto) walker = VALPGoto.init({ T, D, blocked, player: () => p, spots, interact: s => interact(s), spotName: s => spotName(s) }) ? VALPGoto : null;
+  if (news) news.start({ panelOpen: () => !$('panel').hidden, goTo: (id, check) => {   // check = only ask "does this place exist here?"
+    const sp = id === 'home' ? myHome && spots.find(s => s.id === 'home' && s.home === myHome) : spotById(id);
+    if (!sp || check) return !!sp; closePanel(); goToSpot(sp); return true; } });
   if (window.VALPToday) VALPToday.init({ rpc, isGuest, spots, player: () => p, goTo: sp => goToSpot(sp), potDone: () => potOf(me.game_name).today });
   setupLive();
   if (!isGuest) loadChat();
