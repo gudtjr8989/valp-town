@@ -26,13 +26,20 @@
   #hud span { background: rgba(20, 24, 36, .82); border: 3px solid var(--line); padding: 3px 9px; font-size: 15px; color: #fff; }
   #hud b { color: var(--gold); }
   #muteBtn { position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); left: max(8px, env(safe-area-inset-left)); z-index: 6; width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
+  .medal { display: inline-block; font-size: 20px; font-weight: bold; padding: 4px 14px; margin: 4px 0; border: 3px solid var(--line); background: var(--card2); }
+  .medal.m1 { background: #8a5a35; } .medal.m2 { background: #7d8799; } .medal.m3 { background: #b8892a; } .medal.m4 { background: #3d8fb8; }
+  @media (max-height: 430px) {
+    .overlay .box { padding: 8px 14px; } .overlay h2 { margin: 0; } .big { font-size: 20px; margin: 2px 0; }
+    .overlay p { margin: 3px 0; } .medal { font-size: 16px; padding: 2px 10px; margin: 2px 0; }
+    .overlay .btn { min-height: 40px; } .row { margin-top: 6px; } .overlay .hero { width: 64px; height: 64px; }
+  }
   .ver { font-size: 11px; color: var(--muted); text-align: right; margin: 6px 0 0; }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 
-<div id="hud" hidden><span>📏 <b id="hudDist">0</b>m</span><span>🥕 <b id="hudCarrot">0</b></span><span id="hudLife">🎈</span></div>
+<div id="hud" hidden><span>📏 <b id="hudDist">0</b>m</span><span>⭐ <b id="hudCarrot">0</b></span><span id="hudLife">🎈</span></div>
 <button class="btn ghost" id="muteBtn" type="button" title="Sound">🔊</button>
 
 <div id="menu" class="overlay">
@@ -44,12 +51,13 @@
       <li data-t-html="bl.how1"><b>Hold</b> the screen (or Space) to puff the balloon and rise.</li>
       <li data-t-html="bl.how2"><b>Let go</b> to float down slowly.</li>
       <li data-t="bl.how3">Avoid trees, thorny clouds and crows. Don't touch the ground!</li>
-      <li data-t="bl.how4">🥕 carrots = +10 points · 🎈 spare balloon = one more try</li>
+      <li data-t="bl.how4">🥕 carrots = +5 points · 🎈 spare balloon = one more try</li>
     </ul>
+    <p class="hint" data-t="bl.medals">Medals: 🥉 150 · 🥈 400 · 🥇 800 · 💎 1500</p>
     <p class="best"><span data-t="bl.best">Best</span>: <b id="menuBest">0</b></p>
     <div class="row"><button class="btn gold" id="startBtn" type="button" data-t="bl.start">▶ Fly!</button></div>
     <div class="row"><a class="btn ghost" href="town.html" data-t="bl.back">Back to town</a></div>
-    <p class="ver">version 12-20a · KR/EN</p>
+    <p class="ver">version 12-20b · KR/EN</p>
   </div>
 </div>
 
@@ -58,6 +66,8 @@
     <h2 id="resTitle" data-t="bl.over">Pop! 💥</h2>
     <p class="big"><span data-t="bl.score">Score</span>: <b id="resScore">0</b></p>
     <p id="resDetail"></p>
+    <p id="resMedal" class="medal"></p>
+    <p id="resNext" class="hint" style="margin:0"></p>
     <p id="resNew" class="newrec" hidden data-t="bl.newBest">🏆 New best!</p>
     <p class="best"><span data-t="bl.best">Best</span>: <b id="resBest">0</b></p>
     <div class="row"><button class="btn gold" id="againBtn" type="button" data-t="bl.again">↻ Fly again</button></div>
@@ -68,6 +78,6 @@
 <script src="js/lang.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209a"></script>
-<script src="js/balloon.js?v=20261220a"></script>
+<script src="js/balloon.js?v=20261220b"></script>
 </body>
 </html>

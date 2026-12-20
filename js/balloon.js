@@ -1,6 +1,7 @@
 // VALP Town - Balloon Rabbit (2026-12-20). A one-touch solo flying game for the Arcade.
 // Blue Rabbit holds a balloon: hold the screen (or Space) to puff it and rise, let go to float down.
-// Avoid pine trees, chimneys, thorny storm clouds and crows; grab carrots (+10) and spare balloons (one more try).
+// Avoid pine trees, chimneys, thorny storm clouds and crows; grab carrots (+5, combos) and spare balloons (one more try).
+// 12-20b: waits for the first touch, BEST flag in the sky, carrot combos, close-call +5, crow warnings, medals, music loop.
 // Best score is kept on this device only: localStorage 'valp_best_balloon'. No server, guests can play.
 VALPLang.add({
   en: {
@@ -8,24 +9,32 @@ VALPLang.add({
     'bl.how1': '<b>Hold</b> the screen (or Space) to puff the balloon and rise.',
     'bl.how2': '<b>Let go</b> to float down slowly.',
     'bl.how3': "Avoid trees, chimneys, thorny clouds and crows. Don't touch the ground!",
-    'bl.how4': '🥕 carrot = +10 points · 🎈 spare balloon = one more try',
+    'bl.how4': '🥕 carrot = +5 (quick carrots in a row = combo!) · 🎈 spare balloon = one more try · brushing past = +5',
     'bl.best': 'Best', 'bl.start': '▶ Fly!', 'bl.back': 'Back to town', 'bl.over': 'Pop! 💥', 'bl.score': 'Score',
     'bl.newBest': '🏆 New best!', 'bl.again': '↻ Fly again', 'bl.menu': 'Menu',
     'bl.ready': 'Hold = rise · Let go = float down', 'bl.detail': '{m} m flown + {c} carrots × 10',
     'bl.paused': 'Paused · tap to keep flying', 'bl.spare': 'Spare balloon!', 'bl.saved': 'Phew! One balloon left',
-    'bl.ground': 'Landed in the bushes!', 'bl.sunset': 'Sunset sky', 'bl.night': 'Night flight', 'bl.morning': 'Good morning!'
+    'bl.ground': 'Landed in the bushes!', 'bl.sunset': 'Sunset sky', 'bl.night': 'Night flight', 'bl.morning': 'Good morning!',
+    'bl.tapStart': 'Hold to take off!', 'bl.tapSub': 'Hold = rise · Let go = float down', 'bl.bestFlag': 'BEST', 'bl.bestBroke': 'New record flight!',
+    'bl.close': 'Close call! +5', 'bl.combo': 'Carrot combo ×{n}', 'bl.detail2': '{m} m flown + {b} bonus points ({c} carrots)',
+    'bl.medal': 'Medal', 'bl.nextMedal': '{n} more points for {m}', 'bl.allMedals': 'You have every medal!',
+    'bl.m1': '🥉 Bronze', 'bl.m2': '🥈 Silver', 'bl.m3': '🥇 Gold', 'bl.m4': '💎 Diamond', 'bl.m0': 'No medal yet', 'bl.medals': 'Medals: 🥉 150 · 🥈 400 · 🥇 800 · 💎 1500'
   },
   ko: {
     'bl.title': '🎈 풍선 토끼', 'bl.story': '블루 래빗이 풍선을 잡고 발프타운 하늘로 날아올랐어요!',
     'bl.how1': '화면을 <b>꾹 누르면</b> (또는 스페이스) 풍선이 부풀어 위로 올라가요.',
     'bl.how2': '<b>손을 떼면</b> 천천히 내려와요.',
     'bl.how3': '나무, 굴뚝, 가시 구름, 까마귀를 피하세요. 땅에 닿아도 안 돼요!',
-    'bl.how4': '🥕 당근 = +10점 · 🎈 여분 풍선 = 한 번 더 기회',
+    'bl.how4': '🥕 당근 = +5점 (연속으로 먹으면 콤보!) · 🎈 여분 풍선 = 한 번 더 기회 · 아슬아슬 통과 = +5점',
     'bl.best': '최고 기록', 'bl.start': '▶ 날아가기!', 'bl.back': '마을로', 'bl.over': '펑! 💥', 'bl.score': '점수',
     'bl.newBest': '🏆 새 기록!', 'bl.again': '↻ 다시 날기', 'bl.menu': '메뉴',
     'bl.ready': '누르기 = 올라가기 · 떼기 = 내려가기', 'bl.detail': '{m} m 비행 + 당근 {c}개 × 10',
     'bl.paused': '잠깐 멈춤 · 화면을 누르면 계속', 'bl.spare': '여분 풍선!', 'bl.saved': '휴! 풍선 하나 남았어요',
-    'bl.ground': '덤불에 떨어졌어요!', 'bl.sunset': '노을 하늘', 'bl.night': '밤 비행', 'bl.morning': '좋은 아침!'
+    'bl.ground': '덤불에 떨어졌어요!', 'bl.sunset': '노을 하늘', 'bl.night': '밤 비행', 'bl.morning': '좋은 아침!',
+    'bl.tapStart': '꾹 눌러서 출발!', 'bl.tapSub': '누르기 = 올라가기 · 떼기 = 내려가기', 'bl.bestFlag': '최고', 'bl.bestBroke': '최고 기록 돌파!',
+    'bl.close': '아슬아슬! +5', 'bl.combo': '당근 콤보 ×{n}', 'bl.detail2': '{m} m 비행 + 보너스 {b}점 (당근 {c}개)',
+    'bl.medal': '메달', 'bl.nextMedal': '{m}까지 {n}점 남았어요', 'bl.allMedals': '메달을 전부 모았어요!',
+    'bl.m1': '🥉 동메달', 'bl.m2': '🥈 은메달', 'bl.m3': '🥇 금메달', 'bl.m4': '💎 다이아 메달', 'bl.m0': '아직 메달 없음', 'bl.medals': '메달: 🥉 150 · 🥈 400 · 🥇 800 · 💎 1500'
   }
 });
 
@@ -62,7 +71,7 @@ VALPLang.add({
   const muteBtn = $('muteBtn');
   const showMute = () => { muteBtn.textContent = muted ? '🔇' : '🔊'; };
   showMute();
-  muteBtn.onclick = e => { e.stopPropagation(); muted = !muted; showMute(); try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (er) { /* ignore */ } muteBtn.blur(); };
+  muteBtn.onclick = e => { e.stopPropagation(); muted = !muted; showMute(); music(!muted && (state === 'play' || state === 'ready')); try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (er) { /* ignore */ } muteBtn.blur(); };
   function audio() {
     if (muted) return null;
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
@@ -88,27 +97,53 @@ VALPLang.add({
     carrot: () => { tone(880, 880, 0.08, 'square', 0.05); tone(1320, 1320, 0.12, 'square', 0.05, 0.07); },
     spare: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.1, 'triangle', 0.08, i * 0.07)),
     pop: () => { noise(0.18, 0.35); tone(500, 90, 0.25, 'square', 0.06); },
-    fall: () => tone(600, 80, 0.9, 'triangle', 0.08)
+    fall: () => tone(600, 80, 0.9, 'triangle', 0.08),
+    combo: n => { const f = 660 * Math.pow(2, Math.min(n - 1, 12) / 12); tone(f, f, 0.07, 'square', 0.05); tone(f * 1.5, f * 1.5, 0.12, 'square', 0.05, 0.06); },
+    close: () => { tone(1200, 1800, 0.08, 'sine', 0.06); tone(1800, 2400, 0.1, 'sine', 0.05, 0.07); },
+    record: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.14, 'square', 0.05, i * 0.09))
   };
+
+  // background music: a small cheerful loop made from notes (no files). Plays only while flying.
+  const MEL = [72, 0, 76, 79, 81, 79, 76, 0, 74, 0, 77, 81, 79, 77, 74, 0, 72, 0, 76, 79, 84, 83, 81, 79, 77, 76, 74, 72, 74, 0, 72, 0];
+  const BAS = [48, 55, 53, 55, 50, 57, 55, 55];
+  const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+  let musicOn = false, musicStep = 0, musicNext = 0, musicTimer = null;
+  function musicTick() {
+    const a = audio(); if (!a || !musicOn) return;
+    const beat = 0.15;                                   // one eighth note
+    if (musicNext < a.currentTime) musicNext = a.currentTime + 0.05;
+    while (musicNext < a.currentTime + 0.3) {
+      const d = musicNext - a.currentTime, i = musicStep % MEL.length;
+      if (MEL[i]) tone(midi(MEL[i]), midi(MEL[i]), beat * 0.9, 'square', 0.022, d);
+      if (i % 4 === 0) { const b = midi(BAS[(i / 4) % BAS.length]); tone(b, b, beat * 3.5, 'triangle', 0.05, d); }
+      musicStep++; musicNext += beat;
+    }
+  }
+  function music(on) {
+    musicOn = on && !muted;
+    clearInterval(musicTimer); musicTimer = null;
+    if (musicOn) { musicStep = 0; musicNext = 0; musicTick(); musicTimer = setInterval(musicTick, 100); }
+  }
 
   // ---------- game state ----------
   let state = 'menu';       // menu | ready | play | paused | dying | over
-  let rab, obs, items, crows, dist, carrots, lives, invul, nextGate, nextCrow, lastGapY, holding = false, time = 0, phaseShown = 0;
+  let rab, obs, items, crows, dist, carrots, bonus, combo, comboT, puffT, bestBroken, lives, invul, nextGate, nextCrow, lastGapY, holding = false, time = 0, phaseShown = 0;
   let best = 0;
-  try { best = +localStorage.getItem(BEST_KEY) || 0; } catch (e) { /* ignore */ }
+  let bestM = 0;                                       // the furthest flight in meters (for the BEST flag in the sky)
+  try { best = +localStorage.getItem(BEST_KEY) || 0; bestM = +localStorage.getItem(BEST_KEY + '_m') || 0; } catch (e) { /* ignore */ }
   const clouds = Array.from({ length: 7 }, () => ({ x: rnd(0, 900), y: rnd(20, 200), s: rnd(0.6, 1.4) }));
   const stars = Array.from({ length: 50 }, () => ({ x: rnd(0, 1), y: rnd(0, 0.7), t: rnd(0, 6) }));
 
   function reset() {
     rab = { x: Math.round(W * 0.28), y: H * 0.45, vy: 0, puff: 0, tilt: 0, spin: 0 };
     obs = []; items = []; crows = [];
-    dist = 0; carrots = 0; lives = 1; invul = 0; holding = false; phaseShown = 0;
+    dist = 0; carrots = 0; bonus = 0; combo = 0; comboT = 0; puffT = 0; bestBroken = false; lives = 1; invul = 0; holding = false; phaseShown = 0;
     nextGate = W + 80; nextCrow = 900; lastGapY = H * 0.5;
     fx.clear(); hud();
   }
   const speed = () => 125 + Math.min(dist * 0.045, 115);                 // world units per second
   const meters = () => Math.floor(dist / 20);
-  const score = () => meters() + carrots * 10;
+  const score = () => meters() + bonus;
 
   // ---------- making the course ----------
   function spawnGate() {
@@ -132,7 +167,7 @@ VALPLang.add({
     nextGate += clamp(235 - m * 0.04, 175, 235) + rnd(0, 40);
   }
   function spawnCrow() {
-    crows.push({ x: W + 30, y: rnd(50, GROUND - 60), base: 0, t: rnd(0, 6), vx: rnd(55, 95), r: 9 });
+    crows.push({ x: W + 150, y: rnd(50, GROUND - 60), base: 0, t: rnd(0, 6), vx: rnd(55, 95), r: 9 });
     crows[crows.length - 1].base = crows[crows.length - 1].y;
     nextCrow = dist + rnd(420, 760) - Math.min(meters() * 0.08, 220);
   }
@@ -143,6 +178,7 @@ VALPLang.add({
   const pointers = new Set();
   function press() {
     if (state === 'paused') { state = 'play'; return; }
+    if (state === 'ready') { state = 'play'; rab.vy = -60; }
     if (state !== 'play') return;
     if (!holding) { SFX.puff(); VALPTouch.buzz(8); }
     holding = true;
@@ -165,17 +201,16 @@ VALPLang.add({
 
   // ---------- flow ----------
   function hud() {
-    $('hudDist').textContent = meters(); $('hudCarrot').textContent = carrots;
+    $('hudDist').textContent = meters(); $('hudCarrot').textContent = score();
     $('hudLife').textContent = '🎈'.repeat(Math.max(lives, 0)) || '💥';
   }
-  async function start() {
+  function start() {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('menu').hidden = true; $('result').hidden = true;
     resize(); reset();
     state = 'ready'; $('hud').hidden = false;
     audio();
-    await VALPTouch.countdown([T('bl.ready')]);
-    if (state === 'ready') state = 'play';
+    music(true);
   }
   function hit(why) {
     if (invul > 0 || state !== 'play') return;
@@ -191,7 +226,9 @@ VALPLang.add({
     }
     hud();
     fx.flash('#ffffff', 0.15, 0.5); fx.hitstop(0.12);
-    state = 'dying'; rab.vy = why === 'ground' ? -160 : -60; holding = false;
+    state = 'dying'; rab.vy = why === 'ground' ? -160 : -60; holding = false; music(false);
+    // the balloon bursts into rubber pieces
+    for (let i = 0; i < 6; i++) fx.sparks(bx, by, { n: 1, color: '#ff5d73', speed: rnd(120, 220), life: 0.9, gravity: 500, size: 4 });
     if (why === 'ground') fx.text(rab.x, rab.y - 40, T('bl.ground'), { color: '#fff', size: 14 });
     setTimeout(SFX.fall, 120);
   }
@@ -199,8 +236,13 @@ VALPLang.add({
     state = 'over';
     const s = score(), isNew = s > best;
     if (isNew) { best = s; try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* ignore */ } }
+    if (meters() > bestM) { bestM = meters(); try { localStorage.setItem(BEST_KEY + '_m', String(bestM)); } catch (e) { /* ignore */ } }
+    const MED = [150, 400, 800, 1500], got = MED.filter(v => s >= v).length, nxt = MED.find(v => s < v);
+    $('resMedal').textContent = got ? T('bl.m' + got) : T('bl.m0');
+    $('resMedal').className = 'medal m' + got;
+    $('resNext').textContent = nxt ? T('bl.nextMedal', { n: nxt - s, m: T('bl.m' + (got + 1)) }) : T('bl.allMedals');
     $('resScore').textContent = s; $('resBest').textContent = best;
-    $('resDetail').textContent = T('bl.detail', { m: meters(), c: carrots });
+    $('resDetail').textContent = T('bl.detail2', { m: meters(), b: bonus, c: carrots });
     $('resNew').hidden = !isNew;
     $('hud').hidden = true;
     setTimeout(() => { $('result').hidden = false; }, 350);
@@ -213,7 +255,11 @@ VALPLang.add({
   }
   function step(dt) {
     time += dt;
-    if (state === 'menu' || state === 'ready' || state === 'over') {
+    if (state === 'ready') {                           // waiting for the first touch: hover where we are
+      rab.y = H * 0.45 + Math.sin(time * 3) * 6; rab.vy = 0; rab.puff = lerp(rab.puff, 0.5, dt * 3);
+      return;
+    }
+    if (state === 'menu' || state === 'over') {
       // idle: float gently in the middle while the sky keeps moving
       rab.y = H * 0.45 + Math.sin(time * 2) * 8; rab.vy = Math.cos(time * 2) * 16; rab.puff = lerp(rab.puff, 0.3, dt * 3);
       if (state === 'menu') dist += 40 * dt;
@@ -235,6 +281,13 @@ VALPLang.add({
     rab.tilt = lerp(rab.tilt, clamp(rab.vy / 600, -0.25, 0.25), dt * 8);
     if (rab.y - 60 < 6) { rab.y = 66; rab.vy = Math.max(rab.vy, 0); }
     invul = Math.max(0, invul - dt);
+    comboT = Math.max(0, comboT - dt); if (!comboT) combo = 0;
+    if (holding && (puffT -= dt) <= 0) { puffT = 0.07; fx.sparks(rab.x - 4, rab.y - 26, { n: 1, color: 'rgba(255,255,255,.8)', speed: 40, life: 0.35, size: 3, up: false }); }
+    if (bestM > 30 && !bestBroken && meters() > bestM) {
+      bestBroken = true; SFX.record(); VALPTouch.buzz(30);
+      fx.text(rab.x + 40, rab.y - 70, T('bl.bestBroke'), { color: '#ffd166', size: 18, life: 1.6 });
+      fx.sparks(rab.x + 30, rab.y - 40, { n: 30, colors: ['#ffd166', '#ff8fab', '#8fd3ff', '#fff'], speed: 200, life: 0.8 });
+    }
 
     nextGate -= v;
     while (nextGate < W + 60) spawnGate();
@@ -246,6 +299,15 @@ VALPLang.add({
 
     // hit boxes: the balloon and the rabbit's body
     const ball = { x: rab.x + 2, y: rab.y - 44, r: 12 + rab.puff * 2 }, body = { x: rab.x, y: rab.y + 3, r: 13 };
+    for (const o of obs) {                               // close calls: pass very near and get +5
+      if (o.x < ball.x + ball.r && o.x + o.w > body.x - body.r) {
+        const g = o.part === 'top' ? (ball.y - ball.r) - o.h : o.y - (body.y + body.r);
+        o.near = Math.min(o.near ?? 99, g);
+      } else if (!o.scored && o.x + o.w <= body.x - body.r && o.near != null) {
+        o.scored = true;
+        if (o.near < 12 && invul <= 0) { bonus += 5; SFX.close(); fx.text(rab.x, rab.y + 32, T('bl.close'), { color: '#8fffb0', size: 13 }); }
+      }
+    }
     for (const o of obs) {
       const pad = o.look === 'storm' ? 4 : 7;
       const rx = o.x + pad, rw = o.w - pad * 2, ry = o.part === 'top' ? o.y : o.y + 6, rh = o.part === 'top' ? o.h - 4 : o.h;
@@ -257,9 +319,13 @@ VALPLang.add({
     if (rab.y + 20 > GROUND) { if (state === 'play') hit('ground'); if (state === 'play') rab.y = GROUND - 21; }
     for (const it of items) {
       const iy = it.y + Math.sin(time * 4 + it.bob) * 3;
-      if (Math.hypot(it.x - ball.x, iy - ball.y) < 18 || Math.hypot(it.x - body.x, iy - body.y) < 18) {
+      if (Math.hypot(it.x - ball.x, iy - ball.y) < 20 || Math.hypot(it.x - body.x, iy - body.y) < 20) {
         it.taken = true;
-        if (it.kind === 'carrot') { carrots++; SFX.carrot(); fx.text(it.x, iy - 10, '+10', { color: '#ffb347', size: 14 }); fx.sparks(it.x, iy, { n: 8, colors: ['#ff9f1c', '#7bd389'], speed: 90, life: 0.35 }); }
+        if (it.kind === 'carrot') {
+          carrots++; combo = comboT > 0 ? combo + 1 : 1; comboT = 1.4;
+          const pts = Math.min(5 + (combo - 1) * 2, 11); bonus += pts;
+          if (combo > 1) { SFX.combo(combo); if (combo >= 3) fx.text(it.x, iy - 28, T('bl.combo', { n: combo }), { color: '#ffd166', size: 12 }); } else SFX.carrot();
+          fx.text(it.x, iy - 10, '+' + pts, { color: '#ffb347', size: 14 + Math.min(combo, 4) }); fx.sparks(it.x, iy, { n: 8, colors: ['#ff9f1c', '#7bd389'], speed: 90, life: 0.35 }); }
         else { lives = Math.min(3, lives + 1); SFX.spare(); fx.text(it.x, iy - 14, T('bl.spare'), { color: '#ff8fab', size: 14 }); fx.ring(it.x, iy, { color: '#ff8fab', r: 26, life: 0.4 }); }
         hud();
       }
@@ -402,6 +468,7 @@ VALPLang.add({
   }
   function tri2(x, y) { ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x - 7, y); ctx.lineTo(x, y + 3); ctx.fill(); }
   function drawRabbit() {
+    if (state === 'over') return;                     // it fell off the screen
     const x = rab.x, y = rab.y;
     const blink = invul > 0 && Math.floor(invul * 10) % 2 === 0;
     ctx.save(); ctx.translate(x, y);
@@ -426,6 +493,37 @@ VALPLang.add({
     ctx.fillStyle = 'rgba(10,12,18,.55)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(T('bl.paused'), W / 2, H / 2);
   }
+  function drawBestFlag() {
+    if (bestM < 30 || (state !== 'play' && state !== 'ready')) return;
+    const x = Math.round(rab.x + bestM * 20 - dist);
+    if (x < -30 || x > W + 30) return;
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    for (let y = 30; y < GROUND; y += 12) ctx.fillRect(x - 1, y, 2, 7);
+    ctx.fillStyle = '#1d2340'; ctx.fillRect(x - 1, 30, 3, 24);
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.moveTo(x + 2, 30); ctx.lineTo(x + 40, 38); ctx.lineTo(x + 2, 46); ctx.fill();
+    ctx.fillStyle = '#1d2340'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(T('bl.bestFlag'), x + 5, 41);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 10px sans-serif'; ctx.fillText(bestM + 'm', x + 4, 60);
+  }
+  function drawCrowWarnings() {                        // a blinking "!" at the right edge before a crow flies in
+    for (const c of crows) {
+      if (c.x < W + 8) continue;
+      if (Math.floor(time * 8) % 2) continue;
+      const y = Math.round(c.base);
+      ctx.fillStyle = '#1d2340'; ctx.beginPath(); ctx.arc(W - 16, y, 11, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ff5d5d'; ctx.beginPath(); ctx.arc(W - 16, y, 9, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', W - 16, y + 5);
+    }
+  }
+  function drawReadyHint() {
+    const p = 1 + Math.sin(time * 6) * 0.06, y = Math.min(H * 0.45 + 70, GROUND - 40);
+    ctx.save(); ctx.translate(W / 2, y); ctx.scale(p, p);
+    ctx.textAlign = 'center'; ctx.font = 'bold 22px sans-serif';
+    ctx.lineWidth = 5; ctx.strokeStyle = '#1d2340'; ctx.strokeText('👆 ' + T('bl.tapStart'), 0, 0);
+    ctx.fillStyle = '#ffd166'; ctx.fillText('👆 ' + T('bl.tapStart'), 0, 0);
+    ctx.restore();
+    ctx.textAlign = 'center'; ctx.font = 'bold 13px sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = '#1d2340';
+    ctx.strokeText(T('bl.tapSub'), W / 2, y + 24); ctx.fillStyle = '#fff'; ctx.fillText(T('bl.tapSub'), W / 2, y + 24);
+  }
   function draw() {
     ctx.setTransform(K, 0, 0, K, 0, 0); ctx.imageSmoothingEnabled = false;
     ctx.save(); fx.camera(ctx, W, H);
@@ -433,12 +531,15 @@ VALPLang.add({
     for (const o of obs) drawObstacle(o);
     drawGround();
     for (const it of items) drawItem(it);
+    drawBestFlag();
     for (const c of crows) drawCrow(c);
+    drawCrowWarnings();
     drawRabbit();
     fx.drawWorld(ctx);
     ctx.restore();
     fx.drawScreen(ctx, W, H);
     if (state === 'paused') drawPaused();
+    if (state === 'ready') drawReadyHint();
   }
 
   // ---------- main loop ----------
