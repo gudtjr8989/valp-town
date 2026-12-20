@@ -478,3 +478,18 @@ window.VALPAccess = window.VALPAccess || (() => {
   }
   return { get, set, onChange, rows, calm: () => A.calm, tx };
 })();
+
+// 🎮 Game controllers (js/gamepad.js): loaded only when a controller connects, on every page.
+(() => {
+  if (window.__vgpLoad) return; window.__vgpLoad = true;
+  const me = document.currentScript && document.currentScript.src;
+  let done = false;
+  const load = () => {
+    if (done || window.VALPPad) return; done = true;
+    const s = document.createElement('script');
+    s.src = me ? new URL('gamepad.js?v=20261220a', me).href : 'js/gamepad.js?v=20261220a'; s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  };
+  addEventListener('gamepadconnected', load);
+  try { if (navigator.getGamepads && [...navigator.getGamepads()].some(g => g && g.connected)) load(); } catch (e) { /* not allowed */ }
+})();
