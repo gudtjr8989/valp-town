@@ -1,6 +1,6 @@
-// VALP Town - VALP Kart (kart.html), a top-down kart race (2026-12-20).
+// VALP Town - VALP Kart (kart.html), a kart race seen from behind your kart (2026-12-20; top-down until v3).
 //
-//   3 laps on a closed track seen from above. The camera turns with your kart, so "forward" is always up
+//   3 laps on a closed track. Chase camera: the flat track picture is drawn in perspective (see drawFloor),
 //   and you only steer (the kart drives by itself; ↓ brakes). Off the road (grass / snow) you are slow.
 //   Drive through 🍀 clover bubbles for an item:
 //     🪷 Lily Dash   - a burst of speed (also over grass)
@@ -236,6 +236,9 @@
     const B = { id, T, S, N, ox, oy, ww, wh, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
     B.boxes = [0.2, 0.47, 0.74].flatMap(f => [-24, 0, 24].map(o => { const s = S[Math.floor(N * f)]; return { x: s.x + s.nx * o, y: s.y + s.ny * o, back: 0 }; }));
     B.img = drawTrack(B);
+    B.tex = new Uint32Array(B.img.getContext('2d').getImageData(0, 0, B.ww, B.wh).data.buffer);
+    const px = col => { const c1 = document.createElement('canvas'); c1.width = c1.height = 1; const g = c1.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 1, 1); return new Uint32Array(g.getImageData(0, 0, 1, 1).data.buffer)[0]; };
+    B.groundPx = px(B.T.ground); B.hazePx = px(B.T.snow ? '#dfe8f3' : '#cdeefc');
     BUILT[id] = B;
     return B;
   }
@@ -286,13 +289,20 @@
     for (let g = 0; g < 8; g++) { const s = S[(N - 5 - Math.floor(g / 2) * 5) % N], o = g % 2 ? 18 : -18; c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(s.x + s.nx * o - 6, s.y + s.ny * o - 1, 12, 2); }
     // trees, flowers, little houses / snowmen (only where they are not on the road)
     const deco = [];
-    for (let k = 0; k < 1100 && deco.length < 190; k++) {
+    for (let k = 0; k < 1600 && deco.length < 260; k++) {
       const x = B.ox + 40 + r() * (B.ww - 80), y = B.oy + 40 + r() * (B.wh - 80);
       if (!far(x, y, 46)) continue;
       if (deco.some(d => Math.hypot(d[0] - x, d[1] - y) < 40)) continue;
       deco.push([x, y, r()]);
     }
+    B.deco = []; B.posts = [];
+    for (let i = 0; i < N; i += 6) for (const sg of [-1, 1]) { const sv = S[i]; B.posts.push([sv.x + sv.nx * sg * (WALL + 8), sv.y + sv.ny * sg * (WALL + 8)]); }
     deco.sort((a, b) => a[1] - b[1]).forEach(([x, y, q]) => {
+      const beyond = nearest(B, x, y, null).d > WALL + 22;
+      if (beyond && !T.snow && (q < 0.55 || q >= 0.85)) { B.deco.push([x, y, q, q < 0.55 ? 'tree' : 'house']); return; }
+      if (beyond && T.snow && q < 0.8) { B.deco.push([x, y, q, q < 0.6 ? 'pine' : 'snowman']); return; }
+      if (!T.snow && (q < 0.55 || q >= 0.85)) q = 0.6 + q * 0.2;     // too close to the road for a tree: flowers instead
+      if (T.snow && q < 0.8) q = 0.9;
       if (!T.snow) {
         if (q < 0.55) { c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(x + 4, y + 14, 16, 6, 0, 0, 7); c.fill();
           c.fillStyle = '#7a4b2a'; c.fillRect(x - 3, y, 6, 14); c.fillStyle = q < 0.3 ? '#2f8a43' : '#3fa34f'; c.beginPath(); c.arc(x, y - 4, 16, 0, 7); c.fill();
@@ -420,13 +430,13 @@
     if (k.me && k.laps > (k.lapsSeen == null ? 0 : k.lapsSeen) && k.laps >= 1) { (k.lapTimes = k.lapTimes || []).push(Math.round((R.tm - (k.lapStart || 0)) * 10) / 10); k.lapStart = R.tm; }
     if (k.me) k.lapsSeen = Math.max(k.lapsSeen || 0, k.laps);
     if (!k.done && k.laps >= LAPS) finishKart(k);
-    else if (k.me && k.laps > k.lapShown && k.laps >= 1) { k.lapShown = k.laps; SND.lap(); fx.text(k.x, k.y - 40, k.laps === LAPS - 1 ? t('kt.final') : `${t('kt.lap')} ${k.laps + 1}/${LAPS}`, { color: k.laps === LAPS - 1 ? '#ff6b6b' : '#ffd166', size: 20, life: 1.4 }); }
+    else if (k.me && k.laps > k.lapShown && k.laps >= 1) { k.lapShown = k.laps; SND.lap(); fxw.text(k.x, k.y, k.laps === LAPS - 1 ? t('kt.final') : `${t('kt.lap')} ${k.laps + 1}/${LAPS}`, { color: k.laps === LAPS - 1 ? '#ff6b6b' : '#ffd166', size: 20, life: 1.4 }); }
   }
   function finishKart(k, ft) {
     if (k.done) return;
     k.done = true; k.ft = ft != null ? ft : Math.round(R.tm * 10) / 10;
     if (R.firstAt == null && !k.cpu) R.firstAt = R.tm;
-    if (k.me) { SND.goal(); fx.text(k.x, k.y - 40, t('kt.goal'), { color: '#ffd166', size: 26, life: 2 }); fx.sparks(k.x, k.y, { n: 40, colors: ['#ffd166', '#9bd77a', '#ff7aa2', '#fff'], speed: 220 }); VALPTouch.buzz(80);
+    if (k.me) { SND.goal(); fxw.text(k.x, k.y, t('kt.goal'), { color: '#ffd166', size: 26, life: 2 }); fxw.sparks(k.x, k.y, { n: 40, colors: ['#ffd166', '#9bd77a', '#ff7aa2', '#fff'], speed: 220 }); VALPTouch.buzz(80);
       confetti = 2.5; fx.flash('#fff', 0.2, 0.35); }
   }
   // dust on the grass, snow spray, skid marks when the kart slides (only karts near my camera)
@@ -438,7 +448,7 @@
     if (k.fxT > 0 || k.v < 60) return;
     k.fxT = 0.07;
     if (off) {
-      fx.dust(back[0], back[1], { n: 2, color: R.B.T.snow ? '#ffffff' : '#a8d483', speed: 40, life: 0.45 });
+      fxw.dust(back[0], back[1], { n: 2, color: R.B.T.snow ? '#ffffff' : '#a8d483', speed: 40, life: 0.45 });
       if (k.me && Math.floor(R.tm * 8) !== Math.floor((R.tm - 0.07) * 8)) SND.rumble();
     }
     if (slip > 0.18 && k.v > 120) {
@@ -447,7 +457,7 @@
       if (skids.length > 300) skids.splice(0, skids.length - 300);
       if (k.me && R.tm - (k.skidT || 0) > 0.35) { k.skidT = R.tm; SND.skid(); }
     }
-    if (k.boost > 0) fx.sparks(back[0], back[1], { n: 1, colors: ['#ffd166', '#ff922b'], speed: 60, life: 0.25 });
+    if (k.boost > 0) fxw.sparks(back[0], back[1], { n: 1, colors: ['#ffd166', '#ff922b'], speed: 60, life: 0.25 });
   }
   function bumpKarts() {
     // I push myself away from others; the host / solo game also pushes the CPUs
@@ -462,7 +472,7 @@
           a.x += dx / d * push; a.y += dy / d * push;
           if (a.me && Math.abs(a.v - (b.v || 0)) > 60 && R.tm - (a.bumpT || 0) > 0.4) {
             a.bumpT = R.tm; SND.bump(); a.v *= 0.85; VALPTouch.buzz(25); fx.shake(3, 0.12);
-            fx.sparks((a.x + bx) / 2, (a.y + by) / 2, { n: 6, colors: ['#fff', '#ffd166'], speed: 110, life: 0.25 });
+            fxw.sparks((a.x + bx) / 2, (a.y + by) / 2, { n: 6, colors: ['#fff', '#ffd166'], speed: 110, life: 0.25 });
           }
         }
       }
@@ -482,7 +492,7 @@
         b.back = R.tm + BOX_BACK;     // (each screen keeps its own bubbles: no messages needed)
         k.roll = k.me ? 1.0 : 0.6; k.rolled = rollItem(k);
         if (k.me) SND.box();
-        fx.sparks(b.x, b.y, { n: 10, colors: ['#9bd77a', '#fff'], speed: 120 });
+        fxw.sparks(b.x, b.y, { n: 10, colors: ['#9bd77a', '#fff'], speed: 120 });
         return;
       }
     }
@@ -507,13 +517,13 @@
     if (k.me) paintPadItem();
     if (it === 'lily') {
       k.boost = T_BOOST;
-      fx.ring(k.x, k.y, { color: '#9bd77a', r: 30, life: 0.4 });
-      if (k.me) { SND.boost(); fx.text(k.x, k.y - 34, t('kt.lily'), { color: '#9bd77a', size: 16 }); VALPTouch.buzz(30); }
+      fxw.ring(k.x, k.y, { color: '#9bd77a', r: 30, life: 0.4 });
+      if (k.me) { SND.boost(); fxw.text(k.x, k.y, t('kt.lily'), { color: '#9bd77a', size: 16 }); VALPTouch.buzz(30); }
       return;
     }
     const x = k.x - Math.cos(k.a) * 26, y = k.y - Math.sin(k.a) * 26;
-    if (it === 'honey' && k.me) { SND.honey(); fx.text(k.x, k.y - 34, t('kt.honey'), { color: '#ffb703', size: 16 }); }
-    if (it === 'zzz' && k.me) { SND.zzz(); fx.text(k.x, k.y - 34, t('kt.zzz'), { color: '#b197fc', size: 16 }); }
+    if (it === 'honey' && k.me) { SND.honey(); fxw.text(k.x, k.y, t('kt.honey'), { color: '#ffb703', size: 16 }); }
+    if (it === 'zzz' && k.me) { SND.zzz(); fxw.text(k.x, k.y, t('kt.zzz'), { color: '#b197fc', size: 16 }); }
     if (!R.online || mode === 'host') hostItem(k.name, it, x, y);
     else if (net) net.send('use', { k: it, x: Math.round(x), y: Math.round(y) }, [hostName]);
   }
@@ -545,11 +555,11 @@
         if (Math.hypot(p.x - k.x, p.y - k.y) > 18) continue;
         if (p.by === k.name && R.tm - p.born < 1) continue;
         removePuddle(p.id);
-        if (k.boost > 0) { if (k.me) fx.text(k.x, k.y - 30, t('kt.dodge'), { color: '#9bd77a', size: 14 }); }
+        if (k.boost > 0) { if (k.me) fxw.text(k.x, k.y, t('kt.dodge'), { color: '#9bd77a', size: 14 }); }
         else {
           k.honey = T_HONEY; k.v *= 0.5;
-          fx.sparks(k.x, k.y, { n: 10, colors: ['#ffb703', '#ffd166'], speed: 120 });
-          if (k.me) { SND.splash(); SND.stuck(); fx.text(k.x, k.y - 30, t('kt.sticky'), { color: '#ffb703', size: 18 }); fx.shake(5, 0.25); VALPTouch.buzz(100); }
+          fxw.sparks(k.x, k.y, { n: 10, colors: ['#ffb703', '#ffd166'], speed: 120 });
+          if (k.me) { SND.splash(); SND.stuck(); fxw.text(k.x, k.y, t('kt.sticky'), { color: '#ffb703', size: 18 }); fx.shake(5, 0.25); VALPTouch.buzz(100); }
         }
         if (R.online) { if (mode === 'host') tellAll({ t: 'unpud', id: p.id }); else if (net) net.send('hit', { id: p.id }, [hostName]); }
         break;
@@ -559,7 +569,7 @@
   function removePuddle(id) {
     const p = R.puddles.find(q => q.id === id); if (!p) return;
     R.puddles = R.puddles.filter(q => q.id !== id);
-    fx.sparks(p.x, p.y, { n: 8, colors: ['#ffb703', '#ffd166'], speed: 90 });
+    fxw.sparks(p.x, p.y, { n: 8, colors: ['#ffb703', '#ffd166'], speed: 90 });
   }
   function tickClouds(dt) {
     for (const c of R.clouds) {
@@ -570,8 +580,8 @@
         // only the owner of the kart puts it to sleep (the others see it in the snapshots)
         const mineToDo = k.me || (k.cpu && (!R.online || mode === 'host'));
         if (mineToDo && !k.done) {
-          if (k.boost > 0) { if (k.me) fx.text(k.x, k.y - 30, t('kt.dodge'), { color: '#9bd77a', size: 14 }); }
-          else { k.sleep = T_SLEEP; if (k.me) { SND.sleepy(); fx.text(k.x, k.y - 30, t('kt.sleepy'), { color: '#b197fc', size: 18 }); VALPTouch.buzz(120); } }
+          if (k.boost > 0) { if (k.me) fxw.text(k.x, k.y, t('kt.dodge'), { color: '#9bd77a', size: 14 }); }
+          else { k.sleep = T_SLEEP; if (k.me) { SND.sleepy(); fxw.text(k.x, k.y, t('kt.sleepy'), { color: '#b197fc', size: 18 }); VALPTouch.buzz(120); } }
         }
       }
     }
@@ -628,81 +638,208 @@
     }
   }
 
-  // ---------- drawing ----------
+  // ---------- drawing: a chase camera behind my kart ----------
+  //   The ground is the flat track picture seen in perspective (row by row into a small 320x200 picture,
+  //   then scaled up, for a chunky pixel look). Trees, houses, fence posts, bubbles and karts are drawn
+  //   standing up, smaller when far away, from far to near. Mountains in the sky turn with the camera.
   let clock = 0;
-  const CX = W / 2, CY = H * 0.66;
-  // the camera backs off a little when you go fast (you see more of the road ahead)
-  function camTransform(c) {
+  const CX = W / 2;
+  const LW = 320, LH = 200, HOR = 64, CAM_H = 30, CAM_D = 140, FAR = 1600;
+  const floorCv = document.createElement('canvas'); floorCv.width = LW; floorCv.height = LH;
+  const fctx = floorCv.getContext('2d'), fimg = fctx.createImageData(LW, LH), fbuf = new Uint32Array(fimg.data.buffer);
+  const cam = { x: 0, y: 0, a: 0, cs: 1, sn: 0, f: 260 };
+  function setCam() {
     const k = R.cam;
-    c.translate(CX, CY); c.scale(R.zoom || 1, R.zoom || 1); c.rotate(-Math.PI / 2 - R.camA); c.translate(-k.sx, -k.sy);
+    cam.a = R.camA; cam.cs = Math.cos(cam.a); cam.sn = Math.sin(cam.a); cam.f = R.fov || 260;
+    cam.x = k.sx - cam.cs * CAM_D; cam.y = k.sy - cam.sn * CAM_D;
   }
-  function toScreen(x, y) {
-    const k = R.cam, a = -Math.PI / 2 - R.camA, dx = x - k.sx, dy = y - k.sy, z = R.zoom || 1;
-    return [CX + (dx * Math.cos(a) - dy * Math.sin(a)) * z, CY + (dx * Math.sin(a) + dy * Math.cos(a)) * z];
+  // world point (and height above the ground) -> screen point + scale (screen px per world unit); null when behind me
+  function proj(x, y, hgt = 0) {
+    const dx = x - cam.x, dy = y - cam.y, z = dx * cam.cs + dy * cam.sn;
+    if (z < 12) return null;
+    const xr = -dx * cam.sn + dy * cam.cs, s = cam.f / z;
+    return { x: (LW / 2 + xr * s) * 2, y: (HOR + (CAM_H - hgt) * s) * 2, s: s * 2, z };
   }
-  function drawKart(c, k) {
-    c.save(); c.translate(k.sx, k.sy); c.rotate(k.sa);
-    if (k.sleep > 0 || k.eSleep) c.rotate(Math.sin(clock * 9) * 0.12);
-    // shadow, wheels, body
-    c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(2, 3, 17, 11, 0, 0, 7); c.fill();
-    c.fillStyle = '#20232c'; [[-10, -11], [-10, 7], [7, -11], [7, 7]].forEach(([x, y]) => c.fillRect(x, y, 8, 4));
-    c.fillStyle = k.col; c.beginPath(); c.roundRect ? c.roundRect(-14, -9, 28, 18, 5) : c.rect(-14, -9, 28, 18); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(6, -6, 6, 12);
-    c.fillStyle = '#20232c'; c.fillRect(12, -7, 3, 14);
-    // flames while dashing
-    if (k.boost > 0 || k.eBoost) { c.fillStyle = ['#ffd166', '#ff922b'][Math.floor(clock * 20) % 2]; c.beginPath(); c.moveTo(-14, -5); c.lineTo(-24 - Math.random() * 8, 0); c.lineTo(-14, 5); c.fill(); }
-    // the driver (the back of the walk sheet), head toward the front of the kart
-    const im = sheet(walkOf(k.ch));
-    c.rotate(Math.PI / 2);
-    c.imageSmoothingEnabled = false;
-    if (im.complete && im.naturalWidth) c.drawImage(im, 32, 3 * 32, 32, 32, -14, -20, 28, 28);
+  // effects are drawn on the screen: put them where the world point is right now
+  const fxw = {
+    text(x, y, str, o) { const p = proj(x, y); fx.text(p ? p.x : CX, (p ? p.y : H * 0.66) - 72, str, o); },
+    sparks(x, y, o) { const p = proj(x, y, 4); if (p) fx.sparks(p.x, p.y, o); },
+    dust(x, y, o) { const p = proj(x, y); if (p) fx.dust(p.x, p.y, o); },
+    ring(x, y, o) { const p = proj(x, y, 6); if (p) fx.ring(p.x, p.y, o); }
+  };
+  function drawFloor() {
+    const B = R.B, tex = B.tex, tw = B.ww, th = B.wh, gp = B.groundPx, hp = B.hazePx, f = cam.f, half = LW / 2;
+    const rx = -cam.sn, ry = cam.cs;
+    for (let y = HOR + 1; y < LH; y++) {
+      const z = CAM_H * f / (y - HOR), row = y * LW;
+      if (z > FAR) { fbuf.fill(hp, row, row + LW); continue; }
+      const st = z / f, sx = rx * st, sy = ry * st;
+      let wx = cam.x + cam.cs * z - sx * half - B.ox, wy = cam.y + cam.sn * z - sy * half - B.oy;
+      for (let x = 0; x < LW; x++) {
+        const ix = Math.floor(wx), iy = Math.floor(wy);
+        fbuf[row + x] = (ix >= 0 && iy >= 0 && ix < tw && iy < th) ? tex[iy * tw + ix] : gp;
+        wx += sx; wy += sy;
+      }
+    }
+    fctx.putImageData(fimg, 0, 0);
+  }
+  function drawSky(c) {
+    const T = R.B.T, hy = HOR * 2;
+    const g = c.createLinearGradient(0, 0, 0, hy);
+    g.addColorStop(0, T.snow ? '#8fa9c9' : '#5fb3f0'); g.addColorStop(1, T.snow ? '#dfe8f3' : '#cdeefc');
+    c.fillStyle = g; c.fillRect(0, 0, W, hy + 4);
+    // the view is fovA wide, so one full turn = P screen px: shapes with whole waves per turn join up seamlessly
+    const fovA = 2 * Math.atan(LW / 2 / cam.f), P = W * 2 * Math.PI / fovA, off = cam.a / (2 * Math.PI) * P;
+    const ridge = (amp, base, ks, col, cap) => {
+      c.fillStyle = col; c.beginPath(); c.moveTo(0, hy + 2);
+      for (let x = 0; x <= W; x += 4) {
+        const u = (x + off) / P * 2 * Math.PI;
+        c.lineTo(x, hy - base - amp * ks.reduce((s, [k, w, ph]) => s + w * Math.sin(k * u + ph), 0));
+      }
+      c.lineTo(W, hy + 2); c.fill();
+      if (cap) {   // snowy tops
+        c.fillStyle = 'rgba(255,255,255,.85)';
+        for (let x = 0; x <= W; x += 4) {
+          const u = (x + off) / P * 2 * Math.PI, h = base + amp * ks.reduce((s, [k, w, ph]) => s + w * Math.sin(k * u + ph), 0);
+          if (h > base + amp * 0.55) c.fillRect(x, hy - h, 4, (h - base - amp * 0.55) * 0.8 + 2);
+        }
+      }
+    };
+    ridge(26, 18, [[5, 0.6, 0], [11, 0.3, 1.3], [23, 0.15, 2]], T.snow ? '#9db0c8' : '#8fb7d6', T.snow);
+    ridge(12, 4, [[7, 0.5, 2], [17, 0.35, 0.4], [29, 0.2, 1]], T.snow ? '#c9d6e6' : '#5f9f58', false);
+    // a few clouds
+    c.font = '22px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let i = 0; i < 6; i++) { let x = ((i * P / 6 - off * 0.9 + clock * 3) % P + P) % P; if (x < W + 40) c.fillText('☁️', x - 20, 22 + (i * 37) % 60); }
+  }
+  // ---- standing things
+  function tree(c, p, q) {
+    const s = p.s;
+    c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(p.x, p.y, 14 * s, Math.max(1, 14 * s * CAM_H / p.z), 0, 0, 7); c.fill();
+    c.fillStyle = '#7a4b2a'; c.fillRect(p.x - 3 * s, p.y - 16 * s, 6 * s, 16 * s);
+    c.fillStyle = q < 0.3 ? '#2f8a43' : '#3fa34f'; c.beginPath(); c.arc(p.x, p.y - 30 * s, 17 * s, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.arc(p.x - 6 * s, p.y - 36 * s, 6 * s, 0, 7); c.fill();
+  }
+  function pine(c, p) {
+    const s = p.s;
+    c.fillStyle = '#6b4a2b'; c.fillRect(p.x - 3 * s, p.y - 8 * s, 6 * s, 8 * s);
+    c.fillStyle = '#2b6a47'; c.beginPath(); c.moveTo(p.x, p.y - 48 * s); c.lineTo(p.x + 17 * s, p.y - 6 * s); c.lineTo(p.x - 17 * s, p.y - 6 * s); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.moveTo(p.x, p.y - 48 * s); c.lineTo(p.x + 8 * s, p.y - 28 * s); c.lineTo(p.x - 8 * s, p.y - 28 * s); c.fill();
+  }
+  function house(c, p, q) {
+    const s = p.s;
+    c.fillStyle = q > 0.93 ? '#cfe3f5' : '#e9c46a'; c.fillRect(p.x - 16 * s, p.y - 22 * s, 32 * s, 22 * s);
+    c.fillStyle = '#d1495b'; c.beginPath(); c.moveTo(p.x - 20 * s, p.y - 22 * s); c.lineTo(p.x, p.y - 38 * s); c.lineTo(p.x + 20 * s, p.y - 22 * s); c.fill();
+    c.fillStyle = '#5b3a29'; c.fillRect(p.x - 4 * s, p.y - 12 * s, 8 * s, 12 * s);
+    c.fillStyle = '#9fd3ff'; c.fillRect(p.x + 7 * s, p.y - 17 * s, 6 * s, 6 * s); c.fillRect(p.x - 13 * s, p.y - 17 * s, 6 * s, 6 * s);
+  }
+  function snowman(c, p) {
+    const s = p.s;
+    c.fillStyle = '#fff'; c.strokeStyle = '#c3d0e0'; c.lineWidth = Math.max(1, s);
+    c.beginPath(); c.arc(p.x, p.y - 10 * s, 10 * s, 0, 7); c.fill(); c.stroke();
+    c.beginPath(); c.arc(p.x, p.y - 25 * s, 7 * s, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#ff922b'; c.fillRect(p.x, p.y - 25 * s, 6 * s, 2 * s);
+    c.fillStyle = '#20232c'; c.fillRect(p.x - 3 * s, p.y - 28 * s, 2 * s, 2 * s); c.fillRect(p.x + 2 * s, p.y - 28 * s, 2 * s, 2 * s);
+  }
+  function post(c, p, snow) {
+    const s = p.s;
+    c.fillStyle = snow ? '#8a6a4a' : '#9a6b3f'; c.fillRect(p.x - 1.6 * s, p.y - 11 * s, 3.2 * s, 11 * s);
+    c.fillStyle = snow ? '#fff' : '#ef4b4b'; c.fillRect(p.x - 1.6 * s, p.y - 11 * s, 3.2 * s, 3 * s);
+  }
+  function bubble(c, p) {
+    const s = p.s, r = 9 * s;
+    c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(p.x, p.y, r, Math.max(1, r * CAM_H / p.z), 0, 0, 7); c.fill();
+    const y = p.y - (14 + Math.sin(clock * 3 + p.z) * 2) * s;
+    c.fillStyle = 'rgba(155,215,122,.45)'; c.beginPath(); c.arc(p.x, y, r, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = Math.max(1, s * 0.8); c.stroke();
+    if (r > 4) { c.font = `${Math.round(r * 1.2)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍀', p.x, y + 1); }
+  }
+  function puddle(c, p) {
+    const s = p.s, fl = CAM_H / p.z;
+    c.fillStyle = '#e09f1f'; c.beginPath(); c.ellipse(p.x, p.y, 17 * s, Math.max(1, 17 * s * fl), 0, 0, 7); c.fill();
+    c.fillStyle = '#ffc94a'; c.beginPath(); c.ellipse(p.x - 2 * s, p.y - 1, 11 * s, Math.max(1, 10 * s * fl), 0, 0, 7); c.fill();
+  }
+  // a kart seen from behind, the side or the front (whichever way it faces the camera)
+  function kart3d(c, k, p) {
+    const s = p.s, rel = wrapA(k.sa - Math.atan2(k.sy - cam.y, k.sx - cam.x)), ar = Math.abs(rel);
+    const view = ar < 0.75 ? 'back' : ar > 2.4 ? 'front' : 'side', right = rel > 0;
+    const bob = k.v > 40 ? Math.sin(clock * 22 + p.z) * 0.6 * s : 0;
+    c.save(); c.translate(p.x, p.y);
+    if (k.sleep > 0 || k.eSleep) c.rotate(Math.sin(clock * 9) * 0.1);
+    else if (k.me) c.rotate(-k.steer * 0.06);
+    // shadow (and honey under the wheels)
+    c.fillStyle = (k.honey > 0 || k.eHoney) ? 'rgba(255,183,3,.7)' : 'rgba(0,0,0,.28)';
+    c.beginPath(); c.ellipse(0, 0, (view === 'side' ? 19 : 14) * s, Math.max(1.5, 6 * s * CAM_H / p.z + 1.5 * s), 0, 0, 7); c.fill();
+    const im = sheet(walkOf(k.ch)), row = view === 'back' ? 3 : view === 'front' ? 0 : right ? 2 : 1;
+    const body = (x, y, w, h) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, Math.min(w, h) * 0.3) : c.rect(x, y, w, h); c.fill(); };
+    const driver = (dx) => { c.imageSmoothingEnabled = false; if (im.complete && im.naturalWidth) c.drawImage(im, 32, row * 32, 32, 32, dx - 10 * s, -27 * s + bob, 20 * s, 20 * s); };
+    if (view === 'side') {
+      const d = right ? 1 : -1;
+      c.fillStyle = '#20232c'; c.beginPath(); c.arc(-11 * s, -3.5 * s, 4 * s, 0, 7); c.arc(11 * s, -3.5 * s, 4 * s, 0, 7); c.fill();
+      driver(-2 * d * s);
+      c.fillStyle = k.col; body(-16 * s, -11 * s + bob, 32 * s, 7 * s);
+      c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-12 * s, -10 * s + bob, 22 * s, 2 * s);
+      c.fillStyle = '#20232c'; c.fillRect(d > 0 ? 12 * s : -15 * s, -13 * s + bob, 3 * s, 4 * s);
+      c.fillStyle = '#20232c'; c.beginPath(); c.arc(-11 * s, -3.5 * s, 3.2 * s, 0, 7); c.arc(11 * s, -3.5 * s, 3.2 * s, 0, 7); c.fill();
+      c.fillStyle = '#bbb'; c.beginPath(); c.arc(-11 * s, -3.5 * s, 1.3 * s, 0, 7); c.arc(11 * s, -3.5 * s, 1.3 * s, 0, 7); c.fill();
+      if (k.boost > 0 || k.eBoost) { c.fillStyle = ['#ffd166', '#ff922b'][Math.floor(clock * 20) % 2]; c.beginPath(); c.moveTo(-16 * d * s, -9 * s); c.lineTo(-(26 + Math.random() * 6) * d * s, -7 * s); c.lineTo(-16 * d * s, -5 * s); c.fill(); }
+    } else {
+      c.fillStyle = '#20232c'; c.fillRect(-14 * s, -7 * s, 6 * s, 7 * s); c.fillRect(8 * s, -7 * s, 6 * s, 7 * s);
+      if (view === 'back') driver(0);
+      c.fillStyle = k.col; body(-12 * s, -12 * s + bob, 24 * s, 9 * s);
+      c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-9 * s, -11 * s + bob, 18 * s, 2 * s);
+      if (view === 'back') {
+        c.fillStyle = '#20232c'; c.fillRect(-10 * s, -5 * s + bob, 20 * s, 2 * s);
+        c.fillStyle = '#ff6b6b'; c.fillRect(-11 * s, -9 * s + bob, 3 * s, 2 * s); c.fillRect(8 * s, -9 * s + bob, 3 * s, 2 * s);
+        if (k.boost > 0 || k.eBoost) { c.fillStyle = ['#ffd166', '#ff922b'][Math.floor(clock * 20) % 2]; for (const ex of [-5, 5]) { c.beginPath(); c.moveTo((ex - 2) * s, -5 * s); c.lineTo(ex * s, (2 + Math.random() * 5) * s); c.lineTo((ex + 2) * s, -5 * s); c.fill(); } }
+      } else {
+        c.fillStyle = '#fff6b0'; c.fillRect(-10 * s, -9 * s + bob, 4 * s, 3 * s); c.fillRect(6 * s, -9 * s + bob, 4 * s, 3 * s);
+        driver(0);
+      }
+    }
     c.restore();
-    if (k.honey > 0 || k.eHoney) { c.fillStyle = 'rgba(255,183,3,.55)'; c.beginPath(); c.arc(k.sx, k.sy, 16, 0, 7); c.fill(); }
   }
   function drawWorld(c) {
-    const B = R.B;
-    c.imageSmoothingEnabled = false;
-    c.drawImage(B.img, B.ox, B.oy);
-    // clover bubbles
-    for (const b of B.boxes) {
-      if (b.back > R.tm) continue;
-      const bob = Math.sin(clock * 3 + b.x) * 2;
-      c.fillStyle = 'rgba(155,215,122,.35)'; c.beginPath(); c.arc(b.x, b.y + bob, 12, 0, 7); c.fill();
-      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.stroke();
-      c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(b.x - 4, b.y - 5 + bob, 3, 0, 7); c.fill();
-    }
-    // honey puddles
-    for (const p of R.puddles) {
-      c.fillStyle = '#e09f1f'; c.beginPath(); c.ellipse(p.x, p.y, 17, 13, 0.3, 0, 7); c.fill();
-      c.fillStyle = '#ffc94a'; c.beginPath(); c.ellipse(p.x - 2, p.y - 2, 12, 8, 0.3, 0, 7); c.fill();
-      c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(p.x - 6, p.y - 5, 4, 2);
-    }
+    const B = R.B, list = [];
+    const add = (p, fn) => { if (p && p.z < FAR && p.x > -200 && p.x < W + 200) list.push([p.z, fn, p]); };
+    for (const d of B.deco) add(proj(d[0], d[1]), d[3]);
+    for (const q of B.posts) { const p = proj(q[0], q[1]); if (p && p.z < 900) add(p, 'post'); }
+    for (const b of B.boxes) if (b.back <= R.tm) add(proj(b.x, b.y), 'bubble');
+    for (const pd of R.puddles) add(proj(pd.x, pd.y), 'puddle');
+    for (const k of R.karts) if (!k.gone) { const p = proj(k.sx, k.sy); if (p) { p.k = k; add(p, 'kart'); } }
+    list.sort((a, b) => b[0] - a[0]);
+    // skid marks lie flat on the road (under everything)
     for (const sk of skids) {
       const age = R.tm - sk.t; if (age > 4 || age < 0) continue;
-      c.save(); c.translate(sk.x, sk.y); c.rotate(sk.a); c.fillStyle = `rgba(30,30,40,${0.22 * (1 - age / 4)})`; c.fillRect(-4, -1.5, 8, 3); c.restore();
+      const p = proj(sk.x, sk.y); if (!p || p.z > 500) continue;
+      c.fillStyle = `rgba(30,30,40,${0.3 * (1 - age / 4)})`; c.fillRect(p.x - 2 * p.s, p.y, 4 * p.s, Math.max(1, 6 * p.s * CAM_H / p.z));
     }
-    R.karts.filter(k => !k.gone).sort((a, b) => toScreen(a.sx, a.sy)[1] - toScreen(b.sx, b.sy)[1]).forEach(k => drawKart(c, k));
-    fx.drawWorld(c);
-  }
-  // texts and emoji that must stay upright: bubble clovers, names, clouds
-  function drawUpright(c) {
+    const snow = B.T.snow;
+    for (const [, fn, p] of list) {
+      if (fn === 'tree') tree(c, p, p.z % 1);
+      else if (fn === 'pine') pine(c, p);
+      else if (fn === 'house') house(c, p, 0.5);
+      else if (fn === 'snowman') snowman(c, p);
+      else if (fn === 'post') post(c, p, snow);
+      else if (fn === 'bubble') bubble(c, p);
+      else if (fn === 'puddle') puddle(c, p);
+      else if (fn === 'kart') {
+        const k = p.k;
+        kart3d(c, k, p);
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        if (k.sleep > 0 || k.eSleep) { c.font = `${Math.max(10, Math.round(8 * p.s))}px sans-serif`; c.fillText('💤', p.x + 10 * p.s, p.y - (36 + Math.sin(clock * 4) * 2) * p.s); }
+        if (!k.me && p.z < 900) {
+          c.font = '10px Galmuri11, monospace';
+          const nm = k.name.length > 8 ? k.name.slice(0, 7) + '…' : k.name, ny = p.y - 36 * p.s - 6;
+          c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(nm, p.x + 1, ny + 1); c.fillStyle = k.cpu ? '#ffffff' : '#ffd166'; c.fillText(nm, p.x, ny);
+        }
+      }
+    }
+    // Snore clouds flying to their target
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '13px sans-serif';
-    for (const b of R.B.boxes) { if (b.back > R.tm) continue; const [x, y] = toScreen(b.x, b.y); if (x > -20 && x < W + 20 && y > -20 && y < H + 20) c.fillText('🍀', x, y); }
-    for (const k of R.karts) {
-      if (k.gone) continue;
-      const [x, y] = toScreen(k.sx, k.sy);
-      if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
-      if (k.sleep > 0 || k.eSleep) { c.font = '14px sans-serif'; c.fillText('💤', x + 14, y - 22 - Math.sin(clock * 4) * 3); }
-      if (k.me) continue;
-      c.font = '9px Galmuri11, monospace';
-      const nm = k.name.length > 8 ? k.name.slice(0, 7) + '…' : k.name;
-      c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(nm, x + 1, y - 25); c.fillStyle = k.cpu ? '#e6e9f0' : '#ffd166'; c.fillText(nm, x, y - 26);
-    }
     for (const cl of R.clouds) {
-      const u = Math.min(1, cl.t), ax = cl.from.sx, ay = cl.from.sy, bx = cl.to.sx, by = cl.to.sy;
-      const [x, y] = toScreen(ax + (bx - ax) * u, ay + (by - ay) * u);
-      c.font = `${18 + Math.sin(clock * 10) * 2}px sans-serif`; c.fillText(cl.t < 1 ? '☁️' : '💤', x, y - 20 * Math.sin(u * Math.PI));
+      const u = Math.min(1, cl.t), x = cl.from.sx + (cl.to.sx - cl.from.sx) * u, y = cl.from.sy + (cl.to.sy - cl.from.sy) * u;
+      const p = proj(x, y, 30 + 20 * Math.sin(u * Math.PI)); if (!p) continue;
+      c.font = `${Math.max(12, Math.min(60, Math.round(14 * p.s)))}px sans-serif`; c.fillText(cl.t < 1 ? '☁️' : '💤', p.x, p.y);
     }
   }
   const ord = n => (L.get() === 'ko' ? n + '등' : L.get() === 'vi' ? '#' + n : n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'));
@@ -786,11 +923,21 @@
   }
   function draw() {
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
-    if (!R) { ctx.fillStyle = '#79c25a'; ctx.fillRect(0, 0, W, H); return; }
-    ctx.fillStyle = R.B.T.ground; ctx.fillRect(0, 0, W, H);
-    ctx.save(); fx.camera(ctx, W, H); camTransform(ctx); drawWorld(ctx); ctx.restore();
+    if (!R) { ctx.fillStyle = '#5fb3f0'; ctx.fillRect(0, 0, W, H); return; }
+    setCam();
+    ctx.save(); fx.camera(ctx, W, H);
+    drawSky(ctx);
+    drawFloor();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(floorCv, 0, HOR + 1, LW, LH - HOR - 1, 0, (HOR + 1) * 2, W, (LH - HOR - 1) * 2);
+    // haze toward the horizon
+    const hz = ctx.createLinearGradient(0, HOR * 2, 0, HOR * 2 + 70);
+    hz.addColorStop(0, R.B.T.snow ? 'rgba(223,232,243,1)' : 'rgba(205,238,252,.95)'); hz.addColorStop(1, 'rgba(205,238,252,0)');
+    ctx.fillStyle = hz; ctx.fillRect(0, HOR * 2, W, 70);
+    drawWorld(ctx);
+    fx.drawWorld(ctx);
+    ctx.restore();
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
-    drawUpright(ctx);
     if (R.started) { drawScreenFx(ctx, frameDt); drawHud(ctx); drawTip(ctx); }
     fx.drawScreen(ctx, W, H);
   }
@@ -800,7 +947,7 @@
   // "▲ 2nd" when I pass someone
   function placeWatch() {
     const m = mine(); if (!m || m.done || R.tm < 2) return;
-    if (m.lastPlace && m.place < m.lastPlace) { SND.up(); fx.text(m.x, m.y - 36, t('kt.up', { p: ord(m.place) }), { color: '#9bd77a', size: 16, life: 0.9 }); }
+    if (m.lastPlace && m.place < m.lastPlace) { SND.up(); fxw.text(m.x, m.y, t('kt.up', { p: ord(m.place) }), { color: '#9bd77a', size: 16, life: 0.9 }); }
     m.lastPlace = m.place;
   }
   function frame(now) {
@@ -811,8 +958,9 @@
     if (R) {
       if (!R.started) { R.camA += dt * 0.15; }        // the menu: the camera slowly turns
       else R.camA = wrapA(R.camA + wrapA(R.cam.sa - R.camA) * Math.min(1, dt * 5));
-      const zt = 1.08 - clamp((R.cam.v || 0) / VBOOST, 0, 1) * 0.2;
-      R.zoom = (R.zoom || zt) + (zt - (R.zoom || zt)) * Math.min(1, dt * 2);
+      // the view gets a little wider when you go fast
+      const ft = 270 - clamp((R.cam.v || 0) / VBOOST, 0, 1) * 60;
+      R.fov = (R.fov || ft) + (ft - (R.fov || ft)) * Math.min(1, dt * 2);
     }
     draw();
     requestAnimationFrame(frame);
