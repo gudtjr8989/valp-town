@@ -61,6 +61,7 @@
   const load = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } };
   const bestKey = m => m === 'trap' ? 'valp_best_reaction_trap' : 'valp_best_reaction';
+  const bestOf = m => { let v = null; try { v = localStorage.getItem(bestKey(m)); } catch (e) { /* private mode */ } const n = parseInt(v, 10); return Number.isFinite(n) ? n : null; };
   function todayData() {
     let d = load('valp_reaction_today', null);
     if (!d || d.day !== today()) d = { day: today(), classic: [], trap: [], plays: 0 };
@@ -153,12 +154,12 @@
     const fastest = Math.min(...times);
     const d = todayData();
     const prevToday = d[mode].length ? d[mode][0].ms : null;
-    const prevBest = load(bestKey(mode), null);
+    const prevBest = bestOf(mode);
     const run = { ms: avg, fast: fastest, fouls, at: Date.now() };
     d[mode].push(run); d[mode].sort((a, b) => a.ms - b.ms || a.at - b.at); d[mode] = d[mode].slice(0, 5); d.plays++;
     save('valp_reaction_today', d);
     const newBest = prevBest == null || avg < prevBest;
-    if (newBest) save(bestKey(mode), avg);
+    if (newBest) try { localStorage.setItem(bestKey(mode), avg + 'ms'); } catch (e) { /* private mode */ }   // text, so the Arcade hub shows "195ms"
     lastRun = { avg, fastest, mode };
 
     show('idle', '', '', null);
@@ -174,7 +175,7 @@
   }
 
   function recordsHtml() {
-    const d = todayData(), runs = d[mode], best = load(bestKey(mode), null);
+    const d = todayData(), runs = d[mode], best = bestOf(mode);
     const fast = runs.length ? Math.min(...runs.map(r => r.fast)) : null;
     let h = `<h3>${T('rx.today', { mode: modeName(mode) })}</h3>`;
     if (!runs.length) h += `<div class="row">${T('rx.none')}</div>`;
