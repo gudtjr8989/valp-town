@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VALP Town - Omok</title>
+<link rel="stylesheet" href="css/valp.css?v=20261206a">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; background: #0d1018; }
+  body::before { display: none; }
+  #play { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; box-sizing: border-box; }
+  #play[hidden] { display: none; }
+  .side { display: flex; gap: 6px; width: 100%; max-width: 640px; }
+  .pl { flex: 1; display: flex; align-items: center; gap: 6px; background: var(--card); border: 3px solid var(--line); padding: 4px 6px; min-width: 0; }
+  .pl.turn { outline: 3px solid var(--gold); background: #3a3f2a; }
+  .pl .sprite { width: 36px; height: 36px; flex: none; }
+  .pl .nm { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pl .nm small { display: block; color: var(--muted); font-size: 11px; }
+  .stone { width: 20px; height: 20px; border-radius: 50%; flex: none; border: 2px solid var(--line); }
+  .stone.b { background: radial-gradient(circle at 35% 30%, #666, #111 70%); }
+  .stone.w { background: radial-gradient(circle at 35% 30%, #fff, #cfcfcf 75%); }
+  #status { font-size: 14px; text-align: center; min-height: 1.3em; color: var(--gold); }
+  #board { touch-action: none; display: block; box-shadow: 0 5px 0 var(--line); }
+  .bar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .bar .btn { margin: 0; padding: 6px 12px; font-size: 14px; min-height: 40px; }
+  #netLbl { font-size: 11px; color: var(--muted); }
+  @media (orientation: landscape) and (max-height: 560px) {
+    #play { flex-direction: row; }
+    .col { display: flex; flex-direction: column; gap: 6px; width: 210px; }
+    .side { flex-direction: column; max-width: 210px; }
+    .bar { flex-direction: column; }
+  }
+  @media not ((orientation: landscape) and (max-height: 560px)) { .col { display: contents; } }
+
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .72); z-index: 10; padding: 8px; }
+  .overlay[hidden] { display: none; }
+  .overlay .box { width: min(520px, 94vw); max-height: 90vh; overflow: auto; margin: 0; }
+  .overlay h2 { margin-top: 0; }
+  .overlay h3 { margin: 14px 0 6px; }
+  .pick { display: flex; gap: 6px; margin: 6px 0; }
+  .pick .btn { flex: 1; margin: 0; padding: 8px 2px; }
+  .pick .btn.on { background: var(--gold); color: #1d2340; }
+  .players { list-style: none; padding: 0; margin: 8px 0 0; }
+  .players li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 3px solid var(--line); background: var(--card2); margin-bottom: 6px; }
+  .players li .sprite { width: 40px; height: 40px; }
+  .players li span { flex: 1; }
+  .big { font-size: 20px; text-align: center; margin: 6px 0 14px; }
+  .rec { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  .rec b { color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="play" hidden>
+  <div class="col">
+    <div class="side">
+      <div class="pl" id="plB"></div>
+      <div class="pl" id="plW"></div>
+    </div>
+    <div id="status"></div>
+  </div>
+  <canvas id="board" width="600" height="600"></canvas>
+  <div class="col">
+    <div class="bar">
+      <button class="btn ghost" id="undoBtn" type="button" data-t="om.undo">↩ Undo</button>
+      <button class="btn red" id="resignBtn" type="button" data-t="om.resign">🏳 Give up</button>
+      <button class="btn ghost" id="leaveBtn" type="button" data-t="om.menu">Menu</button>
+    </div>
+    <div id="netLbl"></div>
+  </div>
+</div>
+
+<!-- main menu -->
+<div id="menu" class="overlay">
+  <div class="box">
+    <h2><span data-t="om.title">⚫ Omok</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
+    <p class="hint" data-t-html="om.intro">Make <b>5 in a row</b> (across, down or diagonal) before the other player! Black goes first.</p>
+    <h3 data-t="om.vsCpu">vs Computer</h3>
+    <div class="pick" id="lvPick">
+      <button class="btn ghost" type="button" data-lv="easy" data-t="om.easy">🐣 Easy</button>
+      <button class="btn ghost" type="button" data-lv="normal" data-t="om.normal">🦊 Normal</button>
+    </div>
+    <div class="pick" id="colPick">
+      <button class="btn ghost" type="button" data-col="1" data-t="om.iBlack">⚫ I go first</button>
+      <button class="btn ghost" type="button" data-col="2" data-t="om.iWhite">⚪ CPU goes first</button>
+    </div>
+    <button class="btn green wide" id="cpuStart" type="button" data-t="om.playCpu">▶ Play</button>
+    <p class="rec" id="record"></p>
+    <div id="onlineBox">
+      <h3 data-t="om.online">Online with a member</h3>
+      <button class="btn gold wide" id="createRoom" type="button" data-t="om.createRoom">➕ Make a room</button>
+      <p class="hint" id="lobbyHint" data-t="om.connecting">Connecting...</p>
+      <ul class="players" id="lobbyList"></ul>
+    </div>
+    <div class="btns">
+      <a class="btn ghost" href="town.html" data-t="om.back">Back to town</a>
+      <button class="btn" type="button" data-feedback="town" data-t="om.feedback">💬 Feedback</button>
+    </div>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+  </div>
+</div>
+
+<!-- waiting room -->
+<div id="wait" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="waitText">...</p>
+    <ul class="players" id="waitList"></ul>
+    <div class="btns"><button class="btn ghost" id="waitCancel" type="button" data-t="om.cancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- result -->
+<div id="result" class="overlay" hidden>
+  <div class="box">
+    <p class="big" id="resultText"></p>
+    <p class="hint" id="resultNote" style="text-align:center"></p>
+    <div class="btns">
+      <button class="btn gold" id="againBtn" type="button" data-t="om.again">Play again</button>
+      <button class="btn ghost" id="lookBtn" type="button" data-t="om.look">See the board</button>
+      <button class="btn ghost" id="menuBtn" type="button" data-t="om.menu">Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script src="js/config.js?v=20261206a"></script>
+<script src="js/valp.js?v=20261208f"></script>
+<script src="js/feedback.js?v=20261208a"></script>
+<script src="js/lang.js?v=20261208a"></script>
+<script src="js/net.js?v=20261208a"></script>
+<script src="js/touchpad.js?v=20261209a"></script>
+<script src="js/juice.js?v=20261209b"></script>
+<script src="js/omok_ai.js?v=20261220a"></script>
+<script src="js/omok.js?v=20261220a"></script>
+</body>
+</html>
