@@ -247,6 +247,9 @@ const TOWN_SPOT_KO = {
   // House mailboxes for letters (js/town_letters.js + letters.html + supabase/letters.sql)
   const letters = window.VALPLetters && await VALPLetters.init({ rpc, esc, T, isGuest, spots, ctx, homes, livesHere, openPanel: (a, b) => openPanel(a, b),
     tag: (...a) => tag(...a), time: () => t }) ? VALPLetters : null;
+  // 🌱 3 garden plots beside every home (js/town_garden.js + supabase/garden.sql): plant, water, harvest, gift
+  const garden = window.VALPGarden && await VALPGarden.init({ rpc, esc, T, isGuest, isMe, spots, ctx, homes, livesHere, openPanel: (a, b) => openPanel(a, b),
+    tag: (...a) => tag(...a), time: () => t }) ? VALPGarden : null;
   // 👥 who is online and where (js/town_online.js + js/online_here.js): top-bar list, 📍 find a friend, 🤝 join their game
   const whoOn = window.VALPTownOnline && VALPTownOnline.init({ T, esc, me, spots, spotName: s => spotName(s), others: () => others,
     openPanel: (a, b) => openPanel(a, b), setGuide: g => { guide = g; }, getGuide: () => guide, toast: m => sysLine(m) });
@@ -282,6 +285,7 @@ const TOWN_SPOT_KO = {
     : s.hunt ? (hunt ? hunt.spotName(s) : s.name)
     : s.polls ? (polls ? polls.spotName(s) : s.name)
     : s.letters ? (letters ? letters.spotName(s) : s.name)
+    : s.garden ? (garden ? garden.spotName(s) : s.name)
     : s.npc ? (npc ? npc.spotName(s) : s.name)
     : s.id === 'pot' ? (potOf(me.game_name).today ? tr('town.potAlready') : tr('town.potMine'))
     : s.id === 'home' ? (s.home.owner ? homeLabel(s.home) : tr('town.emptyLot'))
@@ -657,6 +661,7 @@ const TOWN_SPOT_KO = {
     if (s.hunt && hunt) return hunt.interact(s);
     if (s.polls && polls) return polls.interact(s);
     if (s.letters && letters) return letters.interact(s);
+    if (s.garden && garden) return garden.interact(s);
     if (s.npc && npc) return npc.interact(s);
     if (s.id === 'alliance_hall') {
       return openPanel(pk(TXT.spots.alliance_hall.title),
@@ -1227,6 +1232,7 @@ const TOWN_SPOT_KO = {
     if (polls) polls.draw(list);
     if (ny) ny.draw(list);
     if (letters) letters.draw(list);
+    if (garden) garden.draw(list);
     if (npc) npc.draw(list);
     if (pet) pet.draw(list);
     list.sort((a, b) => a.y - b.y);
@@ -1307,6 +1313,7 @@ const TOWN_SPOT_KO = {
     if (polls) polls.drawScreen(toS);
     if (ny) ny.drawScreen(toS);
     if (letters) letters.drawScreen(toS);
+    if (garden) garden.drawScreen(toS);
     if (friends) friends.drawScreen(toS, list);
     if (npc) npc.drawScreen(toS);
     if (prof) prof.frame(toS, list);   // where people are, for tap -> profile card
