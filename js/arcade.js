@@ -2,31 +2,49 @@
 //
 //   GAMES below already lists every planned page (roadmap/wave_brief.md). A page that is not on the
 //   site yet is checked with a HEAD request and its card stays hidden, so a new game shows up here by
-//   itself the moment its page is pushed. Game threads never need to edit this file.
+//   itself the moment its page is pushed. To add a game that is not listed, add ONE row to GAMES.
 //   Best score: each game saves it in localStorage 'valp_best_<id>' (a number or a short text); it is shown on the card.
-//   The last game you opened from here is remembered in 'valp_arcade_last' (green "Last played" tag).
+//
+//   v2 (2026-12-20): tabs Home / Solo / Together / Daily / Tools / All, so 30+ games are easy to pick.
+//   Home = today's pick (same for everyone on a date) + "start with these 3" for first-timers or
+//   "recently played" for returning players + NEW games (added in the last 3 days and not played yet).
+//   Tabs come from `kind`: solo tab = solo + cpu, together tab = online + coop + cpu. `group` daily/tool pick those tabs.
+//   Keys: valp_arcade_recent (JSON list of ids, newest first), valp_arcade_live (ids seen last visit, for an instant first paint),
+//   sessionStorage valp_arcade_tab (the Back button returns to the same tab).
 VALPLang.add({
   en: {
     'ar.back': '⬅ Back to town', 'ar.random': '🎲 Random game', 'ar.title': '🕹️ VALP ARCADE',
     'ar.sub': 'Every VALP game in one place. Pick one and have fun!', 'ar.loading': 'Turning on the machines...',
     'ar.foot': 'More games are coming soon. Your best scores are saved on this device.',
-    'ar.all': 'All', 'ar.solo': '🙂 Solo', 'ar.online': '👥 With friends', 'ar.daily': '📅 Daily', 'ar.tool': '🧰 Fun tools', 'ar.town': '🏘️ Town games',
+    'ar.home': '⭐ For you', 'ar.all': '🗂️ All', 'ar.solo': '🙂 Solo', 'ar.together': '👥 Together', 'ar.online': '👥 With friends',
+    'ar.daily': '📅 Daily', 'ar.tool': '🧰 Tools', 'ar.town': '🏘️ Town games',
     'ar.best': '🏆 Best: {v}', 'ar.new': 'NEW', 'ar.last': 'Last played', 'ar.none': 'No games here yet. Coming soon!',
-    'k.solo': 'Solo', 'k.online': 'Online', 'k.coop': 'Co-op', 'k.daily': 'Daily', 'k.tool': 'Tool', 'k.cpu': 'Online + CPU'
+    'ar.today': "⭐ Today's pick", 'ar.todayHint': 'A new pick every day!', 'ar.play': '▶ Play',
+    'ar.starter': '🐣 New here? Start with these 3', 'ar.recent': '🕘 Played recently', 'ar.fresh': '✨ Just arrived',
+    'ar.more': 'See all {n} games ➜', 'ar.soloHint': 'Play alone (or against the computer).',
+    'ar.togetherHint': 'Play with friends online. Games with 🤖 also have a computer player.',
+    'ar.dailyHint': 'Something new every day.', 'ar.toolHint': 'Not games, but fun things to do.',
+    'k.solo': 'Solo', 'k.online': 'Online', 'k.coop': 'Co-op', 'k.daily': 'Daily', 'k.tool': 'Tool', 'k.cpu': 'Online + 🤖', 'k.town': 'In town'
   },
   ko: {
     'ar.back': '⬅ 마을로', 'ar.random': '🎲 아무 게임', 'ar.title': '🕹️ VALP 오락실',
     'ar.sub': 'VALP의 모든 게임이 여기 있어요. 골라서 신나게 놀아요!', 'ar.loading': '오락기 켜는 중...',
     'ar.foot': '새 게임이 계속 들어와요. 최고 점수는 이 기기에 저장돼요.',
-    'ar.all': '전체', 'ar.solo': '🙂 혼자', 'ar.online': '👥 친구랑', 'ar.daily': '📅 매일', 'ar.tool': '🧰 놀이 도구', 'ar.town': '🏘️ 마을 게임',
+    'ar.home': '⭐ 추천', 'ar.all': '🗂️ 전체', 'ar.solo': '🙂 혼자', 'ar.together': '👥 같이', 'ar.online': '👥 친구랑',
+    'ar.daily': '📅 매일', 'ar.tool': '🧰 도구', 'ar.town': '🏘️ 마을 게임',
     'ar.best': '🏆 최고: {v}', 'ar.new': 'NEW', 'ar.last': '최근 플레이', 'ar.none': '아직 게임이 없어요. 곧 나와요!',
-    'k.solo': '혼자', 'k.online': '온라인', 'k.coop': '협동', 'k.daily': '매일', 'k.tool': '도구', 'k.cpu': '온라인 + 컴퓨터'
+    'ar.today': '⭐ 오늘의 추천', 'ar.todayHint': '매일 바뀌어요!', 'ar.play': '▶ 하기',
+    'ar.starter': '🐣 처음이라면 이 3개부터!', 'ar.recent': '🕘 최근에 한 게임', 'ar.fresh': '✨ 새로 들어왔어요',
+    'ar.more': '게임 {n}개 모두 보기 ➜', 'ar.soloHint': '혼자 해요 (컴퓨터랑 겨루기도 돼요).',
+    'ar.togetherHint': '친구랑 온라인으로 해요. 🤖 표시는 컴퓨터랑도 할 수 있어요.',
+    'ar.dailyHint': '매일 새로운 게 나와요.', 'ar.toolHint': '게임은 아니지만 재밌는 것들.',
+    'k.solo': '혼자', 'k.online': '온라인', 'k.coop': '협동', 'k.daily': '매일', 'k.tool': '도구', 'k.cpu': '온라인 + 🤖', 'k.town': '마을'
   }
 });
 
 (() => {
-  // group: solo | online | daily | tool | town.  kind: the small tag at the bottom of the card.
-  // [id, page, emoji, English name, Korean name, English line, Korean line, group, kind, added (YYYYMMDD, shows NEW for 14 days)]
+  // group: solo | online | daily | tool | town.  kind: solo | online | coop | cpu | daily | tool (the tag + which tab).
+  // [id, page, emoji, English name, Korean name, English line, Korean line, group, kind, added (YYYYMMDD, NEW for 3 days)]
   const GAMES = [
     ['poker', 'poker.html', '🃏', "VALP Hold'em", 'VALP 홀덤', 'Poker with friends and CPUs', '친구, 컴퓨터와 포커', 'online', 'cpu', 20261220],
     ['blocks', 'blocks.html', '🟦', 'VALP Blocks', '발프 블록', 'Fill a line, pop it!', '줄을 채워 펑!', 'solo', 'solo', 20261220],
@@ -64,9 +82,11 @@ VALPLang.add({
     ['fight', 'fight.html', '🥊', 'Arena', '아레나', 'Fight your friends', '친구와 한판 승부', 'town', 'online', 0],
     ['raid', 'raid.html', '🧟‍♂️', 'Frank Boss Raid', '프랭크 보스 레이드', 'Beat the boss together', '다 같이 보스 잡기', 'town', 'coop', 0]
   ].map(([id, page, ic, en, ko, dEn, dKo, group, kind, added]) => ({ id, page, ic, en, ko, dEn, dKo, group, kind, added }));
-  const GROUPS = ['solo', 'online', 'daily', 'tool', 'town'];
-  const LAST_KEY = 'valp_arcade_last', FILTER_KEY = 'valp_arcade_filter';
-  const NEW_DAYS = 14;
+  const LAST_KEY = 'valp_arcade_last', RECENT_KEY = 'valp_arcade_recent', LIVE_KEY = 'valp_arcade_live', TAB_KEY = 'valp_arcade_tab';
+  const TABS = ['home', 'solo', 'together', 'daily', 'tool', 'all'];
+  const ALL_GROUPS = ['solo', 'online', 'daily', 'tool', 'town'];     // sections of the "All" tab
+  const NEW_DAYS = 3;
+  const STARTERS = ['jump', 'memory', 'blocks', 'balloon', 'flies', 'hop'];   // easy first games, first 3 that exist
 
   const $ = id => document.getElementById(id);
   const t = (k, v) => VALPLang.t(k, v);
@@ -74,18 +94,39 @@ VALPLang.add({
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+  const ssGet = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+  const readList = k => { try { const a = JSON.parse(ls(k) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } };
+
+  // one row per id (a game thread may add a row that is already listed: the first one wins)
+  const seen = new Set();
+  const games = GAMES.filter(g => g && g.id && !seen.has(g.id) && seen.add(g.id));
+  const byId = id => games.find(g => g.id === id);
 
   let live = [];                       // the games whose page exists
-  let filter = ls(FILTER_KEY) || 'all';
-  if (filter !== 'all' && !GROUPS.includes(filter)) filter = 'all';
+  let tab = ssGet(TAB_KEY) || 'home';
+  if (!TABS.includes(tab)) tab = 'home';
 
-  // Does the page exist on the site? HEAD is tiny; if HEAD is refused (some hosts), try GET.
+  // Does the page exist? 404 = no. A network error (offline, flaky wifi) is NOT proof the page is missing,
+  // so the game stays visible then (the audit found games vanishing on a bad connection).
   async function exists(page) {
     try {
       let r = await fetch(page, { method: 'HEAD', cache: 'no-store' });
       if (r.status === 405 || r.status === 501) r = await fetch(page, { cache: 'no-store' });
       return r.ok;
-    } catch (e) { return false; }
+    } catch (e) { return null; }
+  }
+
+  // recently played, newest first. Older visits only had valp_arcade_last: start the list from it.
+  function recent() {
+    let a = readList(RECENT_KEY);
+    const last = ls(LAST_KEY);
+    if (!a.length && last) a = [last];
+    return a;
+  }
+  function played(id) {
+    const a = [id, ...recent().filter(x => x !== id)].slice(0, 8);
+    lsSet(RECENT_KEY, JSON.stringify(a)); lsSet(LAST_KEY, id);
   }
 
   function bestText(id) {
@@ -94,16 +135,34 @@ VALPLang.add({
     const n = Number(v);
     return Number.isFinite(n) ? n.toLocaleString() : String(v).slice(0, 24);
   }
+  // NEW = added in the last 3 days and not played yet on this device
   const isNew = g => {
-    if (!g.added) return false;
+    if (!g.added || recent().includes(g.id)) return false;
     const s = String(g.added), d = new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
     return Date.now() - d.getTime() < NEW_DAYS * 864e5;
   };
+  const inTab = (g, tb) => tb === 'all' ? true
+    : tb === 'solo' ? (g.kind === 'solo' || g.kind === 'cpu')
+    : tb === 'together' ? (g.kind === 'online' || g.kind === 'coop' || g.kind === 'cpu')
+    : tb === 'daily' ? (g.group === 'daily' || g.kind === 'daily')
+    : tb === 'tool' ? (g.group === 'tool' || g.kind === 'tool') : false;
+  const playable = () => live.filter(g => g.group !== 'tool' && g.kind !== 'tool');
+
+  // same pick for everyone on the same local date (simple string hash of the date)
+  function todayPick() {
+    const pool = playable().filter(g => g.group !== 'daily');
+    if (!pool.length) return null;
+    const d = new Date(), key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    let h = 7;
+    for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    return pool[h % pool.length];
+  }
 
   function card(g, last) {
     const best = bestText(g.id);
     const kindClass = g.kind === 'daily' ? 'daily' : (g.kind === 'solo' || g.kind === 'tool') ? '' : 'online';
-    const badge = last === g.id ? `<span class="badge last">${esc(t('ar.last'))}</span>` : isNew(g) ? `<span class="badge">${esc(t('ar.new'))}</span>` : '';
+    const badge = isNew(g) ? `<span class="badge">${esc(t('ar.new'))}</span>`
+      : last === g.id ? `<span class="badge last">${esc(t('ar.last'))}</span>` : '';
     return `<a class="card" href="${esc(g.page)}" data-id="${esc(g.id)}">${badge}
       <span class="ic">${g.ic}</span>
       <span class="nm">${esc(ko() ? g.ko : g.en)}</span>
@@ -111,44 +170,94 @@ VALPLang.add({
       ${best ? `<span class="best">${esc(t('ar.best', { v: best }))}</span>` : ''}
       <span class="kd ${kindClass}">${esc(t('k.' + g.kind))}</span></a>`;
   }
+  const grid = (list, last, cls = '') => `<div class="grid ${cls}">${list.map(g => card(g, last)).join('')}</div>`;
+
+  function hero(g) {
+    const best = bestText(g.id);
+    return `<a class="hero" href="${esc(g.page)}" data-id="${esc(g.id)}">
+      <span class="ic">${g.ic}</span>
+      <span class="hx"><span class="ht">${esc(t('ar.today'))} <small>${esc(t('ar.todayHint'))}</small></span>
+        <span class="nm">${esc(ko() ? g.ko : g.en)}</span>
+        <span class="ds">${esc(ko() ? g.dKo : g.dEn)}</span>
+        ${best ? `<span class="best">${esc(t('ar.best', { v: best }))}</span>` : ''}</span>
+      <span class="go">${esc(t('ar.play'))}</span></a>`;
+  }
+
+  function homeHtml(last) {
+    let html = '';
+    const pick = todayPick(), shown = new Set(pick ? [pick.id] : []);
+    if (pick) html += hero(pick);
+    const rec = recent().map(id => live.find(g => g.id === id)).filter(Boolean);
+    if (rec.length) {
+      rec.slice(0, 3).forEach(g => shown.add(g.id));
+      html += `<h3 class="sec">${esc(t('ar.recent'))}</h3>` + grid(rec.slice(0, 3), last, 'row3');
+    } else {
+      const st = STARTERS.map(id => live.find(g => g.id === id)).filter(g => g && g !== pick).slice(0, 3);
+      st.forEach(g => shown.add(g.id));
+      if (st.length) html += `<h3 class="sec">${esc(t('ar.starter'))}</h3>` + grid(st, last, 'row3 starter');
+    }
+    const fresh = live.filter(g => isNew(g) && !shown.has(g.id));
+    if (fresh.length) html += `<h3 class="sec">${esc(t('ar.fresh'))}</h3>` + grid(fresh, last);
+    html += `<button type="button" class="more" data-tab="all">${esc(t('ar.more', { n: live.length }))}</button>`;
+    return html;
+  }
 
   function render() {
-    const groupsLive = GROUPS.filter(gr => live.some(g => g.group === gr));
-    if (filter !== 'all' && !groupsLive.includes(filter)) filter = 'all';
-    $('filters').innerHTML = ['all', ...groupsLive].map(f =>
-      `<button type="button" data-f="${f}" class="${f === filter ? 'on' : ''}">${esc(t('ar.' + f))}</button>`).join('');
     const last = ls(LAST_KEY);
-    const show = filter === 'all' ? groupsLive : [filter];
-    const html = show.map(gr => {
-      const list = live.filter(g => g.group === gr);
-      return `<h3 class="sec">${esc(t('ar.' + gr))}</h3><div class="grid">${list.map(g => card(g, last)).join('')}</div>`;
+    const tabsLive = TABS.filter(tb => tb === 'home' || live.some(g => inTab(g, tb)));
+    if (!tabsLive.includes(tab)) tab = 'home';
+    $('filters').innerHTML = tabsLive.map(tb => {
+      const n = tb === 'home' ? 0 : live.filter(g => inTab(g, tb)).length;
+      return `<button type="button" role="tab" aria-selected="${tb === tab}" data-tab="${tb}" class="${tb === tab ? 'on' : ''}">${esc(t('ar.' + tb))}${n ? ` <b>${n}</b>` : ''}</button>`;
     }).join('');
+    let html = '';
+    if (!live.length) html = '';
+    else if (tab === 'home') html = homeHtml(last);
+    else if (tab === 'all') {
+      html = ALL_GROUPS.map(gr => {
+        const list = live.filter(g => g.group === gr);
+        return list.length ? `<h3 class="sec">${esc(t('ar.' + gr))}</h3>` + grid(list, last) : '';
+      }).join('');
+    } else {
+      html = `<p class="hint">${esc(t('ar.' + tab + 'Hint'))}</p>` + grid(live.filter(g => inTab(g, tab)), last);
+    }
     $('list').innerHTML = html || `<p class="empty">${esc(t('ar.none'))}</p>`;
     $('randomBtn').style.display = live.length < 2 ? 'none' : '';
   }
 
+  function setTab(tb) {
+    tab = tb; ssSet(TAB_KEY, tab); render();
+    const f = $('filters').querySelector('.on');
+    if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
   $('filters').addEventListener('click', e => {
-    const b = e.target.closest('[data-f]');
-    if (!b) return;
-    filter = b.dataset.f; lsSet(FILTER_KEY, filter); render();
+    const b = e.target.closest('[data-tab]');
+    if (b) setTab(b.dataset.tab);
   });
   $('list').addEventListener('click', e => {
-    const a = e.target.closest('.card');
-    if (a) lsSet(LAST_KEY, a.dataset.id);
+    const m = e.target.closest('.more[data-tab]');
+    if (m) { setTab(m.dataset.tab); window.scrollTo(0, 0); return; }
+    const a = e.target.closest('[data-id]');
+    if (a) played(a.dataset.id);
   });
   $('randomBtn').onclick = () => {
-    const pool = live.filter(g => g.group !== 'tool');
-    const g = (pool.length ? pool : live)[Math.floor(Math.random() * (pool.length || live.length))];
+    const pool = playable().length ? playable() : live;
+    const g = pool[Math.floor(Math.random() * pool.length)];
     if (!g) return;
-    lsSet(LAST_KEY, g.id); location.href = g.page;
+    played(g.id); location.href = g.page;
   };
   VALPLang.onChange(render);
-  // coming back with the browser's Back button: scores may have changed
+  // coming back with the browser's Back button: scores and recent games may have changed
   window.addEventListener('pageshow', e => { if (e.persisted && live.length) render(); });
 
+  // Paint at once from last visit's list, then check every page and paint again.
+  const cached = readList(LIVE_KEY).map(byId).filter(Boolean);
+  if (cached.length) { live = cached; $('loading').hidden = true; render(); }
   (async () => {
-    const ok = await Promise.all(GAMES.map(g => exists(g.page)));
-    live = GAMES.filter((g, i) => ok[i]);
+    const ok = await Promise.all(games.map(g => exists(g.page)));
+    // null = could not check (offline): keep it if it was there last time, or if nothing was ever checked
+    live = games.filter((g, i) => ok[i] === true || (ok[i] === null && (!cached.length || cached.includes(g))));
+    lsSet(LIVE_KEY, JSON.stringify(live.map(g => g.id)));
     $('loading').hidden = true;
     render();
   })();

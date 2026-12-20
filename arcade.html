@@ -18,10 +18,31 @@
             background: repeating-linear-gradient(90deg, #ff4fa3 0 10px, transparent 10px 20px, #ffd166 20px 30px, transparent 30px 40px, #4fd1ff 40px 50px, transparent 50px 60px);
             animation: blink 1.2s steps(2) infinite; }
   @keyframes blink { 50% { filter: brightness(.45); } }
-  .filters { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
-  .filters button { font: inherit; font-size: 14px; cursor: pointer; padding: 7px 12px; min-height: 40px; color: var(--muted);
-                    background: var(--card2); border: 3px solid var(--line); }
+  .filters { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+             margin: 0 -12px 12px; padding: 8px 12px; background: var(--bg); justify-content: safe center; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters button { flex: 0 0 auto; font: inherit; font-size: 15px; cursor: pointer; padding: 7px 12px; min-height: 42px; color: var(--muted);
+                    background: var(--card2); border: 3px solid var(--line); white-space: nowrap; }
+  .filters button b { font-size: 11px; padding: 0 5px; margin-left: 2px; background: var(--line); color: var(--muted); border-radius: 8px; }
   .filters button.on { background: var(--gold); color: #1d2340; }
+  .filters button.on b { background: #1d2340; color: var(--gold); }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .hero { display: flex; align-items: center; gap: 14px; padding: 14px 16px; color: var(--ink); text-decoration: none;
+          background: linear-gradient(135deg, #3b2f5c, #2a3040 60%); border: 4px solid var(--gold); box-shadow: 0 5px 0 var(--line); }
+  .hero:hover { filter: brightness(1.08); }
+  .hero:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--line); }
+  .hero .ic { font-size: 64px; line-height: 1; filter: drop-shadow(3px 3px 0 var(--line)); animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+  .hero .hx { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .hero .ht { color: var(--gold); font-size: 14px; letter-spacing: 1px; }
+  .hero .ht small { color: var(--muted); font-size: 11px; letter-spacing: 0; }
+  .hero .nm { font-weight: 700; font-size: 22px; }
+  .hero .ds { color: var(--muted); font-size: 13px; }
+  .hero .best { font-size: 12px; color: var(--gold); }
+  .hero .go { flex: 0 0 auto; padding: 10px 14px; background: var(--gold); color: #1d2340; border: 3px solid var(--line); font-weight: 700; font-size: 16px; }
+  .more { display: block; margin: 20px auto 0; font: inherit; font-size: 15px; cursor: pointer; padding: 10px 18px; min-height: 44px;
+          color: var(--ink); background: var(--card2); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+  .grid.starter .card { border-color: var(--green); }
   .sec { color: var(--gold); font-size: 15px; margin: 18px 0 8px; letter-spacing: 1px; }
   .sec[hidden] { display: none; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -42,12 +63,30 @@
   .empty { color: var(--muted); text-align: center; padding: 20px; }
   #loading { text-align: center; color: var(--muted); padding: 30px; }
   .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 26px; }
-  @media (max-width: 420px) {
-    .grid { grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    .card { min-height: 136px; padding: 12px 5px 8px; }
-    .card .ic { font-size: 36px; }
-    .card .nm { font-size: 14px; }
+  @media (max-width: 560px) {
+    .ar { padding: 8px 10px 40px; }
+    .filters { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0 -10px 10px; padding: 6px 10px; gap: 4px; }
+    .filters button { font-size: 12px; line-height: 1.25; padding: 4px 2px; min-height: 46px; border-width: 2px; white-space: normal; word-break: keep-all; }
+    .filters button b { display: none; }
+    .grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .card { min-height: 112px; padding: 10px 4px 7px; gap: 3px; border-width: 3px; box-shadow: 0 4px 0 var(--line); }
+    .card .ic { font-size: 32px; }
+    .card .nm { font-size: 13px; line-height: 1.2; word-break: keep-all; }
+    .card .ds { display: none; }
+    .card .best { font-size: 11px; }
+    .card .kd { font-size: 10px; padding: 0 4px; }
+    .card .badge { top: -8px; right: -4px; font-size: 10px; padding: 0 4px; }
+    .grid.row3 .ds { display: block; font-size: 11px; }
+    .hero { gap: 10px; padding: 10px 12px; }
+    .hero .ic { font-size: 46px; }
+    .hero .nm { font-size: 18px; }
+    .hero .ds { font-size: 12px; }
+    .hero .go { padding: 8px 10px; font-size: 14px; }
+    .sec { margin: 14px 0 6px; }
+    .title { margin: 2px 0 8px; }
+    .title p { font-size: 12px; }
   }
+  @media (max-width: 340px) { .grid { grid-template-columns: repeat(2, 1fr); } .hero .ht small { display: none; } }
 </style>
 </head>
 <body>
@@ -63,13 +102,13 @@
     <p data-t="ar.sub">Every VALP game in one place. Pick one and have fun!</p>
     <div class="lights"></div>
   </div>
-  <div class="filters" id="filters"></div>
+  <div class="filters" id="filters" role="tablist"></div>
   <div id="loading" data-t="ar.loading">Turning on the machines...</div>
   <div id="list"></div>
   <p class="foot" data-t="ar.foot">More games are coming soon. Your best scores are saved on this device.</p>
 </div>
 
 <script src="js/lang.js?v=20261218a"></script>
-<script src="js/arcade.js?v=20261220c"></script>
+<script src="js/arcade.js?v=20261220v2"></script>
 </body>
 </html>
