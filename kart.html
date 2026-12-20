@@ -33,6 +33,8 @@
   .lbl { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
   .items { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 6px 0; }
   .items div { padding: 4px 8px; background: var(--card2); border: 2px solid var(--line); font-size: 13px; }
+  .howl { padding-left: 22px; margin: 8px 0 14px; }
+  .howl li { margin-bottom: 10px; line-height: 1.45; }
   #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
               width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
   #pad { position: fixed; inset: auto 0 0 0; z-index: 6; display: flex; justify-content: space-between; align-items: flex-end;
@@ -77,8 +79,17 @@
     <ul class="players" id="lobbyList"></ul>
     <p class="hint" data-t-html="kt.controls">Keys: ← → steer · ↓ brake · Space item. Phone: ◀ ▶ buttons + 🎁.</p>
     <p class="hint" id="recLine"></p>
+    <div class="row"><button class="btn ghost small" id="howBtn" type="button" data-t="kt.howAgain">❓ How to play</button></div>
     <div class="btns"><a class="btn ghost" href="town.html" data-t="kt.back">Back to town</a><button class="btn" type="button" data-feedback="town" data-t="kt.feedback">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
+  </div>
+</div>
+
+<div id="how" class="overlay" hidden>
+  <div class="box">
+    <h2 id="howTitle">🏁 How to race</h2>
+    <ol class="howl" id="howList"></ol>
+    <div class="row"><button class="btn gold" id="howGo" type="button">▶ Let's race!</button></div>
   </div>
 </div>
 

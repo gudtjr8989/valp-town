@@ -45,7 +45,12 @@
       'kt.ready2': 'Get items from 🍀 bubbles', 'kt.win': '🏆 You won!', 'kt.place': 'You came #{n}', 'kt.dnf': "Time's up!",
       'kt.newBest': '🎉 New best time!', 'kt.left': 'left', 'kt.lily': 'Lily Dash!', 'kt.honey': 'Honey Drop!', 'kt.zzz': 'Snore Cloud!',
       'kt.sleepy': 'Zzz... sleepy!', 'kt.sticky': 'Sticky!', 'kt.dodge': 'Dodged!', 'kt.waitOthers': 'Waiting for the others...',
-      'kt.cpu': 'CPU'
+      'kt.cpu': 'CPU',
+      'kt.howTitle': '🏁 How to race', 'kt.how1': '<b>Steer</b> with ← → or the ◀ ▶ buttons. You can also press the <b>left or right half of the screen</b>. The kart drives by itself!',
+      'kt.how2': 'Stay on the <b>road</b>. Grass and snow make you slow.', 'kt.how3': 'Drive through <b>🍀 bubbles</b>, then press <b>🎁 / Space</b> to use your item.',
+      'kt.howGo': "▶ Let's race!", 'kt.howAgain': '❓ How to play',
+      'kt.tipSteer': '◀ ▶ Steer to stay on the road', 'kt.tipBubble': '🍀 Drive through a bubble for an item!', 'kt.tipItem': '🎁 Use your item! ({key})',
+      'kt.tipRoad': '🛣️ Back to the road! Grass is slow', 'kt.up': '▲ {p}', 'kt.laps': 'Laps: {list}', 'kt.onLap': 'lap {n}/{m}', 'kt.bestLap': 'best lap'
     },
     ko: {
       'kt.title': '🏎️ 발프 카트', 'kt.back': '마을로', 'kt.feedback': '💬 의견',
@@ -69,7 +74,12 @@
       'kt.ready2': '🍀 방울에서 아이템 얻기', 'kt.win': '🏆 1등!', 'kt.place': '{n}등 했어요', 'kt.dnf': '시간 끝!',
       'kt.newBest': '🎉 최고 기록!', 'kt.left': '나감', 'kt.lily': '연잎 대시!', 'kt.honey': '꿀 웅덩이!', 'kt.zzz': '쿨쿨 구름!',
       'kt.sleepy': '쿨쿨... 졸려!', 'kt.sticky': '끈적끈적!', 'kt.dodge': '피했다!', 'kt.waitOthers': '다른 사람 기다리는 중...',
-      'kt.cpu': '컴'
+      'kt.cpu': '컴',
+      'kt.howTitle': '🏁 이렇게 해요', 'kt.how1': '← → 키나 ◀ ▶ 버튼으로 <b>방향</b>을 돌려요. <b>화면 왼쪽/오른쪽</b>을 눌러도 돼요. 카트는 알아서 앞으로 가요!',
+      'kt.how2': '<b>길</b> 위로 달려요. 풀밭이나 눈밭은 느려요.', 'kt.how3': '<b>🍀 방울</b>을 지나간 다음 <b>🎁 / 스페이스</b>로 아이템을 써요.',
+      'kt.howGo': '▶ 출발!', 'kt.howAgain': '❓ 하는 방법',
+      'kt.tipSteer': '◀ ▶ 방향을 돌려 길 위로 달려요', 'kt.tipBubble': '🍀 방울을 지나가면 아이템!', 'kt.tipItem': '🎁 아이템을 써 봐요! ({key})',
+      'kt.tipRoad': '🛣️ 길로 돌아가요! 풀밭은 느려요', 'kt.up': '▲ {p}', 'kt.laps': '바퀴 기록: {list}', 'kt.onLap': '{n}/{m}바퀴', 'kt.bestLap': '가장 빠른 바퀴'
     }
   });
   const t = (k, v) => L.t(k, v);
@@ -136,7 +146,7 @@
       const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
       o.type = 'sawtooth'; o.frequency.value = 60; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = 0.025;
       o.connect(f); f.connect(g); g.connect(ac.destination); o.start();
-      engine = { o, g };
+      engine = { o, g, f };
     } catch (e) { engine = null; }
   }
   function stopEngine() { if (engine) { try { engine.o.stop(); } catch (e) { /* ignore */ } engine = null; } }
@@ -150,6 +160,11 @@
     zzz: () => [0, 0.15, 0.3].forEach(d => tone(500, 300, 0.12, 'sine', 0.07, d)),
     sleepy: () => tone(400, 150, 0.6, 'sine', 0.1),
     bump: () => tone(140, 70, 0.12, 'square', 0.08),
+    beep: hi => tone(hi ? 1046 : 523, hi ? 1046 : 523, hi ? 0.35 : 0.14, 'square', 0.07),
+    skid: () => tone(1300, 900, 0.12, 'sawtooth', 0.025),
+    rumble: () => tone(90, 60, 0.09, 'triangle', 0.05),
+    up: () => tone(880, 1320, 0.1, 'triangle', 0.06),
+    splash: () => { tone(600, 200, 0.2, 'sine', 0.08); tone(300, 150, 0.25, 'triangle', 0.05, 0.05); },
     lap: () => { tone(784, 784, 0.1, 'triangle', 0.09); tone(1046, 1046, 0.16, 'triangle', 0.09, 0.1); },
     goal: () => [0, 0.12, 0.24, 0.36, 0.5].forEach((d, i) => tone(523 * Math.pow(1.19, i), 523 * Math.pow(1.19, i), 0.16, 'triangle', 0.1, d))
   };
@@ -314,8 +329,8 @@
   function myInput() {
     if (autoDrive) return cpuInput(mine());
     let s = 0;
-    if (keys.ArrowLeft || keys.KeyA || pad.l) s -= 1;
-    if (keys.ArrowRight || keys.KeyD || pad.r) s += 1;
+    if (keys.ArrowLeft || keys.KeyA || pad.l || pad.tl) s -= 1;
+    if (keys.ArrowRight || keys.KeyD || pad.r || pad.tr) s += 1;
     return { s, brake: !!(keys.ArrowDown || keys.KeyS || pad.b) };
   }
   function cpuInput(k) {
@@ -345,6 +360,7 @@
     k.boost = Math.max(0, k.boost - dt); k.honey = Math.max(0, k.honey - dt); k.sleep = Math.max(0, k.sleep - dt);
     const q = nearest(B, k.x, k.y, k.idx);
     const off = Math.abs(q.lat) > HW + 4;
+    k.off = off; k.offT = off && !k.done ? (k.offT || 0) + dt : 0;
     let top = VMAX * (k.cpu ? k.skill * cpuPace(k) : 1);
     if (off) top *= VOFF;
     if (k.honey > 0) top = Math.min(top, 90);
@@ -361,6 +377,7 @@
     // the kart's movement follows its nose (slowly on snow, so it slides)
     k.md = wrapA(k.md + wrapA(k.a - k.md) * Math.min(1, dt * B.T.grip));
     k.x += Math.cos(k.md) * k.v * dt; k.y += Math.sin(k.md) * k.v * dt;
+    trailFx(k, off);
     // fences far from the road
     const q2 = nearest(B, k.x, k.y, q.i);
     if (Math.abs(q2.lat) > WALL) {
@@ -376,6 +393,8 @@
     // wrong way?
     const dirOk = Math.cos(wrapA(k.a - B.S[ni].a)) > -0.2;
     k.wrong = dirOk || k.v < 30 ? 0 : k.wrong + dt;
+    if (k.me && k.laps > (k.lapsSeen == null ? 0 : k.lapsSeen) && k.laps >= 1) { (k.lapTimes = k.lapTimes || []).push(Math.round((R.tm - (k.lapStart || 0)) * 10) / 10); k.lapStart = R.tm; }
+    if (k.me) k.lapsSeen = Math.max(k.lapsSeen || 0, k.laps);
     if (!k.done && k.laps >= LAPS) finishKart(k);
     else if (k.me && k.laps > k.lapShown && k.laps >= 1) { k.lapShown = k.laps; SND.lap(); fx.text(k.x, k.y - 40, k.laps === LAPS - 1 ? t('kt.final') : `${t('kt.lap')} ${k.laps + 1}/${LAPS}`, { color: k.laps === LAPS - 1 ? '#ff6b6b' : '#ffd166', size: 20, life: 1.4 }); }
   }
@@ -383,7 +402,28 @@
     if (k.done) return;
     k.done = true; k.ft = ft != null ? ft : Math.round(R.tm * 10) / 10;
     if (R.firstAt == null && !k.cpu) R.firstAt = R.tm;
-    if (k.me) { SND.goal(); fx.text(k.x, k.y - 40, t('kt.goal'), { color: '#ffd166', size: 26, life: 2 }); fx.sparks(k.x, k.y, { n: 40, colors: ['#ffd166', '#9bd77a', '#ff7aa2', '#fff'], speed: 220 }); VALPTouch.buzz(80); }
+    if (k.me) { SND.goal(); fx.text(k.x, k.y - 40, t('kt.goal'), { color: '#ffd166', size: 26, life: 2 }); fx.sparks(k.x, k.y, { n: 40, colors: ['#ffd166', '#9bd77a', '#ff7aa2', '#fff'], speed: 220 }); VALPTouch.buzz(80);
+      confetti = 2.5; fx.flash('#fff', 0.2, 0.35); }
+  }
+  // dust on the grass, snow spray, skid marks when the kart slides (only karts near my camera)
+  const skids = [];
+  function trailFx(k, off) {
+    if (!k.me && Math.hypot(k.x - R.cam.x, k.y - R.cam.y) > 420) return;
+    const slip = Math.abs(wrapA(k.a - k.md)), back = [k.x - Math.cos(k.a) * 12, k.y - Math.sin(k.a) * 12];
+    k.fxT = (k.fxT || 0) - STEP;
+    if (k.fxT > 0 || k.v < 60) return;
+    k.fxT = 0.07;
+    if (off) {
+      fx.dust(back[0], back[1], { n: 2, color: R.B.T.snow ? '#ffffff' : '#a8d483', speed: 40, life: 0.45 });
+      if (k.me && Math.floor(R.tm * 8) !== Math.floor((R.tm - 0.07) * 8)) SND.rumble();
+    }
+    if (slip > 0.18 && k.v > 120) {
+      const nx = -Math.sin(k.a) * 8, ny = Math.cos(k.a) * 8;
+      skids.push({ x: back[0] + nx, y: back[1] + ny, a: k.md, t: R.tm }, { x: back[0] - nx, y: back[1] - ny, a: k.md, t: R.tm });
+      if (skids.length > 300) skids.splice(0, skids.length - 300);
+      if (k.me && R.tm - (k.skidT || 0) > 0.35) { k.skidT = R.tm; SND.skid(); }
+    }
+    if (k.boost > 0) fx.sparks(back[0], back[1], { n: 1, colors: ['#ffd166', '#ff922b'], speed: 60, life: 0.25 });
   }
   function bumpKarts() {
     // I push myself away from others; the host / solo game also pushes the CPUs
@@ -396,7 +436,10 @@
         if (d > 0.01 && d < KR * 2) {
           const push = (KR * 2 - d) * (b.remote ? 1 : 0.5);
           a.x += dx / d * push; a.y += dy / d * push;
-          if (a.me && Math.abs(a.v - (b.v || 0)) > 60 && R.tm - (a.bumpT || 0) > 0.4) { a.bumpT = R.tm; SND.bump(); a.v *= 0.85; }
+          if (a.me && Math.abs(a.v - (b.v || 0)) > 60 && R.tm - (a.bumpT || 0) > 0.4) {
+            a.bumpT = R.tm; SND.bump(); a.v *= 0.85; VALPTouch.buzz(25); fx.shake(3, 0.12);
+            fx.sparks((a.x + bx) / 2, (a.y + by) / 2, { n: 6, colors: ['#fff', '#ffd166'], speed: 110, life: 0.25 });
+          }
         }
       }
     }
@@ -481,7 +524,8 @@
         if (k.boost > 0) { if (k.me) fx.text(k.x, k.y - 30, t('kt.dodge'), { color: '#9bd77a', size: 14 }); }
         else {
           k.honey = T_HONEY; k.v *= 0.5;
-          if (k.me) { SND.stuck(); fx.text(k.x, k.y - 30, t('kt.sticky'), { color: '#ffb703', size: 18 }); fx.shake(5, 0.25); VALPTouch.buzz(100); }
+          fx.sparks(k.x, k.y, { n: 10, colors: ['#ffb703', '#ffd166'], speed: 120 });
+          if (k.me) { SND.splash(); SND.stuck(); fx.text(k.x, k.y - 30, t('kt.sticky'), { color: '#ffb703', size: 18 }); fx.shake(5, 0.25); VALPTouch.buzz(100); }
         }
         if (R.online) { if (mode === 'host') tellAll({ t: 'unpud', id: p.id }); else if (net) net.send('hit', { id: p.id }, [hostName]); }
         break;
@@ -544,7 +588,14 @@
     tickClouds(dt);
     places();
     const m = mine();
-    if (engine && m) { try { engine.o.frequency.value = 55 + m.v * 0.35; } catch (e) { /* ignore */ } }
+    if (engine && m) {
+      try {
+        const tgt = 50 + m.v * (m.boost > 0 ? 0.42 : 0.33), now = ac.currentTime;
+        engine.o.frequency.setTargetAtTime(tgt, now, 0.05);
+        engine.f.frequency.setTargetAtTime(m.off ? 260 : m.boost > 0 ? 1100 : 600, now, 0.08);
+        engine.g.gain.setTargetAtTime(m.done ? 0.008 : 0.022 + Math.min(0.015, m.v / 20000), now, 0.1);
+      } catch (e) { /* ignore */ }
+    }
     netTick();
     // the end: every person home, or AFTER_FIRST seconds after the first person, or the time limit
     if (!R.online || mode === 'host') {
@@ -556,13 +607,14 @@
   // ---------- drawing ----------
   let clock = 0;
   const CX = W / 2, CY = H * 0.66;
+  // the camera backs off a little when you go fast (you see more of the road ahead)
   function camTransform(c) {
     const k = R.cam;
-    c.translate(CX, CY); c.rotate(-Math.PI / 2 - R.camA); c.translate(-k.sx, -k.sy);
+    c.translate(CX, CY); c.scale(R.zoom || 1, R.zoom || 1); c.rotate(-Math.PI / 2 - R.camA); c.translate(-k.sx, -k.sy);
   }
   function toScreen(x, y) {
-    const k = R.cam, a = -Math.PI / 2 - R.camA, dx = x - k.sx, dy = y - k.sy;
-    return [CX + dx * Math.cos(a) - dy * Math.sin(a), CY + dx * Math.sin(a) + dy * Math.cos(a)];
+    const k = R.cam, a = -Math.PI / 2 - R.camA, dx = x - k.sx, dy = y - k.sy, z = R.zoom || 1;
+    return [CX + (dx * Math.cos(a) - dy * Math.sin(a)) * z, CY + (dx * Math.sin(a) + dy * Math.cos(a)) * z];
   }
   function drawKart(c, k) {
     c.save(); c.translate(k.sx, k.sy); c.rotate(k.sa);
@@ -601,6 +653,10 @@
       c.fillStyle = '#ffc94a'; c.beginPath(); c.ellipse(p.x - 2, p.y - 2, 12, 8, 0.3, 0, 7); c.fill();
       c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(p.x - 6, p.y - 5, 4, 2);
     }
+    for (const sk of skids) {
+      const age = R.tm - sk.t; if (age > 4 || age < 0) continue;
+      c.save(); c.translate(sk.x, sk.y); c.rotate(sk.a); c.fillStyle = `rgba(30,30,40,${0.22 * (1 - age / 4)})`; c.fillRect(-4, -1.5, 8, 3); c.restore();
+    }
     R.karts.filter(k => !k.gone).sort((a, b) => toScreen(a.sx, a.sy)[1] - toScreen(b.sx, b.sy)[1]).forEach(k => drawKart(c, k));
     fx.drawWorld(c);
   }
@@ -627,6 +683,47 @@
   }
   const ord = n => (L.get() === 'ko' ? n + '등' : n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'));
   const fmtT = s => s == null ? '-' : `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
+  let confetti = 0;
+  const conf = [];
+  function drawScreenFx(c, dt) {
+    const m = mine(); if (!m) return;
+    // speed lines while dashing
+    if (m.boost > 0 || m.v > VMAX * 1.05) {
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2;
+      for (let i = 0; i < 14; i++) {
+        const sd = (i * 97.3) % 1, x = (i * 53 + 17) % W, y = ((clock * 900 + i * 131) % (H + 80)) - 40;
+        if (Math.abs(x - CX) < 70) continue;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 26 + sd * 20); c.stroke();
+      }
+    }
+    // confetti after my finish
+    if (confetti > 0) {
+      confetti -= dt;
+      for (let i = 0; i < 4; i++) conf.push({ x: Math.random() * W, y: -10, vx: (Math.random() - 0.5) * 60, vy: 80 + Math.random() * 120, c: COLORS[Math.floor(Math.random() * COLORS.length)], r: Math.random() * 6 });
+    }
+    for (const p of conf) { p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 6; c.fillStyle = p.c; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillRect(-3, -2, 6, 4); c.restore(); }
+    for (let i = conf.length - 1; i >= 0; i--) if (conf[i].y > H + 10) conf.splice(i, 1);
+  }
+  // one short help line for beginners (first races) under the top bar
+  let tipText = '', tipUntil = 0;
+  function tip(txt, secs = 3) { tipText = txt; tipUntil = clock + secs; }
+  function tutorTick() {
+    const m = mine(); if (!m || !R.started || R.over || m.done) return;
+    if (!R.tutor) return;
+    const T = R.tutor;
+    if (!T.steer && R.tm > 0.2) { T.steer = 1; tip(t('kt.tipSteer'), 4); }
+    if (!T.bubble && R.tm > 4.5) { T.bubble = 1; tip(t('kt.tipBubble'), 4); }
+    if (m.item && !T.used) { if (clock > tipUntil - 0.2) tip(t('kt.tipItem', { key: isTouch ? '🎁' : 'Space' }), 1.5); }
+    if (!m.item && m.itemAt && !T.used) T.used = 1;
+    if (m.offT > 1.6 && clock > tipUntil) tip(t('kt.tipRoad'), 2.5);
+  }
+  function drawTip(c) {
+    if (!tipText || clock > tipUntil || !R.started || R.over) return;
+    c.font = 'bold 14px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const w = c.measureText(tipText).width + 28, a = Math.min(1, (tipUntil - clock) * 3);
+    c.globalAlpha = a; c.fillStyle = 'rgba(16,19,27,.78)'; c.beginPath(); c.roundRect ? c.roundRect(CX - w / 2, 70, w, 28, 14) : c.rect(CX - w / 2, 70, w, 28); c.fill();
+    c.fillStyle = '#ffd166'; c.fillText(tipText, CX, 85); c.globalAlpha = 1;
+  }
   function drawHud(c) {
     const m = mine(); if (!m) return;
     const pill = (x, y, w, h) => { c.fillStyle = 'rgba(16,19,27,.7)'; c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, 8) : c.rect(x, y, w, h); c.fill(); };
@@ -640,14 +737,14 @@
     // item slot
     const ix = W - 128, iy = 8;
     pill(ix, iy, 56, 56);
-    c.strokeStyle = m.item ? '#ffd166' : 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.strokeRect(ix + 6, iy + 6, 44, 44);
+    c.strokeStyle = m.item ? '#ffd166' : 'rgba(255,255,255,.3)'; c.lineWidth = m.item ? 2 + Math.abs(Math.sin(clock * 5)) * 2 : 2; c.strokeRect(ix + 6, iy + 6, 44, 44);
     c.textAlign = 'center'; c.font = '28px sans-serif';
     if (m.roll > 0) c.fillText(ICON[ITEMS[Math.floor(clock * 14) % 3]], ix + 28, iy + 30);
     else if (m.item) c.fillText(ICON[m.item], ix + 28, iy + 30 + Math.sin(clock * 6) * 1.5);
     if (!isTouch && m.item) { c.font = '9px Galmuri11, monospace'; c.fillStyle = '#fff'; c.fillText('Space', ix + 28, iy + 66); }
     drawMap(c);
     if (m.wrong > 0.8 && !m.done) {
-      c.font = 'bold 22px Galmuri11, monospace'; c.fillStyle = ['#ff6b6b', '#fff'][Math.floor(clock * 4) % 2]; c.fillText(t('kt.wrong'), W / 2, 90);
+      c.font = 'bold 22px Galmuri11, monospace'; c.fillStyle = ['#ff6b6b', '#fff'][Math.floor(clock * 4) % 2]; c.fillText(t('kt.wrong'), W / 2, 118);
     }
     if (m.done && !R.over) { c.font = 'bold 16px Galmuri11, monospace'; c.fillStyle = '#ffd166'; c.fillText(`${t('kt.goal')} ${fmtT(m.ft)} · ${t('kt.waitOthers')}`, W / 2, 84); }
     // a speed bar
@@ -670,19 +767,28 @@
     ctx.save(); fx.camera(ctx, W, H); camTransform(ctx); drawWorld(ctx); ctx.restore();
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     drawUpright(ctx);
-    if (R.started) drawHud(ctx);
+    if (R.started) { drawScreenFx(ctx, frameDt); drawHud(ctx); drawTip(ctx); }
     fx.drawScreen(ctx, W, H);
   }
 
   // ---------- loop ----------
-  let last = performance.now();
+  let last = performance.now(), frameDt = 0;
+  // "▲ 2nd" when I pass someone
+  function placeWatch() {
+    const m = mine(); if (!m || m.done || R.tm < 2) return;
+    if (m.lastPlace && m.place < m.lastPlace) { SND.up(); fx.text(m.x, m.y - 36, t('kt.up', { p: ord(m.place) }), { color: '#9bd77a', size: 16, life: 0.9 }); }
+    m.lastPlace = m.place;
+  }
   function frame(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    clock += dt; fx.update(dt);
+    clock += dt; fx.update(dt); frameDt = dt;
     update(dt);
+    if (R && R.started && !R.over) { tutorTick(); placeWatch(); }
     if (R) {
       if (!R.started) { R.camA += dt * 0.15; }        // the menu: the camera slowly turns
       else R.camA = wrapA(R.camA + wrapA(R.cam.sa - R.camA) * Math.min(1, dt * 5));
+      const zt = 1.08 - clamp((R.cam.v || 0) / VBOOST, 0, 1) * 0.2;
+      R.zoom = (R.zoom || zt) + (zt - (R.zoom || zt)) * Math.min(1, dt * 2);
     }
     draw();
     requestAnimationFrame(frame);
@@ -699,6 +805,18 @@
   addEventListener('keyup', e => { keys[e.code] = false; });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in pad) pad[k] = 0; });
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
+  // phones: pressing the left / right half of the game picture also steers
+  const halves = new Map();
+  const halfSync = () => { pad.tl = [...halves.values()].includes('l') ? 1 : 0; pad.tr = [...halves.values()].includes('r') ? 1 : 0; };
+  cv.addEventListener('pointerdown', e => {
+    if (!R || !R.started || R.over) return;
+    e.preventDefault(); const r = cv.getBoundingClientRect();
+    halves.set(e.pointerId, e.clientX < r.left + r.width / 2 ? 'l' : 'r'); halfSync();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  cv.addEventListener('pointermove', e => { if (!halves.has(e.pointerId)) return; const r = cv.getBoundingClientRect(); halves.set(e.pointerId, e.clientX < r.left + r.width / 2 ? 'l' : 'r'); halfSync(); });
+  const halfUp = e => { halves.delete(e.pointerId); halfSync(); };
+  cv.addEventListener('pointerup', halfUp); cv.addEventListener('pointercancel', halfUp); cv.addEventListener('lostpointercapture', halfUp);
   VALPTouch.bindButtons('#pad button', pad, k => { if (k === 'i') { const m = mine(); if (m) useItem(m); } });
   function paintPadItem() { const m = mine(); $('padItem').textContent = m && m.item ? ICON[m.item] : '🎁'; }
 
@@ -722,17 +840,31 @@
     show(null); paintPadItem();
     $('pad').hidden = !isTouch;
     audio();
+    [0, 1, 2].forEach(i => tone(523, 523, 0.14, 'square', 0.07, i));
+    tone(1046, 1046, 0.35, 'square', 0.07, 3);
     await VALPTouch.countdown([t('kt.ready'), t('kt.ready2')], 3);
     if (!R || R.started) return;
+    R.tutor = (+lsGet('valp_kart_races') || 0) < 3 ? {} : null;
+    lsSet('valp_kart_races', String((+lsGet('valp_kart_races') || 0) + 1));
+    halves.clear(); halfSync();
     last = performance.now(); R.acc = 0; R.started = true;
     startEngine();
   }
   function startSolo() {
+    if (lsGet('valp_kart_seen') !== '1') { showHow(startSolo); return; }
     mode = 'solo';
     newRace(((Math.random() * 2 ** 32) >>> 0) || 1, trackSel, [{ name: me.game_name, ch: MY_CHAR }], cpuN, false);
     go();
   }
   $('soloBtn').onclick = startSolo;
+  // the 3-step "how to race" card (before the very first race, and from the menu button)
+  function showHow(then) {
+    $('howList').innerHTML = [1, 2, 3].map(i => `<li>${t('kt.how' + i)}</li>`).join('');
+    $('howTitle').textContent = t('kt.howTitle'); $('howGo').textContent = t('kt.howGo');
+    show('how');
+    $('howGo').onclick = () => { lsSet('valp_kart_seen', '1'); if (then) then(); else show(mode === 'menu' ? 'menu' : 'wait'); };
+  }
+  $('howBtn').onclick = () => showHow(null);
 
   function resultRows() {
     places();
@@ -752,6 +884,10 @@
       if (place === 1 && rows.length > 1) lsSet('valp_kart_wins', String((+lsGet('valp_kart_wins') || 0) + 1));
       const key = 'valp_kart_best_' + R.B.id, best = +lsGet(key) || 0;
       if (!best || m.ft < best) { lsSet(key, String(m.ft)); rec = t('kt.newBest'); }
+      if (m.lapTimes && m.lapTimes.length) {
+        const lt = m.lapTimes.slice(0, LAPS), fast = Math.min(...lt);
+        rec = (rec ? rec + ' · ' : '') + t('kt.laps', { list: lt.map(x => (x === fast ? '⚡' : '') + x.toFixed(1) + 's').join(' / ') });
+      }
       const all = Object.keys(TRACKS).map(id => +lsGet('valp_kart_best_' + id) || 0).filter(Boolean);
       if (all.length) lsSet('valp_best_kart', fmtT(Math.min(...all)));
     } else title = t('kt.dnf');
@@ -759,7 +895,8 @@
     $('resultRec').textContent = rec;
     $('resultTable').innerHTML = rows.map((r, i) => {
       const medal = r.ft != null ? (i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1) : '-';
-      const res = r.ft != null ? fmtT(r.ft) : r.gone ? t('kt.left') : '…';
+      const kk = R.karts.find(k => k.name === r.name);
+      const res = r.ft != null ? fmtT(r.ft) : r.gone ? t('kt.left') : kk ? t('kt.onLap', { n: clamp(kk.laps + 1, 1, LAPS), m: LAPS }) : '…';
       const ch = r.ch || (R.karts.find(k => k.name === r.name) || {}).ch || 'guest_boy';
       return `<tr class="${r.name === me.game_name ? 'me' : ''}"><td>${medal}</td><td><img src="${esc(pixelOf(ch))}" alt="">${esc(r.name)}${r.name === me.game_name ? esc(t('kt.you')) : ''}</td><td class="r">${esc(res)}</td></tr>`;
     }).join('');
@@ -774,7 +911,7 @@
     else toMenu();
   };
   $('menuBtn').onclick = () => { leaveRoom(true); toMenu(); };
-  function show(id) { ['menu', 'wait', 'result'].forEach(k => { $(k).hidden = k !== id; }); if (id) $('pad').hidden = true; }
+  function show(id) { ['menu', 'wait', 'result', 'how'].forEach(k => { $(k).hidden = k !== id; }); if (id) $('pad').hidden = true; }
   function toMenu() { mode = 'menu'; stopEngine(); preview(); show('menu'); paintRecords(); paintOpts(); trackLobby(); renderLobby(); }
   function preview() {
     newRace(4242, trackSel, [{ name: me.game_name, ch: MY_CHAR }], 5, false);
