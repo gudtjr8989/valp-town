@@ -162,7 +162,12 @@ window.VALPWear = (() => {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     if (dir === 2) { ctx.translate(Math.round(cx), 0); ctx.scale(-1, 1); cx = 0; }   // facing right: mirror
-    ctx.drawImage(im, Math.round(cx - size / 2), Math.round(cy - size / 2), size, size);
+    if (ART[id]) {   // pixel art: keep its shape, about as wide as the head, bottom sunk into the hair
+      const w = kind === 'face' ? size : Math.max(12, Math.min(17, Math.round((h.w || 14) * 0.85)));
+      const hh = Math.round(w * im.height / im.width);
+      const by = kind === 'face' ? cy + hh / 2 : top + h.top + 8;
+      ctx.drawImage(im, Math.round(cx - w / 2), Math.round(by - hh), w, hh);
+    } else ctx.drawImage(im, Math.round(cx - size / 2), Math.round(cy - size / 2), size, size);
     ctx.restore();
   }
 
