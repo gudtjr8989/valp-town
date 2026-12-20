@@ -28,13 +28,13 @@
       stats: (m, s) => `Furthest <b>${m}</b> · Total <b>${s}</b>`, guestStats: (m, s) => `Furthest <b>${m}</b> · Total <b>${s}</b> (guest: this device only)`,
       loading: 'Loading...', statsNA: 'Progress unavailable',
       undo: '↶ Undo', restart: '⟳ Restart', hint: '💡 Hint', autoX: 'Auto ✕', levels: '☰ Levels',
-      help: 'Tap: empty → ✕ → frog. Drag to mark many ✕ (or to clear them).',
+      help: 'Tap once: ✕. Tap the same cell again within 2 seconds: frog. Tap an old ✕: clear it. Drag to mark many ✕ (or to clear them).',
       hintCost: 'A hint places one frog and costs a heart.', hintNo: 'Hints need at least 2 hearts.',
       rulesTitle: '📖 How to play',
       rulesList: [
         'Place 10 frogs: <b>one in each row</b>, <b>one in each column</b> and <b>one in each coloured patch</b>.',
         'Frogs <b>never touch</b>, not even diagonally.',
-        'Tap a cell: empty → ✕ (no frog here) → frog. Drag to mark many cells with ✕.',
+        'Tap a cell once: ✕ (no frog here). Tap the <b>same cell again within 2 seconds</b>: frog. Tapping an older ✕ clears it, so no frog is placed by accident. Drag to mark many cells with ✕.',
         'A wrong frog costs a <b>heart</b>. You have 3. Every level has exactly one answer, so no guessing is needed.',
         'Score: 100 + level number, +50 per heart left, + up to 150 for speed. Your best score on each level counts.',
         'Stuck? <b>💡 Hint</b> lights up the next step and explains why. Each hint adds 20 seconds to your time.'
@@ -78,13 +78,13 @@
       stats: (m, s) => `최고 <b>${m}</b> 레벨 · 총점 <b>${s}</b>`, guestStats: (m, s) => `최고 <b>${m}</b> 레벨 · 총점 <b>${s}</b> (손님: 이 기기에만 저장)`,
       loading: '불러오는 중...', statsNA: '기록을 불러올 수 없어요',
       undo: '↶ 되돌리기', restart: '⟳ 처음부터', hint: '💡 힌트', autoX: '자동 ✕', levels: '☰ 레벨',
-      help: '탭: 빈칸 → ✕ → 개구리. 드래그하면 ✕를 여러 칸에 (또는 지우기).',
+      help: '한 번 탭: ✕. 2초 안에 같은 칸을 한 번 더: 개구리. 오래된 ✕를 탭하면 지워져요. 드래그하면 ✕를 여러 칸에 (또는 지우기).',
       hintCost: '힌트는 개구리 한 마리를 놓아 주고 하트 1개가 들어요.', hintNo: '힌트는 하트가 2개 이상일 때만 쓸 수 있어요.',
       rulesTitle: '📖 하는 방법',
       rulesList: [
         '개구리 10마리를 놓으세요: <b>가로줄마다 한 마리</b>, <b>세로줄마다 한 마리</b>, <b>색깔 구역마다 한 마리</b>.',
         '개구리끼리는 <b>절대 닿으면 안 돼요</b>. 대각선도 안 돼요.',
-        '칸을 탭: 빈칸 → ✕ (여기는 개구리 없음) → 개구리. 드래그하면 여러 칸에 ✕.',
+        '칸을 한 번 탭: ✕ (여기는 개구리 없음). <b>2초 안에 같은 칸을 한 번 더</b> 탭: 개구리. 오래된 ✕를 탭하면 지워져서 실수로 개구리가 놓이지 않아요. 드래그하면 여러 칸에 ✕.',
         '틀린 곳에 개구리를 놓으면 <b>하트</b>가 하나 줄어요. 하트는 3개. 모든 레벨은 답이 딱 하나라서 찍을 필요가 없어요.',
         '점수: 100 + 레벨 번호, 남은 하트마다 +50, 빠르면 최대 +150. 레벨마다 최고 점수가 기록돼요.',
         '막히면 <b>💡 힌트</b>: 다음 단계를 빛내 주고 이유를 알려 줘요. 힌트 한 번에 시간 +20초.'
@@ -291,7 +291,7 @@
 
   function buildBoard() {
     const T = L(), r = g.reg;
-    shown = null;
+    shown = null; disarm();
     let cells = '';
     for (let i = 0; i < 100; i++) {
       const y = Math.floor(i / N), x = i % N, cls = ['c'];
@@ -430,7 +430,7 @@
     return false;
   }
   function pushUndo() { g.undo.push(g.cells.slice()); if (g.undo.length > 300) g.undo.shift(); }
-  function undo() { if (g.done || !g.undo.length) return; g.cells = g.undo.pop(); clearHint(); sfx('clear'); render(); }
+  function undo() { if (g.done || !g.undo.length) return; disarm(); g.cells = g.undo.pop(); clearHint(); sfx('clear'); render(); }
 
   function tap(i) {
     if (g.done) return;
@@ -438,9 +438,25 @@
     if (v === 3 || v === 2) return;            // a frog is right for sure; an auto ✕ is wrong for sure
     clearHint();
     pushUndo();
-    if (v === 0) { g.cells[i] = 1; sfx('x'); }
-    else placeFrog(i);
+    const now = performance.now(), quick = armed && armed.i === i && now - armed.t <= DOUBLE_MS;
+    disarm();
+    if (v === 0) {
+      g.cells[i] = 1; sfx('x');
+      // a second tap on this cell within 2 seconds places a frog
+      armed = { i, t: now, timer: setTimeout(disarm, DOUBLE_MS) };
+      const el = $('board').children[i]; el.classList.remove('armed'); void el.offsetWidth; el.classList.add('armed');
+    } else if (quick) placeFrog(i);
+    else { g.cells[i] = 0; sfx('clear'); }   // an older ✕: tapping clears it (no frog by accident)
     render();
+  }
+  const DOUBLE_MS = 2000;
+  let armed = null;
+  function disarm() {
+    if (!armed) return;
+    clearTimeout(armed.timer);
+    const el = $('board') && $('board').children[armed.i];
+    if (el) el.classList.remove('armed');
+    armed = null;
   }
 
   function placeFrog(i, fromHint) {
