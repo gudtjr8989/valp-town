@@ -47,6 +47,15 @@
   .big { font-size: 20px; text-align: center; margin: 6px 0 14px; }
   .rec { font-size: 13px; color: var(--muted); margin: 4px 0 0; }
   .rec b { color: var(--gold); }
+  .bar[hidden], .bar .btn[hidden] { display: none; }
+  .bar .btn.on { background: var(--green); }
+  .bar .emo { min-width: 44px; padding: 4px 8px; font-size: 20px; }
+  .tips { display: flex; flex-direction: column; gap: 8px; }
+  .tip { display: flex; gap: 10px; align-items: flex-start; background: var(--card2); border: 3px solid var(--line); padding: 8px 10px; line-height: 1.5; font-size: 14px; }
+  .tip .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: #1d2340; display: flex; align-items: center; justify-content: center; }
+  .emoPop { position: fixed; z-index: 20; font-size: 34px; pointer-events: none; animation: emoUp 1.6s ease-out forwards; }
+  @keyframes emoUp { 0% { transform: translate(-50%, 0) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -10px) scale(1.2); opacity: 1; }
+                     70% { opacity: 1; } 100% { transform: translate(-50%, -46px) scale(1); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -62,8 +71,14 @@
   <div class="col">
     <div class="bar">
       <button class="btn ghost" id="undoBtn" type="button" data-t="om.undo">↩ Undo</button>
+      <button class="btn ghost" id="hintBtn" type="button">💡</button>
+      <button class="btn ghost" id="helpBtn" type="button">🛡</button>
       <button class="btn red" id="resignBtn" type="button" data-t="om.resign">🏳 Give up</button>
       <button class="btn ghost" id="leaveBtn" type="button" data-t="om.menu">Menu</button>
+    </div>
+    <div class="bar" id="emoBar" hidden>
+      <button class="btn ghost emo" type="button">👍</button><button class="btn ghost emo" type="button">😮</button>
+      <button class="btn ghost emo" type="button">😂</button><button class="btn ghost emo" type="button">🔥</button>
     </div>
     <div id="netLbl"></div>
   </div>
@@ -78,6 +93,7 @@
     <div class="pick" id="lvPick">
       <button class="btn ghost" type="button" data-lv="easy" data-t="om.easy">🐣 Easy</button>
       <button class="btn ghost" type="button" data-lv="normal" data-t="om.normal">🦊 Normal</button>
+      <button class="btn ghost" type="button" data-lv="hard" data-t="om.hard">🐉 Hard</button>
     </div>
     <div class="pick" id="colPick">
       <button class="btn ghost" type="button" data-col="1" data-t="om.iBlack">⚫ I go first</button>
@@ -92,10 +108,11 @@
       <ul class="players" id="lobbyList"></ul>
     </div>
     <div class="btns">
+      <button class="btn ghost" id="guideBtn" type="button" data-t="om.howBtn">📖 How to play</button>
       <a class="btn ghost" href="town.html" data-t="om.back">Back to town</a>
       <button class="btn" type="button" data-feedback="town" data-t="om.feedback">💬 Feedback</button>
     </div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
   </div>
 </div>
 
@@ -105,6 +122,20 @@
     <p class="big" id="waitText">...</p>
     <ul class="players" id="waitList"></ul>
     <div class="btns"><button class="btn ghost" id="waitCancel" type="button" data-t="om.cancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- how to play (shown once on the first visit) -->
+<div id="guide" class="overlay" hidden>
+  <div class="box">
+    <h2 data-t="om.howTitle">📖 How to play Omok</h2>
+    <div class="tips">
+      <div class="tip"><span class="num">1</span><span class="tx" data-t-html="om.how1"></span></div>
+      <div class="tip"><span class="num">2</span><span class="tx" data-t-html="om.how2"></span></div>
+      <div class="tip"><span class="num">3</span><span class="tx" data-t-html="om.how3"></span></div>
+      <div class="tip"><span class="num">4</span><span class="tx" data-t-html="om.how4"></span></div>
+    </div>
+    <div class="btns"><button class="btn gold" id="guideOk" type="button" data-t="om.gotIt">Got it!</button></div>
   </div>
 </div>
 
@@ -129,7 +160,7 @@
 <script src="js/net.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/omok_ai.js?v=20261220a"></script>
-<script src="js/omok.js?v=20261220a"></script>
+<script src="js/omok_ai.js?v=20261220b"></script>
+<script src="js/omok.js?v=20261220b"></script>
 </body>
 </html>

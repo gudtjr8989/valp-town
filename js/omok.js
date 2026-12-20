@@ -24,7 +24,15 @@ VALPLang.add({
     'om.cpuThinks': 'The computer is thinking...', 'om.theirTurn': "{name}'s turn", 'om.moveN': 'Move {n}',
     'om.win': '🏆 You win!', 'om.lose': 'You lost...', 'om.draw': 'Draw - the board is full!', 'om.winBy': '{name} made 5 in a row!',
     'om.gaveUp': '{name} gave up.', 'om.left': '{name} left the game.', 'om.waitAgain': 'Waiting for {name}...', 'om.wantsAgain': '{name} wants to play again!',
-    'om.ready1': 'Black goes first', 'om.ready2': 'Make 5 in a row!', 'om.direct': '⚡ Direct', 'om.server': '🌐 Server', 'om.cpuName': 'CPU {lv}'
+    'om.ready1': 'Black goes first', 'om.ready2': 'Make 5 in a row!', 'om.direct': '⚡ Direct', 'om.server': '🌐 Server', 'om.cpuName': 'CPU {lv}',
+    'om.hard': '🐉 Hard', 'om.hint': '💡 Hint {n}', 'om.helpOn': '🛡 Warnings: on', 'om.helpOff': '🛡 Warnings: off', 'om.hintHere': '💡 Try the green spot!',
+    'om.danger': '⚠️ Watch out! Block the red spot or you lose!', 'om.danger4': '⚠️ The other player has 3 in a row with open ends - block the orange spot!',
+    'om.howBtn': '📖 How to play', 'om.howTitle': '📖 How to play Omok', 'om.gotIt': 'Got it!', 'om.five': '5 in a row!',
+    'om.how1': 'Take turns placing stones on the <b>crossing lines</b>. Black goes first.',
+    'om.how2': 'Make <b>5 stones in a row</b> - across, down or diagonal - to win.',
+    'om.how3': 'Watch the other player too! When they have <b>3 or 4 in a row</b>, put your stone at the end to block them. 🛡 shows the dangerous spots in red/orange.',
+    'om.how4': 'On a phone: <b>tap once</b> to aim, <b>tap the same spot again</b> to place. Stuck? Press 💡 for a hint (3 per game vs the computer).',
+    'om.record2': 'My record: 🐣 <b>{ew}</b>W {el}L · 🦊 <b>{nw}</b>W {nl}L · 🐉 <b>{hw}</b>W {hl}L · 🌐 <b>{ow}</b>W {ol}L'
   },
   ko: {
     'om.title': '⚫ 오목', 'om.intro': '가로, 세로, 대각선으로 <b>돌 5개를 한 줄</b>로 먼저 놓으면 이겨요! 흑이 먼저 둬요. 6개 이상 이어져도 이겨요.',
@@ -44,7 +52,15 @@ VALPLang.add({
     'om.cpuThinks': '컴퓨터가 생각 중...', 'om.theirTurn': '{name}의 차례', 'om.moveN': '{n}수',
     'om.win': '🏆 이겼어요!', 'om.lose': '졌어요...', 'om.draw': '무승부 - 판이 꽉 찼어요!', 'om.winBy': '{name}이(가) 5목을 만들었어요!',
     'om.gaveUp': '{name}이(가) 기권했어요.', 'om.left': '{name}이(가) 나갔어요.', 'om.waitAgain': '{name}을(를) 기다리는 중...', 'om.wantsAgain': '{name}이(가) 한 판 더 하고 싶어해요!',
-    'om.ready1': '흑이 먼저 둬요', 'om.ready2': '5개를 한 줄로!', 'om.direct': '⚡ 직접 연결', 'om.server': '🌐 서버 경유', 'om.cpuName': 'CPU {lv}'
+    'om.ready1': '흑이 먼저 둬요', 'om.ready2': '5개를 한 줄로!', 'om.direct': '⚡ 직접 연결', 'om.server': '🌐 서버 경유', 'om.cpuName': 'CPU {lv}',
+    'om.hard': '🐉 어려움', 'om.hint': '💡 힌트 {n}', 'om.helpOn': '🛡 위험 표시: 켜짐', 'om.helpOff': '🛡 위험 표시: 꺼짐', 'om.hintHere': '💡 초록색 자리에 둬 보세요!',
+    'om.danger': '⚠️ 조심! 빨간 자리를 막지 않으면 져요!', 'om.danger4': '⚠️ 상대가 양쪽이 열린 3목이에요 - 주황색 자리를 막아요!',
+    'om.howBtn': '📖 하는 방법', 'om.howTitle': '📖 오목 하는 방법', 'om.gotIt': '알겠어요!', 'om.five': '5목!',
+    'om.how1': '번갈아 가며 <b>선이 만나는 곳</b>에 돌을 놓아요. 흑이 먼저 둬요.',
+    'om.how2': '가로, 세로, 대각선 중 하나로 <b>돌 5개를 한 줄</b>로 만들면 이겨요.',
+    'om.how3': '상대 돌도 잘 봐요! 상대가 <b>3개나 4개</b>를 이으면 그 끝에 돌을 놓아 막아요. 🛡 위험 표시가 위험한 자리를 빨강/주황으로 알려 줘요.',
+    'om.how4': '휴대폰: <b>한 번 누르면</b> 자리가 표시되고, <b>같은 자리를 한 번 더</b> 누르면 놓여요. 막히면 💡 힌트 (컴퓨터와 할 때 한 판에 3번).',
+    'om.record2': '내 기록: 🐣 <b>{ew}</b>승 {el}패 · 🦊 <b>{nw}</b>승 {nl}패 · 🐉 <b>{hw}</b>승 {hl}패 · 🌐 <b>{ow}</b>승 {ol}패'
   }
 });
 
@@ -63,22 +79,22 @@ VALPLang.add({
   if (!me) me = { game_name: VALPLang.get() === 'ko' ? '나' : 'Me', character_id: 'guest_boy', sprite_url: null, is_guest: true, local: true };
   const spriteOf = (url, charId) => url || (charId ? `images/character/${charId}_pixel.png` : 'images/character/guest_boy_pixel.png');
   const MY_SPRITE = spriteOf(me.sprite_url, me.character_id);
-  const CPU_SPRITE = { easy: 'images/character/guest_girl_pixel.png', normal: 'images/character/guest_boy_pixel.png' };
+  const CPU_SPRITE = { easy: 'images/character/guest_girl_pixel.png', normal: 'images/character/guest_boy_pixel.png', hard: 'images/character/guest_boy_pixel.png' };
 
   // ---------- record (this device) ----------
   const REC_KEY = 'valp_best_omok';
-  const loadRec = () => { try { return Object.assign({ easy: [0, 0], normal: [0, 0], online: [0, 0] }, JSON.parse(localStorage.getItem(REC_KEY) || '{}')); } catch { return { easy: [0, 0], normal: [0, 0], online: [0, 0] }; } };
+  const loadRec = () => { try { return Object.assign({ easy: [0, 0], normal: [0, 0], hard: [0, 0], online: [0, 0] }, JSON.parse(localStorage.getItem(REC_KEY) || '{}')); } catch { return { easy: [0, 0], normal: [0, 0], hard: [0, 0], online: [0, 0] }; } };
   function addRec(kind, won) {
     const r = loadRec(); r[kind] = r[kind] || [0, 0]; r[kind][won ? 0 : 1]++;
     try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) { /* ignore */ }
   }
   function showRec() {
     const r = loadRec();
-    $('record').innerHTML = tr('om.record', { ew: r.easy[0], el: r.easy[1], nw: r.normal[0], nl: r.normal[1], ow: r.online[0], ol: r.online[1] });
+    $('record').innerHTML = tr('om.record2', { ew: r.easy[0], el: r.easy[1], nw: r.normal[0], nl: r.normal[1], hw: r.hard[0], hl: r.hard[1], ow: r.online[0], ol: r.online[1] });
   }
 
   // ---------- menu choices ----------
-  let level = localStorage.getItem('valp_omok_level') === 'easy' ? 'easy' : 'normal', myCpuColor = 1;
+  let level = ['easy', 'hard'].includes(localStorage.getItem('valp_omok_level')) ? localStorage.getItem('valp_omok_level') : 'normal', myCpuColor = 1;
   function paintPicks() {
     document.querySelectorAll('#lvPick .btn').forEach(b => b.classList.toggle('on', b.dataset.lv === level));
     document.querySelectorAll('#colPick .btn').forEach(b => b.classList.toggle('on', +b.dataset.col === myCpuColor));
@@ -97,19 +113,49 @@ VALPLang.add({
   let aim = null;             // touch: the spot tapped once (tap it again to place)
   let hover = null;           // mouse: the spot under the pointer
   let cpuTimer = null;
+  let placedAt = 0;           // when the newest stone was put down (for its little drop)
+  let hintSpot = null, hintUntil = 0, hintsLeft = 3;
+  let helpOn = localStorage.getItem('valp_omok_help') !== '0';   // 🛡 show dangerous spots (on unless turned off)
+  let danger = [];            // spots where the other player is about to win (worked out once per move)
   const fx = VALPFx.create();
 
   // ---------- sound: a little wooden "tok" (Web Audio, no files) ----------
   let ac = null;
-  function tok(hi) {
+  const audio = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; };
+  function tok(hi) {           // a stone hitting a wooden board: a short click of noise + a hollow knock
     try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      const t = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(hi ? 900 : 620, t); o.frequency.exponentialRampToValueAtTime(hi ? 500 : 300, t + 0.08);
-      gn.gain.setValueAtTime(0.25, t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-      o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + 0.13);
+      const a = audio(), t = a.currentTime;
+      const buf = a.createBuffer(1, Math.floor(a.sampleRate * 0.03), a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+      const n = a.createBufferSource(), f = a.createBiquadFilter(), ng = a.createGain();
+      n.buffer = buf; f.type = 'bandpass'; f.frequency.value = hi ? 3200 : 2400; ng.gain.value = 0.5;
+      n.connect(f).connect(ng).connect(a.destination); n.start(t);
+      const o = a.createOscillator(), gn = a.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(hi ? 520 : 400, t); o.frequency.exponentialRampToValueAtTime(hi ? 260 : 190, t + 0.09);
+      gn.gain.setValueAtTime(0.32, t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+      o.connect(gn).connect(a.destination); o.start(t); o.stop(t + 0.15);
     } catch (e) { /* no sound */ }
   }
+  function tune(notes, step = 0.11, type = 'square', vol = 0.08) {   // little chiptune jingles
+    try {
+      const a = audio(), t0 = a.currentTime;
+      notes.forEach((hz, i) => {
+        if (!hz) return;
+        const t = t0 + i * step, o = a.createOscillator(), gn = a.createGain();
+        o.type = type; o.frequency.value = hz;
+        gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.001, t + step * 1.6);
+        o.connect(gn).connect(a.destination); o.start(t); o.stop(t + step * 1.7);
+      });
+    } catch (e) { /* no sound */ }
+  }
+  const SND = {
+    win: () => tune([523, 659, 784, 1047, 0, 784, 1047], 0.1),
+    lose: () => tune([392, 330, 262, 196], 0.17, 'triangle', 0.12),
+    draw: () => tune([440, 440, 330], 0.15, 'triangle', 0.1),
+    warn: () => tune([880, 0, 880], 0.07, 'square', 0.05),
+    hint: () => tune([660, 880], 0.08, 'sine', 0.12),
+    emo: () => tune([990], 0.06, 'sine', 0.08)
+  };
 
   // ---------- board drawing ----------
   const cv = $('board'), ctx = cv.getContext('2d');
@@ -127,17 +173,17 @@ VALPLang.add({
   addEventListener('resize', resize); resize();
   const px = i => pad + i * cell;
 
-  function drawStone(x, y, c, alpha = 1) {
-    const r = cell * 0.44, cx = px(x), cy = px(y);
+  function drawStone(x, y, c, alpha = 1, lift = 0) {
+    const r = cell * 0.44 * (1 + lift * 0.35), cx = px(x), cy = px(y) - lift * cell * 0.25;
     ctx.save(); ctx.globalAlpha = alpha;
-    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(cx + 1.5, cy + 2, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.arc(px(x) + 1.5 + lift * 4, px(y) + 2 + lift * 4, cell * 0.44, 0, Math.PI * 2); ctx.fill();
     const gr = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r);
     if (c === 1) { gr.addColorStop(0, '#6a6a72'); gr.addColorStop(1, '#0c0c10'); }
     else { gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#c9c6bd'); }
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-  function render() {
+  function render(now) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.save();
     fx.camera(ctx, S, S);
@@ -156,10 +202,36 @@ VALPLang.add({
     ctx.lineWidth = 2; ctx.strokeRect(px(0), px(0), px(N - 1) - px(0), px(N - 1) - px(0));
     ctx.fillStyle = '#4a3214';
     for (const [x, y] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) { ctx.beginPath(); ctx.arc(px(x), px(y), Math.max(2, cell * 0.1), 0, Math.PI * 2); ctx.fill(); }
-    // stones
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = g.board[y * N + x]; if (v) drawStone(x, y, v); }
-    // last move
+    // the five: a soft golden glow under the stones
+    if (g.line) {
+      const pulse = 0.55 + 0.45 * Math.sin(now / 160);
+      ctx.fillStyle = `rgba(255, 209, 102, ${0.35 + 0.35 * pulse})`;
+      for (const [x, y] of g.line) { ctx.beginPath(); ctx.arc(px(x), px(y), cell * (0.56 + 0.06 * pulse), 0, Math.PI * 2); ctx.fill(); }
+    }
+    // stones (the newest one drops in)
     const last = g.moves[g.moves.length - 1];
+    const e = Math.min(1, (now - placedAt) / 150), lift = (1 - e) * (1 - e);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const v = g.board[y * N + x];
+      if (v) drawStone(x, y, v, 1, last && last[0] === x && last[1] === y ? lift : 0);
+    }
+    // 🛡 dangerous spots (my turn only)
+    if (myTurn() && helpOn && danger.length) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 140);
+      for (const d of danger) {
+        ctx.strokeStyle = d.k === 'five' ? '#ff3b3b' : '#ff9f1c'; ctx.lineWidth = 2 + pulse * 2;
+        ctx.globalAlpha = 0.55 + 0.45 * pulse;
+        ctx.beginPath(); ctx.arc(px(d.x), px(d.y), cell * 0.36, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // 💡 hint
+    if (hintSpot && now < hintUntil && myTurn() && !g.board[hintSpot[1] * N + hintSpot[0]]) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 110);
+      ctx.fillStyle = `rgba(80, 220, 120, ${0.25 + 0.35 * pulse})`; ctx.strokeStyle = '#3ddc84'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px(hintSpot[0]), px(hintSpot[1]), cell * 0.42, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // last move
     if (last) { ctx.fillStyle = '#e8423a'; ctx.beginPath(); ctx.arc(px(last[0]), px(last[1]), cell * 0.12, 0, Math.PI * 2); ctx.fill(); }
     // the five
     if (g.line) {
@@ -189,12 +261,22 @@ VALPLang.add({
     panel($('plB'), 1); panel($('plW'), 2);
     let s = '';
     if (ended || g.win || g.draw) s = endText;
-    else if (myTurn()) s = aim ? tr('om.tapAgain') : tr('om.yourTurn');
+    else if (myTurn() && aim) s = tr('om.tapAgain');
+    else if (myTurn() && hintSpot && performance.now() < hintUntil) s = tr('om.hintHere');
+    else if (myTurn() && helpOn && danger.some(d => d.k === 'five')) s = tr('om.danger');
+    else if (myTurn() && helpOn && danger.length) s = tr('om.danger4');
+    else if (myTurn()) s = tr('om.yourTurn');
     else s = mode === 'cpu' ? tr('om.cpuThinks') : tr('om.theirTurn', { name: names[g.turn] });
     $('status').textContent = s + (g.moves.length ? '  · ' + tr('om.moveN', { n: g.moves.length }) : '');
     $('undoBtn').hidden = mode !== 'cpu';
     $('undoBtn').disabled = !(mode === 'cpu' && !ended && myTurn() && g.moves.length >= (myColor === 1 ? 2 : 3));
     $('resignBtn').disabled = ended || !!g.win || g.draw;
+    $('hintBtn').hidden = mode !== 'cpu';
+    $('hintBtn').textContent = tr('om.hint', { n: hintsLeft });
+    $('hintBtn').disabled = !(myTurn() && hintsLeft > 0);
+    $('helpBtn').textContent = tr(helpOn ? 'om.helpOn' : 'om.helpOff');
+    $('helpBtn').classList.toggle('on', helpOn);
+    $('emoBar').hidden = !(mode === 'host' || mode === 'guest') || !opponent;
     drawNetLabel();
   }
   const myTurn = () => mode !== 'menu' && !ended && !g.win && !g.draw && g.turn === myColor;
@@ -220,7 +302,10 @@ VALPLang.add({
 
   function afterMove(byMe) {
     const last = g.moves[g.moves.length - 1];
-    tok(g.board[last[1] * N + last[0]] === 2);
+    placedAt = performance.now(); hintSpot = null;
+    setTimeout(() => tok(g.board[last[1] * N + last[0]] === 2), 90);   // the click when it lands
+    danger = (g.win || g.draw) ? [] : O.dangers(g.board, g.turn);
+    if (!byMe && helpOn && g.turn === myColor && danger.some(d => d.k === 'five')) setTimeout(SND.warn, 250);
     fx.ring(px(last[0]), px(last[1]), { color: '#ffffff', r: cell * 0.8, life: 0.3, width: 2 });
     if (byMe) VALPTouch.buzz(10);
     if (g.win || g.draw) finish();
@@ -230,7 +315,7 @@ VALPLang.add({
     if (!O.play(g, x, y)) return;
     afterMove(true);
     if (mode === 'cpu') cpuTurn();
-    else if (net) sendTo('moves', { g: gameNo, m: g.moves });
+    else if (net) { pendingN = g.moves.length; sendTo('moves', { g: gameNo, m: g.moves }); }
   }
 
   // ---------- vs computer ----------
@@ -244,7 +329,7 @@ VALPLang.add({
     }, 350 + Math.random() * 450);
   }
   function startCpu() {
-    mode = 'cpu'; ended = false; g = O.newGame(); aim = null; fx.clear();
+    mode = 'cpu'; ended = false; g = O.newGame(); aim = null; fx.clear(); hintsLeft = 3; hintSpot = null; danger = [];
     myColor = myCpuColor;
     names = { [myColor]: me.game_name, [3 - myColor]: tr('om.cpuName', { lv: tr('om.' + level) }) };
     sprites = { [myColor]: MY_SPRITE, [3 - myColor]: CPU_SPRITE[level] };
@@ -256,7 +341,19 @@ VALPLang.add({
   $('undoBtn').onclick = () => {
     if (mode !== 'cpu' || !myTurn()) return;
     clearTimeout(cpuTimer);
-    g = O.undo(g, 2); aim = null; updateUi();
+    g = O.undo(g, 2); aim = null; placedAt = 0; danger = O.dangers(g.board, g.turn); updateUi();
+  };
+  $('hintBtn').onclick = () => {
+    if (mode !== 'cpu' || !myTurn() || hintsLeft <= 0) return;
+    const m = O.cpuMove(g, 'normal');
+    if (!m) return;
+    hintsLeft--; hintSpot = [m.x, m.y]; hintUntil = performance.now() + 4000; SND.hint();
+    updateUi(); setTimeout(updateUi, 4050);
+  };
+  $('helpBtn').onclick = () => {
+    helpOn = !helpOn;
+    try { localStorage.setItem('valp_omok_help', helpOn ? '1' : '0'); } catch (e) { /* ignore */ }
+    updateUi();
   };
 
   // ---------- the end ----------
@@ -270,10 +367,22 @@ VALPLang.add({
     else endNote = '';
     endText = won === true ? tr('om.win') : won === false ? tr('om.lose') : tr('om.draw');
     if (won !== null) addRec(mode === 'cpu' ? level : 'online', won);
+    danger = []; hintSpot = null;
+    if (g.line) {
+      const mid = g.line[Math.floor(g.line.length / 2)];
+      fx.text(px(mid[0]), px(mid[1]) - cell, tr('om.five'), { color: '#ffd166', size: Math.max(18, cell * 0.9), life: 1.4, rise: cell * 1.2 });
+    }
     if (won && g.line) {
-      for (const [x, y] of g.line) fx.sparks(px(x), px(y), { n: 14, colors: ['#ffd166', '#ffffff', '#ff8a5c'], speed: 160, life: 0.8 });
+      SND.win();
+      g.line.forEach(([x, y], i) => setTimeout(() => {
+        fx.sparks(px(x), px(y), { n: 16, colors: ['#ffd166', '#ffffff', '#ff8a5c', '#7fe3ff'], speed: 190, life: 0.9 });
+        fx.ring(px(x), px(y), { color: '#ffd166', r: cell * 1.1, life: 0.45, width: 3 });
+      }, i * 90));
+      setTimeout(() => { for (let k = 0; k < 3; k++) fx.sparks(S * (0.2 + 0.3 * k), S * 0.2, { n: 24, colors: ['#ffd166', '#ff8a5c', '#7fe3ff', '#b8f28c'], speed: 240, life: 1.1 }); }, 500);
       fx.zoom(0.05, 0.4, S / 2, S / 2); VALPTouch.buzz(60);
-    } else if (won === false) fx.shake(4, 0.3);
+    } else if (won === true) { SND.win(); VALPTouch.buzz(60); }
+    else if (won === false) { SND.lose(); fx.shake(4, 0.3); }
+    else SND.draw();
     againWanted = false; theyWantAgain = false;
     updateUi();
     setTimeout(() => { if (ended && mode !== 'menu') openResult(); }, g.line ? 1400 : 300);
@@ -317,6 +426,30 @@ VALPLang.add({
     ask: () => inGame(),
     onExit: () => { if (inGame() && net) sendTo('resign', { g: gameNo }); if (mode === 'host' || mode === 'guest') leaveRoom(true); }
   });
+
+  // ---------- how to play ----------
+  const openGuide = () => { VALPLang.apply && VALPLang.apply($('guide')); $('guide').hidden = false; };
+  $('guideBtn').onclick = openGuide;
+  $('guideOk').onclick = () => { $('guide').hidden = true; try { localStorage.setItem('valp_omok_seen', '1'); } catch (e) { /* ignore */ } };
+  if (!localStorage.getItem('valp_omok_seen') && !params.get('noguide')) openGuide();
+
+  // ---------- online: emoji reactions (one message per tap; a short rest between taps) ----------
+  function popEmoji(c, emo) {
+    const r = $(c === 1 ? 'plB' : 'plW').getBoundingClientRect();
+    const el = document.createElement('div'); el.className = 'emoPop'; el.textContent = emo;
+    el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top - 6) + 'px';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 1700);
+  }
+  document.querySelectorAll('#emoBar .emo').forEach(b => {
+    b.onclick = () => {
+      if (!net || !opponent) return;
+      const emo = b.textContent;
+      sendTo('emo', { e: emo }); popEmoji(myColor, emo); SND.emo();
+      document.querySelectorAll('#emoBar .emo').forEach(x => { x.disabled = true; });
+      setTimeout(() => document.querySelectorAll('#emoBar .emo').forEach(x => { x.disabled = false; }), 1500);
+    };
+  });
+  const EMOS = ['👍', '😮', '😂', '🔥'];
 
   // ---------- online: the lobby ----------
   let lobby = null, lobbyReady = false, myRoomId = null;
@@ -362,6 +495,7 @@ VALPLang.add({
   // ---------- online: a room ----------
   let room = null, net = null, hostName = null, opponent = null, oppInfo = null, joinedAt = 0, sawHost = false;
   let connectTimer = null, startTimer = null, startAcked = 0;
+  let pendingN = 0, resendTimer = null;   // my newest move until the other player says they got it
   const sendTo = (ev, data) => { if (net && opponent) net.send(ev, data, [opponent]); };
   function roomPeople() {
     if (!room) return [];
@@ -407,7 +541,7 @@ VALPLang.add({
     net.on('ok', (m, from) => { if (r === room && mode === 'host' && from === opponent && m && m.g === gameNo) { startAcked = gameNo; clearInterval(startTimer); } });
     net.on('moves', (m, from) => {
       if (r !== room || from !== opponent || !m || m.g !== gameNo || !Array.isArray(m.m) || ended) return;
-      if (m.m.length <= g.moves.length) return;
+      if (m.m.length <= g.moves.length) { net.send('got', { g: gameNo, n: g.moves.length }, [from]); return; }
       const same = g.moves.every((p, i) => m.m[i] && m.m[i][0] === p[0] && m.m[i][1] === p[1]);
       if (!same) return;
       const ng = O.fromMoves(m.m.slice(0, N * N));
@@ -415,8 +549,20 @@ VALPLang.add({
       // only the opponent's stones may be new
       for (let i = g.moves.length; i < ng.moves.length; i++) if ((i % 2 === 0 ? 1 : 2) === myColor) return;
       g = ng; aim = null;
+      net.send('got', { g: gameNo, n: g.moves.length }, [from]);
       afterMove(false);
     });
+    net.on('got', (m, from) => { if (r === room && from === opponent && m && m.g === gameNo && m.n >= pendingN) pendingN = 0; });
+    net.on('emo', (m, from) => {
+      if (r !== room || from !== opponent || !m || !EMOS.includes(m.e)) return;
+      popEmoji(3 - myColor, m.e); SND.emo();
+    });
+    // if my move was lost on the way, send the move list again (every 3 s, only while not confirmed)
+    clearInterval(resendTimer);
+    resendTimer = setInterval(() => {
+      if (r !== room) { clearInterval(resendTimer); return; }
+      if (pendingN && !ended && pendingN === g.moves.length) sendTo('moves', { g: gameNo, m: g.moves });
+    }, 3000);
     net.on('resign', (m, from) => { if (r === room && from === opponent && m && m.g === gameNo && !ended) finish('resign', 3 - myColor); });
     net.on('again', (m, from) => {
       if (r !== room || from !== opponent || !m || m.g !== gameNo) return;
@@ -456,7 +602,7 @@ VALPLang.add({
     if (mode === 'host' && ended && againWanted && theyWantAgain) hostStart(myColor === 1 ? 2 : 1);   // the colors swap each game
   }
   function beginGame(no, black, white, bs, ws) {
-    gameNo = no; ended = false; g = O.newGame(); aim = null; fx.clear(); againWanted = false; theyWantAgain = false;
+    gameNo = no; ended = false; g = O.newGame(); aim = null; fx.clear(); againWanted = false; theyWantAgain = false; pendingN = 0; danger = []; hintSpot = null;
     myColor = black === me.game_name ? 1 : 2;
     names = { 1: black, 2: white }; sprites = { 1: bs, 2: ws };
     show(null); $('play').hidden = false; resize();
@@ -470,7 +616,7 @@ VALPLang.add({
     if (!$('result').hidden) $('againBtn').disabled = true;
   }
   function leaveRoom(sayBye) {
-    clearTimeout(connectTimer); clearInterval(startTimer);
+    clearTimeout(connectTimer); clearInterval(startTimer); clearInterval(resendTimer); pendingN = 0;
     if (!room) return;
     const r = room; room = null;
     if (net) { net.close(); net = null; }
@@ -489,7 +635,7 @@ VALPLang.add({
   function frame(now) {
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     fx.update(dt);
-    if (!$('play').hidden) render();
+    if (!$('play').hidden) render(now);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -497,5 +643,5 @@ VALPLang.add({
   if (canOnline && (!TEST || params.get('online'))) setupLobby();
   else if (!canOnline) { $('createRoom').disabled = true; $('lobbyHint').innerHTML = `<a href="login.html">${esc(tr('om.loginOnline'))}</a>`; }
   else $('lobbyHint').textContent = '';
-  if (TEST) window.__omokDbg = () => ({ mode, g, myColor, gameNo, ended, opponent });
+  if (TEST) window.__omokDbg = () => ({ mode, g, myColor, gameNo, ended, opponent, pendingN, danger, hintsLeft });
 })();
