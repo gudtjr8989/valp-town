@@ -16,6 +16,12 @@ window.VALPToday = (() => {
     tree:    { en: '🎄 Visit the Christmas tree', ko: '🎄 크리스마스 트리 들르기', vi: '🎄 Ghé cây thông Noel' },
     quests:  { en: '🎯 Daily quests', ko: '🎯 오늘의 퀘스트', vi: '🎯 Nhiệm vụ hôm nay' },
     qHint:   { en: 'Finish all 3 for ⭐ +1 · stars so far: {n}', ko: '3개 다 하면 ⭐ +1 · 지금까지 별 {n}개', vi: 'Xong cả 3 được ⭐ +1 · đã có {n} sao' },
+    qNext:   { en: '{l} more ⭐ for the {ic} badge', ko: '⭐ {l}개 더 모으면 {ic} 배지', vi: 'Thêm {l} ⭐ để có huy hiệu {ic}' },
+    qReset:  { en: 'New quests in {t}', ko: '새 퀘스트까지 {t}', vi: 'Nhiệm vụ mới sau {t}' },
+    qTap:    { en: 'Tap a quest to go there', ko: '퀘스트를 누르면 하러 가요', vi: 'Chạm vào nhiệm vụ để đi làm' },
+    qNew:    { en: '🎯 NEW: 3 daily quests! Finish them for a ⭐. Tap 📋 to see.', ko: '🎯 새 기능: 매일 퀘스트 3개! 다 하면 ⭐를 받아요. 위의 📋 오늘 할 일을 눌러 보세요.', vi: '🎯 MỚI: 3 nhiệm vụ mỗi ngày! Xong để nhận ⭐. Chạm 📋 để xem.' },
+    qNpc:    { en: 'Find a townsperson with ❗ over their head and talk to them.', ko: '머리 위에 ❗가 있는 마을 사람을 찾아 말을 걸어요.', vi: 'Tìm người dân có dấu ❗ trên đầu và nói chuyện.' },
+    qGames:  { en: 'Games count after 20 seconds of play.', ko: '게임은 20초 이상 하면 인정돼요.', vi: 'Chơi trò 20 giây là được tính.' },
     qDone:   { en: 'Quests done! ⭐ +1 (total {n})', ko: '퀘스트 완료! ⭐ +1 (모두 {n}개)', vi: 'Xong nhiệm vụ! ⭐ +1 (tổng {n})' },
     qBadge:  { en: 'Stars unlock 🎯 badges in My Badges', ko: '별을 모으면 내 배지에서 🎯 배지가 열려요', vi: 'Sao mở khóa huy hiệu 🎯' },
     hunt:    { en: '🗺️ Treasure hunt (this week) {n}/5', ko: '🗺️ 보물찾기 (이번 주) {n}/5', vi: '🗺️ Truy tìm kho báu (tuần này) {n}/5' }
@@ -83,8 +89,12 @@ window.VALPToday = (() => {
     else if (id === 'pot' && myPot()) o.goTo(myPot());
     else if (id === 'word' || id === 'fortune') location.href = id + '.html';
     else if (id === 'fish') { if (fish) o.goTo(fish); else location.href = 'fishing.html'; }
-    else if (id === 'npc') { /* townsfolk walk around: a ❗ over a head means they have an errand */ }
-    else location.href = 'arcade.html';
+    else if (id === 'npc') Qx().toast(L(TX.qNpc));       // townsfolk walk around: a ❗ over a head means they have an errand
+    else if (id === 'boss') location.href = 'worldboss.html';
+    else {                                              // game quests: open the Arcade on the matching tab
+      try { sessionStorage.setItem('valp_arcade_tab', id === 'together' ? 'together' : id === 'newgame' ? 'all' : 'home'); } catch (e) { /* private mode */ }
+      location.href = 'arcade.html';
+    }
   }
   function celebrate() {
     const d = document.createElement('div');
@@ -101,6 +111,27 @@ window.VALPToday = (() => {
     if (Math.hypot(tree.px - p.x, tree.py - p.y) < tree.rad && get('valp_today_tree') !== utcDay()) set('valp_today_tree', utcDay());
   }
 
+  const hm = ms => { const m = Math.max(1, Math.ceil(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${m}m`; };
+  function questFoot(qn, total) {
+    const q = Qx(), nb = q.nextBadge ? q.nextBadge() : null;
+    const a = L(qn === total ? TX.qDone : TX.qHint).replace('{n}', q.stars());
+    const b = nb ? L(TX.qNext).replace('{l}', nb.left).replace('{ic}', nb.ic) : L(TX.qBadge);
+    const c = q.nextReset ? L(TX.qReset).replace('{t}', hm(q.nextReset())) : '';
+    return [a, b, c].filter(Boolean).map(esc).join('<br>');
+  }
+  // first time the quests exist: a one-time bubble under the chip (the list itself never opens by itself)
+  let tip = null;
+  function introTip(has) {
+    const seen = get('valp_quests_intro') === '1';
+    if (!has || seen || open) { if (tip) { tip.remove(); tip = null; } if (has && open && !seen) set('valp_quests_intro', '1'); return; }
+    if (tip) return;
+    tip = document.createElement('div'); tip.id = 'questTip';
+    tip.style.cssText = 'margin-top:4px;background:#2a2f48;color:#ffd166;border:2px solid #ffd166;padding:6px 26px 6px 8px;font-size:12px;line-height:1.4;position:relative;cursor:pointer';
+    tip.innerHTML = esc(L(TX.qNew)) + '<button type="button" aria-label="close" style="position:absolute;right:2px;top:2px;background:none;border:0;color:#ffd166;font-size:14px;cursor:pointer">✕</button>';
+    tip.onclick = e => { set('valp_quests_intro', '1'); if (e.target.tagName !== 'BUTTON') { open = true; set('valp_today_open', '1'); } tip.remove(); tip = null; paint(); };
+    box.appendChild(tip);
+  }
+
   let lastHtml = '';
   function paint() {
     const r = rows(), n = r.filter(x => x.done).length;
@@ -110,12 +141,13 @@ window.VALPToday = (() => {
     if (chip.textContent !== label) chip.textContent = label;
     chip.style.borderColor = n === r.length && qn === qs.length ? '#8fe3a0' : '';
     list.hidden = !open;
+    introTip(qs.length > 0);
     if (!open) return;
     const html = r.map((x, i) => `<button type="button" class="btn ${x.done ? 'ghost' : ''}" data-i="${i}" style="text-align:left;font-size:13px;padding:5px 8px;${x.done ? 'opacity:.65' : ''}">${x.done ? '✅' : '⬜'} ${esc(x.text)}</button>`).join('')
       + `<div class="hint" style="font-size:11px;opacity:.8;padding:2px 2px 0">${esc(n === r.length ? L(TX.allDone) : L(TX.reset))}</div>`
       + (qs.length ? `<div style="margin-top:4px;padding-top:6px;border-top:2px dashed var(--line,#3a4266);font-weight:bold;color:#ffd166">${esc(L(TX.quests))} ${qn}/${qs.length}</div>`
-        + qs.map(x => `<button type="button" class="btn ${x.done ? 'ghost' : ''}" data-q="${esc(x.id)}" style="text-align:left;font-size:13px;padding:5px 8px;${x.done ? 'opacity:.65' : ''}">${x.done ? '✅' : '⬜'} ${esc(x.ic + ' ' + x.text)}</button>`).join('')
-        + `<div class="hint" style="font-size:11px;opacity:.8;padding:2px 2px 0">${esc(L(qn === qs.length ? TX.qBadge : TX.qHint).replace('{n}', Qx().stars()))}</div>` : '');
+        + qs.map(x => `<button type="button" class="btn ${x.done ? 'ghost' : ''}" data-q="${esc(x.id)}" style="text-align:left;font-size:13px;padding:5px 8px;${x.done ? 'opacity:.65' : ''}">${x.done ? '✅' : '⬜'} ${esc(x.ic + ' ' + x.text)}${x.done ? '' : ' ▸'}</button>`).join('')
+        + `<div class="hint" style="font-size:11px;opacity:.8;padding:2px 2px 0">${qn < qs.length ? esc(L(TX.qTap)) + ' · ' + esc(L(TX.qGames)) + '<br>' : ''}${questFoot(qn, qs.length)}</div>` : '');
     if (html === lastHtml) return;
     lastHtml = html; list.innerHTML = html;
     list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {

@@ -60,6 +60,12 @@
   #bossTop { display: flex; align-items: center; gap: 10px; }
   #bossTop img { width: 64px; height: 64px; image-rendering: pixelated; flex: none; }
   #practiceNote { text-align: center; font-size: 13px; color: var(--muted); margin: 4px 0 0; }
+  #bossReward { font-size: 13px; color: #f1d4ff; margin-top: 6px; padding-top: 6px; border-top: 2px dashed rgba(196, 92, 255, .45); line-height: 1.45; }
+  #bossReward.got { color: #b8ff9a; }
+  #questHint { text-align: center; font-size: 13px; color: #8fe3a0; margin: 4px 0 0; }
+  #questHint:empty, #shareLine:empty, #practiceNote:empty { display: none; }
+  #shareLine { text-align: center; color: #e08cff; font-size: 14px; margin: -4px 0 6px; }
+  #howto .mv { font-size: 14px; gap: 8px 10px; }
   .board tr.mine td { background: rgba(255, 209, 102, .12); }
 </style>
 </head>
@@ -74,6 +80,7 @@
 <div class="overlay" id="menu">
   <div class="box">
     <button class="btn small ghost" type="button" data-lang-btn style="float:right;margin:0">🌐</button>
+    <button class="btn small ghost" type="button" id="howBtn" data-wt="howBtn" style="float:right;margin:0 6px 0 0"></button>
     <h2 data-wt="title"></h2>
     <p class="hint" data-wt="intro"></p>
     <div id="bossBox">
@@ -81,12 +88,14 @@
         <div class="bar"><div id="bossFill" style="width:100%"></div></div>
         <div id="bossHp"></div><div id="bossInfo"></div></div></div>
       <div id="bossWhen"></div><div id="bossMine"></div>
+      <div id="bossReward"></div>
     </div>
     <div class="classes" id="classes"></div>
     <div class="btns">
       <button class="btn gold wide" id="startSolo" type="button" style="margin-top:4px"></button>
     </div>
     <p id="practiceNote"></p>
+    <p id="questHint"></p>
     <p class="myBest" id="myBest"></p>
     <details class="moves" id="boardBox"><summary data-wt="board"></summary><div id="boardList" class="hint"></div></details>
     <details class="moves" id="moves"><summary data-gt="moves"></summary><div class="mv" id="movesList"></div></details>
@@ -99,6 +108,7 @@
   <div class="box">
     <h2 id="resTitle"></h2>
     <div class="big" id="resBig"></div>
+    <p id="shareLine"></p>
     <p class="payline" id="payLine"></p>
     <table class="res" id="resTable"></table>
     <div class="btns">
@@ -106,6 +116,14 @@
       <button class="btn" id="toMenu" type="button" data-wt="menu"></button>
       <a class="btn ghost" href="town.html" data-gt="back"></a>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="howto" hidden>
+  <div class="box">
+    <h2 data-wt="howTitle"></h2>
+    <div class="mv" id="howList"></div>
+    <div class="btns"><button class="btn gold wide" id="howOk" type="button" data-wt="howOk"></button></div>
   </div>
 </div>
 
@@ -117,6 +135,6 @@
 <script src="js/raid_art.js?v=20261220vi"></script>
 <script src="js/touchpad.js?v=20261220snd"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/worldboss.js?v=20261220a"></script>
+<script src="js/worldboss.js?v=20261220b"></script>
 </body>
 </html>

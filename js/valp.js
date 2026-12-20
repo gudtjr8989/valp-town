@@ -207,6 +207,6 @@ window.VALP = (() => {
   if (window.VALPQuests || document.querySelector('script[src*="quests.js"]')) return;
   const s = document.createElement('script');
   const me = document.currentScript && document.currentScript.src;
-  s.src = me ? new URL('quests.js?v=20261220a', me).href : 'js/quests.js?v=20261220a'; s.async = true;
+  s.src = me ? new URL('quests.js?v=20261220b', me).href : 'js/quests.js?v=20261220b'; s.async = true;
   (document.head || document.documentElement).appendChild(s);
 })();

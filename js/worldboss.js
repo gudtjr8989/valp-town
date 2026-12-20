@@ -213,6 +213,40 @@
       m1: 'BẮT ĐẦU! Frank khổng lồ đây rồi!', m2: '0:20 - Frank nổi giận!', m3: '0:40 - NỔI ĐIÊN!'
     }
   };
+  // v2 polish (2026-12-20): first-visit "how it works" card, reward box, my share of the town bar, practice countdown
+  Object.assign(WB.en, {
+    howBtn: '❓ How it works', howTitle: '👹 How the World Boss works', howOk: 'Got it - let\'s fight!',
+    how: [['📅', '<b>Weekends only</b> (Sat-Sun, Korea time): Giant Frank appears. On weekdays you can practice.'],
+      ['⚔️', '<b>60-second runs</b>: pick a class, dodge his attacks, hit him as much as you can.'],
+      ['📊', '<b>One shared health bar</b>: every run from every player is added up. You don\'t need to beat him alone!'],
+      ['👹', '<b>Reward</b>: if the town beats him, everyone who hit him at least once gets the <b>Frank horns</b> hat (wardrobe 👒 in town).'],
+      ['🏆', 'The ranking shows who hit him the most this weekend.']],
+    rwTitle: '🎁 Reward', rwHave: '👹 Frank horns - earned! Wear them in town (👒).', rwNeed: '👹 Frank horns: hit him once + the town beats him',
+    rwWait: '👹 Frank horns: he is defeated - one hit now still earns them!', share: p => `That is ${p}% of Giant Frank's health`,
+    practiceAt: t => `Practice run. Giant Frank comes in ${t} - then your damage counts!`, questHint: '🎯 Today\'s quest: fight the World Boss once - done after 20 s!'
+  });
+  Object.assign(WB.ko, {
+    howBtn: '❓ 방법', howTitle: '👹 월드보스는 이렇게 해요', howOk: '알겠어요 - 싸우러 가요!',
+    how: [['📅', '<b>주말에만</b> (토-일, 한국 시간) 거대 프랭크가 나타나요. 평일에는 연습할 수 있어요.'],
+      ['⚔️', '<b>한 번에 60초</b>: 직업을 고르고, 공격을 피하면서 최대한 많이 때려요.'],
+      ['📊', '<b>체력바 하나를 모두 함께</b> 깎아요. 모든 사람의 도전이 더해지니 혼자 잡을 필요 없어요!'],
+      ['👹', '<b>보상</b>: 마을이 프랭크를 쓰러뜨리면, 한 번이라도 때린 사람 모두 <b>프랭크 뿔</b> 모자를 받아요 (마을 옷장 👒).'],
+      ['🏆', '랭킹에서 이번 주말 가장 많이 때린 사람을 볼 수 있어요.']],
+    rwTitle: '🎁 보상', rwHave: '👹 프랭크 뿔 - 받았어요! 마을에서 써 보세요 (👒).', rwNeed: '👹 프랭크 뿔: 한 번 때리고 + 마을이 처치하면',
+    rwWait: '👹 프랭크 뿔: 이미 처치됐어요 - 지금 한 번만 때려도 받아요!', share: p => `거대 프랭크 체력의 ${p}%를 깎았어요`,
+    practiceAt: t => `연습 도전이었어요. ${t} 뒤에 거대 프랭크가 오면 진짜로 기록돼요!`, questHint: '🎯 오늘의 퀘스트: 월드보스 한 판 - 20초만 하면 완료!'
+  });
+  Object.assign(WB.vi, {
+    howBtn: '❓ Cách chơi', howTitle: '👹 Trùm Thế Giới chơi thế nào', howOk: 'Hiểu rồi - chiến thôi!',
+    how: [['📅', '<b>Chỉ cuối tuần</b> (T7-CN, giờ Hàn Quốc): Frank khổng lồ xuất hiện. Ngày thường có thể luyện tập.'],
+      ['⚔️', '<b>Mỗi lượt 60 giây</b>: chọn nghề, né đòn và đánh hắn nhiều nhất có thể.'],
+      ['📊', '<b>Một thanh máu chung</b>: mọi lượt của mọi người được cộng lại. Không cần hạ hắn một mình!'],
+      ['👹', '<b>Phần thưởng</b>: nếu thị trấn hạ hắn, ai đã đánh ít nhất một lần đều nhận mũ <b>Sừng Frank</b> (tủ đồ 👒).'],
+      ['🏆', 'Bảng xếp hạng cho thấy ai đánh nhiều nhất cuối tuần này.']],
+    rwTitle: '🎁 Phần thưởng', rwHave: '👹 Sừng Frank - đã nhận! Đội trong thị trấn (👒).', rwNeed: '👹 Sừng Frank: đánh một lần + thị trấn hạ hắn',
+    rwWait: '👹 Sừng Frank: hắn đã bị hạ - đánh một lần bây giờ vẫn nhận được!', share: p => `Bằng ${p}% máu của Frank khổng lồ`,
+    practiceAt: t => `Lượt luyện tập. Frank khổng lồ tới sau ${t} - lúc đó sát thương được tính!`, questHint: '🎯 Nhiệm vụ hôm nay: đánh Trùm một lượt - xong sau 20 giây!'
+  });
   const WT = () => WB[lang] || WB.en;
   // the raid's minute banners become 20-second banners here
   for (const k of Object.keys(TEXT)) { const w = WB[k] || WB.en; Object.assign(TEXT[k], { m1: w.m1, m2: w.m2, m3: w.m3, frank: w.giant }); }
@@ -1385,6 +1419,14 @@
       when.textContent = w.starts(dur(srv.startsAt - now));
       mineEl.textContent = '';
     }
+    const rw = $('bossReward');
+    if (rw) {
+      const have = ls.get('valp_wb_slayer') === '1';
+      rw.textContent = `${w.rwTitle}: ` + (have ? w.rwHave : killed && srv.live && srv.myDmg <= 0 ? w.rwWait : w.rwNeed);
+      rw.classList.toggle('got', have);
+    }
+    const qh = $('questHint');
+    if (qh) { const q = window.VALPQuests && VALPQuests.state && VALPQuests.state(); qh.textContent = q && Array.isArray(q.q) && q.q.includes('boss') && !q.g.includes('worldboss') ? w.questHint : ''; }
     $('startSolo').textContent = srv.live ? w.fight : w.practice;
     $('practiceNote').textContent = srv.state === 'ok' && !srv.live ? w.practiceNote : '';
     const b = bestDmg(); $('myBest').textContent = b > 0 ? `${w.rBest}: ${fmt(b)}` : '';
@@ -1404,6 +1446,7 @@
     }).join('');
     $('classes').querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { chosen = b.dataset.cls; ls.set('valp_raid_class', chosen); applyText(); });
     skillBtn.textContent = G ? T.classes[myP().cls].skill : '';
+    $('howList').innerHTML = w.how.map(([i, x]) => `<i>${i}</i><span>${x}</span>`).join('');
     $('movesList').innerHTML = T.movesList.filter(([i]) => i !== '🤝').map(([i, x]) => `<i>${i}</i><span>${x}</span>`).join('');
     renderStatus();
     if ($('boardBox').open) loadBoard();
@@ -1449,7 +1492,9 @@
     if (isBest) ls.set('valp_best_worldboss', String(dmg));
     $('resBig').textContent = `⚔ ${fmt(dmg)}` + (isBest ? `  ${w.newBest}` : '');
     if (isBest) juice.sparks(W / 2, H / 2, { n: 30, colors: ['#ffd166', '#ffffff'], speed: 220, life: 0.8 });
-    $('payLine').textContent = G.counts ? '' : (srv.state === 'ok' ? w.practiceNote : w.offline);
+    $('payLine').textContent = G.counts ? '' : srv.active ? (srv.state === 'ok' ? w.practiceNote : w.offline) : w.practiceAt(dur(srv.startsAt - nowMs()));
+    const share = G.counts && srv.maxHp > 0 && dmg > 0 ? Math.max(0.01, dmg / srv.maxHp * 100) : 0;
+    $('shareLine').textContent = share ? w.share(share < 1 ? share.toFixed(2) : share.toFixed(1)) : '';
     if (G.counts && dmg > 0 && !Q.get('demo') && !Q.get('sim')) sendRun(dmg, secs);
     const rows = [[w.rDmg, fmt(dmg)], [T.rZomb, fmt(p.dmgZombie)], [w.rZomb, p.kills],
       [T.rTime, `0:${pad2(Math.min(59, secs))}${secs >= 60 ? ' ✔' : ''}`], [w.rClass, `${CLASSES[p.cls].icon} ${T.classes[p.cls].name}`], [w.rBest, fmt(Math.max(dmg, oldBest))]];
@@ -1473,7 +1518,11 @@
     render(clock);
     requestAnimationFrame(loop);
   }
+  function showHow(on) { $('howto').hidden = !on; if (!on) ls.set('valp_wb_intro', '1'); }
+  $('howBtn').onclick = () => showHow(true);
+  $('howOk').onclick = () => showHow(false);
   applyText();
+  if (ls.get('valp_wb_intro') !== '1' && !Q.get('demo') && !Q.get('sim')) showHow(true);
   loadStatus().then(applyText);
   window.__wbDbg = () => ({ state, srv: Object.assign({}, srv), t: G && Math.round(G.t), dmg: G && Math.round(myP().dmgFrank), over: G && G.over });
   if (Q.get('demo')) {
