@@ -42,7 +42,10 @@
       'sb.score': '{a} : {b}', 'sb.hits': '{n} hits', 'sb.mvp': '⭐ MVP', 'sb.best': 'Your best: {n} hits in one round.', 'sb.newBest': '🏆 New best: {n} hits!',
       'sb.waitHost': 'Waiting for the host to start another round...', 'sb.ready1': 'Arrows / WASD move · click or Space throws',
       'sb.ready1t': 'Joystick moves · ❄️ throws (hold to keep throwing)', 'sb.ready2': 'Hit the other team! Snowballs come back by themselves.',
-      'sb.you2': 'YOU', 'sb.empty': 'No snowballs! Wait a moment...'
+      'sb.you2': 'YOU', 'sb.empty': 'No snowballs! Wait a moment...',
+      'sb.ready3': '⭐ Step on a snow pile for 3 GIANT snowballs. Last 30 seconds = double points!',
+      'sb.giant': '⭐ 3 giant snowballs!', 'sb.blizzard': '🌨️ Blizzard time! Hits are worth 2 points', 'sb.x2': 'x2',
+      'sb.combo2': 'Double!', 'sb.combo3': 'Triple!', 'sb.comboN': '{n} in a row!'
     },
     ko: {
       'sb.title': '❄️ 눈싸움', 'sb.leave': '나가기', 'sb.throwBtn': '던지기',
@@ -70,7 +73,10 @@
       'sb.score': '{a} : {b}', 'sb.hits': '{n}번 맞힘', 'sb.mvp': '⭐ MVP', 'sb.best': '내 최고 기록: 한 판에 {n}번 맞힘.', 'sb.newBest': '🏆 새 기록: {n}번 맞힘!',
       'sb.waitHost': '방장이 한 판 더 시작하기를 기다리는 중...', 'sb.ready1': '방향키 / WASD 이동 · 클릭이나 Space로 던지기',
       'sb.ready1t': '조이스틱 이동 · ❄️ 던지기 (누르고 있으면 계속 던져요)', 'sb.ready2': '상대 팀을 맞혀요! 눈덩이는 저절로 다시 생겨요.',
-      'sb.you2': '나', 'sb.empty': '눈덩이가 없어요! 잠깐 기다려요...'
+      'sb.you2': '나', 'sb.empty': '눈덩이가 없어요! 잠깐 기다려요...',
+      'sb.ready3': '⭐ 눈더미를 밟으면 큰 눈덩이 3개! 마지막 30초는 점수 2배!',
+      'sb.giant': '⭐ 큰 눈덩이 3개!', 'sb.blizzard': '🌨️ 눈보라 타임! 맞히면 2점', 'sb.x2': 'x2',
+      'sb.combo2': '더블!', 'sb.combo3': '트리플!', 'sb.comboN': '{n}연속!'
     }
   });
 })();
@@ -98,6 +104,7 @@
   const SPEED = 92, DIZZY_SLOW = 0.45;
   const BALL_SPEED = 290, RANGE = 330, BALL_R = 4, HIT_R = 13;
   const MAX_AMMO = 5, REGEN = 0.85, THROW_CD = 0.32, DIZZY = 1.1, SAFE = 0.8;
+  const BIG_SPEED = 245, BIG_R = 7, BIG_HIT = 22, GIANT = 3, PILE_EVERY = 16, BLIZZ = 30;   // ⭐ snow piles, giant snowballs, last-30-s blizzard
   const TEAM_COL = ['#ff6b6b', '#4dabf7'], TEAM_DARK = ['#c92a2a', '#1864ab'];
   // snow forts (cover), the same on both sides
   const WALLS = [];
@@ -271,6 +278,13 @@
     e.preventDefault();
   });
   cv.addEventListener('contextmenu', e => e.preventDefault());
+  let mouseAim = null;            // where the mouse is (desktop): the aiming line points there
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = cv.getBoundingClientRect();
+    mouseAim = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H, at: performance.now() };
+  });
+  cv.addEventListener('pointerleave', () => { mouseAim = null; });
   function moveInput() {
     let x = 0, y = 0;
     if (keys['arrowleft'] || keys['a']) x -= 1;
@@ -300,11 +314,11 @@
       seats: seats.map(s => {
         const sp = SPAWN[s.team][per[s.team]++ % 8];
         return { n: s.n, team: s.team, bot: !!s.bot, char: s.char || null, sprite: s.sprite || null,
-          x: sp[0], y: sp[1], vx: 0, vy: 0, face: s.team === 0 ? 2 : 1, ammo: MAX_AMMO, regen: 0, cd: 0, dz: 0, inv: 0, hits: 0, anim: 0,
+          x: sp[0], y: sp[1], vx: 0, vy: 0, face: s.team === 0 ? 2 : 1, ammo: MAX_AMMO, giant: 0, regen: 0, cd: 0, dz: 0, inv: 0, hits: 0, anim: 0,
           ai: { tx: sp[0], ty: sp[1], think: rnd(0.2, 1), want: rnd(0.3, 1) }, spr: s.bot ? null : charSprite(s.char, s.sprite) };
       }),
       balls: new Map(), score: [0, 0], dur: opt.dur, tLeft: opt.dur, phase: 'cd', cdLeft: 3,
-      hits: [], seenHits: new Set(), mode: opt.mode, level: opt.level, gid: opt.gid || 0, mySeat: -1
+      hits: [], seenHits: new Set(), piles: [], pileT: 6, pileN: 0, splats: [], streak: {}, blizz: false, mode: opt.mode, level: opt.level, gid: opt.gid || 0, mySeat: -1
     };
     g.mySeat = g.seats.findIndex(s => !s.bot && s.n === me.game_name);
     return g;
@@ -313,11 +327,13 @@
 
   function throwBall(g, i, ang, id, from) {
     const p = g.seats[i];
-    if (!p || p.ammo <= 0 || p.dz > 0) return null;
-    p.ammo--; p.cd = THROW_CD; p.regen = Math.min(p.regen, REGEN * 0.5);
+    if (!p || p.dz > 0 || (p.ammo <= 0 && !(p.giant > 0))) return null;
+    const big = p.giant > 0, spd = big ? BIG_SPEED : BALL_SPEED;
+    if (big) p.giant--; else { p.ammo--; p.regen = Math.min(p.regen, REGEN * 0.5); }
+    p.cd = THROW_CD;
     const sx = from ? from.x : p.x, sy = from ? from.y : p.y;
-    const b = { id: id || ('h' + (++ballN)), x: sx + Math.cos(ang) * 10, y: sy + Math.sin(ang) * 10, vx: Math.cos(ang) * BALL_SPEED, vy: Math.sin(ang) * BALL_SPEED,
-      life: RANGE / BALL_SPEED, max: RANGE / BALL_SPEED, team: p.team, from: i, born: performance.now() };
+    const b = { id: id || ('h' + (++ballN)), x: sx + Math.cos(ang) * 10, y: sy + Math.sin(ang) * 10, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      life: RANGE / spd, max: RANGE / spd, team: p.team, from: i, born: performance.now(), big };
     g.balls.set(b.id, b);
     p.face = faceOf(Math.cos(ang), Math.sin(ang), p.face);
     p.throwT = 0.18;
@@ -344,6 +360,8 @@
     ai.think -= dt;
     if (ai.think <= 0) {
       ai.think = rnd(0.7, 1.6);
+      const pile = g.piles.find(q => q.team === p.team);
+      if (pile && !p.giant && Math.random() < 0.55) { ai.tx = pile.x; ai.ty = pile.y; return botMove(g, p, L, dt); }
       const front = p.team === 0 ? x1 : x0;
       // mostly the middle of the half, sometimes close to the line, sometimes behind a fort
       const r = Math.random();
@@ -351,19 +369,24 @@
       else if (r < 0.45) { ai.tx = front + (p.team === 0 ? -rnd(20, 60) : rnd(20, 60)); ai.ty = rnd(FY0 + 20, FY1 - 20); }
       else { ai.tx = rnd(x0 + 30, x1 - 30); ai.ty = rnd(FY0 + 20, FY1 - 20); }
     }
+    botMove(g, p, L, dt);
+  }
+  function botMove(g, p, L, dt) {
+    const ai = p.ai, i = g.seats.indexOf(p);
     let mx = ai.tx - p.x, my = ai.ty - p.y;
     const md = Math.hypot(mx, my);
     if (md < 6) { mx = 0; my = 0; } else { mx /= md; my /= md; }
     // dodge a snowball that is coming at me
     for (const b of g.balls.values()) {
       if (b.team === p.team) continue;
-      const rx = p.x - b.x, ry = p.y - b.y, along = (rx * b.vx + ry * b.vy) / BALL_SPEED;
+      const bs = Math.hypot(b.vx, b.vy) || 1;
+      const rx = p.x - b.x, ry = p.y - b.y, along = (rx * b.vx + ry * b.vy) / bs;
       if (along < 0 || along > 90) continue;
-      const side = (rx * b.vy - ry * b.vx) / BALL_SPEED;
-      if (Math.abs(side) < 18 && (ai.dodgeId === b.id || Math.random() < L.dodge * dt * 8)) {
+      const side = (rx * b.vy - ry * b.vx) / bs;
+      if (Math.abs(side) < (b.big ? 28 : 18) && (ai.dodgeId === b.id || Math.random() < L.dodge * dt * 8)) {
         ai.dodgeId = b.id;
         const s = side >= 0 ? 1 : -1;
-        mx = -b.vy / BALL_SPEED * s; my = b.vx / BALL_SPEED * s;
+        mx = -b.vy / bs * s; my = b.vx / bs * s;
         break;
       }
     }
@@ -371,7 +394,7 @@
     p.vx = mx * sp; p.vy = my * sp;
     slide(p, p.vx * dt, p.vy * dt);
     p.face = faceOf(p.vx, p.vy, p.face);
-    if (p.ammo > 0 && p.cd <= 0 && p.dz <= 0 && g.phase === 'play' && Math.random() < L.rate * dt * (p.ammo >= MAX_AMMO ? 2 : 1)) {
+    if ((p.ammo > 0 || p.giant > 0) && p.cd <= 0 && p.dz <= 0 && g.phase === 'play' && Math.random() < L.rate * dt * (p.ammo >= MAX_AMMO ? 2 : 1)) {
       const q = nearestEnemy(g, p, 320);
       if (q && q.inv <= 0 && q.dz <= 0) { if (throwBall(g, i, aimAt(p, q, 0.8, L.noise))) whooshNear(p); }
     }
@@ -406,7 +429,7 @@
       if (q) ang = aimAt(p, q, 0.6, 0);
     }
     if (ang == null) return;
-    if (p.ammo <= 0) { if (performance.now() - lastAutoAt > 900) { lastAutoAt = performance.now(); fx.text(p.x, p.y - 44, tr('sb.empty'), { color: '#1d2340', size: 9, life: 0.9 }); SND.splat(); } return; }
+    if (p.ammo <= 0 && !p.giant) { if (performance.now() - lastAutoAt > 900) { lastAutoAt = performance.now(); fx.text(p.x, p.y - 44, tr('sb.empty'), { color: '#1d2340', size: 9, life: 0.9 }); SND.splat(); } return; }
     if (p.cd > 0 || p.dz > 0) return;
     if (mode === 'guest') {
       const id = g.mySeat + '.' + (++ballN);
@@ -421,25 +444,32 @@
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.life <= 0 || b.x < FX0 || b.x > FX1 || b.y < FY0 || b.y > FY1 || hitsWall(b.x, b.y, 1)) {
         g.balls.delete(b.id);
+        addSplat(g, b.x, b.y, b.big ? 9 : 5);
         if (b.life > 0.02) { fx.sparks(b.x, b.y - ballH(b), { n: 6, colors: ['#ffffff', '#d0e4f7'], speed: 70, life: 0.35, size: 2, gravity: 200 }); }
         else fx.sparks(b.x, b.y, { n: 4, colors: ['#ffffff', '#d0e4f7'], speed: 40, life: 0.3, size: 2, gravity: 100 });
         continue;
       }
       if (!judge) continue;
+      const pts = g.tLeft <= BLIZZ ? 2 : 1, sp = Math.hypot(b.vx, b.vy) || 1;
+      let hitAny = false;
       for (let j = 0; j < g.seats.length; j++) {
         const q = g.seats[j];
         if (q.team === b.team || q.gone || q.dz > 0 || q.inv > 0) continue;
-        if (Math.hypot(q.x - b.x, q.y - 8 - b.y) < HIT_R) {
-          g.balls.delete(b.id);
+        if (Math.hypot(q.x - b.x, q.y - 8 - b.y) < (b.big ? BIG_HIT : HIT_R)) {
+          hitAny = true;
           q.dz = DIZZY; q.vx = 0; q.vy = 0;
           const th = g.seats[b.from]; if (th) th.hits++;
-          g.score[b.team]++;
-          const h = { id: ++hitN, v: j, x: Math.round(q.x), y: Math.round(q.y), f: b.from, b: b.id, at: performance.now() };
+          g.score[b.team] += pts;
+          const kb = b.big ? 22 : 12;
+          const h = { id: ++hitN, v: j, x: Math.round(q.x), y: Math.round(q.y), f: b.from, b: b.id, p: pts,
+            kx: Math.round(b.vx / sp * kb), ky: Math.round(b.vy / sp * kb), big: b.big ? 1 : 0, at: performance.now() };
+          if (q.bot || j === g.mySeat) slide(q, h.kx, h.ky);   // a guest pushes themselves back on their own screen
           g.hits.push(h);
           showHit(g, h);
-          break;
+          if (!b.big) break;
         }
       }
+      if (hitAny) g.balls.delete(b.id);
     }
   }
   const ballH = b => Math.sin(Math.PI * (1 - Math.max(0, b.life) / b.max)) * 12 + 6;
@@ -449,12 +479,53 @@
     g.balls.delete(h.b);
     const q = g.seats[h.v], th = g.seats[h.f];
     const x = q ? q.x : h.x, y = q ? q.y : h.y;
-    fx.sparks(x, y - 16, { n: 16, colors: ['#ffffff', '#e3f2ff', '#bfe6ff'], speed: 130, life: 0.5, size: 3, gravity: 260 });
-    fx.ring(x, y - 14, { color: '#ffffff', r: 18, life: 0.3, width: 2 });
-    if (th) fx.text(x, y - 46, '+1', { color: TEAM_COL[th.team], size: 14, life: 0.8 });
+    fx.sparks(x, y - 16, { n: h.big ? 26 : 16, colors: ['#ffffff', '#e3f2ff', '#bfe6ff'], speed: h.big ? 190 : 130, life: 0.5, size: 3, gravity: 260 });
+    fx.ring(x, y - 14, { color: '#ffffff', r: h.big ? 30 : 18, life: 0.3, width: 2 });
+    addSplat(g, x + (h.kx || 0) * 0.6, y + (h.ky || 0) * 0.6, h.big ? 11 : 7);
+    if (mode === 'guest' && h.v === g.mySeat && q && (h.kx || h.ky)) slide(q, h.kx, h.ky);
+    if (th) {
+      fx.text(x, y - 46, '+' + (h.p || 1), { color: TEAM_COL[th.team], size: h.p > 1 ? 17 : 14, life: 0.8 });
+      // hits in a row by the same thrower (each one within 3 s of the last)
+      const now = performance.now(), st = g.streak[h.f] || { n: 0, at: 0 };
+      st.n = now - st.at < 3000 ? st.n + 1 : 1; st.at = now; g.streak[h.f] = st;
+      if (st.n >= 2) fx.text(th.x, th.y - 58, st.n === 2 ? tr('sb.combo2') : st.n === 3 ? tr('sb.combo3') : tr('sb.comboN', { n: st.n }), { color: '#ffd166', size: 12, life: 1 });
+    }
     if (h.v === g.mySeat) { fx.shake(4, 0.25); fx.flash('#bfe6ff', 0.18, 0.4); SND.ouch(); VALPTouch.buzz(60); }
     else if (h.f === g.mySeat) { SND.hit(); fx.zoom(0.03, 0.15, x, y); VALPTouch.buzz(20); }
     else SND.splat();
+  }
+
+  // snow marks on the ground (fade away)
+  function addSplat(g, x, y, r) {
+    g.splats.push({ x, y, r, t: 5, rot: Math.random() * 3 });
+    if (g.splats.length > 60) g.splats.shift();
+  }
+  function spawnPile(g, team) {
+    const [x0, x1] = halfOf(team);
+    for (let n = 0; n < 30; n++) {
+      const x = rnd(x0 + 30, x1 - 30), y = rnd(FY0 + 30, FY1 - 24);
+      if (hitsWall(x, y, 16)) continue;
+      if (g.seats.some(s => s.team === team && Math.hypot(s.x - x, s.y - y) < 40)) continue;
+      g.piles.push({ id: ++g.pileN, x: Math.round(x), y: Math.round(y), team });
+      fx.sparks(x, y - 6, { n: 10, colors: ['#ffd166', '#ffffff'], speed: 70, life: 0.5, up: true });
+      return;
+    }
+  }
+  function gotGiant(g, p, q) {
+    fx.sparks(q.x, q.y - 8, { n: 18, colors: ['#ffd166', '#ffffff', '#bfe6ff'], speed: 120, life: 0.6, up: true });
+    if (p === g.seats[g.mySeat]) {
+      fx.text(p.x, p.y - 58, tr('sb.giant'), { color: '#ffd166', size: 11, life: 1.2 });
+      [523, 784, 1046].forEach((f, i) => tone(f, f, 0.1, 'square', 0.04, i * 0.07)); VALPTouch.buzz(30);
+    }
+  }
+  function checkBlizzard(g) {
+    const on = g.phase === 'play' && g.tLeft <= BLIZZ && g.tLeft > 0;
+    if (on && !g.blizz) {
+      g.blizz = true;
+      fx.text(MID, HUD + 50, tr('sb.blizzard'), { color: '#1864ab', size: 14, life: 2.4, rise: 10 });
+      fx.flash('#ffffff', 0.3, 0.5);
+      [392, 523, 659].forEach((f, i) => tone(f, f * 1.01, 0.18, 'triangle', 0.06, i * 0.1));
+    }
   }
 
   // the host's / solo step (the real game)
@@ -465,7 +536,14 @@
       g.tLeft -= dt;
       if (Math.ceil(g.tLeft) !== before && g.tLeft <= 10 && g.tLeft > 0) SND.tick();
       if (g.tLeft <= 0) { g.tLeft = 0; endRound(g); return; }
+      g.pileT -= dt;
+      if (g.pileT <= 0) { g.pileT = PILE_EVERY; for (const t of [0, 1]) if (!g.piles.some(q => q.team === t)) spawnPile(g, t); }
+      for (const q of [...g.piles]) {
+        const who = g.seats.find(s => s.team === q.team && !s.gone && s.dz <= 0 && Math.hypot(s.x - q.x, s.y - q.y) < 16);
+        if (who) { who.giant = GIANT; g.piles.splice(g.piles.indexOf(q), 1); gotGiant(g, who, q); }
+      }
     }
+    checkBlizzard(g);
     const now = performance.now();
     for (let i = 0; i < g.seats.length; i++) {
       const p = g.seats[i];
@@ -495,6 +573,7 @@
     if (g.phase === 'play') {
       const before = Math.ceil(g.tLeft);
       g.tLeft = Math.max(0, g.tLeft - dt);
+      checkBlizzard(g);
       if (Math.ceil(g.tLeft) !== before && g.tLeft <= 10 && g.tLeft > 0) SND.tick();
     }
     for (let i = 0; i < g.seats.length; i++) {
@@ -526,9 +605,10 @@
   function packSnap(g) {
     return {
       g: g.gid, ph: g.phase, t: Math.round(g.tLeft * 1000), c: Math.round(g.cdLeft * 1000), s: g.score,
-      p: g.seats.map(s => [r1(s.x), r1(s.y), r1(s.vx), r1(s.vy), s.face, s.ammo, r1(s.dz * 1000), r1(s.inv * 1000), s.hits, s.bot ? 1 : 0, s.throwT ? 1 : 0]),
-      b: [...g.balls.values()].map(b => [b.id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.life * 1000), b.team, b.from]),
-      h: g.hits.map(h => [h.id, h.v, h.x, h.y, h.f, h.b])
+      p: g.seats.map(s => [r1(s.x), r1(s.y), r1(s.vx), r1(s.vy), s.face, s.ammo, r1(s.dz * 1000), r1(s.inv * 1000), s.hits, s.bot ? 1 : 0, s.throwT ? 1 : 0, s.giant || 0]),
+      b: [...g.balls.values()].map(b => [b.id, r1(b.x), r1(b.y), r1(b.vx), r1(b.vy), r1(b.life * 1000), b.team, b.from, b.big ? 1 : 0]),
+      u: g.piles.map(q => [q.id, q.x, q.y, q.team]),
+      h: g.hits.map(h => [h.id, h.v, h.x, h.y, h.f, h.b, h.p, h.kx, h.ky, h.big])
     };
   }
   let gotSnap = false, lastSnapAt = 0, guestThrewAt = 0;
@@ -546,24 +626,33 @@
       s.dz = a[6] / 1000; s.inv = a[7] / 1000; s.hits = a[8]; s.bot = !!a[9];
       if (i === g.mySeat) {
         if (now - guestThrewAt > 500 && Math.abs(a[5] - s.ammo) > 1) s.ammo = a[5];
+        const gi = a[11] || 0;
+        if (gi > (s.giant || 0) && now - guestThrewAt > 500) gotGiant(g, s, s);
+        if (now - guestThrewAt > 500 || gi > (s.giant || 0)) s.giant = gi;
         return;
       }
       s.net = { x: a[0], y: a[1], vx: a[2], vy: a[3], at: now };
-      s.face = a[4]; s.ammo = a[5];
+      s.face = a[4]; s.ammo = a[5]; s.giant = a[11] || 0;
       if (a[10]) s.throwT = 0.15;
       if (Math.hypot(a[0] - s.x, a[1] - s.y) > 80) { s.x = a[0]; s.y = a[1]; }
     });
-    for (const h of v.h) showHit(g, { id: h[0], v: h[1], x: h[2], y: h[3], f: h[4], b: h[5] });
+    for (const h of v.h) showHit(g, { id: h[0], v: h[1], x: h[2], y: h[3], f: h[4], b: h[5], p: h[6], kx: h[7], ky: h[8], big: h[9] });
+    const had = new Set(g.piles.map(q => q.id));
+    g.piles = (v.u || []).map(q => ({ id: q[0], x: q[1], y: q[2], team: q[3] }));
+    for (const q of g.piles) if (!had.has(q.id)) fx.sparks(q.x, q.y - 6, { n: 10, colors: ['#ffd166', '#ffffff'], speed: 70, life: 0.5, up: true });
     const ids = new Set();
     for (const a of v.b) {
       const id = String(a[0]); ids.add(id);
       let b = g.balls.get(id);
       if (!b) {
         if (v.h.some(h => String(h[5]) === id)) continue;
-        b = { id, x: a[1], y: a[2], vx: a[3], vy: a[4], life: a[5] / 1000, max: RANGE / BALL_SPEED, team: a[6], from: a[7], born: now };
+        b = { id, x: a[1], y: a[2], vx: a[3], vy: a[4], life: a[5] / 1000, max: RANGE / (a[8] ? BIG_SPEED : BALL_SPEED), team: a[6], from: a[7], born: now, big: !!a[8] };
         g.balls.set(id, b);
         if (a[7] !== g.mySeat) whooshNear(g.seats[a[7]] || { x: a[1], y: a[2] });
-      } else if (!b.mine) { b.x += (a[1] - b.x) * 0.5; b.y += (a[2] - b.y) * 0.5; b.life = a[5] / 1000; }
+      } else {
+        if (b.big !== !!a[8]) { b.big = !!a[8]; b.max = RANGE / (b.big ? BIG_SPEED : BALL_SPEED); }
+        if (!b.mine) { b.x += (a[1] - b.x) * 0.5; b.y += (a[2] - b.y) * 0.5; b.life = a[5] / 1000; }
+      }
     }
     for (const b of [...g.balls.values()]) if (!ids.has(b.id) && now - b.born > 450) g.balls.delete(b.id);
     if (v.ph === 'over') { g.phase = 'over'; finish(g); }
@@ -611,10 +700,68 @@
   }
   function drawBall(b) {
     const h = ballH(b);
-    ctx.fillStyle = 'rgba(40,70,110,.25)'; ctx.beginPath(); ctx.ellipse(b.x, b.y, 4, 2, 0, 0, 7); ctx.fill();
+    const r = b.big ? BIG_R : BALL_R;
+    ctx.fillStyle = 'rgba(40,70,110,.25)'; ctx.beginPath(); ctx.ellipse(b.x, b.y, r, r / 2, 0, 0, 7); ctx.fill();
+    if (b.big) { ctx.fillStyle = 'rgba(255,209,102,.45)'; ctx.beginPath(); ctx.arc(b.x, b.y - h, r + 3, 0, 7); ctx.fill(); }
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#1d2340'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.arc(b.x, b.y - h, BALL_R, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.x, b.y - h, r, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#dbe9f6'; ctx.beginPath(); ctx.arc(b.x + r * 0.3, b.y - h + r * 0.3, r * 0.45, 0, 7); ctx.fill();
     ctx.fillStyle = TEAM_COL[b.team]; ctx.fillRect(b.x - 1, b.y - h - 1, 2, 2);
+  }
+  // a ⭐ snow pile: step on it for giant snowballs
+  function drawPile(q, now) {
+    const bob = Math.sin(now / 250 + q.id) * 1.5;
+    ctx.fillStyle = 'rgba(40,70,110,.22)'; ctx.beginPath(); ctx.ellipse(q.x, q.y + 2, 15, 5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1d2340'; ctx.beginPath(); ctx.ellipse(q.x, q.y - 4, 15, 10, 0, Math.PI, 0); ctx.lineTo(q.x + 15, q.y); ctx.lineTo(q.x - 15, q.y); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(q.x, q.y - 4, 14, 9, 0, Math.PI, 0); ctx.lineTo(q.x + 14, q.y - 1); ctx.lineTo(q.x - 14, q.y - 1); ctx.fill();
+    ctx.fillStyle = '#d6e6f5'; ctx.fillRect(q.x - 12, q.y - 4, 24, 3);
+    ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('⭐', q.x, q.y - 20 + bob);
+    if (Math.floor(now / 400) % 2) { ctx.fillStyle = '#ffd166'; ctx.fillRect(q.x + 9, q.y - 14, 2, 2); ctx.fillRect(q.x - 11, q.y - 9, 2, 2); }
+  }
+  // aiming help: a dotted line to the mouse (desktop) and a ring on the player that Space / ❄️ will aim at
+  function drawAim(g, now) {
+    if (g.phase !== 'play' || g.mySeat < 0) return;
+    const p = g.seats[g.mySeat];
+    if (p.dz > 0) return;
+    const ready = p.ammo > 0 || p.giant > 0;
+    const q = nearestEnemy(g, p);
+    if (q && !(mouseAim && now - mouseAim.at < 1500)) {
+      const pulse = 1 + Math.sin(now / 120) * 0.12;
+      ctx.strokeStyle = ready ? 'rgba(255,209,102,.95)' : 'rgba(120,130,150,.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(q.x, q.y + 1, 15 * pulse, 6 * pulse, 0, 0, 7); ctx.stroke();
+    }
+    if (!isTouch && mouseAim && now - mouseAim.at < 1500) {
+      const ty = mouseAim.y + 8, a = Math.atan2(ty - p.y, mouseAim.x - p.x);
+      const len = Math.min(RANGE, Math.hypot(mouseAim.x - p.x, ty - p.y));
+      ctx.strokeStyle = ready ? 'rgba(29,35,64,.45)' : 'rgba(29,35,64,.18)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]);
+      ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * 12, p.y - 8 + Math.sin(a) * 12); ctx.lineTo(p.x + Math.cos(a) * len, p.y - 8 + Math.sin(a) * len); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * len, p.y - 8 + Math.sin(a) * len, 4, 0, 7); ctx.stroke();
+    }
+  }
+  // falling snow over everything (much more in the blizzard)
+  const FLAKES = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, s: rnd(0.5, 1.6), d: Math.random() * 6 }));
+  let snowT = performance.now();
+  function drawSnow(g) {
+    const now = performance.now(), dt = Math.min(0.1, (now - snowT) / 1000); snowT = now;
+    const n = g.blizz ? 90 : 30, wind = g.blizz ? 70 : 10;
+    ctx.fillStyle = '#ffffff';
+    for (let j = 0; j < n; j++) {
+      const f = FLAKES[j];
+      f.y += (18 + f.s * 22) * (g.blizz ? 2 : 1) * dt; f.x += (wind + Math.sin(now / 900 + f.d) * 8) * dt;
+      if (f.y > H) { f.y = HUD; f.x = Math.random() * W; } if (f.x > W) f.x -= W;
+      ctx.globalAlpha = 0.55 + f.s * 0.25; ctx.fillRect(f.x, f.y, f.s > 1.1 ? 2 : 1, f.s > 1.1 ? 2 : 1);
+      if (g.blizz && f.s > 1.3) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(f.x - 3, f.y - 1, 3, 1); ctx.fillStyle = '#ffffff'; }
+    }
+    ctx.globalAlpha = 1;
+    if (g.blizz) { ctx.fillStyle = 'rgba(220,235,250,.12)'; ctx.fillRect(0, HUD, W, H - HUD); }
+  }
+  let padShown = '';
+  function paintPad(g) {
+    if (!isTouch || $('pad').hidden || !g || g.mySeat < 0) return;
+    const p = g.seats[g.mySeat], txt = p.giant > 0 ? '⭐' + p.giant : String(p.ammo);
+    if (txt !== padShown) { padShown = txt; $('ammoNum').textContent = txt; $('ammoNum').classList.toggle('big', p.giant > 0); $('ammoNum').classList.toggle('zero', !p.giant && !p.ammo); }
   }
   function fmtTime(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function drawHud(g, now) {
@@ -634,6 +781,7 @@
     const warn = g.phase === 'play' && g.tLeft <= 10;
     ctx.fillStyle = warn && Math.floor(now / 250) % 2 ? '#ff6b6b' : '#ffd166';
     ctx.font = 'bold 15px Galmuri11, monospace'; ctx.fillText(fmtTime(g.tLeft), MID, 15);
+    if (g.blizz) { ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px Galmuri11, monospace'; ctx.fillText('🌨️ ' + tr('sb.x2'), MID, 26); }
     // my snowballs
     if (g.mySeat >= 0) {
       const p = g.seats[g.mySeat];
@@ -647,6 +795,11 @@
           ctx.beginPath(); ctx.arc(cx, by, 6, 0, 7); ctx.stroke();
           ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.moveTo(cx, by); ctx.arc(cx, by, 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (p.regen / REGEN)); ctx.fill();
         } else { ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.arc(cx, by, 6, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+      }
+      if (p.giant > 0) {
+        ctx.fillStyle = 'rgba(29,35,64,.72)'; ctx.fillRect(bx + 112, by - 10, 46, 20);
+        ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11px Galmuri11, monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('⭐x' + p.giant, bx + 116, by + 1);
       }
     }
   }
@@ -667,14 +820,23 @@
     if (!G) return;
     ctx.save();
     fx.camera(ctx, W, H);
+    G.splats.forEach(sp => {
+      ctx.globalAlpha = Math.min(1, sp.t / 1.5) * 0.85;
+      ctx.fillStyle = '#ffffff';
+      for (let j = 0; j < 5; j++) { const a = sp.rot + j * 1.26, d = j ? sp.r * 0.75 : 0; ctx.beginPath(); ctx.ellipse(sp.x + Math.cos(a) * d, sp.y + Math.sin(a) * d * 0.5, j ? sp.r * 0.45 : sp.r * 0.7, j ? sp.r * 0.25 : sp.r * 0.4, 0, 0, 7); ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+    drawAim(G, now);
     const list = [];
     WALLS.forEach(w => list.push({ y: w.y + w.h, d: () => drawWall(w) }));
+    G.piles.forEach(q => list.push({ y: q.y, d: () => drawPile(q, now) }));
     G.seats.forEach((p, i) => { if (!p.gone) list.push({ y: p.y, d: () => drawPlayer(G, p, i, now) }); });
     G.balls.forEach(b => list.push({ y: b.y, d: () => drawBall(b) }));
     list.sort((a, b) => a.y - b.y).forEach(o => o.d());
     fx.drawWorld(ctx);
     ctx.restore();
     ctx.setTransform(k, 0, 0, k, 0, 0);
+    drawSnow(G);
     drawHud(G, now);
     drawNetLabel(G);
     fx.drawScreen(ctx, W, H);
@@ -715,7 +877,7 @@
   function enterGame() {
     show(null); $('topbar').hidden = false; $('pad').hidden = !isTouch;
     fx.clear();
-    VALPTouch.countdown([isTouch ? tr('sb.ready1t') : tr('sb.ready1'), tr('sb.ready2')]);
+    VALPTouch.countdown([isTouch ? tr('sb.ready1t') : tr('sb.ready1'), tr('sb.ready2'), tr('sb.ready3')]);
     trackLobby();
   }
   function startSolo() {
@@ -1005,6 +1167,7 @@
       } else if (G) ballsStep(G, STEP, false);
     }
     netTick(now);
+    if (G) { for (const sp of G.splats) sp.t -= realDt; G.splats = G.splats.filter(sp => sp.t > 0); paintPad(G); }
     fx.update(realDt);
     render(now);
     requestAnimationFrame(frame);

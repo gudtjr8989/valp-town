@@ -36,6 +36,11 @@
                 font-size: calc(30px * var(--pad-scale, 1)); padding: 0; pointer-events: auto; touch-action: none;
                 border: 4px solid var(--line); box-shadow: 0 5px 0 var(--line); background: #bfe6ff; color: #1d2340; }
   #pad button small { display: block; font-size: calc(11px * var(--pad-scale, 1)); }
+  #pad button { position: relative; }
+  #ammoNum { position: absolute; right: -6px; top: -6px; min-width: 26px; height: 26px; line-height: 20px; border-radius: 13px; padding: 0 4px; box-sizing: border-box;
+             background: #fff; color: #1d2340; border: 3px solid var(--line); font-size: 13px; }
+  #ammoNum.big { background: var(--gold); }
+  #ammoNum.zero { background: #ff8787; color: #fff; }
   #pad button.on { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); filter: brightness(.85); }
 </style>
 </head>
@@ -49,7 +54,7 @@
 
 <div id="pad" hidden>
   <div id="stick"></div>
-  <button data-k="t" type="button">❄️<small data-t="sb.throwBtn">THROW</small></button>
+  <button data-k="t" type="button">❄️<small data-t="sb.throwBtn">THROW</small><b id="ammoNum">5</b></button>
 </div>
 
 <!-- main menu -->
@@ -75,7 +80,7 @@
       <a class="btn ghost" href="town.html" data-t="sb.back">Back to town</a>
       <button class="btn" type="button" data-feedback="town" data-t="sb.feedback">💬 Feedback</button>
     </div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
   </div>
 </div>
 
@@ -123,6 +128,6 @@
 <script src="js/net.js?v=20261208a"></script>
 <script src="js/touchpad.js?v=20261209a"></script>
 <script src="js/juice.js?v=20261209b"></script>
-<script src="js/snowball.js?v=20261220a"></script>
+<script src="js/snowball.js?v=20261220b"></script>
 </body>
 </html>
