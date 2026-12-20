@@ -14,6 +14,10 @@ window.VALPToday = (() => {
     word:    { en: '🔤 Word of the day', ko: '🔤 오늘의 단어', vi: '🔤 Từ của ngày' },
     fortune: { en: '🥠 Fortune cookie', ko: '🥠 오늘의 운세', vi: '🥠 Bánh may mắn' },
     tree:    { en: '🎄 Visit the Christmas tree', ko: '🎄 크리스마스 트리 들르기', vi: '🎄 Ghé cây thông Noel' },
+    quests:  { en: '🎯 Daily quests', ko: '🎯 오늘의 퀘스트', vi: '🎯 Nhiệm vụ hôm nay' },
+    qHint:   { en: 'Finish all 3 for ⭐ +1 · stars so far: {n}', ko: '3개 다 하면 ⭐ +1 · 지금까지 별 {n}개', vi: 'Xong cả 3 được ⭐ +1 · đã có {n} sao' },
+    qDone:   { en: 'Quests done! ⭐ +1 (total {n})', ko: '퀘스트 완료! ⭐ +1 (모두 {n}개)', vi: 'Xong nhiệm vụ! ⭐ +1 (tổng {n})' },
+    qBadge:  { en: 'Stars unlock 🎯 badges in My Badges', ko: '별을 모으면 내 배지에서 🎯 배지가 열려요', vi: 'Sao mở khóa huy hiệu 🎯' },
     hunt:    { en: '🗺️ Treasure hunt (this week) {n}/5', ko: '🗺️ 보물찾기 (이번 주) {n}/5', vi: '🗺️ Truy tìm kho báu (tuần này) {n}/5' }
   };
   const L = v => { const g = VALPLang.get(); return v[g] || v.en; };
@@ -69,6 +73,27 @@ window.VALPToday = (() => {
     return out;
   }
 
+  // 🎯 3 daily quests from js/quests.js (VALPQuests); tapping a row takes you where it can be done
+  const Qx = () => window.VALPQuests || null;
+  const qctx = () => ({ hasPot: !o.isGuest && !!myPot(), hasNpc: !!window.VALPNpc, potDone: () => !o.isGuest && !!myPot() && !!o.potDone() });
+  function quests() { const q = Qx(); return q ? q.list(qctx()) : []; }
+  function questGo(id) {
+    const fish = spot('fishing_spot');
+    if (id === 'wave') { const b = document.getElementById('emoBtn'); if (b) b.click(); }
+    else if (id === 'pot' && myPot()) o.goTo(myPot());
+    else if (id === 'word' || id === 'fortune') location.href = id + '.html';
+    else if (id === 'fish') { if (fish) o.goTo(fish); else location.href = 'fishing.html'; }
+    else if (id === 'npc') { /* townsfolk walk around: a ❗ over a head means they have an errand */ }
+    else location.href = 'arcade.html';
+  }
+  function celebrate() {
+    const d = document.createElement('div');
+    d.textContent = L(TX.qDone).replace('{n}', Qx().stars());
+    d.style.cssText = 'position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:40;background:#2a2f48;color:#ffd166;border:3px solid #ffd166;padding:14px 20px;font-size:18px;font-weight:bold;text-align:center;box-shadow:0 0 24px #ffd16688;pointer-events:none;transition:opacity .6s';
+    document.body.appendChild(d);
+    setTimeout(() => { d.style.opacity = '0'; }, 2600); setTimeout(() => d.remove(), 3300);
+  }
+
   // standing at the tree once a day ticks the tree row
   function checkTree() {
     const tree = spot('xmas_tree'); if (!tree) return;
@@ -79,19 +104,25 @@ window.VALPToday = (() => {
   let lastHtml = '';
   function paint() {
     const r = rows(), n = r.filter(x => x.done).length;
-    const label = `${L(TX.title)} ${n}/${r.length} ${open ? '▾' : '▸'}`;
+    const qs = quests(), qn = qs.filter(x => x.done).length;
+    if (Qx() && Qx().claim(qs)) celebrate();
+    const label = `${L(TX.title)} ${n}/${r.length}${qs.length ? ` · 🎯 ${qn}/${qs.length}` : ''} ${open ? '▾' : '▸'}`;
     if (chip.textContent !== label) chip.textContent = label;
-    chip.style.borderColor = n === r.length ? '#8fe3a0' : '';
+    chip.style.borderColor = n === r.length && qn === qs.length ? '#8fe3a0' : '';
     list.hidden = !open;
     if (!open) return;
     const html = r.map((x, i) => `<button type="button" class="btn ${x.done ? 'ghost' : ''}" data-i="${i}" style="text-align:left;font-size:13px;padding:5px 8px;${x.done ? 'opacity:.65' : ''}">${x.done ? '✅' : '⬜'} ${esc(x.text)}</button>`).join('')
-      + `<div class="hint" style="font-size:11px;opacity:.8;padding:2px 2px 0">${esc(n === r.length ? L(TX.allDone) : L(TX.reset))}</div>`;
+      + `<div class="hint" style="font-size:11px;opacity:.8;padding:2px 2px 0">${esc(n === r.length ? L(TX.allDone) : L(TX.reset))}</div>`
+      + (qs.length ? `<div style="margin-top:4px;padding-top:6px;border-top:2px dashed var(--line,#3a4266);font-weight:bold;color:#ffd166">${esc(L(TX.quests))} ${qn}/${qs.length}</div>`
+        + qs.map(x => `<button type="button" class="btn ${x.done ? 'ghost' : ''}" data-q="${esc(x.id)}" style="text-align:left;font-size:13px;padding:5px 8px;${x.done ? 'opacity:.65' : ''}">${x.done ? '✅' : '⬜'} ${esc(x.ic + ' ' + x.text)}</button>`).join('')
+        + `<div class="hint" style="font-size:11px;opacity:.8;padding:2px 2px 0">${esc(L(qn === qs.length ? TX.qBadge : TX.qHint).replace('{n}', Qx().stars()))}</div>` : '');
     if (html === lastHtml) return;
     lastHtml = html; list.innerHTML = html;
     list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
       const x = rows()[+b.dataset.i]; if (!x) return;
       if (x.href) location.href = x.href; else if (x.go) x.go();
     });
+    list.querySelectorAll('[data-q]').forEach(b => b.onclick = () => questGo(b.dataset.q));
   }
   // just under the top bar (it wraps to two lines on some screens)
   function place() {
@@ -102,5 +133,5 @@ window.VALPToday = (() => {
     box.style.top = Math.round(r.bottom + 6) + 'px'; box.style.left = Math.round(Math.max(6, r.left)) + 'px';
   }
 
-  return { init, _test: { rows: () => rows() } };
+  return { init, _test: { rows: () => rows(), quests: () => quests() } };
 })();

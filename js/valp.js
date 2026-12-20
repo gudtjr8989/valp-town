@@ -201,3 +201,12 @@ window.VALP = (() => {
   s.src = me ? new URL('pwa.js', me).href : 'js/pwa.js'; s.async = true;
   (document.head || document.documentElement).appendChild(s);
 })();
+
+// 🎯 Daily quests (js/quests.js): game pages note "played today"; the town shows the 3 quests in 📋 Today.
+(() => {
+  if (window.VALPQuests || document.querySelector('script[src*="quests.js"]')) return;
+  const s = document.createElement('script');
+  const me = document.currentScript && document.currentScript.src;
+  s.src = me ? new URL('quests.js?v=20261220a', me).href : 'js/quests.js?v=20261220a'; s.async = true;
+  (document.head || document.documentElement).appendChild(s);
+})();

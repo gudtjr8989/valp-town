@@ -137,7 +137,11 @@
     ['coop', '🤝', 1, 'arcade.html', '같이 놀자', 'Team Player', '눈싸움이나 연못 지키기 한 판 하기', 'Play Snowball Fight or Guard the Pond', 1,
       () => num('valp_best_snowball') + num('valp_best_pond') > 0 ? 1 : 0],
     ['party', '🎉', 1, 'arcade.html', '파티 손님', 'Party Guest', '퀴즈, 그림 맞히기, 빙고 중 하나에서 점수 받기', 'Score in Quiz, Draw & Guess or Bingo', 1,
-      () => num('valp_best_quiz') + num('valp_best_draw') + num('valp_best_bingo') > 0 ? 1 : 0]
+      () => num('valp_best_quiz') + num('valp_best_draw') + num('valp_best_bingo') > 0 ? 1 : 0],
+    // 🎯 daily quests (js/quests.js): valp_quests_days = days with all 3 quests done
+    ['quest1', '🎯', 1, 'town.html', '첫 퀘스트', 'First Quest', '마을 📋에서 오늘의 퀘스트 3개 다 하기', "Finish all 3 of a day's quests (town 📋)", 1, () => num('valp_quests_days')],
+    ['quest7', '⭐', 2, 'town.html', '퀘스트 별 7개', 'Quest Star', '퀘스트 별 7개 모으기 (7일)', 'Collect 7 quest stars (7 days)', 7, () => num('valp_quests_days')],
+    ['quest30', '🌟', 3, 'town.html', '퀘스트 영웅', 'Quest Hero', '퀘스트 별 30개 모으기', 'Collect 30 quest stars', 30, () => num('valp_quests_days')]
   ].map(([id, ic, tier, page, kn, en, kh, eh, goal, val, low]) => ({ id, ic, tier, page, kn, en, kh, eh, goal, val, low: !!low }));
 
   const localVal = b => { try { return +b.val() || 0; } catch (e) { return 0; } };

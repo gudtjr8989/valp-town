@@ -382,6 +382,7 @@ const TOWN_SPOT_KO = {
     showEmote(me.game_name, i);
     if (live && liveReady) live.send({ type: 'broadcast', event: 'emo', payload: { n: me.game_name, e: i } });
     if (friends) friends.emoted();
+    if (window.VALPQuests) VALPQuests.mark('wave');   // 🎯 daily quest (js/quests.js)
   }
   // a small hop for the cheerful ones (👋 🎉 🐸) while the emote is fresh
   function emoHop(name) {
