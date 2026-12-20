@@ -12,6 +12,7 @@
 //   Tabs come from `kind`: solo tab = solo + cpu, together tab = online + coop + cpu. `group` daily/tool pick those tabs.
 //   Keys: valp_arcade_recent (JSON list of ids, newest first), valp_arcade_live (ids seen last visit, for an instant first paint),
 //   sessionStorage valp_arcade_tab (the Back button returns to the same tab).
+//   2026-12-21: 🏆 game of the week card on top of Home (js/gotw.js): this week's game, time left, top 3, medal rewards.
 VALPLang.add({
   en: {
     'ar.back': '⬅ Back to town', 'ar.random': '🎲 Random game', 'ar.title': '🕹️ VALP ARCADE',
@@ -219,8 +220,8 @@ VALPLang.add({
   const playable = () => live.filter(g => g.group !== 'tool' && g.kind !== 'tool');
 
   // same pick for everyone on the same local date (simple string hash of the date)
-  function todayPick() {
-    const pool = playable().filter(g => g.group !== 'daily');
+  function todayPick(skip) {
+    const pool = playable().filter(g => g.group !== 'daily' && g.id !== skip);
     if (!pool.length) return null;
     const d = new Date(), key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     let h = 7;
@@ -231,7 +232,8 @@ VALPLang.add({
   function card(g, last) {
     const best = bestText(g.id);
     const kindClass = g.kind === 'daily' ? 'daily' : (g.kind === 'solo' || g.kind === 'tool') ? '' : 'online';
-    const badge = isNew(g) ? `<span class="badge">${esc(t('ar.new'))}</span>`
+    const gw = window.VALPGotw && VALPGotw.current().id === g.id;
+    const badge = gw ? `<span class="badge gwb">🏆</span>` : isNew(g) ? `<span class="badge">${esc(t('ar.new'))}</span>`
       : last === g.id ? `<span class="badge last">${esc(t('ar.last'))}</span>` : '';
     return `<a class="card" href="${esc(g.page)}" data-id="${esc(g.id)}">${badge}
       <span class="ic">${g.ic}</span>
@@ -255,16 +257,48 @@ VALPLang.add({
       <span class="go">${esc(t('ar.play'))}</span></a>`;
   }
 
+  // 🏆 game of the week (js/gotw.js): same game for everyone, new one every Monday 00:00 UTC; top 3 get wardrobe medals
+  const GW = () => window.VALPGotw || null;
+  const gotwGame = () => { const W = GW(), g = W && W.current(); return g ? live.find(x => x.id === g.id) || null : null; };
+  function gotwHtml() {
+    const W = GW(), g = gotwGame();
+    if (!g) return '';
+    const cur = W.current(), nx = W.next(), won = gotwWon;
+    return `<div class="gotw" data-gw="${esc(g.id)}">
+      <div class="gw-h"><span class="gw-t">${esc(W.L('title'))}</span><span class="gw-left">⏳ ${esc(W.L('left', { d: W.left() }))}</span></div>
+      <a class="gw-game" href="${esc(g.page)}" data-id="${esc(g.id)}"><span class="ic">${g.ic}</span><span class="nm">${esc(nameOf(g))}</span><span class="go">${esc(W.L('play'))}</span></a>
+      ${won ? `<p class="gw-won">${esc(W.wonText(won))}</p>` : ''}
+      <div class="gw-top"><b>${esc(W.L('top'))}</b><button type="button" class="gw-board" data-board="${esc(cur.board)}">${esc(W.L('board'))}</button></div>
+      <ol class="gw-list">${gotwRows ? W.rowsHtml(gotwRows.rows, cur.board) : ''}</ol>
+      <p class="gw-rw">${esc(W.L('reward'))}</p>
+      <p class="gw-next">${esc(W.L('next', { g: nx.emoji + ' ' + W.nameOf(nx) }))}</p></div>`;
+  }
+  let gotwRows = null, gotwWon = null, gotwBusy = false;
+  async function loadGotw() {
+    const W = GW();
+    if (!W || gotwBusy || !gotwGame()) return;
+    gotwBusy = true;
+    try {
+      const [rows, won] = await Promise.all([W.thisWeekTop(), W.checkReward()]);
+      gotwRows = { rows }; gotwWon = won || null;
+      if (won && won.fresh) W.toastShown(won);
+    } catch (e) { gotwRows = { rows: null }; }
+    gotwBusy = false;
+    if (tab === 'home') render();
+  }
+
   function homeHtml(last) {
-    let html = '';
-    const pick = todayPick(), shown = new Set(pick ? [pick.id] : []);
+    let html = gotwHtml();
+    const gw = gotwGame();
+    const pick = todayPick(gw && gw.id), shown = new Set(pick ? [pick.id] : []);
+    if (gw) shown.add(gw.id);
     if (pick) html += hero(pick);
     const rec = recent().map(id => live.find(g => g.id === id)).filter(Boolean);
     if (rec.length) {
       rec.slice(0, 3).forEach(g => shown.add(g.id));
       html += `<h3 class="sec">${esc(t('ar.recent'))}</h3>` + grid(rec.slice(0, 3), last, 'row3');
     } else {
-      const st = STARTERS.map(id => live.find(g => g.id === id)).filter(g => g && g !== pick).slice(0, 3);
+      const st = STARTERS.map(id => live.find(g => g.id === id)).filter(g => g && g !== pick && g !== gw).slice(0, 3);
       st.forEach(g => shown.add(g.id));
       if (st.length) html += `<h3 class="sec">${esc(t('ar.starter'))}</h3>` + grid(st, last, 'row3 starter');
     }
@@ -313,6 +347,8 @@ VALPLang.add({
     if (b) setTab(b.dataset.tab);
   });
   $('list').addEventListener('click', e => {
+    const bd = e.target.closest('.gw-board');
+    if (bd) { if (window.VALPScores) VALPScores.open(bd.dataset.board, 'week', { periods: ['week', 'lastweek'] }); return; }
     const m = e.target.closest('.more[data-tab]');
     if (m) { setTab(m.dataset.tab); window.scrollTo(0, 0); return; }
     const a = e.target.closest('[data-id]');
@@ -350,5 +386,7 @@ VALPLang.add({
     $('loading').hidden = true;
     render();
     loadLeaders();
+    loadGotw();
   })();
+  if (cached.length) loadGotw();
 })();

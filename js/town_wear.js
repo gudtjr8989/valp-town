@@ -6,6 +6,7 @@
 //     - daily stamps (stamps.html, valp_best_stamps): 3 / 7 / 14 / 30 stamps
 //     - badges (me.html, valp_me_seen = earned badge ids): 3 / 8 / 15 / 25 badges
 //     - the weekly treasure hunt chest (valp_hunt.d)  - December: a little tree
+//     - 🏆 game of the week top 3 (js/gotw.js, valp_gotw_best): 🥇 #1, 🥈 top 2, 🥉 top 3
 //   Once unlocked an item stays (valp_wear_got), so a season item is kept after the season.
 //
 //   Network: the worn item id rides in the town presence data (w: 'cap'). It is sent only when you change it
@@ -48,7 +49,9 @@ window.VALPWear = (() => {
     needDec: { en: 'December only', ko: '12월 한정', vi: 'Chỉ tháng 12' },
     needSanta:{ en: "Santa's gift (Dec 24-25)", ko: '산타 선물 (12/24-25)', vi: 'Quà ông già Noel (24-25/12)' },
     needStory:{ en: "Hear {who}'s 7-day story", ko: '{who} 7일 이야기 다 듣기', vi: 'Nghe hết chuyện 7 ngày của {who}' },
-    needWb:  { en: 'Hit the weekend Giant Frank before he falls', ko: '주말 거대 프랭크 처치에 참여', vi: 'Cùng hạ Frank khổng lồ cuối tuần' }
+    needWb:  { en: 'Hit the weekend Giant Frank before he falls', ko: '주말 거대 프랭크 처치에 참여', vi: 'Cùng hạ Frank khổng lồ cuối tuần' },
+    needGotw:{ en: 'Game of the Week: top {n}', ko: '이번 주 게임 {n}위 안', vi: 'Trò của tuần: top {n}' },
+    needGotw1:{ en: 'Game of the Week: #1', ko: '이번 주 게임 1위', vi: 'Trò của tuần: hạng 1' }
   };
 
   // [id, emoji, kind ('hat' on top of the head, 'face' at eye level), name, unlock]
@@ -77,7 +80,11 @@ window.VALPWear = (() => {
     ['quill',    '🪶', 'hat', { en: 'Grandma\'s feather', ko: '할머니의 깃털', vi: 'Lông vũ của bà' }, { story: 'pip', who: { en: 'Pip', ko: '피피', vi: 'Pip' } }],
     ['sunflower','🌻', 'hat', { en: 'Winter sunflower', ko: '겨울 해바라기', vi: 'Hướng dương mùa đông' }, { story: 'mina', who: { en: 'Mina', ko: '미나', vi: 'Mina' } }],
     ['fishhat',  '🐟', 'hat', { en: 'Fishy hat', ko: '물고기 모자', vi: 'Mũ cá' }, { story: 'gus', who: { en: 'Gus', ko: '거스', vi: 'Gus' } }],
-    ['croissant','🥐', 'hat', { en: 'Croissant hat', ko: '크루아상 모자', vi: 'Mũ bánh sừng bò' }, { story: 'bori', who: { en: 'Bori', ko: '보리', vi: 'Bori' } }]
+    ['croissant','🥐', 'hat', { en: 'Croissant hat', ko: '크루아상 모자', vi: 'Mũ bánh sừng bò' }, { story: 'bori', who: { en: 'Bori', ko: '보리', vi: 'Bori' } }],
+    // 🏆 game of the week (js/gotw.js): top 3 of a week's game. gotw: n = finished #n or better (valp_gotw_best)
+    ['gold',     '🥇', 'hat', { en: 'Gold medal', ko: '금메달', vi: 'Huy chương vàng' }, { gotw: 1 }],
+    ['silver',   '🥈', 'hat', { en: 'Silver medal', ko: '은메달', vi: 'Huy chương bạc' }, { gotw: 2 }],
+    ['bronze',   '🥉', 'hat', { en: 'Bronze medal', ko: '동메달', vi: 'Huy chương đồng' }, { gotw: 3 }]
   ];
   const BY = Object.fromEntries(ITEMS.map(i => [i[0], i]));
   const ART = {};   // id -> true when images/wear/<id>.png exists (pixel art replaces the emoji)
@@ -92,6 +99,7 @@ window.VALPWear = (() => {
     if (u.bd) return badges() >= u.bd;
     if (u.hunt) return huntDone();
     if (u.wb) return store.get('valp_wb_slayer') === '1';
+    if (u.gotw) { const r = num('valp_gotw_best'); return r >= 1 && r <= u.gotw; }
     if (u.story) { try { return (+(JSON.parse(store.get('valp_npc_story') || '{}')[u.story] || {}).c || 0) >= 7; } catch (e) { return false; } }
     if (u.dec) return new Date().getMonth() === 11;
     return false;
@@ -108,7 +116,7 @@ window.VALPWear = (() => {
   let lastNew = [];
   const has = id => list(GOT).includes(id);
   const needText = u => u.free ? L(TX.free) : u.st ? L(TX.needSt).replace('{n}', u.st) : u.bd ? L(TX.needBd).replace('{n}', u.bd)
-    : u.hunt ? L(TX.needHunt) : u.story ? L(TX.needStory).replace('{who}', L(u.who)) : u.wb ? L(TX.needWb) : u.santa ? L(TX.needSanta) : L(TX.needDec);
+    : u.hunt ? L(TX.needHunt) : u.story ? L(TX.needStory).replace('{who}', L(u.who)) : u.wb ? L(TX.needWb) : u.gotw ? (u.gotw === 1 ? L(TX.needGotw1) : L(TX.needGotw).replace('{n}', u.gotw)) : u.santa ? L(TX.needSanta) : L(TX.needDec);
 
   // ---------- the item pictures ----------
   // Each emoji is drawn once onto a 16x16 canvas, then scaled up without smoothing => chunky pixels like the sprites.

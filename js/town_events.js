@@ -12,6 +12,9 @@
 //   - on Dec 31 / Jan 1 (local) it sits one row lower, under the New Year countdown pill
 //   No network, no town.js hooks: one <script> tag in town.html (after js/events_list.js).
 //   Test: town.html?evclock=2026-12-24T22:30:00  (pretend local time; the clock keeps running from there)
+//   2026-12-21: 🏆 game of the week (js/gotw.js). When no event is close, the banner shows this week's arcade game
+//   with time left and a [도전 ▶] button; tap = card with the top 3 and the medal rewards; ✕ hides it until next Monday.
+//   Last week's top 3 get a one-time pop-up note (.townToast) about their wardrobe medal.
 (() => {
   if (!window.VALPLang) return;
   const T = (k, v) => VALPLang.t(k, v);
@@ -76,7 +79,13 @@
     return out;
   }
 
-  const hideKey = o => 'valp_evb_hide_' + o.idx + '_' + o.start;
+  const hideKey = o => o.gotw ? 'valp_evb_hide_gotw_' + o.g.week : 'valp_evb_hide_' + o.idx + '_' + o.start;
+  // 🏆 game of the week: the quiet default when no event is near (js/gotw.js)
+  function gotwItem() {
+    if (!window.VALPGotw) return null;
+    const o = { gotw: true, g: VALPGotw.current() };
+    return hidden(o) ? null : o;
+  }
   const hidden = o => { try { return localStorage.getItem(hideKey(o)) === '1'; } catch (e) { return false; } };
   function dur(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -112,7 +121,7 @@
   @keyframes evGlow { 50% { box-shadow: 0 0 14px rgba(126, 224, 138, .75); } }
   @keyframes evPop { 0% { transform: translateX(-50%) scale(.7); } 60% { transform: translateX(-50%) scale(1.08); } }
   body.compact #evBanner.pop, #evBanner.left.pop { animation: evGlow 1.6s ease-in-out infinite; }
-  #evCard { position: fixed; inset: 0; z-index: 11; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .6); }
+  #evCard { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(10, 12, 18, .6); }
   #evCard .box { background: #1b2233; border: 3px solid #7fc8ff; border-radius: 12px; padding: 16px 18px; width: min(380px, 90vw); color: #fff;
     font: 14px/1.5 Galmuri11, Trebuchet MS, sans-serif; }
   #evCard h3 { margin: 0 0 8px; font-size: 17px; color: #ffd166; }
@@ -121,10 +130,18 @@
   #evCard .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   #evCard .row > * { flex: 1; text-align: center; padding: 8px; border-radius: 8px; border: 2px solid #3a4866; background: #26304a; color: #fff;
     font: bold 13px Galmuri11, Trebuchet MS, sans-serif; cursor: pointer; text-decoration: none; }
-  #evCard .row .go { background: #ffd166; color: #222; border-color: #ffd166; }`;
+  #evCard .row .go { background: #ffd166; color: #222; border-color: #ffd166; }
+  #evBanner.gw { border-color: #ffb347; background: rgba(52, 38, 14, .92); }
+  #evBanner.gw .bt { background: #ffb347; }
+  #evCard .gwl { margin: 4px 0 6px; padding: 0; list-style: none; }
+  #evCard .gwl li { display: flex; gap: 8px; padding: 2px 4px; }
+  #evCard .gwl li.me { background: rgba(255,209,102,.2); }
+  #evCard .gwl .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #evCard .gwl .s { color: #ffd166; }
+  #evCard .gwl .gw-msg { color: #9fb0c8; font-size: 12px; }`;
   document.head.appendChild(css);
 
-  let el = null, shown = null, lastLive = {}, started = false;
+  let el = null, shown = null, lastLive = {}, started = false, belowY = 0;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function make() {
@@ -147,7 +164,42 @@
     shown = null; el.hidden = true;
     tick();
   }
+  function gotwCard(o) {
+    const W = VALPGotw, g = o.g, d = document.createElement('div');
+    d.id = 'evCard';
+    d.innerHTML = `<div class="box"><h3>${esc(W.L('title'))}</h3>`
+      + `<div class="ln" style="font-size:16px"><b>${esc(g.emoji + ' ' + W.nameOf(g))}</b> · ${esc(W.L('left', { d: W.left() }))}</div>`
+      + `<div class="ln" style="margin-top:8px;color:#ffd166">${esc(W.L('top'))}</div><ol class="gwl"><li>…</li></ol>`
+      + `<div class="nt">${esc(W.L('reward'))}</div>`
+      + `<div class="row"><a class="go" href="${esc(g.page)}">${esc(W.L('play'))}</a><a href="arcade.html">🕹️</a>`
+      + `<button type="button" class="hd">${esc(T('tev.hide'))}</button><button type="button" class="cl">${esc(T('tev.close'))}</button></div></div>`;
+    d.addEventListener('click', e => {
+      if (e.target === d || e.target.closest('.cl')) d.remove();
+      else if (e.target.closest('.hd')) { d.remove(); hide(o); }
+    });
+    ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(n => d.addEventListener(n, e => e.stopPropagation(), { passive: true }));
+    document.body.appendChild(d);
+    W.thisWeekTop().then(rows => { const ol = d.querySelector('.gwl'); if (ol) ol.innerHTML = W.rowsHtml(rows, g.board); });
+  }
+  // last week's top 3: one pop-up note, then the medal waits in the wardrobe
+  function gotwReward() {
+    if (!window.VALPGotw) return;
+    VALPGotw.checkReward().then(r => {
+      if (!r || !r.fresh) return;
+      VALPGotw.toastShown(r);
+      const d = document.createElement('div');
+      d.textContent = VALPGotw.wonText(r);
+      d.className = 'townToast'; d.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);max-width:min(92vw,520px);z-index:30;'
+        + 'background:rgba(60,42,10,.95);color:#fff;border:2px solid #ffb347;border-radius:10px;padding:10px 14px;'
+        + 'font:13px/1.45 Galmuri11,Trebuchet MS,sans-serif;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.4);cursor:pointer;transition:opacity .6s';
+      d.onclick = () => d.remove();
+      document.body.appendChild(d);
+      setTimeout(() => { d.style.opacity = '0'; }, 9000);
+      setTimeout(() => d.remove(), 9700);
+    }).catch(() => { /* offline */ });
+  }
   function card(o) {
+    if (o.gotw) { gotwCard(o); return; }
     const ev = o.ev, d = document.createElement('div');
     d.id = 'evCard';
     const lines = [T('tev.when', { t: fmt(o.start) }), T('tev.kst', { t: fmt(o.start, 'Asia/Seoul') })];
@@ -172,7 +224,7 @@
     const hud = document.getElementById('hud');
     const b = hud && !hud.hidden ? hud.getBoundingClientRect().bottom : 50;
     const d = new Date(now()), ny = (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1);
-    el.style.top = Math.round(Math.max(10, Math.min(140, b + 8)) + (ny ? 32 : 0)) + 'px';
+    el.style.top = Math.round(Math.max(10, Math.min(140, (innerWidth < 720 || document.body.classList.contains('compact') ? Math.max(b, belowY) : b) + 8)) + (ny ? 32 : 0)) + 'px';
     el.classList.toggle('left', innerWidth < 720);
   }
 
@@ -184,8 +236,23 @@
     if (!el) return;
     const hud = document.getElementById('hud');
     if (!hud || hud.hidden || toastUp()) { el.hidden = true; return; }   // town not started yet / a toast is at this spot
-    const t = now(), o = candidates(t).find(c => !hidden(c));
+    // the 📋 Today box (js/town_today.js) sits at the same spot: the banner goes under its chip, and the quiet
+    // game-of-the-week banner steps aside while that box is opened (or shows its one-time tip)
+    const tb = document.getElementById('todayBox'), tbr = tb && tb.getBoundingClientRect();
+    belowY = tbr && tbr.height ? tbr.bottom : 0;
+    const t = now(), o = candidates(t).find(c => !hidden(c)) || (tbr && tbr.height > 60 ? null : gotwItem());
     if (!o) { shown = null; el.hidden = true; return; }
+    el.classList.toggle('gw', !!o.gotw);
+    if (o.gotw) {
+      // narrow screens: just the game (time left is on the card)
+      el.querySelector('.tx').textContent = innerWidth < 720 ? '🏆 ' + o.g.emoji + ' ' + VALPGotw.nameOf(o.g)
+        : VALPGotw.L('banner', { g: o.g.emoji + ' ' + VALPGotw.nameOf(o.g), d: VALPGotw.left() });
+      const bt = el.querySelector('.bt');
+      bt.hidden = false; bt.textContent = VALPGotw.L('play'); bt.href = o.g.page;
+      el.classList.remove('live');
+      shown = o; place(); el.hidden = false;
+      return;
+    }
     const ev = o.ev, key = o.idx + '_' + o.start;
     const title = P(ev.title) || '', e = ev.emoji || '📌';
     el.querySelector('.tx').textContent = o.live
@@ -225,6 +292,7 @@
     if (started) return; started = true;
     make();
     tick();
+    setTimeout(gotwReward, 4000);       // after the town's own first notes
     setInterval(() => { if (!document.hidden) tick(); }, 1000);
     addEventListener('resize', () => { if (shown) place(); });
     if (VALPLang.onChange) VALPLang.onChange(() => tick());
