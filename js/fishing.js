@@ -86,6 +86,47 @@ VALPLang.add({
     'fs.bottle.6': '막대가 빨개지면 손을 떼요!', 'fs.bottle.7': '프럭키 다녀감. 개굴.'
   }
 });
+VALPLang.add({
+  vi: {
+    'fs.back': '⬅ Về thị trấn', 'fs.lb': '🏆 Xếp hạng', 'fs.feedback': '💬 Góp ý', 'fs.loading': 'Đang tải...', 'fs.close': 'Đóng',
+    'fs.lbTitle': '🏆 Bảng xếp hạng câu cá', 'fs.tabBig': 'Cá to nhất', 'fs.tabCount': 'Nhiều cá nhất',
+    'fs.tabDerby': '🎣 Giải câu cá tuần', 'fs.derbyRule': 'Ai câu được con cá to nhất tuần này sẽ thắng! Ai cũng chơi được, cả khách.',
+    'fs.derbyEnds': 'Còn {d} ngày {h} giờ (9:00 thứ Hai, giờ Hàn)', 'fs.derbyEndsH': 'Còn {h} giờ {m} phút (9:00 thứ Hai, giờ Hàn)',
+    'fs.derbyMine': 'Kỷ lục tuần này của bạn: {v}', 'fs.derbyNoMine': 'Tuần này bạn chưa có cá dự giải.',
+    'fs.derbyLast': '🏆 Vô địch tuần trước: {n} ({v})', 'fs.derbyMore': 'Xem toàn bộ',
+    'fs.derbyOn': '🎣 Giải câu cá tuần đang diễn ra! Cá to nhất thắng', 'fs.derbyRank': '🎣 Giải: hạng {r} tuần này!', 'fs.derbyNew': '🎣 Kỷ lục giải mới! (chưa lên mạng)',
+    'fs.derbyStat': '🎣 Giải <b>{v}</b>', 'fs.derbySoon': 'Bảng giải trực tuyến sắp mở. Kỷ lục được lưu trên máy này.',
+    'fs.stats': 'Đã câu: <b>{n}</b> · Kỷ lục: <b>{best}</b>', 'fs.statsNA': 'Không tải được số liệu', 'fs.none': 'Chưa ai câu được cá. Hãy là người đầu tiên!',
+    'fs.nFish': '{n} con', 'fs.cantLoad': 'Không tải được: {err}',
+    'fs.early': 'Sớm quá! Cá sợ chạy mất rồi.', 'fs.slow': 'Chậm quá... cá ăn mất mồi.', 'fs.slipped': 'Dây chùng quá - lưỡi câu tuột mất.',
+    'fs.snap': 'PHỰT! Đứt dây rồi.', 'fs.ranOut': 'Cá chạy xa quá và thoát mất!',
+    'fs.guestNote': 'Cá của khách - chỉ lưu trên máy này', 'fs.notSaved': 'Chưa lưu: {err}', 'fs.bookOnly': 'Đã lưu vào sổ cá',
+    'fs.caught': 'Bạn câu được', 'fs.oops': 'Hừm...', 'fs.junk': 'Rác! Ao sạch hơn một chút rồi.',
+    'fs.best': '★ KỶ LỤC MỚI ★', 'fs.again': 'Chạm để câu tiếp', 'fs.newDex': '📖 Loài MỚI trong sổ cá!',
+    'fs.cast': 'Nhắm bóng cá · giữ rồi thả để quăng', 'fs.farther': 'Thả tay khi thanh vừa đẹp!',
+    'fs.wait': 'Chờ đã... rỉa nhẹ là giả!', 'fs.now': 'CẮN CÂU! CHẠM NGAY!',
+    'fs.perfect': 'Giật câu HOÀN HẢO!', 'fs.good': 'Dính rồi!',
+    'fs.fightHint': 'GIỮ = cuốn dây · "!!" = THẢ TAY', 'fs.runHint': 'CÁ CHẠY! THẢ TAY!', 'fs.slackHint': 'Dây chùng! Giữ để cuốn!', 'fs.danger': 'Dây sắp đứt!',
+    'fs.dist': '{m} m', 'fs.night': '🌙 Đêm', 'fs.day': '☀️ Ngày',
+    'fs.dexBtn': '📖 Sổ cá', 'fs.dexTitle': '📖 Sổ Cá', 'fs.dexCount': 'Đã thấy {n} / {all}', 'fs.dexUnknown': '???',
+    'fs.dexBest': 'Lớn nhất {cm} cm · câu {n}', 'fs.dexJunk': 'Đã nhặt {n}',
+    'fs.where.near': 'gần bến', 'fs.where.mid': 'giữa ao', 'fs.where.far': 'thật xa', 'fs.where.any': 'mọi nơi',
+    'fs.when.night': 'chỉ ban đêm', 'fs.when.dec': 'chỉ tháng 12', 'fs.when.any': '',
+    'fs.questBtn': '📜 Nhờ vả', 'fs.questTitle': '📜 Nhờ vả hôm nay', 'fs.questReset': 'Nhờ vả mới mỗi ngày lúc 0:00 UTC.',
+    'fs.questDone': '🎖️ Xong hết nhờ vả hôm nay!', 'fs.questOne': 'Xong nhờ vả: {q}',
+    'fs.q.count': 'Câu {n} con cá', 'fs.q.rare': 'Câu {n} con cá Hơi hiếm trở lên', 'fs.q.size': 'Câu cá từ {cm} cm trở lên',
+    'fs.q.perfect': 'Giật câu HOÀN HẢO {n} lần', 'fs.q.species': 'Câu một con {fish}', 'fs.q.junk': 'Dọn ao: vớt {n} món rác',
+    'fs.sound': 'Âm thanh', 'fs.bottleTitle': 'Mẩu giấy trong chai viết:',
+    'fs.fish.crucian': 'Cá diếc', 'fs.fish.bluegill': 'Cá thái dương', 'fs.fish.perch': 'Cá rô', 'fs.fish.carp': 'Cá chép', 'fs.fish.trout': 'Cá hồi suối',
+    'fs.fish.puffer': 'Cá nóc', 'fs.fish.catfish': 'Cá trê', 'fs.fish.eel': 'Lươn', 'fs.fish.pike': 'Cá chó', 'fs.fish.salmon': 'Cá hồi',
+    'fs.fish.golden_koi': 'Cá koi vàng', 'fs.fish.lantern_fish': 'Cá đèn lồng', 'fs.fish.santa_fish': 'Cá ông già Noel', 'fs.fish.zombie_fish': 'Cá thây ma',
+    'fs.fish.sturgeon': 'Cá tầm', 'fs.fish.dragon_koi': 'Cá koi rồng', 'fs.fish.boot': 'Ủng cũ', 'fs.fish.can': 'Lon thiếc', 'fs.fish.bottle': 'Thư trong chai',
+    'fs.rar.Common': 'Thường', 'fs.rar.Uncommon': 'Hơi hiếm', 'fs.rar.Rare': 'Hiếm', 'fs.rar.Very rare': 'Rất hiếm', 'fs.rar.Legendary': 'HUYỀN THOẠI', 'fs.rar.Junk': 'Rác',
+    'fs.bottle.0': 'Uống nước và vươn vai nào! - ao VALP', 'fs.bottle.1': 'Hôm nay hãy chào một ai đó trong thị trấn.', 'fs.bottle.2': 'Cá koi rồng chỉ hiện ra ở thật xa...',
+    'fs.bottle.3': 'Ban đêm, hãy tìm những đốm sáng nhỏ dưới nước.', 'fs.bottle.4': 'Giữ dây căng thì cá to cũng sẽ mệt.', 'fs.bottle.5': 'Cảm ơn bạn đã là một phần của VALP!',
+    'fs.bottle.6': 'Thanh chuyển đỏ thì thả tay!', 'fs.bottle.7': 'Fruckee đã ghé đây. Ộp ộp.'
+  }
+});
 (async () => {
   const tr = (key, vars) => VALPLang.t(key, vars);
   const fishName = id => tr('fs.fish.' + id);

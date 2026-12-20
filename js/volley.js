@@ -58,6 +58,37 @@ VALPLang.add({
     'vb.records': '내 승리: 쉬움 {e} · 보통 {n} · 어려움 {h}', 'vb.next': '다음: {lvl} ▶', 'vb.sound': '소리'
   }
 });
+// Tiếng Việt texts of Zombie Volley
+VALPLang.add({
+  vi: {
+    'vb.title': '🏐 Bóng chuyền Zombie', 'vb.intro': 'Đánh bóng qua lưới. Bóng rơi bên nào thì bên kia ghi điểm. Ai được <b>5</b> điểm trước thì thắng!',
+    'vb.vsAi': 'Đấu Zombie (máy) 1:1', 'vb.vsAi4': 'Đấu Zombie 2:2', 'vb.vsAi4Note': '(bạn + một Zombie đồng đội đấu hai Zombie)',
+    'vb.easy': 'Dễ', 'vb.normal': 'Thường', 'vb.hard': 'Khó', 'vb.online': 'Đấu thành viên (online)',
+    'vb.room1': '➕ Phòng 1:1', 'vb.room4': '➕ Phòng 2:2', 'vb.seatNote': '2:2: người chơi ngồi trái, phải, trái, phải theo thứ tự vào. Ghế trống do Zombie chơi.',
+    'vb.connecting': 'Đang kết nối...', 'vb.controls': 'Điều khiển',
+    'vb.controlsText': 'Di chuyển: ← → hoặc A D · Nhảy: ↑ hoặc W · Đập bóng: Space (hoặc Z / Enter). Bấm khi đứng dưới đất thì nhảy và chuẩn bị; bấm trên không thì đập mạnh ngay.<br>Giữ ← → khi đánh để chọn hướng. Dấu ✕ trên cát là chỗ bóng sẽ rơi. Trên điện thoại, dùng các nút trên màn hình.',
+    'vb.back': 'Về thị trấn', 'vb.feedback': '💬 Góp ý', 'vb.leave': 'Rời đi', 'vb.waiting': 'Đang chờ...', 'vb.start': '▶ Bắt đầu', 'vb.cancel': 'Huỷ',
+    'vb.again': 'Chơi lại', 'vb.menu': 'Menu', 'vb.smash': 'ĐẬP', 'vb.jump': 'NHẢY',
+    'vb.zombieLvl': 'Zombie ({lvl})', 'vb.zombieA': 'Zombie A', 'vb.zombieB': 'Zombie B', 'vb.buddy': 'Zombie đồng đội', 'vb.zombie': 'Zombie',
+    'vb.zombieFor': 'Zombie (thay {name})', 'vb.you': ' (BẠN)', 'vb.point': 'GHI ĐIỂM!',
+    'vb.win': '🏆 Bạn thắng! ', 'vb.lose': '🧟 Bạn thua... ',
+    'vb.room4Note': 'Phòng 2:2 · {n}/4 người', 'vb.waitOpp': 'đang chờ đối thủ', 'vb.playing': 'đang thi đấu', 'vb.looking': 'đang xem quanh',
+    'vb.roomOf': 'Phòng của {name}', 'vb.room4Of': 'Phòng 2:2 của {name}', 'vb.join': 'Vào',
+    'vb.openRooms': 'Phòng đang mở - bấm Vào để chơi:', 'vb.noRooms': 'Chưa có phòng nào. Hãy tạo phòng, hoặc chờ người khác tạo.',
+    'vb.nobody': 'Hiện chưa có ai ở đây. Hãy tạo phòng và rủ một thành viên vào!',
+    'vb.offline': 'Hiện không chơi online được (không kết nối được). Tải lại trang để thử lại.',
+    'vb.youTag': ' (bạn)', 'vb.rightTeam': 'đội phải', 'vb.leftTeam': 'đội trái', 'vb.closed': 'Phòng đó đã đóng.',
+    'vb.inRoom4': 'Bạn đang ở phòng 2:2 của {name}. Chờ {name} bắt đầu...', 'vb.joining': 'Đang vào phòng của {name}...',
+    'vb.open4': 'Phòng 2:2 của bạn đã mở! Ai vào trước ngồi trước. Bấm Bắt đầu lúc nào cũng được - Zombie sẽ ngồi ghế trống.',
+    'vb.open2': 'Phòng của bạn đã mở! Đang chờ người vào...', 'vb.cantConnect': 'Không kết nối được. Hãy thử lại.',
+    'vb.cantJoin': 'Không vào được phòng đó. Có thể phòng đã đóng - hãy thử lại.', 'vb.full': 'Phòng đó đã đủ người.',
+    'vb.ownerLeft': 'Chủ phòng đã rời trận.', 'vb.oppLeft': 'Đối thủ đã rời trận.', 'vb.lost': 'Mất kết nối với chủ phòng.',
+    'vb.direct': '⚡ Trực tiếp', 'vb.server': '🌐 Máy chủ',
+    'vb.rally': 'CHUỖI {n}', 'vb.matchPoint': 'ĐIỂM QUYẾT ĐỊNH', 'vb.nice': 'HAY LẮM!',
+    'vb.stats': 'Chuỗi dài nhất: {r} lần · Bạn đập: {s} lần', 'vb.record': 'Zombie {lvl}: {w} thắng · {l} thua · chuỗi thắng {b}',
+    'vb.records': 'Bạn đã thắng: Dễ {e} · Thường {n} · Khó {h}', 'vb.next': 'Tiếp: {lvl} ▶', 'vb.sound': 'Âm thanh'
+  }
+});
 (async () => {
   const tr = (key, vars) => VALPLang.t(key, vars);
   const $ = id => document.getElementById(id);

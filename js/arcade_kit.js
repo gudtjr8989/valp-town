@@ -85,6 +85,8 @@ window.VALPKit = (() => {
     d.style.color = o.color || '#ffd166'; d.style.fontSize = (o.size || 22) + 'px';
     if (calm) d.style.animationDuration = '.6s';
     document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
+    const hw = d.offsetWidth / 2 + 4;   // keep long words (e.g. Tiếng Việt) inside the screen
+    if (hw * 2 < innerWidth) d.style.left = Math.max(hw, Math.min(innerWidth - hw, x)) + 'px';
   }
   function ring(x, y, color = '#fff') {
     if (calm) return; css();

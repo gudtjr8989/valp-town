@@ -70,6 +70,36 @@ VALPLang.add({
     'cc.empty': '덱에 카드가 없어요', 'cc.turnBanner': '내 차례!', 'cc.foeBanner': '{name}의 차례'
   }
 });
+VALPLang.add({ vi: {
+  'cc.title': '🎴 VALP Đấu Thẻ', 'cc.intro': 'Đặt thẻ cư dân vào 3 làn. Bấm <b>Đánh!</b> là thẻ tấn công thẳng phía trước. Lấy hết 12 tim của đối thủ để thắng!',
+  'cc.vsCpu': 'Đấu với máy', 'cc.easy': 'Dễ', 'cc.normal': 'Vừa', 'cc.hard': 'Khó',
+  'cc.myCards': 'Thẻ của tôi', 'cc.deckBtn': '🗂️ Thẻ & bộ bài', 'cc.online': 'Chơi online với thành viên', 'cc.createRoom': '➕ Tạo bàn (phòng)',
+  'cc.connecting': 'Đang kết nối...', 'cc.offline': 'Hiện không chơi online được.', 'cc.howBtn': '❓ Cách chơi', 'cc.arcade': '🕹️ Khu trò chơi',
+  'cc.back': 'Về thị trấn', 'cc.feedback': '💬 Góp ý', 'cc.waiting': 'Đang chờ...', 'cc.cancel': 'Hủy', 'cc.again': 'Chơi lại',
+  'cc.look': 'Xem bàn', 'cc.menu': 'Menu', 'cc.leave': 'Rời đi', 'cc.close': 'Đóng', 'cc.go': 'Đánh! ⚔️', 'cc.done': 'Xong', 'cc.auto': '✨ 10 thẻ mạnh nhất',
+  'cc.deckTitle': '🗂️ Thẻ & bộ bài', 'cc.deckHint': 'Chạm vào thẻ để thêm hoặc bỏ khỏi bộ bài. Bộ bài có 10 thẻ khác nhau.',
+  'cc.deckCount': 'Bộ bài: {n}/10', 'cc.deckNeed': 'Chọn thêm {n} thẻ. (Nếu để trống, thẻ tốt nhất sẽ tự điền vào.)',
+  'cc.col': 'Đã có {n}/{all} thẻ · {p}/3 điểm tới thẻ tiếp theo', 'cc.rec': 'Với máy: {w} thắng · {l} thua · online: {ow} thắng · {ol} thua',
+  'cc.locked': '❓ Chưa tìm thấy. Thắng để nhận thẻ mới!',
+  'cc.howTitle': '❓ Cách chơi',
+  'cc.howList': '<li>Mỗi lượt bạn nhận mặt trời ☀️ (2, rồi 3, 4, tối đa 5). Mỗi thẻ tốn số mặt trời ở góc thẻ.</li><li>Chạm một thẻ trên tay, rồi chạm một trong 3 làn của bạn. Đặt lên thẻ của mình thì thẻ cũ về nhà.</li><li>Bấm <b>Đánh! ⚔️</b>: mỗi thẻ của bạn đánh thẳng phía trước: vào thẻ đối diện, hoặc vào ❤️ tim đối thủ nếu làn đó trống.</li><li>Thẻ mới còn buồn ngủ 💤, lượt sau mới đánh (thẻ ⚡ Nhanh đánh ngay).</li><li>Đưa đối thủ từ 12 ❤️ về 0 là thắng. Mỗi lượt bạn rút 1 thẻ.</li><li>Thắng để nhận thẻ mới. Thua được 1 điểm; 3 điểm = 1 thẻ. Trận thắng đầu tiên mỗi ngày = thẻ thưởng!</li>',
+  'cc.skillsTitle': 'Kỹ năng',
+  'sk.quick': '⚡ Nhanh: đánh ngay lượt được đặt', 'sk.fly': '🪽 Bay: bay qua thẻ, luôn đánh vào tim',
+  'sk.heal': '💚 Dã ngoại: +2 tim khi đặt', 'sk.gift': '🎁 Quà: rút 1 thẻ khi đặt', 'sk.shield': '🛡️ Khiên: bị trừ ít hơn 1',
+  'sk.thorns': '🌵 Gai: làm đau thẻ đánh nó (1)', 'sk.cheer': '📣 Cổ vũ: thẻ bên cạnh đánh +1', 'sk.splash': '💥 Văng: đánh cả thẻ hai bên mục tiêu (1)',
+  'sk.none': 'Không kỹ năng: chỉ số mạnh',
+  'cc.cardLine': '{name}: ☀️{cost} ⚔️{atk} ❤️{hp} · {skill}',
+  'cc.yourTurn': 'Lượt bạn! Đặt thẻ rồi Đánh!', 'cc.theirTurn': 'Lượt của {name}...', 'cc.pickLane': 'Giờ chạm một làn của bạn', 'cc.noSun': 'Không đủ mặt trời ☀️',
+  'cc.youWin': '🎉 Bạn thắng!', 'cc.youLose': '😢 Bạn thua rồi...', 'cc.draw': '🤝 Hòa!', 'cc.left': '{name} đã rời trận. Bạn thắng!', 'cc.hostLeft': '{name} đã rời bàn.',
+  'cc.cpu': 'Máy ({lv})', 'cc.newCard': 'Bạn nhận được thẻ!', 'cc.newCards': 'Bạn nhận được {n} thẻ!', 'cc.bonus': '🌞 Thắng đầu tiên hôm nay: thẻ thưởng!',
+  'cc.point': '+1 điểm ({p}/3). 3 điểm = 1 thẻ mới.', 'cc.new': 'MỚI', 'cc.dup': 'Bạn đã có thẻ này (×{n}). 3 bản = ✨ lấp lánh!',
+  'cc.openRooms': 'Bàn đang mở:', 'cc.noRooms': 'Chưa có bàn nào. Tạo một bàn đi!', 'cc.nobody': 'Hiện không có ai. Tạo bàn rồi chờ, hoặc đấu với máy.',
+  'cc.roomOf': 'Bàn của {name}', 'cc.playing': 'đang chơi', 'cc.looking': 'đang xem', 'cc.join': 'Vào', 'cc.full': 'Bàn đó đã đầy.',
+  'cc.open': 'Bàn của bạn đã mở! Đang chờ thành viên vào...', 'cc.joining': 'Đang vào bàn của {name}...', 'cc.cantJoin': 'Không vào được. Có thể bàn đã đóng.',
+  'cc.cantConnect': 'Không kết nối được. Thử lại nhé.', 'cc.closed': 'Bàn đã đóng.', 'cc.you': ' (bạn)', 'cc.host': '👑 chủ phòng',
+  'cc.waitAgain': 'Đang chờ {name} bấm Chơi lại...', 'cc.wantsAgain': '{name} muốn chơi lại!', 'cc.youFirst': 'Bạn đi trước!', 'cc.theyFirst': '{name} đi trước',
+  'cc.empty': 'Bộ bài hết thẻ', 'cc.turnBanner': 'Lượt bạn!', 'cc.foeBanner': 'Lượt của {name}'
+} });
 
 (async () => {
   const tr = (key, vars) => VALPLang.t(key, vars);

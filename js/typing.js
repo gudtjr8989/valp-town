@@ -302,6 +302,7 @@ window.VALPTyping = (() => {
     }, 800);
   }
   function go() {
+    if (!R) return;   // left the race during the countdown
     R.started = true; R.startAt = performance.now();
     const inp = $('typeIn'); inp.readOnly = false; inp.focus();
     if (document.activeElement !== inp) $('raceMsg').textContent = tr('ty.tap');

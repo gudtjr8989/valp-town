@@ -19,10 +19,10 @@
      Login, records and settings are kept (they live in localStorage, which is not touched). -->
 <div class="card">
   <div style="font-size:48px">🧹</div>
-  <p id="msg">앱 저장 파일을 지우는 중… <br><small>Clearing saved app files…</small></p>
+  <p id="msg">앱 저장 파일을 지우는 중… <br><small>Clearing saved app files… · Đang xoá tệp ứng dụng đã lưu…</small></p>
   <div id="btns" hidden>
-    <a href="login.html">마을로 · Go to town</a><br>
-    <button class="ghost" id="keepOff">이 기기에서 앱 기능 끄기 · Keep app mode off</button>
+    <a href="login.html">마을로 · Go to town · Về thị trấn</a><br>
+    <button class="ghost" id="keepOff">이 기기에서 앱 기능 끄기 · Keep app mode off · Tắt chế độ ứng dụng</button>
   </div>
 </div>
 <script>
@@ -34,11 +34,11 @@
     }
     if (window.caches) for (const k of await caches.keys()) if (k.startsWith('valp-')) { await caches.delete(k); n++; }
   } catch (e) { console.warn(e); }
-  document.getElementById('msg').innerHTML = '완료! 저장 파일을 지웠어요 (' + n + ').<br><small>Done! Saved app files cleared. Your login and records are kept.</small>';
+  document.getElementById('msg').innerHTML = '완료! 저장 파일을 지웠어요 (' + n + ').<br><small>Done! Saved app files cleared. Your login and records are kept.<br>Xong! Đã xoá tệp ứng dụng. Đăng nhập và kỷ lục vẫn được giữ.</small>';
   document.getElementById('btns').hidden = false;
   document.getElementById('keepOff').onclick = () => {
     try { localStorage.setItem('valp_sw_off', '1'); } catch (e) {}
-    document.getElementById('msg').innerHTML = '이 기기에서는 앱 기능이 꺼졌어요. (다시 켜기: 주소 끝에 ?nosw=0)<br><small>App mode is off on this device. Turn on again: add ?nosw=0 to any page address.</small>';
+    document.getElementById('msg').innerHTML = '이 기기에서는 앱 기능이 꺼졌어요. (다시 켜기: 주소 끝에 ?nosw=0)<br><small>App mode is off on this device. Turn on again: add ?nosw=0 to any page address.<br>Đã tắt chế độ ứng dụng trên máy này. Bật lại: thêm ?nosw=0 vào cuối địa chỉ.</small>';
   };
 })();
 </script>

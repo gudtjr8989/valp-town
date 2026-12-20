@@ -69,6 +69,7 @@
       'pf.jump': '점프', 'pf.tongue': '혀', 'pf.hp': '프랭크'
     },
     vi: {
+      'pf.time': '⏱ {t}', 'pf.boing': 'Boing!', 'pf.gulp': 'Ực!', 'pf.hp': 'FRANK',
       'pf.title': '🍀 Cuộc phiêu lưu của Fruckee', 'pf.story': 'Frank đã lấy trộm <b>ruồi vàng</b> của Thị trấn VALP! Chạy, nhảy và dùng lưỡi băng qua <b>3 thế giới</b>, rồi hạ Frank trên sân thượng.',
       'pf.pick': 'Ai sẽ đi?', 'pf.map': 'Các màn', 'pf.w1': 'Cánh đồng lá sen', 'pf.w2': 'Đồi hoa tuyết', 'pf.w3': 'Nhà máy của Frank', 'pf.w4': 'Sân thượng của Frank',
       'pf.boss': '👹 Boss: Frank', 'pf.locked': 'Qua màn trước để mở màn này.',

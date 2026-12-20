@@ -246,7 +246,7 @@ VALPLang.add({
     state = 'dying'; rab.vy = why === 'ground' ? -160 : -60; holding = false; music(false);
     // the balloon bursts into rubber pieces
     for (let i = 0; i < 6; i++) fx.sparks(bx, by, { n: 1, color: '#ff5d73', speed: rnd(120, 220), life: 0.9, gravity: 500, size: 4 });
-    if (why === 'ground') fx.text(rab.x, rab.y - 40, T('bl.ground'), { color: '#fff', size: 14 });
+    if (why === 'ground') fx.text(W / 2, rab.y - 40, T('bl.ground'), { color: '#fff', size: 14 });
     setTimeout(SFX.fall, 120);
   }
   function gameOver() {

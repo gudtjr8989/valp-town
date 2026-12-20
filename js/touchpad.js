@@ -54,7 +54,7 @@ window.VALPTouch = (() => {
     #vtRotate .btn { min-width: 220px; }
     #vtCount { pointer-events: none; flex-direction: column; gap: 8px; background: rgba(10, 12, 18, .45); text-align: center; color: #fff; }
     #vtCount .t { font-size: 22px; color: var(--gold, #ffd166); text-shadow: 0 3px 0 #1d2340; }
-    #vtCount .n { font-size: 84px; font-weight: bold; line-height: 1; color: #fff; text-shadow: 0 5px 0 #1d2340; animation: vtPop .9s ease-out; }
+    #vtCount .n { font-size: min(84px, 18vw); font-weight: bold; line-height: 1; color: #fff; text-shadow: 0 5px 0 #1d2340; animation: vtPop .9s ease-out; }
     #vtCount .l { background: rgba(20, 24, 36, .9); border: 3px solid var(--line, #1d2340); padding: 6px 12px; font-size: 14px; max-width: 92vw; line-height: 1.5; }
     @keyframes vtPop { from { transform: scale(1.8); opacity: 0; } 25% { transform: scale(1); opacity: 1; } }
     #vtExit, #vtGear { position: fixed; top: max(8px, env(safe-area-inset-top)); z-index: 950; width: 40px; height: 40px; padding: 0; margin: 0;

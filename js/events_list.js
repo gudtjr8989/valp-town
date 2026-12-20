@@ -19,10 +19,11 @@
 window.VALP_EVENTS = [
   {
     when: '2026-12-20 09:00', minutes: 6 * 24 * 60, emoji: '🎄',
-    title: { en: 'Christmas tree in VALP Town', ko: '발프타운 크리스마스 트리' },
-    where: { en: 'VALP Town square', ko: '발프타운 광장' },
+    title: { en: 'Christmas tree in VALP Town', ko: '발프타운 크리스마스 트리', vi: 'Cây thông Noel ở VALP Town' },
+    where: { en: 'VALP Town square', ko: '발프타운 광장', vi: 'Quảng trường VALP Town' },
     note: { en: 'Pick up ornaments around town (new ones every 6 hours, 5 a day) and hang them on the big tree below VALP Tower.',
-            ko: '마을 곳곳의 오너먼트를 주워서 (6시간마다 새로 나와요, 하루 5개) VALP 타워 아래 큰 트리에 걸어요.' },
+            ko: '마을 곳곳의 오너먼트를 주워서 (6시간마다 새로 나와요, 하루 5개) VALP 타워 아래 큰 트리에 걸어요.',
+            vi: 'Nhặt đồ trang trí quanh thị trấn (6 tiếng có đợt mới, 5 cái mỗi ngày) và treo lên cây thông lớn dưới Tháp VALP.' },
     link: 'town.html'
   },
   {
@@ -36,14 +37,14 @@ window.VALP_EVENTS = [
   },
   {
     when: '2026-12-25 00:00', minutes: 24 * 60, emoji: '🎅',
-    title: { en: 'Merry Christmas!', ko: '메리 크리스마스!' },
-    note: { en: 'Christmas Day in Korea.', ko: '한국 시간 크리스마스 당일.' }
+    title: { en: 'Merry Christmas!', ko: '메리 크리스마스!', vi: 'Giáng sinh vui vẻ!' },
+    note: { en: 'Christmas Day in Korea.', ko: '한국 시간 크리스마스 당일.', vi: 'Ngày Giáng sinh theo giờ Hàn Quốc.' }
   },
   {
     when: '2027-01-01 00:00', minutes: 30, emoji: '🎆',
-    title: { en: 'New Year countdown (Korea)', ko: '새해 카운트다운 (한국)' },
-    where: { en: 'VALP Town square', ko: '발프타운 광장' },
-    note: { en: 'Happy New Year 2027 from Korea time.', ko: '한국 시간으로 2027년 새해!' },
+    title: { en: 'New Year countdown (Korea)', ko: '새해 카운트다운 (한국)', vi: 'Đếm ngược năm mới (giờ Hàn Quốc)' },
+    where: { en: 'VALP Town square', ko: '발프타운 광장', vi: 'Quảng trường VALP Town' },
+    note: { en: 'Happy New Year 2027 from Korea time.', ko: '한국 시간으로 2027년 새해!', vi: 'Chúc mừng năm mới 2027 theo giờ Hàn Quốc!' },
     link: 'town.html', banner: false   // town_newyear.js already shows its own countdown in town
   }
 ];

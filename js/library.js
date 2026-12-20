@@ -33,6 +33,21 @@ VALPLang.add({
     'lib.again': '다시 풀기', 'lib.seeNotes': '📖 정리 보기', 'lib.noSubjects': '아직 준비된 과목이 없어요.'
   }
 });
+VALPLang.add({ vi: {
+  'lib.title': '📚 Thư viện VALP', 'lib.feedback': '💬 Góp ý', 'lib.town': 'Về thị trấn',
+  'lib.subjects': 'Môn học', 'lib.nChapters': '{n} chương', 'lib.pickChapter': 'Chọn một chương để học, rồi làm quiz O/X.',
+  'lib.chInfo': '{notes} chủ đề · {ox} câu O/X', 'lib.best': ' · cao nhất {b}/{n}', 'lib.subjectList': 'Danh sách môn',
+  'lib.chNo': 'Chương {no}', 'lib.readFirst': 'Đọc ghi chú trước, rồi tự kiểm tra bằng quiz O/X.', 'lib.myBest': ' Điểm cao nhất: <b>{b}/{n}</b>',
+  'lib.study': '📖 Học', 'lib.quiz': '⭕❌ Quiz O/X', 'lib.chapterList': 'Danh sách chương', 'lib.studying': 'Học',
+  'lib.prev': '◀ Trước', 'lib.next': 'Tiếp ▶', 'lib.takeQuiz': '⭕❌ Làm quiz O/X', 'lib.toChapter': 'Về chương',
+  'lib.turnTip': '▶ Lật trang bằng nút Tiếp, phím ← →, hoặc vuốt ngang.', 'lib.cont': '(tiếp)',
+  'lib.doneReading': '📗 Đọc xong rồi!', 'lib.checkNow': 'Giờ kiểm tra bằng quiz O/X nhé?', 'lib.readAgain': 'Đọc lại từ đầu',
+  'lib.oxQuiz': 'Quiz O/X', 'lib.progress': '{i} / {n} · đúng {r}', 'lib.stop': 'Dừng',
+  'lib.right': 'Đúng rồi!', 'lib.wrong': 'Sai', 'lib.answerIs': 'Đáp án là', 'lib.seeResult': 'Xem kết quả', 'lib.nextQ': 'Câu tiếp →',
+  'lib.perfect': 'Hoàn hảo! 🎉', 'lib.great': 'Giỏi lắm!', 'lib.good': 'Tốt - xem lại các câu sai nhé.', 'lib.tryAgain': 'Đọc ghi chú thêm lần nữa rồi thử lại nhé!',
+  'lib.newBest': ' (kỷ lục mới!)', 'lib.prevBest': ' Điểm cao nhất: {b}', 'lib.result': 'Kết quả', 'lib.missed': 'Các câu sai', 'lib.answer': 'Đáp án',
+  'lib.again': 'Làm lại', 'lib.seeNotes': '📖 Xem ghi chú', 'lib.noSubjects': 'Chưa có môn học nào.'
+} });
 (async () => {
   const tr = (key, vars) => VALPLang.t(key, vars);
   const $ = id => document.getElementById(id);
