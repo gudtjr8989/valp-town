@@ -100,7 +100,7 @@ window.VALPMusic = (() => {
           for (let st = 0; st < 16; st++) {
             if (gp[st] !== 'x') continue;
             let len = 1; while (st + len < 16 && gp[st + len] === '-') len++;
-            ev.push({ t: b0 + st / 4, f: 'gtr', m: ch.root, d: len / 4 * 0.92, v: st % 4 === 0 ? 1 : 0.8 }); gtr.push({ t: b0 + st / 4 });
+            ev.push({ t: b0 + st / 4, f: 'gtr', m: ch.root, d: len / 4 * 0.92, v: st % 4 === 0 ? 1 : 0.8 }); gtr.push({ t: b0 + st / 4, m: ch.root });
           }
         }
         // ---- pad ----
@@ -142,7 +142,7 @@ window.VALPMusic = (() => {
   }
 
   // ================== sound ==================
-  function makeInstruments(A, song) {
+  function makeInstruments(A, song, dest) {
     const spb = 60 / song.bpm;
     let noiseBuf = A.createBuffer(1, A.sampleRate, A.sampleRate);
     { const d = noiseBuf.getChannelData(0); let s = 12345; for (let i = 0; i < d.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] = s / 0x3fffffff - 1; } }
@@ -150,7 +150,7 @@ window.VALPMusic = (() => {
     const out = A.createGain(); out.gain.value = 0.9;
     const c1 = A.createDynamicsCompressor(); c1.threshold.value = -12; c1.ratio.value = 3; c1.knee.value = 8; c1.attack.value = 0.01; c1.release.value = 0.15;
     const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 28; hp.Q.value = 0.7;   // no rumble, no DC
-    out.connect(hp); hp.connect(c1); c1.connect(A.destination);
+    out.connect(hp); hp.connect(c1); c1.connect(dest || A.destination);
     const drums = A.createGain(); drums.gain.value = 0.9; drums.connect(out);
     const duck = A.createGain(); duck.connect(out);
     const music = A.createGain(); music.gain.value = 0.85; music.connect(duck);
@@ -280,7 +280,7 @@ window.VALPMusic = (() => {
     // Insane looks at every note already placed in the lane (notes are added out of time order), no 16th jacks
     const free = (lane, t) => ins ? !out.some(n => n.lane === lane && (Math.abs(n.t - t) < 0.24 || (n.end && t > n.t && t < n.end + 0.25)))
       : busyUntil[lane] < t - 0.01;
-    const add = (t, lane, end) => { out.push({ t, lane, end }); busyUntil[lane] = end ? end + 0.25 : t + 0.01; };
+    const add = (t, lane, end, snd) => { out.push({ t, lane, end, snd }); busyUntil[lane] = end ? end + 0.25 : t + 0.01; };
     // 1. melody: lanes follow the tune going up and down
     const ms = data.mel.map(n => n.m), lo = Math.min(...ms), hi = Math.max(...ms);
     let last = -9, li = 1, pm = null;
@@ -299,7 +299,7 @@ window.VALPMusic = (() => {
       let lane = side[li];
       if (!free(lane, n.t)) { const alt = side.find(l => free(l, n.t)); if (alt == null) continue; lane = alt; }
       const holdOk = n.d >= P.hold && n.d * 60 / song.bpm >= 0.55 && !n.end;
-      add(n.t, lane, holdOk ? n.t + n.d - Math.min(0.5, n.d * 0.25) : null); out[out.length - 1].mel = 1;
+      add(n.t, lane, holdOk ? n.t + n.d - Math.min(0.5, n.d * 0.25) : null, { m: n.m, d: n.d }); out[out.length - 1].mel = 1;
       last = n.t; pm = n.m;
     }
     const melTimes = out.map(n => n.t);
@@ -312,7 +312,7 @@ window.VALPMusic = (() => {
         const every = diff === 'easy' ? (sec.mel ? 8 : 4) : diff === 'normal' ? (sec.drop ? 1 : 2) : ins ? 0.25 : 0.5;
         if (!onGrid(d.t, every)) continue;
         if (!hardish && sec.build && d.t % 4 !== 0) continue;
-        if (free(2, d.t)) add(d.t, 2, null);
+        if (free(2, d.t)) add(d.t, 2, null, { k: d.k });
         continue;
       }
       // drums on the 4 melody lanes: they fill the gaps between melody notes, more on harder levels
@@ -329,12 +329,12 @@ window.VALPMusic = (() => {
         // Insane: also kicks on the beat, with 4 or 5 keys
         const chordOk = ins ? (d.k !== 'h' && onGrid(d.t, 1) && same.length === 1) : (diff === 'hard' && keys === 4 && d.k === 's' && onGrid(d.t, 1) && same.length === 1);
         if (!chordOk) continue;
-        const lane = cand.find(l => l !== same[0].lane && free(l, d.t)); if (lane != null) add(d.t, lane, null);
+        const lane = cand.find(l => l !== same[0].lane && free(l, d.t)); if (lane != null) add(d.t, lane, null, { k: d.k });
         continue;
       }
       if (out.some(n => Math.abs(n.t - d.t) < wnd && n.lane !== 2)) continue;
       const lane = cand.slice(0, 2)[Math.round(d.t * 2) % 2];
-      if (free(lane, d.t)) add(d.t, lane, null); else { const l2 = cand.find(l => free(l, d.t)); if (l2 != null) add(d.t, l2, null); }
+      if (free(lane, d.t)) add(d.t, lane, null, { k: d.k }); else { const l2 = cand.find(l => free(l, d.t)); if (l2 != null) add(d.t, l2, null, { k: d.k }); }
     }
     // 3. Hard: the arpeggio becomes stairs in parts without melody; drops get chords on the first beat
     if (hardish) {
@@ -342,7 +342,7 @@ window.VALPMusic = (() => {
         const sec = secAt(a.t);
         if (ins ? !onGrid(a.t, 0.25) : (sec.mel || sec.build || !onGrid(a.t, 0.5) || onGrid(a.t, 1))) continue;
         const lane = side[Math.round(a.t * 2) % 4];
-        if (free(lane, a.t) && !out.some(n => Math.abs(n.t - a.t) < 0.2)) add(a.t, lane, null);
+        if (free(lane, a.t) && !out.some(n => Math.abs(n.t - a.t) < 0.2)) add(a.t, lane, null, { m: a.m, d: 0.25, a: 1 });
       }
       // Insane: the rhythm guitar chugs fill every gap, as a trill between two lanes
       if (ins) for (const g of data.gtr || []) {
@@ -350,10 +350,10 @@ window.VALPMusic = (() => {
         if (out.some(n => Math.abs(n.t - g.t) < 0.2 && n.lane !== 2)) continue;
         const pair = Math.floor(g.t / 4) % 2 ? [side[0], side[1]] : [side[3], side[2]];
         const lane = pair[Math.round(g.t * 4) % 2];
-        if (free(lane, g.t)) add(g.t, lane, null); else { const l2 = side.find(l => free(l, g.t)); if (l2 != null) add(g.t, l2, null); }
+        if (free(lane, g.t)) add(g.t, lane, null, (g.k ? { k: g.k } : { g: 1, m: g.m })); else { const l2 = side.find(l => free(l, g.t)); if (l2 != null) add(g.t, l2, null, (g.k ? { k: g.k } : { g: 1, m: g.m })); }
       }
       for (const s of data.secs) if (s.drop || s.name === 'C') {
-        for (let b = s.from; b < s.to; b += ins ? 1 : 4) { const head = out.find(n => Math.abs(n.t - b) < 0.01 && n.lane !== 2); if (head) { const l = side[3 - side.indexOf(head.lane)]; if (l != null && free(l, b)) add(b, l, null); } }
+        for (let b = s.from; b < s.to; b += ins ? 1 : 4) { const head = out.find(n => Math.abs(n.t - b) < 0.01 && n.lane !== 2); if (head) { const l = side[3 - side.indexOf(head.lane)]; if (l != null && free(l, b)) add(b, l, null, head.snd); } }
       }
     }
     out.sort((a, b) => a.t - b.t || a.lane - b.lane);
@@ -372,7 +372,7 @@ window.VALPMusic = (() => {
       }
     }
     const spb = 60 / song.bpm;
-    return out.map(n => ({ time: n.t * spb, lane: n.lane, end: n.end ? n.end * spb : null, hit: null }));
+    return out.map(n => ({ time: n.t * spb, lane: n.lane, end: n.end ? n.end * spb : null, hit: null, snd: n.snd || null }));
   }
   // Difficulty number 1-15 from how many notes per second there are (long notes count a little more).
   function level(notes, song, max = 15) {
@@ -405,10 +405,28 @@ window.VALPMusic = (() => {
       if (c & 1) drum.push({ t, k: 'k' });
       if (c & 2) drum.push({ t, k: 's' });
       if (c & 4) drum.push({ t, k: 'h' });
-      if (c & 3) gtr.push({ t });
+      if (c & 3) gtr.push({ t, k: c & 1 ? 'k' : 's' });
     }
     const secs = A.secs.map(([from, to, f], i) => ({ from, to, name: f.includes('d') ? 'C' : 'V', drop: f.includes('d'), mel: f.includes('m'), build: false, i }));
     return { ev: [], mel, drum, arp, gtr, secs, beats: A.beats, spb: 60 / song.bpm };
   }
-  return { build, render, chart, level, midi, chordOf, fromAudio };
+
+  // ================== key sounds (2026-12-21) ==================
+  //   Every chart note carries snd: { m, d } melody, { m, a: 1 } arpeggio, { k: 'k'|'s'|'h' } drum, { g: 1, m } guitar.
+  //   keySounds(ac, song, dest) gives hit(snd, vol): the same synth as the song engine plays that sound right now.
+  //   For recorded songs (song.audio) the melody pitch is the strongest note of the chord heard there, so it always fits.
+  function keySounds(A, song, dest) {
+    const I = makeInstruments(A, Object.assign({ inst: {} }, song, { reverb: 0.25, pump: 0 }), dest);
+    const ks = song.keys || {};
+    return (snd, v = 1, at) => {
+      if (!snd) return false;
+      const t = at == null ? A.currentTime + 0.005 : at;
+      if (snd.k) I.play({ t: 0, f: snd.k === 'k' ? 'kick' : snd.k === 's' ? (ks.snare || 'snare') : 'hat', v: 0.8 * v }, t);
+      else if (snd.g && snd.m) I.play({ t: 0, f: 'gtr', m: snd.m, d: 0.25, v }, t);
+      else if (snd.m) I.play({ t: 0, f: 'lead', m: snd.m + (ks.oct || 0) * 12, d: Math.min(snd.d || 0.5, 1.5), v: (snd.a ? 0.6 : 0.85) * v, inst: ks.lead || 'pluck' }, t);
+      else return false;
+      return true;
+    };
+  }
+  return { build, render, chart, level, midi, chordOf, fromAudio, keySounds };
 })();

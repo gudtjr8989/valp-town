@@ -479,6 +479,7 @@
     loadSong(song).then(({ buf, lead }) => {
       if (G !== myG) return;
       const src = ac.createBufferSource(); src.buffer = buf; src.connect(G.out = newMaster());
+      if (song.audio && tickOn) { const ksb = ac.createGain(); ksb.gain.value = 0.45; ksb.connect(G.out); G.keySnd = VALPMusic.keySounds(ac, song, ksb); }   // recorded songs: keys play music
       G.start = ac.currentTime + Math.max(0.8, lead + 0.05); src.start(G.start - lead); G.src = src; G.loading = false;
     }).catch(() => { if (G === myG) { quitToMenu(); alert(T('rh.loadFail')); } });
   }
@@ -533,7 +534,7 @@
     if (!G || G.paused || G.done) return;
     if (lane >= G.keys) return;
     held[lane] = 1; laneFlash[lane] = 1;
-    if (tickOn && G.out) SYN.tick(ac.currentTime, G.out, lane);
+    if (tickOn && G.out && !G.keySnd) SYN.tick(ac.currentTime, G.out, lane);
     const now = songTime(at) - offsetMs / 1000;
     const { xs, ws, hitY } = layout(), x = xs[lane] + ws[lane] / 2, col = LANES[G.keys].col[lane];
     if (G.rec) {
@@ -549,8 +550,9 @@
       if (n.hit || n.lane !== lane) continue;
       if (Math.abs(n.time - now) <= JUDGE[2].w) { best = n; break; }
     }
-    if (!best) return;
+    if (!best) { if (tickOn && G.keySnd && G.out) SYN.tick(ac.currentTime, G.out, lane); return; }   // empty press: the little tick
     const dt = now - best.time, j = JUDGE.find(q => Math.abs(dt) <= q.w);
+    if (G.keySnd && !(G.keySnd(best.snd, j.k === 'good' ? 0.6 : 1)) && tickOn) SYN.tick(ac.currentTime, G.out, lane);   // the note's own sound
     best.hit = j.k;
     if (best.end) { best.holding = true; G.holds[lane] = best; }
     G.counts[j.k]++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.offs.push(dt);
