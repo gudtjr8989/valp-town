@@ -112,7 +112,7 @@
   let W = 640, H = 400;   // the picture; a phone held upright gets a tall picture instead (see fit)
   let CX = W / 2, LW = 320, LH = 200, HOR = 64, FK = 1;   // view: centre, floor picture size, horizon row, lens factor (setView)
   const RES = 2, STEP = 1 / 60, LAPS = 3, LIMIT = 240, HW = 44, WALL = HW + 70;
-  const VMAX = 250, VBOOST = 410, VOFF = 0.45, ACC = 170, TURN = 2.5, KR = 11;
+  const VMAX = 225, VBOOST = 410, VOFF = 0.45, ACC = 170, TURN = 2.5, KR = 11;   // VMAX was 250 until 2026-12-21 (Harry: too hard, slower please)
   const T_BOOST = 1.6, T_HONEY = 1.3, T_SLEEP = 1.9, BOX_BACK = 3, AFTER_FIRST = 25;
   const cv = document.getElementById('game'), ctx = cv.getContext('2d');
   const fx = VALPFx.create();
@@ -413,20 +413,30 @@
     const off = Math.abs(q.lat) > HW + 4;
     k.off = off; k.offT = off && !k.done ? (k.offT || 0) + dt : 0;
     let top = VMAX * (k.cpu ? k.skill * cpuPace(k) : 1);
-    if (off) top *= VOFF;
+    if (off) top *= k.cpu ? VOFF : 0.55;   // people lose a little less on the grass
     if (k.honey > 0) top = Math.min(top, 90);
     if (k.sleep > 0) top *= 0.55;
     if (k.boost > 0) top = VBOOST;
     if (k.done) top = 0;
     let s = inp.s;
     if (k.sleep > 0) s += Math.sin(R.tm * 7 + k.place) * 0.6;
-    k.steer += (s - k.steer) * Math.min(1, dt * 12);
+    if (k.cpu || k.remote) k.steer += (s - k.steer) * Math.min(1, dt * 12);
+    else {
+      // people: the wheel turns in gently (a short tap = a small turn) and comes back to the middle quickly
+      const back = s === 0 || Math.sign(s) !== Math.sign(k.steer);
+      k.steer += clamp(s - k.steer, -1, 1) * Math.min(1, dt * (back ? 9 : 6));
+      // steering help: with no key held on the road, the kart slowly lines up with the road
+      if (s === 0 && !off && !k.done && k.v > 40) {
+        const d = wrapA(B.S[(q.i + 8) % N].a - k.a);
+        if (Math.abs(d) < 0.7) k.a = wrapA(k.a + clamp(d, -1, 1) * Math.min(1, dt * 1.0));
+      }
+    }
     if (k.v < top) k.v = Math.min(top, k.v + (k.boost > 0 ? 500 : ACC) * dt);
     else k.v = Math.max(top, k.v - (off ? 380 : 220) * dt);
     if (inp.brake) k.v = Math.max(0, k.v - 380 * dt);
     k.a = wrapA(k.a + k.steer * TURN * dt * clamp(k.v / 110, 0.25, 1) * (k.boost > 0 ? 0.85 : 1));
-    // the kart's movement follows its nose (slowly on snow, so it slides)
-    k.md = wrapA(k.md + wrapA(k.a - k.md) * Math.min(1, dt * B.T.grip));
+    // the kart's movement follows its nose (slowly on snow, so it slides; people slide a little less)
+    k.md = wrapA(k.md + wrapA(k.a - k.md) * Math.min(1, dt * (k.cpu ? B.T.grip : Math.max(B.T.grip, 6.5))));
     k.x += Math.cos(k.md) * k.v * dt; k.y += Math.sin(k.md) * k.v * dt;
     trailFx(k, off);
     // fences far from the road
@@ -835,7 +845,18 @@
       c.fillStyle = `rgba(30,30,40,${0.3 * (1 - age / 4)})`; c.fillRect(p.x - 2 * p.s, p.y, 4 * p.s, Math.max(1, 6 * p.s * CAM_H / p.z));
     }
     const snow = B.T.snow;
+    // anything between the camera and MY kart that covers it is drawn see-through, so I never lose my kart
+    const mk = list.find(e => e[1] === 'kart' && e[2].k.me), mp = mk && mk[2];
+    const myBox = mp && [mp.x - 22 * mp.s, mp.y - 34 * mp.s, mp.x + 22 * mp.s, mp.y + 6 * mp.s];
+    const SIZE = { tree: [18, 48], pine: [18, 49], house: [21, 39], snowman: [11, 33], post: [2, 11], bubble: [10, 25], puddle: [18, 3], kart: [20, 46] };
+    const covers = (fn, p) => {
+      if (!myBox || p === mp || p.z >= mp.z) return false;
+      const [w, h] = SIZE[fn] || [20, 40];
+      return p.x + w * p.s > myBox[0] && p.x - w * p.s < myBox[2] && p.y > myBox[1] && p.y - h * p.s < myBox[3];
+    };
     for (const [, fn, p] of list) {
+      const see = covers(fn, p);
+      if (see) c.globalAlpha = 0.3;
       if (fn === 'tree') tree(c, p, p.z % 1);
       else if (fn === 'pine') pine(c, p);
       else if (fn === 'house') house(c, p, 0.5);
@@ -854,6 +875,7 @@
           c.fillStyle = 'rgba(0,0,0,.55)'; c.fillText(nm, p.x + 1, ny + 1); c.fillStyle = k.cpu ? '#ffffff' : '#ffd166'; c.fillText(nm, p.x, ny);
         }
       }
+      if (see) c.globalAlpha = 1;
     }
     // Snore clouds flying to their target
     c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -979,7 +1001,7 @@
     if (R && R.started && !R.over) { tutorTick(); placeWatch(); }
     if (R) {
       if (!R.started) { R.camA += dt * 0.15; }        // the menu: the camera slowly turns
-      else R.camA = wrapA(R.camA + wrapA(R.cam.sa - R.camA) * Math.min(1, dt * 5));
+      else R.camA = wrapA(R.camA + wrapA(R.cam.sa - R.camA) * Math.min(1, dt * 3.5));   // calmer camera swing
       // the view gets a little wider when you go fast
       const ft = 270 - clamp((R.cam.v || 0) / VBOOST, 0, 1) * 60;
       R.fov = (R.fov || ft) + (ft - (R.fov || ft)) * Math.min(1, dt * 2);
