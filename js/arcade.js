@@ -67,7 +67,7 @@ VALPLang.add({
     ['platform', 'platform.html', '🍀', "Fruckee's Big Hop", '프럭키 대모험', 'Side-view adventure, beat Frank', '옆으로 달리는 모험, 프랭크를 혼내요', 'solo', 'solo', 20261220],
     ['kart', 'kart.html', '🏎️', 'VALP Kart', '발프 카트', 'Kart race with items', '아이템 카트 경주', 'online', 'cpu', 20261220],
     ['run', 'run.html', '🏃', 'VALP Dash', '발프 질주', '3-lane runner: jump, slide, coins', '3줄 달리기: 점프, 슬라이드, 동전', 'solo', 'solo', 20261220],
-    ['bombs', 'bombs.html', '💣', 'Boom Berry Maze', '펑펑 열매 미로', 'Berry bombs in a maze battle', '열매 폭탄 미로 대결', 'online', 'cpu', 20261220],
+    ['bombs', 'bombs.html', '💣', 'Boom Berry Maze', '펑펑 열매 미로', 'Jam bubbles, rescues and 2v2 berry bomb battles', '잼 방울 구출 + 2:2 팀 열매 폭탄 대결', 'online', 'cpu', 20261221],
     ['blocks', 'blocks.html', '🟦', 'VALP Blocks', '발프 블록', 'Fill a line, pop it!', '줄을 채워 펑!', 'solo', 'solo', 20261220],
     ['ski', 'ski.html', '⛷️', 'Snow Slope', '눈썰매 스키', 'Ski down, flags and tricks', '깃발 통과, 점프 묘기', 'solo', 'solo', 20261220],
     ['hop', 'hop.html', '🐸', 'Road Hop', '폴짝 건너기', 'Cross roads and rivers', '길과 강을 건너요', 'solo', 'solo', 20261220],

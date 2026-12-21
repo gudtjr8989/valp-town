@@ -20,6 +20,12 @@
 // (items from the last 7 days they have not seen yet). They can reread everything on the board on City Hall Plaza.
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_NEWS = [
+  { id: 'bombs_v2', day: '2026-12-21', emoji: '💣', big: true,
+    title: { en: 'Boom Berry Maze 2: jam bubbles + 2v2 teams', ko: '펑펑 열매 미로 2: 잼 방울 + 2:2 팀전', vi: 'Mê cung Quả Nổ 2: bong bóng mứt + đội 2 đấu 2' },
+    body: { en: 'A blast now traps you in a jam bubble: a teammate saves you, a rival pops you! 2v2 teams, kick/throw berries, rides, 7 new items and 3 new maps.',
+            ko: '이제 폭발에 맞으면 잼 방울에 갇혀요. 팀원이 구해주고, 상대가 닿으면 펑! 2:2 팀전, 열매 차기·던지기, 탈것, 새 아이템 7개, 새 맵 3개.',
+            vi: 'Trúng nổ sẽ bị kẹt trong bong bóng mứt: đồng đội cứu, đối thủ chạm là vỡ! Đội 2 đấu 2, đá/ném quả nổ, thú cưỡi, 7 vật phẩm và 3 bản đồ mới.' },
+    page: 'bombs.html' },
   { id: 'rhythm_free20', day: '2026-12-21', emoji: '🎧', big: true,
     title: { en: 'Rhythm Tap: 20 real songs', ko: '리듬 탭: 진짜 음악 20곡', vi: 'Rhythm Tap: 20 bài nhạc thật' },
     body: { en: '20 free recorded songs in every genre: metal, ska, disco, salsa, celtic, synthwave, lo-fi and more, each with Easy to Insane charts.',

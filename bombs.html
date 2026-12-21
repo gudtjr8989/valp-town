@@ -31,7 +31,14 @@
   .opts .btn { flex: 1; padding: 6px 0; font-size: 14px; margin: 0; }
   .opts .btn.on { background: var(--gold); color: #1d2340; }
   .lbl { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-  .items { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 6px 0; }
+  .items { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0; }
+  .items .wide { grid-column: 1 / -1; }
+  @media (max-width: 420px) { .items { grid-template-columns: 1fr; } }
+  .opts { flex-wrap: wrap; }
+  #mapOpts .btn, #roomMap .btn { flex: 1 1 30%; font-size: 13px; }
+  .itemBox { margin: 8px 0; }
+  .itemBox summary { cursor: pointer; padding: 6px 8px; background: var(--card2); border: 2px solid var(--line); font-size: 14px; }
+  .rule { padding: 6px 8px; background: rgba(157, 78, 221, .18); border: 2px solid #9d4edd; font-size: 13px; margin: 6px 0; }
   .items div { padding: 4px 8px; background: var(--card2); border: 2px solid var(--line); font-size: 13px; }
   #soundBtn { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 950;
               width: 40px; height: 40px; padding: 0; margin: 0; font-size: 18px; }
@@ -55,25 +62,36 @@
 <button class="btn" id="soundBtn" type="button">🔊</button>
 <div id="pad" hidden>
   <div id="stick"></div>
-  <button data-k="b" type="button">💣<small data-t="bm.bombBtn">BOMB</small><b id="bombNum">1</b></button>
+  <button data-k="b" type="button"><span id="bombIco">💣</span><small data-t="bm.bombBtn">BOMB</small><b id="bombNum">1</b></button>
 </div>
 
 <div id="menu" class="overlay">
   <div class="box">
     <h2><span data-t="bm.title">💣 Boom Berry Maze</span> <button class="btn small ghost" type="button" data-lang-btn style="float:right">🌐</button></h2>
-    <p class="hint" data-t-html="bm.intro">Drop <b>boom berries</b> in the garden maze! They pop in a cross after a moment. Break the bushes, find items, and catch the others in the blast. Last one standing wins the round.</p>
-    <div class="items">
-      <div data-t-html="bm.i1">🌶️ <b>Hot Pepper</b>: your blast reaches one tile further.</div>
-      <div data-t-html="bm.i2">🫐 <b>Berry Pouch</b>: drop one more berry at a time.</div>
-      <div data-t-html="bm.i3">👟 <b>Quick Shoes</b>: walk faster.</div>
-    </div>
+    <p class="hint" data-t-html="bm.intro">Drop <b>boom berries</b> in the garden maze! They pop in a cross after a moment. Break the bushes, find items, and catch the others in the blast. Last one standing wins the round. Play alone or in 2 vs 2 teams!</p>
+    <p class="rule" data-t-html="bm.trapRule">💜 A blast doesn't knock you out at once: you get stuck in a <b>jam bubble</b> for 4 s. A teammate who touches you sets you free; a rival who touches you pops it!</p>
+    <p class="lbl" data-t="bm.mode">Mode:</p>
+    <div class="opts" id="modeOpts"></div>
     <p class="lbl" data-t="bm.map">Map:</p>
     <div class="opts" id="mapOpts"></div>
-    <div class="row" style="align-items:center"><span data-t="bm.cpus" style="flex:2">CPU rivals</span>
+    <div class="row" id="cpuRow" style="align-items:center"><span data-t="bm.cpus" style="flex:2">CPU rivals</span>
       <button class="btn ghost small" id="cpuDown" type="button">−</button><b id="cpuN" style="text-align:center;min-width:24px">3</b><button class="btn ghost small" id="cpuUp" type="button">+</button></div>
     <p class="lbl" data-t="bm.level">CPU level:</p>
     <div class="opts" id="lvlOpts"></div>
     <div class="row" style="margin-top:8px"><button class="btn gold" id="soloBtn" type="button" data-t="bm.solo">▶ Play the CPU</button></div>
+    <details class="itemBox"><summary data-t="bm.itemsT">🎁 Items (10)</summary>
+      <div class="items">
+      <div data-t-html="bm.i1">🌶️ <b>Hot Pepper</b>: your blast reaches one tile further.</div>
+      <div data-t-html="bm.i2">🫐 <b>Berry Pouch</b>: drop one more berry at a time.</div>
+      <div data-t-html="bm.i3">👟 <b>Quick Shoes</b>: walk faster.</div>
+      <div data-t-html="bm.i4">🌵 <b>Cactus Thorn</b>: stuck in jam? Press Space / 💣 to break out.</div>
+      <div data-t-html="bm.i5">🥾 <b>Kick Boots</b>: walk into a berry to kick it sliding.</div>
+      <div data-t-html="bm.i6">🧤 <b>Throw Glove</b>: press again on (or next to) a berry to throw it far.</div>
+      <div data-t-html="bm.i7">🌟 <b>Golden Pepper</b>: biggest blast at once.</div>
+      <div data-t-html="bm.i8">🍄 <b>Sleepy Mushroom</b>: oops, you walk slowly for a while.</div>
+      <div class="wide" data-t-html="bm.i9">🐇 🐢 <b>Rides</b>: hop on! Fast bunny or steady turtle. A blast knocks off your ride instead of you.</div>
+    </div>
+    </details>
     <p class="big" style="font-size:16px;margin:12px 0 4px" data-t="bm.online">🌐 Play with members (2-4)</p>
     <div class="row"><button class="btn" id="makeRoom" type="button" data-t="bm.make">➕ Make a room</button></div>
     <p class="hint" id="lobbyHint">...</p>
@@ -81,7 +99,7 @@
     <p class="hint" data-t-html="bm.controls">Keys: arrows / WASD move · Space drops a berry. Phone: joystick + 💣.</p>
     <p class="hint" id="recLine"></p>
     <div class="btns"><a class="btn ghost" href="town.html" data-t="bm.back">Back to town</a><button class="btn" type="button" data-feedback="town" data-t="bm.feedback">💬 Feedback</button></div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20b</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-21 v2</p>
   </div>
 </div>
 
@@ -91,6 +109,8 @@
     <ul class="players" id="waitList"></ul>
     <p class="hint" id="waitText"></p>
     <div id="hostOpts">
+      <p class="lbl" data-t="bm.mode">Mode:</p>
+      <div class="opts" id="roomMode"></div>
       <p class="lbl" data-t="bm.map">Map:</p>
       <div class="opts" id="roomMap"></div>
       <p class="lbl" data-t="bm.winsTo">Wins to take the match:</p>
