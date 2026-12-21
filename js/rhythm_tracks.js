@@ -297,5 +297,41 @@ window.VALP_RHYTHM_TRACKS = [
               'F6 . F6 . G6 . A6 Bb6', 'C7 - - - G6 - E6 -', 'F6 . G6 . A6 . C7 .', 'F6 - - - - - - -'] }
     },
     form: 'I V C B V C D O', endChord: 'F'
+  },
+  // ---- Classic rock remakes (2026-12-21). Melodies are old public-domain tunes; the arrangement is VALP Town's own. ----
+  {
+    id: 'canon', lift: 1, emoji: '🎻', bpm: 160, color: '#ff4d6d', reverb: 0.15, padVol: 0.7, leadVol: 1.15, arpVol: 0.32,
+    name: { en: 'Canon Rock Riot', ko: '캐논 락 폭주' }, genre: { en: 'Music box → Metal', ko: '오르골 → 메탈' },
+    credit: 'Pachelbel, Canon in D (public domain) · VALP Town rock arrangement',
+    diffs: ['normal', 'hard', 'insane'],
+    inst: { lead: 'guitar', bass: 'rock', pad: 'strings', arp: 'bell' }, arpPat: '0120', arpRate: 2,
+    bassPat: 'x.x.x.x.x.x.x.x.', gtrPat: 'x.xxx.xxx.xxx.x.',
+    drums: { main: { k: 'x.....x.x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+             metal: { k: 'x.x.x.x.x.x.x.x.', s: '....x.......x...', r: 'x.x.x.x.x.x.x.x.' },
+             blast: { k: 'xxxxxxxxxxxxxxxx', s: '..x...x...x...x.', r: 'x...x...x...x...' } },
+    sec: {
+      // 1. the trick: a sweet music box ...
+      M: { chords: 'D A Bm F#m G D G A', lead: 'bell', drums: 'off', bass: 0, gtr: 0, arp: 1,
+        mel: ['F#6 - - - D6 - A5 -', 'E6 - - - C#6 - A5 -', 'D6 - - - B5 - F#5 -', 'C#6 - - - A5 - F#5 -',
+              'B5 - - - G5 - D5 -', 'A5 - - - F#5 - D5 -', 'B5 - - - G5 - D5 -', 'C#6 - - - E6 - A5 -'] },
+      Z: { bars: 1, chords: 'A', drums: 'off', bass: 0, pad: 0, gtr: 0 },          // ... one bar of silence ...
+      // 2. ... then it turns into metal
+      V: { chords: 'D A Bm F#m G D G A', impact: true,
+        mel: ['D5 - F#5 - A5 - G5 -', 'F#5 - D5 - F#5 - E5 -', 'D5 - B4 - D5 - A5 -', 'G5 - B5 - A5 - G5 -',
+              'F#5 - D5 - E5 - C#6 -', 'D6 - F#6 - A6 - A5 -', 'B5 - G5 - A5 - F#5 -', 'D5 - D6 - D6 - C#6 -'] },
+      C: { chords: 'D A Bm F#m G D G A', drums: 'metal',
+        mel: ['F#5 E5 D5 E5 F#5 G5 A5 F#5', 'E5 F#5 E5 D5 C#5 D5 E5 C#5', 'D5 C#5 B4 C#5 D5 E5 F#5 D5', 'C#5 D5 C#5 B4 A4 B4 C#5 A4',
+              'B4 C#5 D5 B4 G5 F#5 G5 B5', 'A5 G5 F#5 A5 D6 C#6 D6 F#5', 'G5 A5 B5 G5 D6 C#6 B5 G5', 'A5 B5 C#6 E6 A6 - - -'] },
+      // 3. back to the music box for a moment (the second trick) ...
+      N: { bars: 4, chords: 'D A Bm F#m', lead: 'bell', drums: 'off', bass: 0, gtr: 0, arp: 1,
+        mel: ['F#6 - - - D6 - A5 -', 'E6 - - - C#6 - A5 -', 'D6 - - - B5 - F#5 -', 'C#6 - - - A5 - - -'] },
+      // 4. ... build-up, then the shred drop one key higher
+      D: { chords: 'D A Bm F#m G D G A', drums: 'blast', drop: true,
+        mel: ['F#5 E5 F#5 D5 C#5 D5 B4 C#5 D5 E5 F#5 G5 A5 G5 F#5 E5', 'E5 - - - C#5 - E5 - A5 - - - E5 - C#5 -',
+              'D5 C#5 D5 B4 A4 B4 F#4 A4 B4 C#5 D5 E5 F#5 E5 D5 C#5', 'C#5 - - - A4 - C#5 - F#5 - - - E5 - C#5 -',
+              'B4 A4 B4 G4 F#4 G4 D4 G4 B4 C#5 D5 E5 G5 F#5 E5 D5', 'A5 - - - F#5 - A5 - D6 - - - A5 - F#5 -',
+              'G5 F#5 G5 B5 A5 G5 F#5 E5 D5 E5 F#5 G5 A5 B5 C#6 D6', 'E6 - - - - - - - C#6 - - - A5 - - -'] }
+    },
+    form: 'M Z V C V N B D O', endChord: 'D'
   }
 ];

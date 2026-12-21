@@ -31,7 +31,7 @@
       'rh.how': 'Cách chơi', 'rh.howText': 'Đặt ngón tay lên hàng phím giữa như các game nhịp điệu trên PC. <b>4 phím</b>: D F J K (hoặc phím mũi tên). <b>5 phím</b>: D F <b>Space</b> J K, làn vàng rộng ở giữa là làn BOOM cho ngón cái. Muốn các phím sát nhau (F G H J) thì đổi trong Cài đặt. Điện thoại: chạm vào các làn. <b>Esc</b> = tạm dừng.<br>Gõ nốt khi nốt chạm vạch. <b>Nốt dài</b>: giữ cho đến khi đuôi nốt chạm vạch. Combo dài làm đầy thanh groove, và full combo được ⭐.',
       'rh.back': '⬅ Về làng', 'rh.credit': 'Tất cả bài hát là nhạc gốc của Làng VALP, được viết và tổng hợp bằng code cho trò chơi này.',
       'rh.paused': '⏸ Tạm dừng', 'rh.resume': '▶ Chơi tiếp', 'rh.restart': '⟳ Chơi lại', 'rh.songs': '☰ Bài hát', 'rh.again': '⟳ Chơi lại',
-      'rh.easy': 'Dễ', 'rh.normal': 'Thường', 'rh.hard': 'Khó', 'rh.notes': '{n} nốt', 'rh.best': 'Kỷ lục {s}',
+      'rh.easy': 'Dễ', 'rh.normal': 'Thường', 'rh.hard': 'Khó', 'rh.insane': 'Điên rồ', 'rh.notes': '{n} nốt', 'rh.best': 'Kỷ lục {s}',
       'rh.perfect': 'Hoàn hảo', 'rh.great': 'Tuyệt', 'rh.good': 'Tốt', 'rh.miss': 'Trượt', 'rh.maxCombo': 'Combo cao nhất', 'rh.score': 'Điểm',
       'rh.newBest': '🎉 Kỷ lục mới!', 'rh.fc': '⭐ Full combo!', 'rh.ap': '🌟 Hoàn hảo tất cả!',
       'rh.avg': 'Trung bình bạn gõ {dir} {ms} ms.', 'rh.early': 'sớm', 'rh.late': 'muộn', 'rh.onTime': 'Bạn gõ rất đúng nhịp!',
@@ -74,7 +74,7 @@
       'rh.how': 'How to play', 'rh.howText': 'Rest your fingers on the home row, like PC rhythm games. <b>4 keys</b>: D F J K (or arrows). <b>5 keys</b>: D F <b>Space</b> J K, the wide gold lane in the middle is the BOOM lane for your thumbs. Want all keys side by side (F G H J)? Switch it in Settings. Phone: tap the lanes. <b>Esc</b> = pause.<br>Hit the notes as they touch the line. <b>Long notes</b>: keep holding until the tail reaches the line. Long combos fill the groove gauge, and a full combo gets a ⭐.',
       'rh.back': '⬅ Back to town', 'rh.credit': 'All the songs are VALP Town originals, written and synthesised in code for this game.',
       'rh.paused': '⏸ Paused', 'rh.resume': '▶ Continue', 'rh.restart': '⟳ Restart', 'rh.songs': '☰ Songs', 'rh.again': '⟳ Play again',
-      'rh.easy': 'Easy', 'rh.normal': 'Normal', 'rh.hard': 'Hard', 'rh.notes': '{n} notes', 'rh.best': 'Best {s}',
+      'rh.easy': 'Easy', 'rh.normal': 'Normal', 'rh.hard': 'Hard', 'rh.insane': 'Insane', 'rh.notes': '{n} notes', 'rh.best': 'Best {s}',
       'rh.perfect': 'Perfect', 'rh.great': 'Great', 'rh.good': 'Good', 'rh.miss': 'Miss', 'rh.maxCombo': 'Max combo', 'rh.score': 'Score',
       'rh.newBest': '🎉 New best!', 'rh.fc': '⭐ Full combo!', 'rh.ap': '🌟 All perfect!',
       'rh.avg': 'Your taps were {ms} ms {dir} on average.', 'rh.early': 'early', 'rh.late': 'late', 'rh.onTime': 'Your taps were right on time!',
@@ -116,7 +116,7 @@
       'rh.how': '하는 법', 'rh.howText': 'PC 리듬 게임처럼 손가락을 가운데 줄 키에 올려요. <b>4키</b>: D F J K (또는 방향키). <b>5키</b>: D F <b>스페이스</b> J K, 가운데 넓은 금색 줄은 엄지로 치는 BOOM 줄이에요. 키를 가운데에 붙여 쓰고 싶으면 (F G H J) 설정에서 바꿔요. 폰: 줄을 탭. <b>Esc</b> = 일시정지.<br>노트가 선에 닿는 순간 누르세요. <b>롱노트</b>는 꼬리가 선에 닿을 때까지 꾹 누르고 있어야 해요. 콤보가 이어지면 그루브 게이지가 차오르고, 하나도 안 놓치면 ⭐ 풀콤보!',
       'rh.back': '⬅ 마을로 돌아가기', 'rh.credit': '모든 곡이 이 게임을 위해 코드로 작곡하고 합성한 VALP 타운 오리지널 곡이에요.',
       'rh.paused': '⏸ 일시정지', 'rh.resume': '▶ 계속하기', 'rh.restart': '⟳ 처음부터', 'rh.songs': '☰ 곡 고르기', 'rh.again': '⟳ 다시 하기',
-      'rh.easy': '쉬움', 'rh.normal': '보통', 'rh.hard': '어려움', 'rh.notes': '노트 {n}개', 'rh.best': '최고 {s}',
+      'rh.easy': '쉬움', 'rh.normal': '보통', 'rh.hard': '어려움', 'rh.insane': '인세인', 'rh.notes': '노트 {n}개', 'rh.best': '최고 {s}',
       'rh.perfect': '퍼펙트', 'rh.great': '그레이트', 'rh.good': '굿', 'rh.miss': '미스', 'rh.maxCombo': '최대 콤보', 'rh.score': '점수',
       'rh.newBest': '🎉 최고 기록!', 'rh.fc': '⭐ 풀콤보!', 'rh.ap': '🌟 올 퍼펙트!',
       'rh.avg': '평균적으로 {ms}ms {dir} 눌렀어요.', 'rh.early': '빨리', 'rh.late': '늦게', 'rh.onTime': '타이밍이 딱 맞았어요!',
@@ -153,12 +153,15 @@
   // ================== songs ==================
   // VALP originals: the song text is in js/rhythm_tracks.js, the sound in audio/rhythm/<id>.mp3 (tools/rhythm_render.mjs).
   const SONGS = (window.VALP_RHYTHM_TRACKS || []).slice().sort((a, b) => a.bpm - b.bpm);
-  const DIFFS = ['easy', 'normal', 'hard'];
+  const DIFFS = ['easy', 'normal', 'hard', 'insane'];
+  const DIFF_CLS = ['green', '', 'red', 'insane'];
+  const diffsOf = s => s.diffs || DIFFS.slice(0, 3);                    // a song can offer e.g. normal..insane
+  const nearDiff = (s, di) => { const ok = diffsOf(s).map(d => DIFFS.indexOf(d)); return ok.reduce((b, x) => Math.abs(x - di) < Math.abs(b - di) ? x : b, ok[0]); };
   const AUDIO_V = '20261220c';
   const FILE_LEAD = 0.05;                       // the first beat is 0.05 s into every rendered file
   const dataOf = s => s._data || (s._data = VALPMusic.build(s));
   const chartOf = (s, d, k) => VALPMusic.chart(s, dataOf(s), d, k);
-  const levelOf = (s, d, k) => { const key = `${d}_${k}`; s._lv = s._lv || {}; return s._lv[key] || (s._lv[key] = VALPMusic.level(chartOf(s, d, k), s)); };
+  const levelOf = (s, d, k) => { const key = `${d}_${k}`; s._lv = s._lv || {}; return s._lv[key] || (s._lv[key] = VALPMusic.level(chartOf(s, d, k), s, d === 'insane' ? 20 : 15)); };
   const bufs = {};
   function loadSong(song) {
     if (bufs[song.id]) return bufs[song.id];
@@ -260,8 +263,8 @@
   // Every chart a real song has right now: official ones, Auto (if the beat is known) and the player's own.
   function ytCharts(song) {
     const list = [], my = mySong(song.id), grid = gridOf(song), dur = my.dur || song.dur || 0;
-    for (const d of DIFFS) if (song.charts && song.charts[d]) list.push({ key: d, label: T('rh.' + d), tag: T('rh.official'), k: song.charts[d].k || 4, notes: () => fromCode(song.charts[d]) });
-    if (grid && dur) for (const d of DIFFS) list.push({ key: `auto${keysSet}_${d}`, label: `${T('rh.auto')} ${T('rh.' + d)}`, k: keysSet, notes: () => autoChart(song, grid, dur, keysSet, d) });
+    for (const d of DIFFS.slice(0, 3)) if (song.charts && song.charts[d]) list.push({ key: d, label: T('rh.' + d), tag: T('rh.official'), k: song.charts[d].k || 4, notes: () => fromCode(song.charts[d]) });
+    if (grid && dur) for (const d of DIFFS.slice(0, 3)) list.push({ key: `auto${keysSet}_${d}`, label: `${T('rh.auto')} ${T('rh.' + d)}`, k: keysSet, notes: () => autoChart(song, grid, dur, keysSet, d) });
     if (my.chart && my.chart.n && my.chart.n.length) list.push({ key: 'mine', label: T('rh.mine'), k: my.chart.k || 4, notes: () => fromCode(my.chart) });
     return list;
   }
@@ -601,10 +604,10 @@
     try { return await VALP.rpc('rhythm_submit', { p_chart: g.key, p_score: g.s, p_grade: g.grade, p_fc: g.fc, p_combo: g.maxCombo }); } catch (e) { return null; }
   }
   function openRank(si, di) {
-    const song = SONGS[si]; let d = di;
+    const song = SONGS[si]; let d = nearDiff(song, di);
     const draw = () => {
       $('rankHead').textContent = T('rh.rankTitle', { song: `${song.emoji} ${VALPLang.pick(song.name)}` });
-      $('rankTabs').innerHTML = DIFFS.map((x, i) => `<button class="btn ${i === d ? 'gold' : ''}" type="button" data-rd="${i}">${T('rh.' + x)}</button>`).join('') + `<span class="hint">${keysSet}K</span>`;
+      $('rankTabs').innerHTML = DIFFS.map((x, i) => diffsOf(song).includes(x) ? `<button class="btn ${i === d ? 'gold' : ''}" type="button" data-rd="${i}">${T('rh.' + x)}</button>` : '').join('') + `<span class="hint">${keysSet}K</span>`;
       rankTable($('rankList'), `${song.id}_${DIFFS[d]}${keysSet === 5 ? '_5k' : ''}`);
     };
     $('rankTabs').onclick = e => { const b = e.target.closest('[data-rd]'); if (b) { d = +b.dataset.rd; draw(); } };
@@ -957,10 +960,11 @@
     if (tab === 'orig') {
       $('songs').innerHTML = SONGS.map((s, si) => {
         const secs = Math.round(dataOf(s).beats * 60 / s.bpm), len = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small>${esc(VALPLang.pick(s.genre))} · ${s.bpm} BPM · ${len}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
-          <div class="diffs">${DIFFS.map((d, di) => {
+        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small${s.credit ? ` title="${esc(s.credit)}"` : ''}>${esc(VALPLang.pick(s.genre))} · ${s.bpm} BPM · ${len}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
+          <div class="diffs${diffsOf(s).length > 3 ? ' four' : ''}">${DIFFS.map((d, di) => {
+            if (!diffsOf(s).includes(d)) return '';
             const b = bestTxt(`${s.id}_${d}${keysSet === 5 ? '_5k' : ''}`), lv = levelOf(s, d, keysSet);
-            return `<button class="btn ${['green', '', 'red'][di]}${si === sel.s && di === sel.d ? ' pick' : ''}" type="button" data-s="${si}" data-d="${d}">${T('rh.' + d)} <span class="lv">Lv.${lv}</span><small>${b || T('rh.notes', { n: chartOf(s, d, keysSet).length })}</small></button>`;
+            return `<button class="btn ${DIFF_CLS[di]}${si === sel.s && di === nearDiff(s, sel.d) ? ' pick' : ''}" type="button" data-s="${si}" data-d="${d}">${T('rh.' + d)} <span class="lv">Lv.${lv}</span><small>${b || T('rh.notes', { n: chartOf(s, d, keysSet).length })}</small></button>`;
           }).join('')}</div></div>`;
       }).join('');
     } else {
@@ -1009,7 +1013,7 @@
   }
   function analyserOut() { newMaster(); return master; }
   function select(si, di, scroll) {
-    sel.s = (si + SONGS.length) % SONGS.length; sel.d = Math.max(0, Math.min(2, di));
+    sel.s = (si + SONGS.length) % SONGS.length; sel.d = nearDiff(SONGS[sel.s], Math.max(0, Math.min(DIFFS.length - 1, di)));
     store.set('valp_rhythm_sel', sel.s);
     document.querySelectorAll('.song.sel').forEach(el => el.classList.remove('sel'));
     document.querySelectorAll('.btn.pick').forEach(el => el.classList.remove('pick'));
