@@ -529,13 +529,12 @@
           key: `${song.id}_${diff}${keysSet === 5 ? '_5k' : ''}`, title: `${song.emoji} ${VALPLang.pick(song.name)}${song.artist ? ' · ' + song.artist : ''}`,
           sub: `${T('rh.' + diff)} Lv.${levelOf(song, diff, keysSet)}` });
     enterStage();
-    const useKs = song.keysound && ksOn, useSt = song.stems && ksOn;
+    const useKs = song.keysound && ksOn, useSt = false;   // AI-split key sounds (song.stems) are off for now (Harry 12-21: quality not good enough; work kept on branch hold/rhythm-keysounds-free)
     (useSt ? loadStems(song) : useKs ? loadKs(song) : loadSong(song)).then(({ buf, lead, leadBuf, stems }) => {
       if (G !== myG) return;
       if (leadBuf) { G.leadBuf = leadBuf; G.leadOff = lead; ksSegments(G.notes); }
       if (stems) { G.stems = stems; G.leadOff = lead; stemSegments(G.notes); }
       const src = ac.createBufferSource(); src.buffer = buf; src.connect(G.out = newMaster());
-      if (song.audio && tickOn && !G.stems) { const ksb = ac.createGain(); ksb.gain.value = 0.45; ksb.connect(G.out); G.keySnd = VALPMusic.keySounds(ac, song, ksb); }   // recorded songs: keys play music
       G.start = ac.currentTime + Math.max(0.8, lead + 0.05); src.start(G.start - lead); G.src = src; G.loading = false;
     }).catch(() => { if (G === myG) { quitToMenu(); alert(T('rh.loadFail')); } });
   }
