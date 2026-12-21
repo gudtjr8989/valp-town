@@ -1,7 +1,7 @@
 // VALP Town - Rhythm Tap (2026-12-20, DJ stage update)
 //   Notes fall down the lanes; hit them when they reach the line, in time with the music.
-//   4 keys (F G H J side by side) or 5 keys (D F G H J, the wide middle lane G is the "BOOM" lane; Space too).
-//   Settings can switch to the old split layout (D F J K / D F Space J K): 'valp_rhythm_lay' = 'near' | 'wide'.
+//   4 keys (D F J K) or 5 keys (D F Space J K, the wide middle lane is the "BOOM" lane for your thumbs),
+//   the standard PC rhythm game row. Settings can switch to keys side by side (F G H J / D F G H J): 'valp_rhythm_lay' = 'wide' | 'near'.
 //   Two kinds of songs:
 //     - VALP originals, synthesised live with Web Audio (no files). Charts come from the same melody and drums.
 //     - Real songs (js/rhythm_songs.js) that play in YouTube's own visible player. Notes follow the video's clock.
@@ -25,9 +25,9 @@
       'rh.title': '🥁 Gõ Theo Nhịp', 'rh.intro': 'Gõ các nốt khi chúng chạm vạch, theo đúng nhịp nhạc!',
       'rh.settings': 'Cài đặt', 'rh.speed': 'Tốc độ nốt', 'rh.offset': 'Lệch thời gian', 'rh.tick': 'Tiếng gõ', 'rh.keys': 'Phím',
       'rh.keys4': '4 phím', 'rh.keys5': '5 phím',
-      'rh.layNear': 'Sát nhau: {k}', 'rh.layWide': 'Hai tay xa: {k}', 'rh.spaceKey': 'Space',
+      'rh.layNear': 'Sát nhau: {k}', 'rh.layWide': 'Chuẩn: {k}', 'rh.spaceKey': 'Space',
       'rh.offsetHint': 'Dùng tai nghe Bluetooth? Sau một bài hãy bấm "Chỉnh nhịp cho tôi".',
-      'rh.how': 'Cách chơi', 'rh.howText': '<b>4 phím</b>: F G H J, sát nhau (hoặc phím mũi tên). <b>5 phím</b>: D F <b>G</b> H J, làn vàng rộng ở giữa là làn BOOM (Space cũng được). Muốn hai tay xa (D F J K) thì đổi trong Cài đặt. Điện thoại: chạm vào các làn. <b>Esc</b> = tạm dừng.<br>Gõ nốt khi nốt chạm vạch. <b>Nốt dài</b>: giữ cho đến khi đuôi nốt chạm vạch. Combo dài làm đầy thanh groove, và full combo được ⭐.',
+      'rh.how': 'Cách chơi', 'rh.howText': 'Đặt ngón tay lên hàng phím giữa như các game nhịp điệu trên PC. <b>4 phím</b>: D F J K (hoặc phím mũi tên). <b>5 phím</b>: D F <b>Space</b> J K, làn vàng rộng ở giữa là làn BOOM cho ngón cái. Muốn các phím sát nhau (F G H J) thì đổi trong Cài đặt. Điện thoại: chạm vào các làn. <b>Esc</b> = tạm dừng.<br>Gõ nốt khi nốt chạm vạch. <b>Nốt dài</b>: giữ cho đến khi đuôi nốt chạm vạch. Combo dài làm đầy thanh groove, và full combo được ⭐.',
       'rh.back': '⬅ Về làng', 'rh.credit': 'Tất cả bài hát là nhạc gốc của Làng VALP, được viết và tổng hợp bằng code cho trò chơi này.',
       'rh.paused': '⏸ Tạm dừng', 'rh.resume': '▶ Chơi tiếp', 'rh.restart': '⟳ Chơi lại', 'rh.songs': '☰ Bài hát', 'rh.again': '⟳ Chơi lại',
       'rh.easy': 'Dễ', 'rh.normal': 'Thường', 'rh.hard': 'Khó', 'rh.notes': '{n} nốt', 'rh.best': 'Kỷ lục {s}',
@@ -67,9 +67,9 @@
       'rh.title': '🥁 Rhythm Tap', 'rh.intro': 'Hit the notes when they reach the line, in time with the music!',
       'rh.settings': 'Settings', 'rh.speed': 'Note speed', 'rh.offset': 'Timing offset', 'rh.tick': 'Tap sound', 'rh.keys': 'Keys',
       'rh.keys4': '4 keys', 'rh.keys5': '5 keys',
-      'rh.layNear': 'Side by side: {k}', 'rh.layWide': 'Hands apart: {k}', 'rh.spaceKey': 'Space',
+      'rh.layNear': 'Side by side: {k}', 'rh.layWide': 'Standard: {k}', 'rh.spaceKey': 'Space',
       'rh.offsetHint': 'Bluetooth earphones? Use "Fix my timing" after a song.',
-      'rh.how': 'How to play', 'rh.howText': '<b>4 keys</b>: F G H J, side by side (or arrows). <b>5 keys</b>: D F <b>G</b> H J, the wide gold lane in the middle is the BOOM lane (Space works too). Like hands apart (D F J K)? Switch it in Settings. Phone: tap the lanes. <b>Esc</b> = pause.<br>Hit the notes as they touch the line. <b>Long notes</b>: keep holding until the tail reaches the line. Long combos fill the groove gauge, and a full combo gets a ⭐.',
+      'rh.how': 'How to play', 'rh.howText': 'Rest your fingers on the home row, like PC rhythm games. <b>4 keys</b>: D F J K (or arrows). <b>5 keys</b>: D F <b>Space</b> J K, the wide gold lane in the middle is the BOOM lane for your thumbs. Want all keys side by side (F G H J)? Switch it in Settings. Phone: tap the lanes. <b>Esc</b> = pause.<br>Hit the notes as they touch the line. <b>Long notes</b>: keep holding until the tail reaches the line. Long combos fill the groove gauge, and a full combo gets a ⭐.',
       'rh.back': '⬅ Back to town', 'rh.credit': 'All the songs are VALP Town originals, written and synthesised in code for this game.',
       'rh.paused': '⏸ Paused', 'rh.resume': '▶ Continue', 'rh.restart': '⟳ Restart', 'rh.songs': '☰ Songs', 'rh.again': '⟳ Play again',
       'rh.easy': 'Easy', 'rh.normal': 'Normal', 'rh.hard': 'Hard', 'rh.notes': '{n} notes', 'rh.best': 'Best {s}',
@@ -108,9 +108,9 @@
       'rh.title': '🥁 리듬 탭', 'rh.intro': '노트가 선에 닿을 때 음악에 맞춰 치세요!',
       'rh.settings': '설정', 'rh.speed': '노트 속도', 'rh.offset': '타이밍 보정', 'rh.tick': '탭 소리', 'rh.keys': '키',
       'rh.keys4': '4키', 'rh.keys5': '5키',
-      'rh.layNear': '붙여서: {k}', 'rh.layWide': '양손 벌려서: {k}', 'rh.spaceKey': '스페이스',
+      'rh.layNear': '가운데 붙여서: {k}', 'rh.layWide': '표준: {k}', 'rh.spaceKey': '스페이스',
       'rh.offsetHint': '블루투스 이어폰이면 곡이 끝난 뒤 "타이밍 맞추기"를 눌러 보세요.',
-      'rh.how': '하는 법', 'rh.howText': '<b>4키</b>: F G H J, 바로 옆에 붙은 키 (또는 방향키). <b>5키</b>: D F <b>G</b> H J, 가운데 넓은 금색 줄은 BOOM 줄이에요 (스페이스도 돼요). 양손 벌린 D F J K가 좋으면 설정에서 바꿔요. 폰: 줄을 탭. <b>Esc</b> = 일시정지.<br>노트가 선에 닿는 순간 누르세요. <b>롱노트</b>는 꼬리가 선에 닿을 때까지 꾹 누르고 있어야 해요. 콤보가 이어지면 그루브 게이지가 차오르고, 하나도 안 놓치면 ⭐ 풀콤보!',
+      'rh.how': '하는 법', 'rh.howText': 'PC 리듬 게임처럼 손가락을 가운데 줄 키에 올려요. <b>4키</b>: D F J K (또는 방향키). <b>5키</b>: D F <b>스페이스</b> J K, 가운데 넓은 금색 줄은 엄지로 치는 BOOM 줄이에요. 키를 가운데에 붙여 쓰고 싶으면 (F G H J) 설정에서 바꿔요. 폰: 줄을 탭. <b>Esc</b> = 일시정지.<br>노트가 선에 닿는 순간 누르세요. <b>롱노트</b>는 꼬리가 선에 닿을 때까지 꾹 누르고 있어야 해요. 콤보가 이어지면 그루브 게이지가 차오르고, 하나도 안 놓치면 ⭐ 풀콤보!',
       'rh.back': '⬅ 마을로 돌아가기', 'rh.credit': '모든 곡이 이 게임을 위해 코드로 작곡하고 합성한 VALP 타운 오리지널 곡이에요.',
       'rh.paused': '⏸ 일시정지', 'rh.resume': '▶ 계속하기', 'rh.restart': '⟳ 처음부터', 'rh.songs': '☰ 곡 고르기', 'rh.again': '⟳ 다시 하기',
       'rh.easy': '쉬움', 'rh.normal': '보통', 'rh.hard': '어려움', 'rh.notes': '노트 {n}개', 'rh.best': '최고 {s}',
@@ -344,9 +344,10 @@
   const held = [0, 0, 0, 0, 0], laneFlash = [0, 0, 0, 0, 0];
   const JUDGE = [{ k: 'perfect', w: 0.045, v: 1, c: '#ffe36b' }, { k: 'great', w: 0.09, v: 0.7, c: '#7dffb0' }, { k: 'good', w: 0.135, v: 0.4, c: '#8fd0f0' }];
   const MISS = { k: 'miss', c: '#ff6b7d' };
-  // Key layout: 'near' (default) = keys right next to each other (F G H J / D F G H J),
-  // 'wide' = the old split hands (D F J K / D F Space J K). Saved in 'valp_rhythm_lay'.
-  let keyLay = store.get('valp_rhythm_lay', 'near') === 'wide' ? 'wide' : 'near';
+  // Key layout: 'wide' (default) = the standard PC rhythm game row: the home-row keys under your fingers,
+  // like the 7-key S D F Space J K L row, so 4 keys = D F J K and 5 keys = D F Space J K (V B N also hit the middle lane).
+  // 'near' = all keys in a row in the middle (F G H J / D F G H J). Saved in 'valp_rhythm_lay'.
+  let keyLay = store.get('valp_rhythm_lay', 'wide') === 'near' ? 'near' : 'wide';
   const LANE_LOOK = {
     4: { col: ['#ff6fae', '#62e3ff', '#62e3ff', '#ff6fae'], w: [1, 1, 1, 1] },
     5: { col: ['#ff6fae', '#62e3ff', '#ffc94a', '#62e3ff', '#ff6fae'], w: [1, 1, 1.5, 1, 1] }
