@@ -159,7 +159,7 @@
   const DIFF_CLS = ['green', '', 'red', 'insane'];
   const diffsOf = s => s.diffs || DIFFS;                                 // a song can offer e.g. normal..insane only
   const nearDiff = (s, di) => { const ok = diffsOf(s).map(d => DIFFS.indexOf(d)); return ok.reduce((b, x) => Math.abs(x - di) < Math.abs(b - di) ? x : b, ok[0]); };
-  const AUDIO_V = '20261221a';
+  const AUDIO_V = '20261221b';
   const FILE_LEAD = 0.05;                       // the first beat is 0.05 s into every rendered file
   const dataOf = s => s._data || (s._data = s.audio ? VALPMusic.fromAudio(s) : VALPMusic.build(s));
   const chartOf = (s, d, k) => VALPMusic.chart(s, dataOf(s), d, k);
@@ -176,11 +176,12 @@
   // Key sounds (song.keysound): the backing track without the melody + the melody alone. If either is missing, play the normal file.
   const fetchBuf = url => fetch(`${url}?v=${AUDIO_V}`).then(r => { if (!r.ok) throw new Error('no file'); return r.arrayBuffer(); })
     .then(ab => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej)));
+  //   song.stems: which instruments have their own file (default just the melody, 'lead'); the rest is in <id>_bg.mp3
   function loadKs(song) {
-    const k = song.id + '#ks';
+    const k = song.id + '#ks', stems = song.stems || ['lead'];
     if (!bufs[k]) {
-      bufs[k] = Promise.all([fetchBuf(`audio/rhythm/${song.id}_bg.mp3`), fetchBuf(`audio/rhythm/${song.id}_lead.mp3`)])
-        .then(([bg, lead]) => ({ buf: bg, leadBuf: lead, lead: FILE_LEAD }));
+      bufs[k] = Promise.all([fetchBuf(`audio/rhythm/${song.id}_bg.mp3`), ...stems.map(x => fetchBuf(`audio/rhythm/${song.id}_${x}.mp3`))])
+        .then(([bg, ...st]) => ({ buf: bg, stemBufs: Object.fromEntries(stems.map((x, i) => [x, st[i]])), lead: FILE_LEAD }));
       bufs[k].catch(() => { delete bufs[k]; });
     }
     return bufs[k].catch(() => loadSong(song));
@@ -206,13 +207,19 @@
       }
     }
   }
-  // every melody note owns the piece of the melody from its own time to the next melody note (so on easier charts one note may play a few)
+  // every note owns the piece of its instrument from its own time to that instrument's next note (so on easier charts one note may play a few)
+  const ksOf = n => n.ks || (n.mel ? 'lead' : null);
   function ksSegments(notes) {
-    const mel = notes.filter(n => n.mel).sort((a, b) => a.time - b.time);
-    mel.forEach((n, i) => { n.ksEnd = Math.min(i + 1 < mel.length ? mel[i + 1].time - 0.02 : n.time + 3, n.time + 4); });
+    const by = {};
+    for (const n of notes) { const k = ksOf(n); if (k) (by[k] = by[k] || []).push(n); }
+    for (const list of Object.values(by)) {
+      list.sort((a, b) => a.time - b.time);
+      list.forEach((n, i) => { n.ksEnd = Math.min(i + 1 < list.length ? list[i + 1].time - 0.02 : n.time + 3, n.time + 4); });
+    }
+    return Object.keys(by);
   }
   function playKs(n) {
-    const buf = G && (G.stems ? G.stems[n.sg] : G.leadBuf);
+    const buf = G && (G.stems ? G.stems[n.sg] : G.stemBufs && G.stemBufs[ksOf(n)]);
     if (!buf || !G.out || n.ksPlayed) return;
     if (G.stems && G.notes.some(m => m !== n && m.ksPlayed && m.sg === n.sg && Math.abs(m.time - n.time) < 0.01)) { n.ksPlayed = true; return; }   // a chord plays its piece once
     n.ksPlayed = true;
@@ -529,14 +536,23 @@
           key: `${song.id}_${diff}${keysSet === 5 ? '_5k' : ''}`, title: `${song.emoji} ${VALPLang.pick(song.name)}${song.artist ? ' · ' + song.artist : ''}`,
           sub: `${T('rh.' + diff)} Lv.${levelOf(song, diff, keysSet)}` });
     enterStage();
-    const useKs = song.keysound && ksOn, useSt = song.stems && ksOn;
-    (useSt ? loadStems(song) : useKs ? loadKs(song) : loadSong(song)).then(({ buf, lead, leadBuf, stems }) => {
+    const useKs = song.keysound && ksOn, useSt = song.audio && song.stems && ksOn;   // composed songs: song.stems = list of instrument files; recorded: Demucs parts
+    (useSt ? loadStems(song) : useKs ? loadKs(song) : loadSong(song)).then(({ buf, lead, stems, stemBufs }) => {
       if (G !== myG) return;
-      if (leadBuf) { G.leadBuf = leadBuf; G.leadOff = lead; ksSegments(G.notes); }
       if (stems) { G.stems = stems; G.leadOff = lead; stemSegments(G.notes); }
       const src = ac.createBufferSource(); src.buffer = buf; src.connect(G.out = newMaster());
+      if (stemBufs) {   // key-sound songs: the stems are rendered quieter (so they add up without clipping), a limiter brings them back up
+        const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 4; lim.ratio.value = 10; lim.attack.value = 0.003; lim.release.value = 0.15;
+        const up = ac.createGain(); up.gain.value = 1.6; up.connect(lim); lim.connect(G.out); src.disconnect(); src.connect(up); G.out = up;
+      }
       if (song.audio && tickOn && !G.stems) { const ksb = ac.createGain(); ksb.gain.value = 0.45; ksb.connect(G.out); G.keySnd = VALPMusic.keySounds(ac, song, ksb); }   // recorded songs: keys play music
       G.start = ac.currentTime + Math.max(0.8, lead + 0.05); src.start(G.start - lead); G.src = src; G.loading = false;
+      if (stemBufs) {
+        G.stemBufs = stemBufs; G.leadBuf = true; G.leadOff = lead;
+        const used = ksSegments(G.notes);
+        // an instrument with no notes in this chart (e.g. the kick with 4 keys) just plays along
+        G.extra = Object.keys(stemBufs).filter(x => !used.includes(x)).map(x => { const s2 = ac.createBufferSource(); s2.buffer = stemBufs[x]; s2.connect(G.out); s2.start(G.start - lead); return s2; });
+      }
     }).catch(() => { if (G === myG) { quitToMenu(); alert(T('rh.loadFail')); } });
   }
   // a real song: c = one entry of ytCharts(song), or rec = 'beat' | 'notes'
@@ -565,6 +581,7 @@
   }
   function stopAudio() {
     if (G && G.src) { try { G.src.stop(); } catch (e) { /* ignore */ } G.src = null; }
+    if (G && G.extra) { G.extra.forEach(x => { try { x.stop(); } catch (e) { /* ignore */ } }); G.extra = null; }
     if (master) { try { master.gain.setValueAtTime(0, ac.currentTime); master.disconnect(); } catch (e) { /* ignore */ } master = null; }
   }
   function pause(on) {
@@ -610,7 +627,7 @@
     const dt = now - best.time, j = JUDGE.find(q => Math.abs(dt) <= q.w);
     if (G.keySnd && !(G.keySnd(best.snd, j.k === 'good' ? 0.6 : 1)) && tickOn) SYN.tick(ac.currentTime, G.out, lane);   // the note's own sound
     best.hit = j.k;
-    if ((best.mel && G.leadBuf) || G.stems) playKs(best);
+    if (G.stems || (G.stemBufs && ksOf(best))) playKs(best);
     if (best.end) { best.holding = true; G.holds[lane] = best; }
     G.counts[j.k]++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.offs.push(dt);
     G.score += j.v;
@@ -878,6 +895,14 @@
         const lab = L.lab[i] === 'SPACE' ? '␣' : L.lab[i];
         ctx.font = `bold ${Math.round(Math.min(w * (lab.length > 1 ? 0.32 : 0.62), 52))}px sans-serif`;
         ctx.fillText(lab, x + w / 2, hitY - Math.min(70, (hitY - top) * 0.12));
+        ctx.restore();
+      }
+      // lanes by instrument: show which instrument each lane plays (bright at the start, then faint)
+      if (G && G.song && G.song.laneMode === 'inst') {
+        const icon = (k === 5 ? ['🎸', '⚡', '🥁', '🎵', '🎵'] : ['🎸', '⚡', '🎵', '🎵'])[i];
+        const intro = Math.max(0, Math.min(1, (G.notes.length ? G.notes[0].time : 3) - now));
+        ctx.save(); ctx.globalAlpha = 0.25 + 0.6 * intro; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `${Math.round(Math.min(w * 0.45, 30))}px sans-serif`; ctx.fillText(icon, x + w / 2, top + 26);
         ctx.restore();
       }
     }
@@ -1200,5 +1225,7 @@
   resize();
   renderMenu();
   requestAnimationFrame(frame);
+  // composed songs that use recorded instrument samples show whose samples they are (CC BY needs the credit)
+  $('smpCredit').textContent = SONGS.filter(s => s.sampleCredit).map(s => `${s.emoji} ${VALPLang.pick(s.name)} instruments: ${s.sampleCredit}`).join(' / ');
   window.__rhythm = { SONGS, YTS, chartOf, levelOf, loadSong, autoChart, gridFrom, press, release, startYT, ytCharts, Y, get G() { return G; }, get held() { return held.slice(); }, get now() { return G ? songTime() - offsetMs / 1000 : 0; } };   // for testing
 })();

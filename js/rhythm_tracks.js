@@ -300,10 +300,16 @@ window.VALP_RHYTHM_TRACKS = [
   },
   // ---- Classic rock remakes (2026-12-21). Melodies are old public-domain tunes; the arrangement is VALP Town's own. ----
   {
-    id: 'canon', lift: 1, emoji: '🎻', bpm: 160, color: '#ff4d6d', reverb: 0.15, padVol: 0.7, leadVol: 1.15, arpVol: 0.32,
+    id: 'canon', lift: 1, emoji: '🎻', bpm: 160, color: '#ff4d6d', reverb: 0.15, padVol: 0.7, leadVol: 2.2, arpVol: 0.32,
     name: { en: 'Canon Rock Riot', ko: '캐논 락 폭주' }, genre: { en: 'Music box → Metal', ko: '오르골 → 메탈' },
-    credit: 'Pachelbel, Canon in D (public domain) · VALP Town rock arrangement',
-    keysound: true,   // the melody is played by the player (audio/rhythm/canon_bg.mp3 + canon_lead.mp3)
+    credit: 'Pachelbel, Canon in D (public domain) · VALP Town rock arrangement · instruments: FluidR3_GM by Frank Wen (CC BY 3.0) · drums: Pearl Master Studio by enoe (CC BY 3.0) · room: Voxengo IR',
+    sampleCredit: 'FluidR3_GM by Frank Wen (CC BY 3.0) · drums: Pearl Master Studio by enoe (CC BY 3.0) · room: Voxengo IR',
+    // v2 (2026-12-21): real recorded instruments, played-by-people timing, twin-guitar harmony, walking bass,
+    //   and lanes by instrument with key sounds: D bass, F rhythm guitar, Space kick, J/K melody (each note is its own sound)
+    keysound: true, laneMode: 'inst', stems: ['lead', 'bass', 'gtr', 'kick'], key: 'D', human: 8, bassWalk: true,
+    samples: { guitar: 'distortion_guitar', lead2: 'distortion_guitar', gtr: 'overdriven_guitar', rock: 'electric_bass_pick', bell: 'music_box', strings: 'string_ensemble_1',
+               drums: 'pearl', ir: 'nice_drum_room', opts: { bell: { ring: 2.5, vib: 0 }, rock: { vib: 0 } }, drumVol: { kick: 0.45 } },
+    bassVol: 8, gtrVol: 3.5,
     diffs: ['normal', 'hard', 'insane'],
     inst: { lead: 'guitar', bass: 'rock', pad: 'strings', arp: 'bell' }, arpPat: '0120', arpRate: 2,
     bassPat: 'x.x.x.x.x.x.x.x.', gtrPat: 'x.xxx.xxx.xxx.x.',
@@ -313,43 +319,43 @@ window.VALP_RHYTHM_TRACKS = [
              half: { k: 'x.........x.....', s: '........x.......', h: 'x...x...x...x...' } },
     sec: {
       // 1. the trick: a sweet music box ...
-      M: { chords: 'D A Bm F#m G D G A', lead: 'bell', drums: 'off', bass: 0, gtr: 0, arp: 1,
+      M: { vol: 0.95, chords: 'D A Bm F#m G D G A', lead: 'bell', drums: 'off', bass: 0, gtr: 0, arp: 1,
         mel: ['F#6 - - - D6 - A5 -', 'E6 - - - C#6 - A5 -', 'D6 - - - B5 - F#5 -', 'C#6 - - - A5 - F#5 -',
               'B5 - - - G5 - D5 -', 'A5 - - - F#5 - D5 -', 'B5 - - - G5 - D5 -', 'C#6 - - - E6 - A5 -'] },
       Z: { bars: 1, chords: 'A', drums: 'off', bass: 0, pad: 0, gtr: 0 },          // ... one bar of silence ...
       // 2. ... then it turns into metal
-      V: { chords: 'D A Bm F#m G D G A', impact: true,
+      V: { vol: 0.9, chords: 'D A Bm F#m G D G A', impact: true,
         mel: ['D5 - F#5 - A5 - G5 -', 'F#5 - D5 - F#5 - E5 -', 'D5 - B4 - D5 - A5 -', 'G5 - B5 - A5 - G5 -',
               'F#5 - D5 - E5 - C#6 -', 'D6 - F#6 - A6 - A5 -', 'B5 - G5 - A5 - F#5 -', 'D5 - D6 - D6 - C#6 -'] },
-      C: { chords: 'D A Bm F#m G D G A', drums: 'metal',
+      C: { harm: 1, chords: 'D A Bm F#m G D G A', drums: 'metal',
         mel: ['F#5 E5 D5 E5 F#5 G5 A5 F#5', 'E5 F#5 E5 D5 C#5 D5 E5 C#5', 'D5 C#5 B4 C#5 D5 E5 F#5 D5', 'C#5 D5 C#5 B4 A4 B4 C#5 A4',
               'B4 C#5 D5 B4 G5 F#5 G5 B5', 'A5 G5 F#5 A5 D6 C#6 D6 F#5', 'G5 A5 B5 G5 D6 C#6 B5 G5', 'A5 B5 C#6 E6 A6 - - -'] },
-      V2: { chords: 'D A Bm F#m G D G A', drums: 'metal',
+      V2: { vol: 0.95, chords: 'D A Bm F#m G D G A', drums: 'metal',
         mel: ['D5 . D5 F#5 . A5 G5 .', 'F#5 . F#5 D5 . F#5 E5 .', 'D5 . D5 B4 . D5 A5 .', 'G5 . G5 B5 . A5 G5 .',
               'F#5 . D5 E5 . C#6 . .', 'D6 . D6 F#6 . A6 A5 .', 'B5 . G5 A5 . F#5 E5 .', 'D5 - - - . . . .'] },
-      C2: { chords: 'D A Bm F#m G D G A', drums: 'metal',
+      C2: { harm: 1, chords: 'D A Bm F#m G D G A', drums: 'metal',
         mel: ['D5 F#5 A5 D6 A5 F#5 D5 F#5', 'C#5 E5 A5 C#6 A5 E5 C#5 E5', 'D5 F#5 B5 D6 B5 F#5 D5 F#5', 'C#5 F#5 A5 C#6 A5 F#5 C#5 F#5',
               'B4 D5 G5 B5 G5 D5 B4 D5', 'A4 D5 F#5 A5 F#5 D5 A4 D5', 'B4 D5 G5 B5 D6 B5 G5 D5', 'C#5 E5 A5 C#6 E6 - - -'] },
       // a half-time breather with long notes
-      H: { chords: 'D A Bm F#m G D G A', drums: 'half', gtr: 0,
+      H: { vol: 0.75, chords: 'D A Bm F#m G D G A', drums: 'half', gtr: 0,
         mel: ['F#5 - - - - - - -', 'E5 - - - A5 - - -', 'B5 - - - - - - -', 'A5 - - - F#5 - - -',
               'G5 - - - - - - -', 'F#5 - - - D6 - - -', 'D6 - - - B5 - - -', 'C#6 - - - - - E5 -'] },
       // guitar solo
-      S: { chords: 'D A Bm F#m G D G A', drums: 'metal', impact: true,
+      S: { vol: 1.05, chords: 'D A Bm F#m G D G A', drums: 'metal', impact: true,
         mel: ['A5 B5 A5 G5 F#5 G5 A5 F#5 D5 - - - F#5 - A5 -', 'C#6 D6 C#6 B5 A5 B5 C#6 A5 E5 - - - A5 - C#6 -',
               'D6 C#6 B5 A5 B5 C#6 D6 F#6 B5 - - - D6 - F#6 -', 'F#6 E6 C#6 A5 F#5 A5 C#6 E6 F#6 - - - - - - -',
               'G5 A5 B5 D6 G6 F#6 E6 D6 B5 - - - D6 - G6 -', 'F#6 E6 D6 A5 F#5 A5 D6 F#6 A6 - - - F#6 - D6 -',
               'G6 F#6 E6 D6 B5 C#6 D6 E6 G6 F#6 E6 D6 C#6 B5 A5 G5', 'A5 - - - E6 - - - A6 - - - - - - -'] },
       // 3. back to the music box for a moment (the second trick) ...
-      N: { bars: 4, chords: 'D A Bm F#m', lead: 'bell', drums: 'off', bass: 0, gtr: 0, arp: 1,
+      N: { bars: 4, vol: 0.95, chords: 'D A Bm F#m', lead: 'bell', drums: 'off', bass: 0, gtr: 0, arp: 1,
         mel: ['F#6 - - - D6 - A5 -', 'E6 - - - C#6 - A5 -', 'D6 - - - B5 - F#5 -', 'C#6 - - - A5 - - -'] },
       // 4. ... build-up, then the shred drop one key higher
-      D: { chords: 'D A Bm F#m G D G A', drums: 'blast', drop: true,
+      D: { harm: 1, vol: 1.1, chords: 'D A Bm F#m G D G A', drums: 'blast', drop: true,
         mel: ['F#5 E5 F#5 D5 C#5 D5 B4 C#5 D5 E5 F#5 G5 A5 G5 F#5 E5', 'E5 - - - C#5 - E5 - A5 - - - E5 - C#5 -',
               'D5 C#5 D5 B4 A4 B4 F#4 A4 B4 C#5 D5 E5 F#5 E5 D5 C#5', 'C#5 - - - A4 - C#5 - F#5 - - - E5 - C#5 -',
               'B4 A4 B4 G4 F#4 G4 D4 G4 B4 C#5 D5 E5 G5 F#5 E5 D5', 'A5 - - - F#5 - A5 - D6 - - - A5 - F#5 -',
               'G5 F#5 G5 B5 A5 G5 F#5 E5 D5 E5 F#5 G5 A5 B5 C#6 D6', 'E6 - - - - - - - C#6 - - - A5 - - -'] },
-      D2: { chords: 'D A Bm F#m G D G A', drums: 'blast', drop: true,
+      D2: { harm: 1, vol: 1.15, chords: 'D A Bm F#m G D G A', drums: 'blast', drop: true,
         mel: ['D5 - F#5 - A5 - G5 -', 'F#5 - D5 - F#5 - E5 -', 'D5 - B4 - D5 - A5 -', 'G5 - B5 - A5 - G5 -',
               'F#5 - D5 - E5 - C#6 -', 'D6 - F#6 - A6 - A5 -', 'B5 - G5 - A5 - F#5 -', 'D6 - - - - - - -'] }
     },
