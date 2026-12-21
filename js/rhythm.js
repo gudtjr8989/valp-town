@@ -155,7 +155,7 @@
   const SONGS = (window.VALP_RHYTHM_TRACKS || []).slice().sort((a, b) => a.bpm - b.bpm);
   const DIFFS = ['easy', 'normal', 'hard', 'insane'];
   const DIFF_CLS = ['green', '', 'red', 'insane'];
-  const diffsOf = s => s.diffs || DIFFS.slice(0, 3);                    // a song can offer e.g. normal..insane
+  const diffsOf = s => s.diffs || DIFFS;                                 // a song can offer e.g. normal..insane only
   const nearDiff = (s, di) => { const ok = diffsOf(s).map(d => DIFFS.indexOf(d)); return ok.reduce((b, x) => Math.abs(x - di) < Math.abs(b - di) ? x : b, ok[0]); };
   const AUDIO_V = '20261221a';
   const FILE_LEAD = 0.05;                       // the first beat is 0.05 s into every rendered file

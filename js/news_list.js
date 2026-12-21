@@ -20,6 +20,12 @@
 // (items from the last 7 days they have not seen yet). They can reread everything on the board on City Hall Plaza.
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_NEWS = [
+  { id: 'rhythm_rock', day: '2026-12-21', emoji: '🎸', big: true,
+    title: { en: 'Rhythm Tap: 5 crazy remakes + Insane', ko: '리듬 탭: 반전 리메이크 5곡 + 인세인', vi: 'Rhythm Tap: 5 bản phối điên rồ + Insane' },
+    body: { en: 'Canon, School Bell, Twinkle Star and Jingle Bells turn into metal and drum & bass, plus an epic orchestra song. New Insane level (purple) on every song: 2-3x the notes of Hard.',
+            ko: '캐논, 학교종, 반짝반짝 작은별, 징글벨이 메탈과 드럼앤베이스로 변신! 웅장한 오케스트라 곡도 추가. 모든 곡에 보라색 인세인 난이도(노트가 Hard의 2~3배)가 생겼어요.',
+            vi: 'Canon, Chuông trường, Ngôi sao nhỏ và Jingle Bells hóa thành metal và drum & bass, thêm một bài dàn nhạc hoành tráng. Mọi bài có độ khó Insane (tím): gấp 2-3 lần nốt của Hard.' },
+    page: 'rhythm.html' },
   { id: 'snowman', day: '2026-12-21', emoji: '⛄', big: true,
     title: { en: 'Build snowmen together', ko: '다 같이 눈사람 만들기', vi: 'Cùng làm người tuyết' },
     body: { en: 'Snow on the west meadow (below the Lumber Yard)! Roll snowballs, stack 3 into a snowman. Friends rolling next to you = much faster. Your names stay on it until 00:00 UTC.',

@@ -70,12 +70,12 @@ window.VALPMusic = (() => {
             const t = b0 + st / 4 + (st % 4 === 2 ? (song.swing || 0) : 0);
             const fill = lastBar && st >= 12 && !s.intro && song.fills !== false;
             if (fill) { const v = 0.55 + (st - 12) * 0.12; ev.push({ t, f: st % 2 ? 'tom' : 'snare', v, m: 50 - (st - 12) * 3 }); drum.push({ t, k: 's', fill: true }); if (P.k && P.k[st] === 'x') { ev.push({ t, f: 'kick', v: 1 }); } continue; }
-            for (const key of ['k', 's', 'c', 'h', 'o', 'r']) {
+            for (const key of ['k', 's', 'c', 'h', 'o', 'r', 't']) {
               const ch2 = P[key] && P[key][st];
               if (!ch2 || ch2 === '.') continue;
               const v = ch2 === 'g' ? 0.4 : 1;
-              ev.push({ t, f: { k: 'kick', s: 'snare', c: 'clap', h: 'hat', o: 'ohat', r: 'ride' }[key], v });
-              if (key === 'k' || key === 's' || key === 'c') drum.push({ t, k: key === 'c' ? 's' : key, soft: v < 1 });
+              ev.push({ t, f: { k: 'kick', s: 'snare', c: 'clap', h: 'hat', o: 'ohat', r: 'ride', t: 'taiko' }[key], v });
+              if (key === 'k' || key === 's' || key === 'c' || key === 't') drum.push({ t, k: key === 'c' ? 's' : key === 't' ? 'k' : key, soft: v < 1 });
               else if ((key === 'h' || key === 'o' || key === 'r') && v === 1) drum.push({ t, k: 'h' });
             }
           }
@@ -181,6 +181,9 @@ window.VALPMusic = (() => {
       guitar(t, m, d, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.004, 0.075 * v, d * 0.85, 0.1); const sh = A.createWaveShaper(); sh.curve = drv; const f = lp(3400, 1, g); sh.connect(f); const pre = A.createGain(); pre.gain.value = 0.7; pre.connect(sh); osc('sawtooth', hz(m), t, d + 0.15, pre, -7); osc('sawtooth', hz(m) * 1.4983, t, d + 0.15, pre, 7); osc('square', hz(m) / 2, t, d + 0.15, pre); return g; },
       piano(t, m, d, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.003, 0.2 * v, 0, Math.min(1.6, 0.5 + d)); const f = lp(2600, 0.5, g); osc('triangle', hz(m), t, 1.8, f); const g2 = A.createGain(); g2.gain.value = 0.25; g2.connect(f); osc('sine', hz(m) * 2, t, 1.2, g2); return g; },
       flute(t, m, d, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.04, 0.16 * v, d * 0.8, 0.12); const x = osc('sine', hz(m), t, d + 0.2, g); const l = A.createOscillator(); l.frequency.value = 5.5; const lg = A.createGain(); lg.gain.value = hz(m) * 0.006; l.connect(lg); lg.connect(x.frequency); l.start(t + 0.15); l.stop(t + d + 0.2); const g2 = A.createGain(); g2.gain.value = 0.12; g2.connect(g); osc('triangle', hz(m) * 2, t, d + 0.2, g2); return g; },
+      // orchestra (2026-12-21): a big French-horn section and short staccato strings for fast ostinatos
+      horn(t, m, d, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.05, 0.1 * v, d * 0.8, 0.25); const f = lp(600, 1.2, g); f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1900, t + 0.12); f.frequency.exponentialRampToValueAtTime(1100, t + d + 0.2); [-9, -3, 4, 10].forEach(dt => osc('sawtooth', hz(m), t, d + 0.3, f, dt)); const q = A.createGain(); q.gain.value = 0.5; q.connect(f); osc('sawtooth', hz(m) / 2, t, d + 0.3, q); return g; },
+      stacc(t, m, d, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.006, 0.12 * v, 0.02, 0.09); const f = lp(2600, 1, g); osc('sawtooth', hz(m), t, 0.2, f, -6); osc('sawtooth', hz(m), t, 0.2, f, 6); osc('sawtooth', hz(m) / 2, t, 0.2, f); return g; },
       organ(t, m, d, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.005, 0.07 * v, d * 0.85, 0.06); [1, 2, 3, 4].forEach((h, i) => { const q = A.createGain(); q.gain.value = [1, 0.6, 0.35, 0.2][i]; q.connect(g); osc('sine', hz(m) * h, t, d + 0.1, q); }); return g; }
     };
     // distorted rhythm guitar: palm-muted chug (short) or ringing chord (long)
@@ -203,6 +206,8 @@ window.VALPMusic = (() => {
       strings(t, ms, d, o) { const g = A.createGain(); g.connect(o); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.022, t + 0.25); g.gain.setValueAtTime(0.022, t + d - 0.1); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.3); const f = lp(1900, 0.6, g); ms.forEach(m => { osc('sawtooth', hz(m), t, d + 0.35, f, -7); osc('sawtooth', hz(m), t, d + 0.35, f, 7); }); },
       warm(t, ms, d, o) { const g = A.createGain(); g.connect(o); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.04, t + 0.2); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.2); ms.forEach(m => osc('triangle', hz(m), t, d + 0.25, g)); },
       epiano(t, ms, d, o) { ms.forEach((m, i) => { const g = A.createGain(); g.connect(o); env(g, t + i * 0.012, 0.004, 0.06, 0, 1.6); osc('sine', hz(m), t + i * 0.012, 1.8, g); const q = A.createGain(); q.gain.value = 0.3; q.connect(g); osc('sine', hz(m) * 4, t + i * 0.012, 0.4, q); }); },
+      choir(t, ms, d, o) { const g = A.createGain(); g.connect(o); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03, t + 0.3); g.gain.setValueAtTime(0.03, t + d - 0.1); g.gain.linearRampToValueAtTime(0.0001, t + d + 0.4);
+        const f1 = filt('bandpass', 750, 3, g), f2 = filt('bandpass', 1150, 4, g); ms.concat(ms.map(m => m + 12)).forEach((m, i) => { [f1, f2].forEach(f => { const x = osc('sawtooth', hz(m), t, d + 0.45, f, (i % 3 - 1) * 9); const l = A.createOscillator(); l.frequency.value = 4.8 + i * 0.3; const lg = A.createGain(); lg.gain.value = hz(m) * 0.004; l.connect(lg); lg.connect(x.frequency); l.start(t); l.stop(t + d + 0.45); }); }); },
       stab(t, ms, d, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.005, 0.05, 0.05, 0.25); const f = lp(2800, 1, g); ms.forEach(m => { osc('sawtooth', hz(m), t, 0.4, f, -9); osc('sawtooth', hz(m), t, 0.4, f, 9); }); }
     };
     const DR = {
@@ -215,6 +220,7 @@ window.VALPMusic = (() => {
       crash(t, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.003, 0.28 * v, 0, 1.8); noise(t, 1.9, filt('highpass', 4200, 0.6, g)); send(g, 0.4); },
       tom(t, v, o, m) { const g = A.createGain(); g.connect(o); env(g, t, 0.002, 0.5 * v, 0, 0.25); const x = osc('sine', hz(m || 48) * 1.5, t, 0.3, g); x.frequency.exponentialRampToValueAtTime(hz(m || 48), t + 0.12); },
       riser(t, d, o) { const g = A.createGain(); g.connect(o); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + d * spb); g.gain.linearRampToValueAtTime(0.0001, t + d * spb + 0.02); const f = filt('bandpass', 400, 2, g); f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(9000, t + d * spb); for (let k = 0; k < Math.ceil(d * spb); k++) noise(t + k, 1.02, f); send(g, 0.5); },
+      taiko(t, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.003, 0.9 * v, 0.02, 0.5); const x = osc('sine', 120, t, 0.6, g); x.frequency.exponentialRampToValueAtTime(52, t + 0.18); const n = A.createGain(); n.connect(o); env(n, t, 0.002, 0.3 * v, 0, 0.12); noise(t, 0.15, filt('lowpass', 900, 0.8, n)); send(g, 0.6); },
       impact(t, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.002, 0.9, 0.05, 1.1); const x = osc('sine', 90, t, 1.3, g); x.frequency.exponentialRampToValueAtTime(32, t + 0.9); send(g, 0.5); }
     };
     const lead = LEAD[song.inst.lead] || LEAD.square, bass = BASS[song.inst.bass] || BASS.synth, pad = PAD[song.inst.pad] || PAD.warm, arpI = LEAD[song.inst.arp] || LEAD.pluck;
@@ -238,6 +244,7 @@ window.VALPMusic = (() => {
           case 'riser': DR.riser(t, e.d, drums); break;
           case 'impact': DR.impact(t, drums); break;
           case 'tom': DR.tom(t, v, drums, e.m); break;
+          case 'taiko': DR.taiko(t, v, drums); break;
           default: if (DR[e.f]) DR[e.f](t, v, drums);
         }
       }
@@ -292,7 +299,7 @@ window.VALPMusic = (() => {
       let lane = side[li];
       if (!free(lane, n.t)) { const alt = side.find(l => free(l, n.t)); if (alt == null) continue; lane = alt; }
       const holdOk = n.d >= P.hold && n.d * 60 / song.bpm >= 0.55 && !n.end;
-      add(n.t, lane, holdOk ? n.t + n.d - Math.min(0.5, n.d * 0.25) : null);
+      add(n.t, lane, holdOk ? n.t + n.d - Math.min(0.5, n.d * 0.25) : null); out[out.length - 1].mel = 1;
       last = n.t; pm = n.m;
     }
     const melTimes = out.map(n => n.t);
@@ -353,6 +360,16 @@ window.VALPMusic = (() => {
     if (ins) {   // at most 2 keys at once on the 4 melody lanes
       const seen = {};
       for (let i = 0; i < out.length; i++) { const n = out[i]; if (n.lane === 2 && keys === 5) continue; const k = Math.round(n.t * 100); seen[k] = (seen[k] || 0) + 1; if (seen[k] > 2) { out.splice(i, 1); i--; } }
+      // Harry's rule: Insane has 2-3x the notes of Hard. Busy songs drop extra fill notes, evenly, 16th off-beats first.
+      const target = Math.round(2.6 * chart(song, data, 'hard', keys).length);
+      const tier = n => n.mel ? 9 : !onGrid(n.t, 0.5) ? 0 : !onGrid(n.t, 1) ? 1 : 2;
+      for (let tr = 0; tr < 3 && out.length > target; tr++) {
+        const cand = out.filter(n => tier(n) === tr), drop = Math.min(cand.length, out.length - target);
+        if (!drop) continue;
+        const gone = new Set(); let acc = 0;
+        for (const n of cand) { acc += drop / cand.length; if (acc >= 1 - 1e-9) { gone.add(n); acc -= 1; } }
+        for (let i = out.length - 1; i >= 0; i--) if (gone.has(out[i])) out.splice(i, 1);
+      }
     }
     const spb = 60 / song.bpm;
     return out.map(n => ({ time: n.t * spb, lane: n.lane, end: n.end ? n.end * spb : null, hit: null }));
@@ -366,7 +383,9 @@ window.VALPMusic = (() => {
     let peak = 0, j = 0;
     for (let i = 0; i < notes.length; i++) { while (notes[i].time - notes[j].time > 10) j++; peak = Math.max(peak, i - j + 1); }
     const nps = w / len, pk = peak / 10;
-    return Math.max(1, Math.min(max, Math.round(nps * 1.6 + pk * 0.9 - 0.5)));
+    let r = nps * 1.6 + pk * 0.9 - 0.5;
+    if (max > 15 && r > 15) r = 15 + (r - 15) / 3;      // Insane: Lv.16-20 spread out instead of all hitting the top
+    return Math.max(1, Math.min(max, Math.round(r)));
   }
   return { build, render, chart, level, midi, chordOf };
 })();
