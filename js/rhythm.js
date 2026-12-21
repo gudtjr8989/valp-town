@@ -426,15 +426,26 @@
         top = vid.y + vid.h + 26;
       }
     }
-    const unit = Math.min(k === 5 ? 84 : 96, ((areaW - 28) * 0.96) / sumW);   // 28 px kept for the groove gauge
-    const total = unit * sumW, x0 = areaX + Math.max(6, (areaW - total) / 2 - 10);
+    // On a keyboard the lanes split into the left hand and the right hand (and the thumbs' BOOM lane on 5 keys),
+    // with a small gap between, like the gap between D F and J K on the keyboard.
+    const gaps = VALPTouch.isTouch ? [] : k === 5 ? [1, 2] : [1], gapU = 0.16;
+    const unit = Math.min(k === 5 ? 84 : 96, ((areaW - 28) * 0.96) / (sumW + gaps.length * gapU));   // 28 px kept for the groove gauge
+    const total = unit * (sumW + gaps.length * gapU), x0 = areaX + Math.max(6, (areaW - total) / 2 - 10);
     const xs = [], ws = [];
-    let x = x0; for (let i = 0; i < k; i++) { xs.push(x); ws.push(unit * L.w[i]); x += unit * L.w[i]; }
+    let x = x0; for (let i = 0; i < k; i++) { xs.push(x); ws.push(unit * L.w[i]); x += unit * L.w[i] + (gaps.includes(i) ? unit * gapU : 0); }
     const hitY = Math.round(H - Math.max(70, Math.min(110, H * 0.15)));
     return { k, L, xs, ws, x0, total, unit, hitY, top, vid };
   }
   const latency = () => (ac && (ac.outputLatency || ac.baseLatency)) || 0;
-  const songTime = () => !G ? 0 : G.yt ? ytNow() : G.loading ? -9 : ac.currentTime - G.start - latency();   // seconds, as heard
+  // ac.currentTime moves in steps (often 10-20 ms on PC), which made the notes shake and the timing uneven.
+  // So keep a smooth link between the audio clock and performance.now(), and judge a key at the moment it was pressed.
+  const clk = { off: null };
+  function audioNow(perf) {
+    const p = performance.now(), m = ac.currentTime - p / 1000;
+    if (clk.off == null || ac.state !== 'running' || Math.abs(m - clk.off) > 0.04) clk.off = m; else clk.off += (m - clk.off) * 0.04;
+    return (perf != null && perf > 0 && perf <= p + 1 ? perf : p) / 1000 + clk.off;
+  }
+  const songTime = perf => !G ? 0 : G.yt ? ytNow() : G.loading ? -9 : audioNow(perf) - G.start - latency();   // seconds, as heard
 
   // ---------- start / stop ----------
   function baseState(extra) {
@@ -513,12 +524,12 @@
   }
 
   // ---------- judging ----------
-  function press(lane) {
+  function press(lane, at) {
     if (!G || G.paused || G.done) return;
     if (lane >= G.keys) return;
     held[lane] = 1; laneFlash[lane] = 1;
     if (tickOn && G.out) SYN.tick(ac.currentTime, G.out, lane);
-    const now = songTime() - offsetMs / 1000;
+    const now = songTime(at) - offsetMs / 1000;
     const { xs, ws, hitY } = layout(), x = xs[lane] + ws[lane] / 2, col = LANES[G.keys].col[lane];
     if (G.rec) {
       if (!G.started) return;
@@ -548,12 +559,12 @@
     if (G.combo > 0 && G.combo % 50 === 0) { fx.text(W / 2, hitY - 160, `${G.combo} ${T('rh.combo')}!`, { color: '#ffd166', size: 32, life: 1.1 }); fx.zoom(0.04, 0.2, W / 2, hitY); }
     VALPTouch.buzz(8);
   }
-  function release(lane) {
+  function release(lane, at) {
     held[lane] = 0;
     const n = G && G.holds && G.holds[lane];
     if (!n || G.paused) return;
     G.holds[lane] = null;
-    if (songTime() - offsetMs / 1000 < n.end - 0.15) tailEnd(n, false); else tailEnd(n, true);
+    if (songTime(at) - offsetMs / 1000 < n.end - 0.15) tailEnd(n, false); else tailEnd(n, true);
   }
   // the end of a long note: keep holding until it reaches the line
   function tailEnd(n, ok) {
@@ -703,18 +714,19 @@
     if (G.rec === 'beat') { if (!/^(Tab|Alt|Control|Meta|Shift)/.test(e.code)) { e.preventDefault(); press(0); } return; }
     const l = laneOfKey(G.keys, e);
     if (l == null) return;
-    e.preventDefault(); press(l);
+    e.preventDefault(); press(l, e.timeStamp);
   });
-  addEventListener('keyup', e => { if (!G) return; const l = laneOfKey(G.keys, e); if (l != null) release(l); if (G.rec === 'beat') release(0); });
+  addEventListener('keyup', e => { if (!G) return; const l = laneOfKey(G.keys, e); if (l != null) release(l, e.timeStamp); if (G.rec === 'beat') release(0); });
   const ptrLane = new Map();
   function laneAt(x) {
     const { xs, ws, k } = layout();
-    for (let i = 0; i < k; i++) if (x >= xs[i] && x < xs[i] + ws[i]) return i;
-    return x < xs[0] ? 0 : k - 1;
+    let best = 0, bd = Infinity;   // the nearest lane (a tap in the gap between hands still counts)
+    for (let i = 0; i < k; i++) { const d = Math.abs(x - (xs[i] + ws[i] / 2)) - ws[i] / 2; if (d < bd) { bd = d; best = i; } }
+    return best;
   }
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); if (!G || G.done) return;
-    const l = G.rec === 'beat' ? 0 : laneAt(e.clientX); ptrLane.set(e.pointerId, l); press(l);
+    const l = G.rec === 'beat' ? 0 : laneAt(e.clientX); ptrLane.set(e.pointerId, l); press(l, e.timeStamp);
   });
   const up = e => { const l = ptrLane.get(e.pointerId); if (l != null) { release(l); ptrLane.delete(e.pointerId); } };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
@@ -794,6 +806,16 @@
         g.addColorStop(0, hexA(L.col[i], 0.55 * laneFlash[i])); g.addColorStop(1, hexA(L.col[i], 0));
         ctx.fillStyle = g; ctx.fillRect(x + 2, top, w - 4, hitY - top);
       }
+      // the key's letter, big and faint in its own lane (brighter before the first notes, so you learn which is which)
+      if (!VALPTouch.isTouch) {
+        const intro = !G ? 0.35 : G.rec ? 0.2 : Math.max(0, Math.min(1, (G.notes.length ? G.notes[0].time : 3) - now - 0.3));
+        ctx.save(); ctx.globalAlpha = 0.13 + 0.42 * intro + (held[i] ? 0.15 : 0);
+        ctx.fillStyle = L.col[i]; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const lab = L.lab[i] === 'SPACE' ? '␣' : L.lab[i];
+        ctx.font = `bold ${Math.round(Math.min(w * (lab.length > 1 ? 0.32 : 0.62), 52))}px sans-serif`;
+        ctx.fillText(lab, x + w / 2, hitY - Math.min(70, (hitY - top) * 0.12));
+        ctx.restore();
+      }
     }
     ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
     for (let i = 1; i < k; i++) { ctx.beginPath(); ctx.moveTo(xs[i], top); ctx.lineTo(xs[i], hitY); ctx.stroke(); }
@@ -833,7 +855,7 @@
       ctx.strokeStyle = hexA(L.col[i], held[i] ? 1 : 0.6); ctx.lineWidth = 2; ctx.stroke();
       if (!VALPTouch.isTouch || (k === 5 && i === 2)) {
         ctx.fillStyle = held[i] ? '#10131b' : 'rgba(255,255,255,0.85)';
-        ctx.font = `bold ${L.lab[i].length > 1 ? 11 : 16}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `bold ${L.lab[i].length > 1 ? 12 : 22}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(VALPTouch.isTouch ? 'BOOM' : L.lab[i], x + w / 2, y + (capH - 4) / 2);
       }
     }
@@ -930,11 +952,29 @@
         ctx.fillText(T('rh.ready'), cx, top + (hitY - top) * 0.4);
         ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = '#cfd3e6';
         ctx.fillText(`${G.title} · ${G.sub}`, cx, top + (hitY - top) * 0.4 + 30);
+        if (!VALPTouch.isTouch) keyGuide(cx, top + (hitY - top) * 0.4 + 58, Math.min(total + 80, W - 20), G.keys);
       }
       if (lostKeys && G.yt && !G.done && !VALPTouch.isTouch) {
         ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = '#ff9db5'; ctx.fillText(T('rh.clickGame'), cx, top + 54);
       }
     }
+  }
+  // A small keyboard picture: the keys you play light up in their lane's colour.
+  const KB_ROWS = [['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'], ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';'], ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/']];
+  const KB_CODE = { ';': 'Semicolon', ',': 'Comma', '.': 'Period', '/': 'Slash' };
+  function keyGuide(cx, y, maxW, k) {
+    const map = KEYMAPS[keyLay][k], col = LANE_LOOK[k].col, s = Math.max(16, Math.min(30, maxW / 11.2)), w0 = s * 10.75, x0 = cx - w0 / 2;
+    const key = (x, yy, w, lab, code) => {
+      const lane = map[code], on = lane != null;
+      ctx.fillStyle = on ? col[lane] : 'rgba(255,255,255,0.07)'; roundRect(x + 1, yy + 1, w - 2, s - 2, 4); ctx.fill();
+      ctx.fillStyle = on ? '#10131b' : 'rgba(255,255,255,0.32)'; ctx.font = `bold ${Math.round(s * (on ? 0.5 : 0.4))}px sans-serif`;
+      ctx.fillText(lab, x + w / 2, yy + s / 2 + 1);
+    };
+    ctx.save(); ctx.fillStyle = 'rgba(6,6,14,0.78)'; roundRect(x0 - 8, y - 8, w0 + 16, s * 4 + 16, 10); ctx.fill();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    KB_ROWS.forEach((row, r) => row.forEach((c, i) => key(x0 + ([0, 0.25, 0.75][r] + i) * s, y + r * s, s, c, KB_CODE[c] || 'Key' + c)));
+    key(x0 + 2.75 * s, y + 3 * s, s * 5.25, T('rh.spaceKey'), 'Space');
+    ctx.restore();
   }
   function wrapText(s, x, y, maxW, lh) {
     const words = s.split(' '); let line = '';
