@@ -185,19 +185,42 @@
     }
     return bufs[k].catch(() => loadSong(song));
   }
+  // Recorded songs with AI-split parts (song.stems, made by tools/rhythm_free_build.py with Demucs): _bg (bass + rest) always plays,
+  //   drum notes play their piece of _drums, all other notes their piece of _other. Missed notes leave a hole, like real key sounds.
+  function loadStems(song) {
+    const k = song.id + '#st';
+    if (!bufs[k]) {
+      bufs[k] = Promise.all(['bg', 'drums', 'other'].map(x => fetchBuf(`audio/rhythm/${song.id}_${x}.mp3`)))
+        .then(([bg, d, o]) => ({ buf: bg, stems: { d, o }, lead: song.audio.lead }));
+      bufs[k].catch(() => { delete bufs[k]; });
+    }
+    return bufs[k].catch(() => loadSong(song));
+  }
+  function stemSegments(notes) {
+    for (const g of ['d', 'o']) {
+      const list = notes.filter(n => (n.sg = n.snd && n.snd.k ? 'd' : 'o') === g).sort((a, b) => a.time - b.time);
+      for (let i = 0, j = 0; i < list.length; i = j) {
+        while (j < list.length && list[j].time - list[i].time < 0.01) j++;           // notes at the same time share one piece
+        const end = Math.min(j < list.length ? list[j].time - 0.02 : list[i].time + 3, list[i].time + 4);
+        for (let q = i; q < j; q++) list[q].ksEnd = end;
+      }
+    }
+  }
   // every melody note owns the piece of the melody from its own time to the next melody note (so on easier charts one note may play a few)
   function ksSegments(notes) {
     const mel = notes.filter(n => n.mel).sort((a, b) => a.time - b.time);
     mel.forEach((n, i) => { n.ksEnd = Math.min(i + 1 < mel.length ? mel[i + 1].time - 0.02 : n.time + 3, n.time + 4); });
   }
   function playKs(n) {
-    if (!G || !G.leadBuf || !G.out || n.ksPlayed) return;
+    const buf = G && (G.stems ? G.stems[n.sg] : G.leadBuf);
+    if (!buf || !G.out || n.ksPlayed) return;
+    if (G.stems && G.notes.some(m => m !== n && m.ksPlayed && m.sg === n.sg && Math.abs(m.time - n.time) < 0.01)) { n.ksPlayed = true; return; }   // a chord plays its piece once
     n.ksPlayed = true;
     const s0 = n.time - 0.03, s1 = Math.max(n.ksEnd || n.time + 0.5, (n.end || 0) + 0.1);
     const when = Math.max(ac.currentTime + 0.005, G.start + s0), endAt = G.start + s1;
     if (endAt - when < 0.03) return;
     const src = ac.createBufferSource(), g = ac.createGain();
-    src.buffer = G.leadBuf; src.connect(g); g.connect(G.out);
+    src.buffer = buf; src.connect(g); g.connect(G.out);
     const late = when > G.start + s0 + 0.01;
     g.gain.setValueAtTime(late ? 0.0001 : 1, when); if (late) g.gain.exponentialRampToValueAtTime(1, when + 0.012);
     g.gain.setValueAtTime(1, endAt); g.gain.linearRampToValueAtTime(0.0001, endAt + 0.08);
@@ -506,12 +529,13 @@
           key: `${song.id}_${diff}${keysSet === 5 ? '_5k' : ''}`, title: `${song.emoji} ${VALPLang.pick(song.name)}${song.artist ? ' · ' + song.artist : ''}`,
           sub: `${T('rh.' + diff)} Lv.${levelOf(song, diff, keysSet)}` });
     enterStage();
-    const useKs = song.keysound && ksOn;
-    (useKs ? loadKs(song) : loadSong(song)).then(({ buf, lead, leadBuf }) => {
+    const useKs = song.keysound && ksOn, useSt = song.stems && ksOn;
+    (useSt ? loadStems(song) : useKs ? loadKs(song) : loadSong(song)).then(({ buf, lead, leadBuf, stems }) => {
       if (G !== myG) return;
       if (leadBuf) { G.leadBuf = leadBuf; G.leadOff = lead; ksSegments(G.notes); }
+      if (stems) { G.stems = stems; G.leadOff = lead; stemSegments(G.notes); }
       const src = ac.createBufferSource(); src.buffer = buf; src.connect(G.out = newMaster());
-      if (song.audio && tickOn) { const ksb = ac.createGain(); ksb.gain.value = 0.45; ksb.connect(G.out); G.keySnd = VALPMusic.keySounds(ac, song, ksb); }   // recorded songs: keys play music
+      if (song.audio && tickOn && !G.stems) { const ksb = ac.createGain(); ksb.gain.value = 0.45; ksb.connect(G.out); G.keySnd = VALPMusic.keySounds(ac, song, ksb); }   // recorded songs: keys play music
       G.start = ac.currentTime + Math.max(0.8, lead + 0.05); src.start(G.start - lead); G.src = src; G.loading = false;
     }).catch(() => { if (G === myG) { quitToMenu(); alert(T('rh.loadFail')); } });
   }
@@ -566,7 +590,7 @@
     if (!G || G.paused || G.done) return;
     if (lane >= G.keys) return;
     held[lane] = 1; laneFlash[lane] = 1;
-    if (tickOn && G.out && !G.keySnd && !G.leadBuf) SYN.tick(ac.currentTime, G.out, lane);
+    if (tickOn && G.out && !G.keySnd && !G.leadBuf && !G.stems) SYN.tick(ac.currentTime, G.out, lane);
     const now = songTime(at) - offsetMs / 1000;
     const { xs, ws, hitY } = layout(), x = xs[lane] + ws[lane] / 2, col = LANES[G.keys].col[lane];
     if (G.rec) {
@@ -582,11 +606,11 @@
       if (n.hit || n.lane !== lane) continue;
       if (Math.abs(n.time - now) <= JUDGE[2].w) { best = n; break; }
     }
-    if (!best) { if (tickOn && (G.keySnd || G.leadBuf) && G.out) SYN.tick(ac.currentTime, G.out, lane); return; }   // empty press: the little tick
+    if (!best) { if (tickOn && (G.keySnd || G.leadBuf || G.stems) && G.out) SYN.tick(ac.currentTime, G.out, lane); return; }   // empty press: the little tick
     const dt = now - best.time, j = JUDGE.find(q => Math.abs(dt) <= q.w);
     if (G.keySnd && !(G.keySnd(best.snd, j.k === 'good' ? 0.6 : 1)) && tickOn) SYN.tick(ac.currentTime, G.out, lane);   // the note's own sound
     best.hit = j.k;
-    if (best.mel && G.leadBuf) playKs(best);
+    if ((best.mel && G.leadBuf) || G.stems) playKs(best);
     if (best.end) { best.holding = true; G.holds[lane] = best; }
     G.counts[j.k]++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.offs.push(dt);
     G.score += j.v;
@@ -1037,7 +1061,7 @@
     if (tab === 'orig') {
       $('songs').innerHTML = SONGS.map((s, si) => {
         const secs = Math.round(dataOf(s).beats * 60 / s.bpm), len = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small${s.credit ? ` title="${esc(s.credit)}"` : ''}>${s.keysound ? '🎹 ' : ''}${esc(VALPLang.pick(s.genre))} · ${Math.round(s.bpm)} BPM · ${len}${s.artist ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.artist)}</a> (${esc(s.license)})` : ''}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
+        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small${s.credit ? ` title="${esc(s.credit)}"` : ''}>${s.keysound || s.stems ? '🎹 ' : ''}${esc(VALPLang.pick(s.genre))} · ${Math.round(s.bpm)} BPM · ${len}${s.artist ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.artist)}</a> (${esc(s.license)})` : ''}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
           <div class="diffs${diffsOf(s).length > 3 ? ' four' : ''}">${DIFFS.map((d, di) => {
             if (!diffsOf(s).includes(d)) return '';
             const b = bestTxt(`${s.id}_${d}${keysSet === 5 ? '_5k' : ''}`), lv = levelOf(s, d, keysSet);
