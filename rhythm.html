@@ -76,6 +76,32 @@
   #stopBtn { position: fixed; top: 8px; left: 64px; z-index: 5; padding: 6px 12px; font-size: 16px; margin: 0; }
   .recopt { margin: 8px 0; }
   .recopt .btn { width: 100%; min-height: 48px; margin: 0 0 4px; }
+  /* the song deck (flip left / right) */
+  .deck { position: relative; display: flex; align-items: center; justify-content: center; height: 250px; margin: 4px 0 8px; overflow: hidden;
+    background: radial-gradient(ellipse at center, color-mix(in srgb, var(--sc) 28%, transparent), transparent 70%); border-radius: 10px; touch-action: pan-y; }
+  .dk-main { position: relative; z-index: 3; width: 210px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .dk-main.in-r { animation: dkInR .22s ease-out; } .dk-main.in-l { animation: dkInL .22s ease-out; }
+  @keyframes dkInR { from { transform: translateX(60px) scale(.85); opacity: .2; } }
+  @keyframes dkInL { from { transform: translateX(-60px) scale(.85); opacity: .2; } }
+  .discWrap { position: relative; cursor: pointer; }
+  .disc { position: relative; width: 150px; height: 150px; border-radius: 50%; box-shadow: 0 0 0 4px #111, 0 0 26px color-mix(in srgb, var(--sc) 70%, transparent);
+    background: radial-gradient(circle, var(--sc) 0 30%, #161722 31% 33%, #20212e 34% 45%, #161722 46% 48%, #20212e 49% 62%, #161722 63% 65%, #20212e 66% 100%); }
+  .disc.spin { animation: dkSpin 1.8s linear infinite; }
+  @keyframes dkSpin { to { transform: rotate(360deg); } }
+  .disc .emo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .discWrap .pv { position: absolute; right: -4px; bottom: 2px; font-size: 18px; background: #0d1018; border: 2px solid var(--sc); border-radius: 50%; width: 32px; height: 32px; line-height: 28px; }
+  .dk-name { color: var(--gold); font-size: 19px; line-height: 1.15; margin-top: 4px; }
+  .dk-meta, .dk-count { color: var(--muted); font-size: 12px; }
+  .dk-count .rk { margin: 0 0 0 6px; padding: 0 6px; min-height: 26px; font-size: 13px; }
+  .dk-side { position: absolute; z-index: 2; top: 50%; width: 96px; height: 120px; margin: -60px 0 0 -48px; border: 3px solid var(--line); border-top: 6px solid var(--sc);
+    background: var(--card2); color: #cfd3e6; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; font: inherit; }
+  .dk-side .emo { font-size: 30px; } .dk-side small { font-size: 11px; line-height: 1.2; overflow: hidden; max-height: 2.4em; }
+  .dk-s-1 { left: 26%; transform: scale(.9) rotateY(25deg); opacity: .85; } .dk-s1 { left: 74%; transform: scale(.9) rotateY(-25deg); opacity: .85; }
+  .dk-s-2 { left: 9%; transform: scale(.72); opacity: .4; z-index: 1; } .dk-s2 { left: 91%; transform: scale(.72); opacity: .4; z-index: 1; }
+  .dk-nav { position: absolute; z-index: 4; top: 50%; margin-top: -24px; width: 40px; height: 48px; border: 3px solid var(--line); background: #0d1018cc; color: var(--gold); font-size: 20px; cursor: pointer; }
+  .dk-nav[data-flip="-1"] { left: 2px; } .dk-nav[data-flip="1"] { right: 2px; }
+  .dk-diffs .dk-go { width: 100%; margin: 8px 0 0; min-height: 50px; font-size: 20px; }
+  @media (max-width: 420px) { .deck { height: 230px; } .dk-main { width: 170px; } .disc { width: 128px; height: 128px; } .disc .emo { font-size: 34px; } .dk-side { width: 78px; height: 104px; margin: -52px 0 0 -39px; } .dk-s-2, .dk-s2 { display: none; } .dk-s-1 { left: 19%; } .dk-s1 { left: 81%; } }
 </style>
 </head>
 <body>
@@ -91,7 +117,7 @@
     <p class="hint" data-t-html="rh.intro">Tap when the notes reach the line, in time with the music!</p>
     <div class="tabs" id="tabs"><button class="btn" type="button" data-tab="real" data-t="rh.tabReal">🎤 Real songs</button><button class="btn" type="button" data-tab="orig" data-t="rh.tabOrig">🎹 VALP originals</button></div>
     <p class="hint" id="realIntro" data-t="rh.realIntro">These songs play in the creator's own YouTube video.</p>
-    <p class="keyhint" data-t="rh.keysMenu">⌨️ ↑ ↓ choose a song · ← → difficulty · Enter = start</p>
+    <p class="keyhint" data-t="rh.keysMenu">⌨️ ← → flip songs · ↑ ↓ difficulty · Enter = start</p>
     <div class="songs" id="songs"></div>
     <h3 data-t="rh.settings">Settings</h3>
     <div class="set"><span class="l" data-t="rh.keys">Keys</span>
