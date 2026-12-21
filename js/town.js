@@ -114,10 +114,39 @@ const TOWN_SPOT_KO = {
   // the 🎯 quest tip (#questTip, js/town_today.js) is in the line too: it waits while a note is up or waiting
   // (window.VALPToasts.busy()), and notes that come while it is up sit just below it, never on top of it.
   const toastTop = () => { const t = document.getElementById('questTip'), r = t && t.getBoundingClientRect(); return r && r.height ? Math.max(64, Math.round(r.bottom + 8)) : 64; };
-  window.VALPToasts = { busy: () => tourOn() || shownToasts().length > 0 || toastQ.length > 0 };
+  // Calm arrival (2026-12-21): in the first ARRIVAL_MS of a visit at most ARRIVAL_MAX things pop up by themselves
+  // (pop-up notes, the 📰 news card, the 🎯 quest tip), one at a time. Arrival notes past that wait quietly in
+  // 📋 Today under "🔔" (js/town_today.js reads VALPToasts.held()); tapping one there does what the note would have done.
+  const T0 = Date.now(), ARRIVAL_MS = 40000, ARRIVAL_MAX = 2;
+  let arrivalUsed = 0, reserved = 0;   // reserved: a slot kept for the 📰 news card (it matters more than a note)
+  const heldNotes = [];
+  const full = () => arrivalUsed + reserved >= ARRIVAL_MAX;
+  const inArrival = () => Date.now() - T0 < ARRIVAL_MS;
+  const otherUp = () => !!(document.getElementById('newsCard') || document.getElementById('questTip'));
+  const visibleNote = () => tourOn() || shownToasts().length > 0 || otherUp();
+  function holdNote(n) {
+    const text = (n.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text && !heldNotes.some(h => h.text === text)) heldNotes.push({ text, click: n.onclick || null });
+  }
+  window.VALPToasts = {
+    busy: () => visibleNote() || toastQ.length > 0,
+    // an arrival slot for something that pops up by itself (news card, quest tip); false = stay quiet for now
+    claim: reservedSlot => {
+      if (reservedSlot && reserved) { reserved--; arrivalUsed++; return true; }
+      if (!inArrival()) return true; if (full()) return false; arrivalUsed++; return true;
+    },
+    reserve: () => { if (inArrival() && !full()) reserved++; },
+    unreserve: () => { if (reserved) reserved--; },
+    held: () => heldNotes.slice(),
+    openHeld: i => { const h = heldNotes.splice(i, 1)[0]; if (h && h.click) { try { h.click.call(null, { target: null }); } catch (e) { console.warn(e); } } },
+    dropHeld: i => { heldNotes.splice(i, 1); }
+  };
   function nextToast() {
-    if (!toastQ.length || tourOn() || shownToasts().length) return;
-    const o = toastQ.shift(), c = o.cloneNode(true);   // a copy: the module's own fade/remove timers keep acting on the original
+    if (!toastQ.length || visibleNote()) return;
+    const o = toastQ.shift();
+    if (o._valpArr && full()) { holdNote(o); return nextToast(); }
+    if (o._valpArr) arrivalUsed++;
+    const c = o.cloneNode(true);   // a copy: the module's own fade/remove timers keep acting on the original
     c._valpQ = true; c.style.opacity = ''; c.style.top = toastTop() + 'px';
     c.onclick = e => { if (o.onclick) o.onclick.call(o, e); c.remove(); };
     document.body.appendChild(c);
@@ -127,8 +156,13 @@ const TOWN_SPOT_KO = {
   new MutationObserver(muts => {
     const added = [];
     for (const m of muts) for (const n of m.addedNodes) if (n.classList && n.classList.contains('townToast') && !n._valpQ) added.push(n);
-    let busy = tourOn() || shownToasts().some(d => !added.includes(d)) || toastQ.length > 0;
-    for (const n of added) { if (busy) { n.remove(); toastQ.push(n); } busy = true; }   // the first one may stay, the rest wait
+    let busy = tourOn() || otherUp() || shownToasts().some(d => !added.includes(d)) || toastQ.length > 0;
+    for (const n of added) {
+      n._valpArr = inArrival();
+      if (n._valpArr && full()) { n.remove(); holdNote(n); continue; }   // the visit already had its pop-ups
+      if (busy) { n.remove(); toastQ.push(n); } else if (n._valpArr) arrivalUsed++;
+      busy = true;                                                                          // the first one may stay, the rest wait
+    }
     let y = toastTop();
     shownToasts().forEach(d => { if (d.style.top !== y + 'px') d.style.top = y + 'px'; y += d.offsetHeight + 8; });
     setTimeout(nextToast, 600);

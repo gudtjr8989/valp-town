@@ -79,11 +79,16 @@ window.VALPNews = (() => {
     mountButton();
     if (firstVisit && !fake) { markSeen(list().map(n => n.id)); mark(); return; }   // brand-new visitor: the tour comes first
     if (off) return;
+    const will = unseen().filter(usable).length > 0;
+    if (will && window.VALPToasts && VALPToasts.reserve) VALPToasts.reserve();   // keep one of the visit's pop-up slots for this card
     let tries = 0;
     const wait = () => {                       // not on top of the tour, an open panel or right at load
       tries++;
-      const busy = (window.VALPTutorial && VALPTutorial.isOn && VALPTutorial.isOn()) || (o.panelOpen && o.panelOpen());
+      const busy = (window.VALPTutorial && VALPTutorial.isOn && VALPTutorial.isOn()) || (o.panelOpen && o.panelOpen())
+        || (window.VALPToasts && VALPToasts.busy());                       // one pop-up at a time (town.js note line)
       if (busy && tries < 120) return setTimeout(wait, 1500);
+      if (!unseen().filter(usable).length) { if (will && window.VALPToasts && VALPToasts.unreserve) VALPToasts.unreserve(); return; }
+      if (window.VALPToasts && VALPToasts.claim && !VALPToasts.claim(will)) return;   // calm arrival: no slot left; the board keeps its red dot
       showCard();
     };
     setTimeout(wait, 3500);
@@ -120,7 +125,7 @@ window.VALPNews = (() => {
     card.querySelector('[data-x]').onclick = hideCard;
     card.querySelector('[data-all]').onclick = () => { hideCard(); render(); };
     card.querySelectorAll('[data-id]').forEach(b => { b.onclick = () => { hideCard(); render(b.dataset.id); }; });
-    hideT = setTimeout(hideCard, 45000);
+    hideT = setTimeout(hideCard, innerWidth < 600 ? 20000 : 35000);   // phones: the card covers more of the town
   }
   // the town chat log sits bottom left too on PC (town.html #chatLog, bottom 116px): stand on top of it,
   // or beside it when it is opened tall; phones put the chat log at the top, so nothing changes there

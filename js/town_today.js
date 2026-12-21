@@ -24,6 +24,8 @@ window.VALPToday = (() => {
     qGames:  { en: 'Games count after 20 seconds of play.', ko: '게임은 20초 이상 하면 인정돼요.', vi: 'Chơi trò 20 giây là được tính.' },
     qDone:   { en: 'Quests done! ⭐ +1 (total {n})', ko: '퀘스트 완료! ⭐ +1 (모두 {n}개)', vi: 'Xong nhiệm vụ! ⭐ +1 (tổng {n})' },
     qBadge:  { en: 'Stars unlock 🎯 badges in My Badges', ko: '별을 모으면 내 배지에서 🎯 배지가 열려요', vi: 'Sao mở khóa huy hiệu 🎯' },
+    held:    { en: '🔔 Notes for you', ko: '🔔 알림', vi: '🔔 Thông báo' },
+    heldX:   { en: 'Clear', ko: '지우기', vi: 'Xóa' },
     hunt:    { en: '🗺️ Treasure hunt (this week) {n}/5', ko: '🗺️ 보물찾기 (이번 주) {n}/5', vi: '🗺️ Truy tìm kho báu (tuần này) {n}/5' }
   };
   const L = v => { const g = VALPLang.get(); return v[g] || v.en; };
@@ -133,11 +135,14 @@ window.VALPToday = (() => {
     if (!has || seen || open) { if (tip) { tip.remove(); tip = null; } if (has && open && !seen) set('valp_quests_intro', '1'); return; }
     if (tip) return;
     if (window.VALPToasts && VALPToasts.busy()) return;   // wait for the pop-up notes line (town.js) so the two never overlap
+    if (window.VALPToasts && VALPToasts.claim && !VALPToasts.claim()) return;   // calm arrival: this visit already had its pop-ups (tries again later)
     tip = document.createElement('div'); tip.id = 'questTip';
     tip.style.cssText = 'margin-top:4px;background:#2a2f48;color:#ffd166;border:2px solid #ffd166;padding:6px 26px 6px 8px;font-size:12px;line-height:1.4;position:relative;cursor:pointer';
     tip.innerHTML = esc(L(TX.qNew)) + '<button type="button" aria-label="close" style="position:absolute;right:2px;top:2px;background:none;border:0;color:#ffd166;font-size:14px;cursor:pointer">✕</button>';
     tip.onclick = e => { set('valp_quests_intro', '1'); if (e.target.tagName !== 'BUTTON') { open = true; set('valp_today_open', '1'); } tip.remove(); tip = null; paint(); };
     box.appendChild(tip);
+    // it goes away by itself after 12 s (seen once is enough: the quests stay in 📋 Today), so the next note can come
+    const t = tip; setTimeout(() => { if (tip === t) { set('valp_quests_intro', '1'); t.remove(); tip = null; } }, 12000);
   }
 
   let lastHtml = '';
@@ -145,13 +150,17 @@ window.VALPToday = (() => {
     const r = rows(), n = r.filter(x => x.done).length;
     const qs = quests(), qn = qs.filter(x => x.done).length;
     if (Qx() && Qx().claim(qs)) celebrate();
-    const label = `${L(TX.title)} ${n}/${r.length}${qs.length ? ` · 🎯 ${qn}/${qs.length}` : ''} ${open ? '▾' : '▸'}`;
+    const held = window.VALPToasts && VALPToasts.held ? VALPToasts.held() : [];
+    const label = `${L(TX.title)} ${n}/${r.length}${qs.length ? ` · 🎯 ${qn}/${qs.length}` : ''}${held.length ? ` · 🔔${held.length}` : ''} ${open ? '▾' : '▸'}`;
     if (chip.textContent !== label) chip.textContent = label;
     chip.style.borderColor = n === r.length && qn === qs.length ? '#8fe3a0' : '';
     list.hidden = !open;
     introTip(qs.length > 0);
     if (!open) return;
-    const html = r.map((x, i) => `<button type="button" class="btn ${x.done ? 'ghost' : ''}" data-i="${i}" style="text-align:left;font-size:13px;padding:5px 8px;${x.done ? 'opacity:.65' : ''}">${x.done ? '✅' : '⬜'} ${esc(x.text)}</button>`).join('')
+    const html = (held.length ? `<div style="font-weight:bold;color:#ffd166;display:flex;align-items:center;gap:6px">${esc(L(TX.held))} ${held.length}<span style="flex:1"></span><button type="button" class="btn ghost" data-hx style="font-size:11px;padding:2px 8px;min-height:28px">${esc(L(TX.heldX))}</button></div>`
+        + held.map((h, i) => `<button type="button" class="btn" data-h="${i}" style="text-align:left;font-size:12px;line-height:1.35;padding:5px 8px;white-space:normal">${esc(h.text)}${h.click ? ' ▸' : ''}</button>`).join('')
+        + `<div style="margin:2px 0;border-top:2px dashed var(--line,#3a4266)"></div>` : '')
+      + r.map((x, i) => `<button type="button" class="btn ${x.done ? 'ghost' : ''}" data-i="${i}" style="text-align:left;font-size:13px;padding:5px 8px;${x.done ? 'opacity:.65' : ''}">${x.done ? '✅' : '⬜'} ${esc(x.text)}</button>`).join('')
       + `<div class="hint" style="font-size:11px;opacity:.8;padding:2px 2px 0">${esc(n === r.length ? L(TX.allDone) : L(TX.reset))}</div>`
       + (qs.length ? `<div style="margin-top:4px;padding-top:6px;border-top:2px dashed var(--line,#3a4266);font-weight:bold;color:#ffd166">${esc(L(TX.quests))} ${qn}/${qs.length}</div>`
         + qs.map(x => `<button type="button" class="btn ${x.done ? 'ghost' : ''}" data-q="${esc(x.id)}" style="text-align:left;font-size:13px;padding:5px 8px;${x.done ? 'opacity:.65' : ''}">${x.done ? '✅' : '⬜'} ${esc(x.ic + ' ' + x.text)}${x.done ? '' : ' ▸'}</button>`).join('')
@@ -163,6 +172,9 @@ window.VALPToday = (() => {
       if (x.href) location.href = x.href; else if (x.go) x.go();
     });
     list.querySelectorAll('[data-q]').forEach(b => b.onclick = () => questGo(b.dataset.q));
+    list.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { VALPToasts.openHeld(+b.dataset.h); lastHtml = ''; paint(); });
+    const hx = list.querySelector('[data-hx]');
+    if (hx) hx.onclick = () => { while (VALPToasts.held().length) VALPToasts.dropHeld(0); lastHtml = ''; paint(); };
   }
   // just under the top bar (it wraps to two lines on some screens)
   function place() {
