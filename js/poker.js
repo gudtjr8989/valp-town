@@ -8,6 +8,12 @@
 VALPLang.add({
   en: {
     'pk.title': "🃏 VALP Hold'em", 'pk.intro': "Texas Hold'em with <b>play chips</b> (no gold). Everyone starts with 3,000 chips. The blinds go up a little every 6 hands. The last player with chips wins!",
+    'ch.title': '💬 Table talk', 'ch.ph': 'Say something...', 'ch.send': 'Send', 'ch.slow': 'Slow down a little 🙂', 'ch.bubbles': 'Bubbles',
+    'ch.muted': '🔇 {name} muted (only for you)', 'ch.unmuted': '🔊 {name} unmuted', 'ch.tip': 'Tap a name to mute or unmute them.', 'ch.solo': 'The computer players talk back sometimes 😏',
+    'ch.q': 'Call? 😏|Bluffing! 🙄|All in! 🔥|Nice hand 👍|Lucky... 😤|LOL 😂|Fold already 🥱|Help me 😭',
+    'cpu.timid.allin': 'I... I am all in 😰|Please be good cards 🙏', 'cpu.timid.win': 'Oh! I won? 😳|Phew 😮‍💨', 'cpu.timid.out': 'I knew it... 😢|Bye everyone 👋', 'cpu.timid.vsAllin': 'Too scary for me 🫣|Not me, not me',
+    'cpu.normal.allin': 'All in. Your move.|Let us see it 🃏', 'cpu.normal.win': 'Thank you for the chips 🪙|Nice pot.', 'cpu.normal.out': 'GG 👋|Well played.', 'cpu.normal.vsAllin': 'Hmm... brave 🤔|Do you have it?',
+    'cpu.wild.allin': 'ALL IN BABY 🔥🔥|Catch me if you can 😎', 'cpu.wild.win': 'Too easy 😎|Read you like a book 📖|Mine mine mine 🤑', 'cpu.wild.out': 'Rigged!! 😤|I will be back 😡', 'cpu.wild.vsAllin': 'You are bluffing 😏|Show me 👀',
     'pk.vsCpu': 'vs Computer', 'pk.tableSize': 'Players at the table (you included):', 'pk.playCpu': '▶ Play now',
     'pk.online': 'Online with members', 'pk.createRoom': '➕ Make a table', 'pk.seatNote': 'Up to 6 players. Empty seats are played by the computer.',
     'pk.connecting': 'Connecting...', 'pk.offline': 'Online tables are not available right now.', 'pk.ranksBtn': '📖 Hands', 'pk.back': 'Back to town',
@@ -50,6 +56,12 @@ VALPLang.add({
   },
   ko: {
     'pk.title': '🃏 VALP 홀덤', 'pk.intro': '<b>놀이용 칩</b>으로 하는 텍사스 홀덤이에요 (골드는 안 써요). 모두 3,000칩으로 시작하고, 6핸드마다 블라인드가 조금씩 올라가요. 마지막까지 칩이 남은 사람이 우승!',
+    'ch.title': '💬 테이블 수다', 'ch.ph': '한마디...', 'ch.send': '보내기', 'ch.slow': '조금 천천히 🙂', 'ch.bubbles': '말풍선',
+    'ch.muted': '🔇 {name} 음소거 (나에게만)', 'ch.unmuted': '🔊 {name} 음소거 풀림', 'ch.tip': '이름을 누르면 그 사람 말을 끄거나 켤 수 있어요.', 'ch.solo': '컴퓨터들도 가끔 한마디씩 해요 😏',
+    'ch.q': '콜? 😏|블러핑이지? 🙄|올인 간다 🔥|나이스 👍|운빨이네 😤|ㅋㅋㅋㅋ|빨리 죽어 🥱|살려줘 😭',
+    'cpu.timid.allin': '저... 올인이요 😰|제발 좋은 카드야 🙏', 'cpu.timid.win': '어? 제가 이겼어요? 😳|휴우 😮‍💨', 'cpu.timid.out': '그럴 줄 알았어요... 😢|다들 안녕히 👋', 'cpu.timid.vsAllin': '너무 무서워요 🫣|저는 빠질게요',
+    'cpu.normal.allin': '올인. 받을래?|한번 보자 🃏', 'cpu.normal.win': '칩 잘 받을게 🪙|좋은 판이었어.', 'cpu.normal.out': 'GG 👋|잘 쳤어.', 'cpu.normal.vsAllin': '흠... 용감한데 🤔|진짜 있어?',
+    'cpu.wild.allin': '올인이다아 🔥🔥|따라올 테면 따라와 😎', 'cpu.wild.win': '너무 쉽네 😎|다 보여 📖|내꺼 내꺼 🤑', 'cpu.wild.out': '조작이야!! 😤|복수하러 온다 😡', 'cpu.wild.vsAllin': '블러핑이지 😏|까 봐 👀',
     'pk.vsCpu': '컴퓨터와 하기', 'pk.tableSize': '테이블 인원 (나 포함):', 'pk.playCpu': '▶ 바로 시작',
     'pk.online': '멤버와 온라인', 'pk.createRoom': '➕ 테이블 만들기', 'pk.seatNote': '최대 6명. 빈자리는 컴퓨터가 앉아요.',
     'pk.connecting': '연결 중...', 'pk.offline': '지금은 온라인 테이블을 쓸 수 없어요.', 'pk.ranksBtn': '📖 족보', 'pk.back': '마을로 돌아가기',
@@ -93,6 +105,12 @@ VALPLang.add({
   // Tiếng Việt (no vi text = English)
   vi: {
     'pk.title': '🃏 VALP Hold\'em', 'pk.intro': 'Texas Hold\'em với <b>chip chơi</b> (không dùng vàng). Mọi người bắt đầu với 3.000 chip. Mức cược mù tăng dần sau mỗi 6 ván. Người cuối cùng còn chip sẽ thắng!',
+    'ch.title': '💬 Tán gẫu', 'ch.ph': 'Nói gì đó...', 'ch.send': 'Gửi', 'ch.slow': 'Chậm lại chút 🙂', 'ch.bubbles': 'Bong bóng',
+    'ch.muted': '🔇 Đã tắt tiếng {name} (chỉ với bạn)', 'ch.unmuted': '🔊 Đã bật tiếng {name}', 'ch.tip': 'Chạm vào tên để tắt hoặc bật tiếng người đó.', 'ch.solo': 'Máy thỉnh thoảng cũng nói lại 😏',
+    'ch.q': 'Theo không? 😏|Bịp đó! 🙄|All in! 🔥|Bài đẹp 👍|Hên thôi... 😤|Haha 😂|Bỏ bài đi 🥱|Cứu tôi 😭',
+    'cpu.timid.allin': 'Tôi... all in 😰|Mong bài đẹp 🙏', 'cpu.timid.win': 'Ơ! Tôi thắng à? 😳|Phù 😮‍💨', 'cpu.timid.out': 'Biết ngay mà... 😢|Tạm biệt 👋', 'cpu.timid.vsAllin': 'Sợ quá 🫣|Không phải tôi',
+    'cpu.normal.allin': 'All in. Tới bạn.|Xem nào 🃏', 'cpu.normal.win': 'Cảm ơn chip nhé 🪙|Ván hay.', 'cpu.normal.out': 'GG 👋|Chơi hay lắm.', 'cpu.normal.vsAllin': 'Hmm... gan đấy 🤔|Có bài thật không?',
+    'cpu.wild.allin': 'ALL IN 🔥🔥|Bắt tôi đi 😎', 'cpu.wild.win': 'Dễ quá 😎|Đọc vị hết rồi 📖|Của tôi hết 🤑', 'cpu.wild.out': 'Gian lận!! 😤|Tôi sẽ quay lại 😡', 'cpu.wild.vsAllin': 'Bịp đấy 😏|Lật bài xem 👀',
     'pk.vsCpu': 'Đấu với máy', 'pk.tableSize': 'Số người ở bàn (tính cả bạn):', 'pk.playCpu': '▶ Chơi ngay', 'pk.online': 'Chơi online với thành viên',
     'pk.createRoom': '➕ Tạo bàn', 'pk.seatNote': 'Tối đa 6 người. Ghế trống sẽ do máy chơi.', 'pk.connecting': 'Đang kết nối...',
     'pk.offline': 'Hiện chưa thể chơi bàn online.', 'pk.ranksBtn': '📖 Các tay bài', 'pk.back': 'Về thị trấn', 'pk.feedback': '💬 Góp ý',
@@ -191,6 +209,7 @@ VALPLang.add({
 
   // ---------- canvas ----------
   // Two table shapes: wide (desktop, phone sideways) and tall (phone held upright).
+  let chatOpen = false;           // 💬 table talk box (see 'table talk' below)
   let W = 640, H = 360, CX = 320, CY = 166, RX = 262, RY = 112, portrait = false, side = false;
   const cv = $('game'), ctx = cv.getContext('2d');
   const BAR_H = 62;
@@ -207,8 +226,11 @@ VALPLang.add({
     const hb = $('helpBox'), hs = helpShown();
     let left = 0, aw = innerWidth, ah = innerHeight - BAR_H * pad - 8;
     const helpW = side && hs ? Math.min(170, Math.round(innerWidth * 0.2)) : 0;
+    const chatOn = chatOpen && mode !== 'menu';
     if (side) { left = helpW; aw = innerWidth - helpW - Math.round(118 * pad); ah = innerHeight - 8; }
+    else if (portrait && chatOn) ah -= Math.min(230, Math.round(innerHeight * 0.36));   // the chat sits under the table
     else if (portrait && hs) ah -= 118;
+    else if (chatOn && innerWidth >= 760) aw -= 318;                                       // the chat stands on the right
     const fit = Math.max(0.3, Math.min(aw / W, ah / H));
     const w = Math.floor(W * fit), h = Math.floor(H * fit);
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -220,7 +242,8 @@ VALPLang.add({
     if (side) Object.assign(hb.style, { left: '4px', top: '52px', width: (helpW - 8) + 'px', maxHeight: (innerHeight - 60) + 'px' });
     else if (portrait) Object.assign(hb.style, { left: '6px', right: '6px', top: (h + 8) + 'px', maxHeight: (innerHeight - h - BAR_H * pad - 16) + 'px' });
     else Object.assign(hb.style, { left: '8px', bottom: (BAR_H * pad + 6) + 'px', width: 'min(270px, 40vw)', maxHeight: '40vh' });
-    hb.hidden = !hs;
+    hb.hidden = !hs || (portrait && chatOn);
+    const cb = $('chatBox'); cb.style.height = portrait ? Math.min(230, Math.round(innerHeight * 0.36)) - 8 + 'px' : '';
   }
   addEventListener('resize', resize);
   VALPTouch.onChange(resize);
@@ -264,6 +287,7 @@ VALPLang.add({
   const sfx = {
     card: () => noise(0.06, 0.07, 3200, 1.4),
     flip: () => { noise(0.05, 0.06, 2600, 1.2); tone(900, 0.03, 'triangle', 0.02, 200, 0.02); },
+    chat: () => { tone(1500, 0.05, 'sine', 0.035); tone(1900, 0.06, 'sine', 0.03, 0, 0.06); },
     chip: () => { tone(2600, 0.035, 'triangle', 0.05); tone(3300, 0.045, 'triangle', 0.04, 0, 0.035); },
     chips: () => [0, 0.05, 0.09, 0.14].forEach((d, k) => tone(2300 + k * 260, 0.04, 'triangle', 0.04, 0, d)),
     check: () => { tone(160, 0.06, 'sine', 0.12, -40); noise(0.03, 0.05, 500, 1); tone(160, 0.06, 'sine', 0.1, -40, 0.12); noise(0.03, 0.04, 500, 1, 0.12); },
@@ -578,6 +602,7 @@ VALPLang.add({
       }
     } else if (V.toAct >= 0) mid = V.toAct === V.me ? tr('pk.yourTurn') : tr('pk.waitFor', { name: V.seats[V.toAct].n });
     if (mid) label(mid, CX, by + CH + 16, myTurn ? '#ffd166' : '#f3f1ea', myTurn ? 12 + Math.round(pulse * 2) : 12, 'center', 'rgba(16,19,27,.75)');
+    drawBubbles(now);
     fx.drawWorld(ctx);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     drawNetLabel();
@@ -661,7 +686,127 @@ VALPLang.add({
       later(Math.max(0, t - now) + 60, sfx.turn); VALPTouch.buzz(25);
     }
   }
-  function setView(nv) { const old = V; V = nv; Vat = performance.now(); mySeat = nv ? nv.me : -1; changed(old, nv); updateBar(); updateHelp(); checkOver(); }
+  function setView(nv) { const old = V; V = nv; Vat = performance.now(); mySeat = nv ? nv.me : -1; changed(old, nv); chatOnView(old, nv); updateBar(); updateHelp(); checkOver(); }
+
+
+  // ---------- 💬 table talk: a chat box + speech bubbles over the seats ----------
+  // Online: plain room broadcast 'chat' { n, t } (a few short lines, cheap). Every line goes through the 🙊 word filter
+  // when sent AND when shown. Mute is per person, only on my screen. Solo: the computer players say a line now and then.
+  const wf = x => window.VALPFilter ? VALPFilter.clean(x) : x;
+  const CHAT_MAX = 60, bubbles = new Map(), chatMuted = new Set();
+  let chatLines = [], chatUnread = 0, lastChatAt = 0, cpuTalkAt = 0;
+  let bubblesOn = localStorage.getItem('valp_poker_bubbles') !== '0';
+  const pickLine = key => { const a = String(tr(key)).split('|'); return a[Math.floor(Math.random() * a.length)]; };
+  function chatRender() {
+    const log = $('chatLog');
+    log.innerHTML = chatLines.map((c, k) => c.sys ? `<div class="m sys">${esc(c.t)}</div>`
+      : `<div class="m${c.mine ? ' me' : ''}"><b data-k="${k}"${chatMuted.has(c.n) ? ' class="muted"' : ''}>${esc(c.n)}</b> ${chatMuted.has(c.n) ? '<i>🔇</i>' : esc(c.t)}</div>`).join('');
+    log.scrollTop = log.scrollHeight;
+    $('chatDot').hidden = !chatUnread || chatOpen; $('chatDot').textContent = chatUnread > 9 ? '9+' : chatUnread;
+  }
+  function chatAdd(n, t, o = {}) {
+    t = wf(String(t || '').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX));
+    if (!t && !o.sys) return;
+    chatLines.push({ n: String(n || '').slice(0, 24), t, mine: !!o.mine, sys: !!o.sys });
+    if (chatLines.length > 60) chatLines.shift();
+    if (!o.sys && !chatMuted.has(n)) {
+      bubbles.set(n, { t, at: performance.now() });
+      if (!chatOpen && !o.mine) chatUnread++;
+      if (!o.mine) sfx.chat();
+    }
+    chatRender();
+  }
+  function chatSend(text) {
+    text = wf(String(text || '').replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX));
+    if (!text) return;
+    const now = Date.now();
+    if (now - lastChatAt < 900) { chatAdd('', tr('ch.slow'), { sys: true }); return; }
+    lastChatAt = now;
+    if (room && (mode === 'host' || mode === 'guest')) room.send({ type: 'broadcast', event: 'chat', payload: { n: me.game_name, t: text } }).catch(() => {});
+    chatAdd(me.game_name, text, { mine: true });
+    if (mode === 'solo') cpuReply(text);
+  }
+  function gotChat(m) {
+    if (!m || typeof m.n !== 'string' || typeof m.t !== 'string' || m.n === me.game_name) return;
+    if (V && !V.seats.some(s => s.n === m.n)) return;          // only people at this table
+    chatAdd(m.n, m.t);
+  }
+  function chatReset() {
+    chatLines = []; chatUnread = 0; bubbles.clear(); chatMuted.clear();
+    if (mode === 'solo') chatAdd('', tr('ch.solo'), { sys: true });
+    else if (mode === 'host' || mode === 'guest') chatAdd('', tr('ch.tip'), { sys: true });
+    chatRender();
+  }
+  function setChatOpen(on) {
+    chatOpen = on; $('chatBox').hidden = !on; $('chatBtn').classList.toggle('on', on); resize();
+    if (on) { chatUnread = 0; if (!VALPTouch.isTouch) $('chatIn').focus(); }
+    chatRender();
+  }
+  $('chatBtn').onclick = () => setChatOpen(!chatOpen);
+  $('chatClose').onclick = () => setChatOpen(false);
+  $('chatForm').onsubmit = e => { e.preventDefault(); chatSend($('chatIn').value); $('chatIn').value = ''; };
+  $('chatLog').onclick = e => {
+    const b = e.target.closest('b[data-k]'); if (!b) return;
+    const c = chatLines[+b.dataset.k]; if (!c || c.mine) return;
+    if (chatMuted.has(c.n)) { chatMuted.delete(c.n); chatAdd('', tr('ch.unmuted', { name: c.n }), { sys: true }); }
+    else { chatMuted.add(c.n); bubbles.delete(c.n); chatAdd('', tr('ch.muted', { name: c.n }), { sys: true }); }
+  };
+  const bubBtn = () => { $('chatBub').textContent = (bubblesOn ? '🗨️ ' : '🚫 ') + tr('ch.bubbles'); $('chatBub').classList.toggle('off', !bubblesOn); };
+  $('chatBub').onclick = () => { bubblesOn = !bubblesOn; localStorage.setItem('valp_poker_bubbles', bubblesOn ? '1' : '0'); bubBtn(); };
+  function chatTexts() {
+    $('chatIn').placeholder = tr('ch.ph'); $('chatTitle').textContent = tr('ch.title'); $('chatSendBtn').textContent = tr('ch.send'); bubBtn();
+    $('chatQuick').innerHTML = String(tr('ch.q')).split('|').map(q => `<button type="button" class="btn ghost small">${esc(q)}</button>`).join('');
+    $('chatQuick').querySelectorAll('button').forEach(b => { b.onclick = () => chatSend(b.textContent); });
+  }
+  chatTexts(); VALPLang.onChange(chatTexts);
+  // solo: the computer players talk (not too often)
+  function cpuSay(i, kind, chance) {
+    if (mode !== 'solo' || !V || !V.seats[i] || !V.seats[i].cpu || Math.random() > chance) return;
+    const now = performance.now(); if (now - cpuTalkAt < 2500) return;
+    cpuTalkAt = now;
+    const s = V.seats[i];
+    setTimeout(() => { if (mode === 'solo') chatAdd(s.n, pickLine('cpu.' + (s.cpu || 'normal') + '.' + kind)); }, 400 + Math.random() * 700);
+  }
+  function cpuReply(text) {
+    if (!V || Math.random() > 0.35) return;
+    const cpus = V.seats.map((s, i) => i).filter(i => V.seats[i].cpu && !V.seats[i].out);
+    if (cpus.length) { cpuTalkAt = 0; cpuSay(cpus[Math.floor(Math.random() * cpus.length)], /all.?in|올인|🔥/i.test(text) ? 'vsAllin' : 'win', 1); }
+  }
+  function chatOnView(old, nv) {
+    if (mode !== 'solo' || !old || !nv || old.seats.length !== nv.seats.length) return;
+    const same = old.hand === nv.hand;
+    nv.seats.forEach((s, i) => {
+      const o = old.seats[i];
+      if (s.out && !o.out) cpuSay(i, 'out', 0.8);
+      else if (same && s.allin && !o.allin) {
+        if (s.cpu) cpuSay(i, 'allin', 0.6);
+        else { const c = nv.seats.map((x, j) => j).filter(j => nv.seats[j].cpu && !nv.seats[j].folded && !nv.seats[j].out); if (c.length) cpuSay(c[Math.floor(Math.random() * c.length)], 'vsAllin', 0.5); }
+      }
+    });
+    if (same && nv.result && !old.result) nv.result.won.forEach(w => { if (w.n >= nv.bb * 8) cpuSay(w.i, 'win', 0.45); });
+  }
+  // speech bubbles over the seats (4.5 s)
+  function drawBubbles(now) {
+    if (!bubblesOn || !V || !bubbles.size) return;
+    const n = V.seats.length;
+    V.seats.forEach((s, i) => {
+      const b = bubbles.get(s.n); if (!b) return;
+      const age = now - b.at; if (age > 4500) { bubbles.delete(s.n); return; }
+      const p = seatPos(i, n);
+      let t = b.t; if (t.length > 26) t = t.slice(0, 25) + '…';
+      ctx.font = '11px Galmuri11, monospace';
+      const w = Math.min(150, ctx.measureText(t).width + 14), h = 20;
+      let x = p.x - w / 2, y = p.y - AV / 2 - 34 - h;
+      x = Math.max(2, Math.min(W - w - 2, x)); y = Math.max(2, y);
+      ctx.globalAlpha = age > 4000 ? (4500 - age) / 500 : Math.min(1, age / 120);
+      ctx.fillStyle = '#fbfaf5'; roundRect(x, y, w, h, 7); ctx.fill();
+      ctx.beginPath(); const tx = Math.max(x + 8, Math.min(x + w - 8, p.x)); ctx.moveTo(tx - 5, y + h); ctx.lineTo(tx + 5, y + h); ctx.lineTo(tx, y + h + 6); ctx.fill();
+      ctx.strokeStyle = '#10131b'; ctx.lineWidth = 1.5; roundRect(x, y, w, h, 7); ctx.stroke();
+      ctx.fillStyle = '#1d2340'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 3, y, w - 6, h); ctx.clip(); ctx.fillText(t, x + w / 2, y + h / 2 + 1); ctx.restore();
+      ctx.globalAlpha = 1;
+    });
+  }
 
   // my turn when the page is in the background: the tab title blinks
   const TITLE = document.title;
@@ -753,6 +898,7 @@ VALPLang.add({
   const DONE_MS = 4200;
   function newTableFor(players, online) {
     table = PK.newTable(players, { actSecs: online ? 30 : 0 });
+    chatReset();
     mySeat = table.seats.findIndex(s => s.name === me.game_name);
     missed = {}; doneAt = 0; cpuAt = 0;
     PK.startHand(table);
@@ -881,7 +1027,7 @@ VALPLang.add({
   function toMenu() {
     if (mode === 'host') clearHostSave();
     if (mode === 'host' || mode === 'guest') leaveRoom(true);
-    mode = 'menu'; table = null; V = null; mySeat = -1; overShown = false; VALPTouch.stopCountdown();
+    mode = 'menu'; table = null; V = null; mySeat = -1; overShown = false; VALPTouch.stopCountdown(); setChatOpen(false); bubbles.clear();
     show('menu'); $('topbar').hidden = true; $('bar').hidden = true; $('raiseBox').hidden = true; $('awayBanner').hidden = true;
     clearInterval(hostGoneTimer); hostGoneTimer = null; $('netBanner').hidden = true;
     anims = []; helpKey = ''; resize();
@@ -1024,6 +1170,7 @@ VALPLang.add({
         if (r !== room || mode !== 'guest' || started || !payload || !Array.isArray(payload.seats)) return;
         if (!payload.seats.includes(me.game_name)) backToMenu(tr('pk.full'));
       })
+      .on('broadcast', { event: 'chat' }, ({ payload }) => { if (r === room && started) gotChat(payload); })
       .on('broadcast', { event: 'bye' }, ({ payload }) => { if (r === room && started) playerLeft(payload && payload.n, true); })
       .subscribe(st => {
         if (r !== room) return;
@@ -1059,6 +1206,7 @@ VALPLang.add({
   }
   $('waitStart').onclick = hostBegin;
   function beginGuest() {
+    chatReset();
     started = true; clearTimeout(connectTimer); anims = [];
     show(null); $('topbar').hidden = false;
     trackLobby();

@@ -61,6 +61,35 @@
   .flow { font-size: 13px; line-height: 1.5; margin: 8px 0 0; padding-left: 18px; }
   #awayBanner { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); z-index: 8; background: var(--card); border: 3px solid var(--line);
                 padding: 6px 10px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+  /* 💬 table talk */
+  #chatBtn { position: relative; }
+  #chatBtn.on { background: var(--gold); color: #1d2340; }
+  #chatDot { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #ff5e5e; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+  #chatBox { position: fixed; z-index: 9; right: 8px; top: 52px; width: 300px; height: min(360px, 60vh); display: flex; flex-direction: column; gap: 5px;
+             background: rgba(20, 24, 36, .95); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); padding: 6px; user-select: text; -webkit-user-select: text; }
+  #chatBox[hidden] { display: none; }
+  #chatBox .chead { display: flex; gap: 6px; align-items: center; }
+  #chatBox .chead b { flex: 1; font-size: 14px; color: var(--gold); }
+  #chatBox .btn.small { padding: 3px 8px; font-size: 12px; }
+  #chatBox .btn.off { opacity: .6; }
+  #chatLog { flex: 1; overflow-y: auto; font-size: 13px; line-height: 1.4; color: #e8ebf3; word-break: break-word; }
+  #chatLog .m { padding: 1px 0; }
+  #chatLog .m b { color: #8fd3ff; cursor: pointer; margin-right: 3px; }
+  #chatLog .m.me b { color: var(--gold); cursor: default; }
+  #chatLog .m b.muted { text-decoration: line-through; opacity: .6; }
+  #chatLog .m.sys { color: #aab1c5; font-size: 12px; }
+  #chatQuick { display: flex; gap: 4px; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+  #chatQuick .btn { flex: none; padding: 3px 7px; font-size: 12px; white-space: nowrap; }
+  #chatForm { display: flex; gap: 5px; margin: 0; }
+  #chatIn { flex: 1; min-width: 0; font-size: 16px; padding: 5px 7px; }
+  @media (orientation: portrait) and (max-width: 700px) {
+    #chatBox { left: 6px; right: 6px; width: auto; top: auto; bottom: calc(64px * var(--pad-scale, 1) + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 520px) {   /* narrow phones: smaller top buttons so 💬 fits next to ⚙️ */
+    #topbar { gap: 4px; left: 4px; }
+    #topbar .btn { padding: 6px 7px; font-size: 12px; }
+  }
+  body.side #chatBox { right: auto; left: 6px; top: 50px; bottom: 6px; height: auto; width: min(280px, 42vw); }
 </style>
 </head>
 <body>
@@ -71,8 +100,15 @@
   <button class="btn ghost" id="rankBtn2" type="button" data-t="pk.ranksBtn">📖 Hands</button>
   <button class="btn ghost" id="helpBtn" type="button" data-t="pk.helpBtn">💡 Help</button>
   <button class="btn ghost" id="muteBtn" type="button">🔊</button>
+  <button class="btn ghost" id="chatBtn" type="button">💬<span id="chatDot" hidden></span></button>
 </div>
 <div id="helpBox" hidden></div>
+<div id="chatBox" hidden>
+  <div class="chead"><b id="chatTitle">💬</b><button class="btn ghost small" id="chatBub" type="button"></button><button class="btn ghost small" id="chatClose" type="button">✕</button></div>
+  <div id="chatLog"></div>
+  <div id="chatQuick"></div>
+  <form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="60" enterkeyhint="send"><button class="btn gold small" id="chatSendBtn" type="submit">Send</button></form>
+</div>
 <div id="netBanner" hidden></div>
 
 <div id="awayBanner" hidden><span data-t="pk.awayNote">You were away: a CPU is playing for you.</span><button class="btn small gold" id="backBtn" type="button" data-t="pk.imBack">I'm back</button></div>
@@ -118,7 +154,7 @@
       <a class="btn ghost" href="town.html" data-t="pk.back">Back to town</a>
       <button class="btn" type="button" data-feedback="town" data-t="pk.feedback">💬 Feedback</button>
     </div>
-    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-20a</p>
+    <p class="hint" style="text-align:right;margin:6px 0 0">version 12-21a</p>
   </div>
 </div>
 
