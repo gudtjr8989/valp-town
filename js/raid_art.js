@@ -436,7 +436,90 @@ window.RaidArt = (() => {
     ctx.restore();
   }
 
-  return { EYES, DEFAULT_EYES, downed, drawRevive, warnCircle, warnLine, shockwave, gooBlob, puddle, spit, swing, shield, chargeTrail, hit,
+  // ---------- 2026-12-21 raid v3: pillars, barrels, goo bubbles, new pickups ----------
+  // a concrete pillar standing on the ground at x,y (its foot); hp 0..max shows cracks
+  function pillar(ctx, x, y, hp, max, t, hitFx = 0) {
+    ctx.save();
+    if (hitFx > 0) ctx.translate(Math.sin(t * 70) * 1.5, 0);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+    const w = 22, h = 40, l = x - w / 2, top = y - h;
+    ctx.fillStyle = OUT; ctx.fillRect(l - 1, top - 1, w + 2, h + 2);
+    ctx.fillStyle = '#8d8a7c'; ctx.fillRect(l, top, w, h);
+    ctx.fillStyle = '#a7a493'; ctx.fillRect(l, top, 6, h);                     // lit side
+    ctx.fillStyle = '#6e6b5f'; ctx.fillRect(l + w - 5, top, 5, h);             // shade side
+    ctx.fillStyle = '#b9b6a4'; ctx.fillRect(l - 2, top - 4, w + 4, 5);         // cap
+    ctx.fillStyle = OUT; ctx.fillRect(l - 2, top + 1, w + 4, 1);
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? '#ffd166' : '#10131b'; ctx.fillRect(l + i * 5.5, y - 9, 5.5, 5); }   // hazard band
+    ctx.strokeStyle = OUT; ctx.lineWidth = 1.2;                                 // cracks get worse as it is hit
+    const dmg = max - hp;
+    if (dmg >= 1) { ctx.beginPath(); ctx.moveTo(l + 5, top + 6); ctx.lineTo(l + 10, top + 14); ctx.lineTo(l + 7, top + 22); ctx.stroke(); }
+    if (dmg >= 2) { ctx.beginPath(); ctx.moveTo(l + w - 4, top + 10); ctx.lineTo(l + 13, top + 20); ctx.lineTo(l + 16, top + 30); ctx.lineTo(l + 11, top + 34); ctx.stroke(); }
+    ctx.restore();
+  }
+  // an explosive barrel: red drum with a yellow band; moving = it was kicked (rolls)
+  function barrel(ctx, x, y, t, moving, blink) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, y, 9, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(Math.round(x), Math.round(y));
+    if (moving) ctx.rotate(Math.sin(t * 30) * 0.12);
+    ctx.fillStyle = OUT; ctx.fillRect(-8, -21, 16, 21);
+    ctx.fillStyle = blink && Math.floor(t * 10) % 2 ? '#ff8c7a' : '#d6402f'; ctx.fillRect(-7, -20, 14, 19);
+    ctx.fillStyle = '#f06a52'; ctx.fillRect(-7, -20, 4, 19);
+    ctx.fillStyle = '#a32a20'; ctx.fillRect(4, -20, 3, 19);
+    ctx.fillStyle = '#ffd166'; ctx.fillRect(-7, -13, 14, 5);
+    ctx.fillStyle = OUT; ctx.fillRect(-2, -12, 4, 3);                           // the danger mark
+    ctx.fillStyle = OUT; ctx.fillRect(-8, -16, 16, 1); ctx.fillRect(-8, -6, 16, 1);
+    ctx.fillStyle = '#e8e0d0'; ctx.fillRect(-4, -22, 8, 2);                     // lid
+    ctx.restore();
+  }
+  // Frank's goo bubble flying at someone (x,y on the ground, drawn floating)
+  function gooBubble(ctx, x, y, t) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, y, 7, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    const by = y - 14 + Math.sin(t * 9) * 2, r = 8 + Math.sin(t * 13) * 0.8;
+    ctx.fillStyle = 'rgba(125, 255, 74, .35)'; ctx.beginPath(); ctx.arc(x, by, r + 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(x, by, r + 1, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = GOO; ctx.beginPath(); ctx.arc(x, by, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = GOO_L; ctx.beginPath(); ctx.arc(x - 3, by - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // a player stuck inside a goo bubble; k = time left 1..0 (the ring empties); wig = shaking from wiggling
+  function trapBubble(ctx, x, y, t, k, wig) {
+    ctx.save();
+    const sx = wig > 0 ? Math.sin(t * 60) * 2 : 0, cy = y - 15, r = 17 + Math.sin(t * 6) * 0.8;
+    ctx.fillStyle = 'rgba(125, 255, 74, .28)'; ctx.beginPath(); ctx.ellipse(x + sx, cy, r, r + 1, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(180, 255, 140, .9)'; ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(x + sx - 9, cy - 11, 4, 3); ctx.fillRect(x + sx - 11, cy - 7, 2, 3);
+    ctx.lineWidth = 3; ctx.strokeStyle = k < 0.3 && Math.floor(t * 10) % 2 ? '#ff6b5e' : '#ffd166';   // time left
+    ctx.beginPath(); ctx.arc(x, cy - r - 6, 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, k)); ctx.stroke();
+    ctx.restore();
+  }
+  // new pickups: 'speed' (blue shoe) and 'shield' (bubble shield)
+  function pickup2(ctx, x, y, kind, t, blink) {
+    if (blink && Math.floor(t * 8) % 2) return;
+    const bob = Math.sin(t * 5) * 2, cy = y - 10 + bob;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, y, 7, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = kind === 'speed' ? 'rgba(90,180,255,.4)' : 'rgba(170,230,255,.4)'; ctx.beginPath(); ctx.arc(x, cy, 10 + Math.sin(t * 8), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(x, cy, 7, 0, Math.PI * 2); ctx.fill();
+    if (kind === 'speed') {
+      ctx.fillStyle = '#1e3a6e'; ctx.beginPath(); ctx.arc(x, cy, 5.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5ab4ff'; ctx.fillRect(x - 3, cy - 3, 3, 4); ctx.fillRect(x - 3, cy + 1, 7, 2);   // a little boot
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3, cy + 3, 7, 1);
+    } else {
+      ctx.fillStyle = '#dff6ff'; ctx.beginPath(); ctx.arc(x, cy, 5.8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#3aa0d8'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, cy, 3.6, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3, cy - 3, 2, 2);
+    }
+    ctx.restore();
+  }
+  // a blue bubble around a player who holds the bubble shield
+  function shieldBubble(ctx, x, y, t) {
+    ctx.save(); ctx.strokeStyle = `rgba(150, 220, 255, ${0.55 + 0.25 * Math.sin(t * 8)})`; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(x, y - 14, 14, 17, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
+
+  return { pillar, barrel, gooBubble, trapBubble, pickup2, shieldBubble, EYES, DEFAULT_EYES, downed, drawRevive, warnCircle, warnLine, shockwave, gooBlob, puddle, spit, swing, shield, chargeTrail, hit,
     sword, buckler, guardArea, aimLine, chargeGlow, bigShot, explosion, bikeSpikes,
     boltLine, zapMark, strike, neckSparks, coil, dizzy, pickup, powerAura };
 })();

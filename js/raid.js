@@ -5,6 +5,8 @@
 //   0:00-1:00 slow stomps + walkers · 1:00-2:00 goo, slams, runners, spitters · 2:00-3:00 RAGE (faster, charges)
 // Downed players lie with ✖ eyes; a teammate revives them by standing next to them for 3 s (2 revives each).
 // Test hooks: ?demo=1&cls=fighter&t=130 starts at once (t = start time); &bot=1 lets a simple bot play.
+// v3 (2026-12-21): concrete pillars (Frank crashes into them), kickable 🛢 barrels that blow up on Frank, Frank's goo bubble
+// traps a player until a teammate touches them (or they wiggle out), Frank's 🦘 leap, 👟/🫧 pickups, sound effects.
 (async () => {
   const $ = id => document.getElementById(id);
   const cv = $('game'), ctx = cv.getContext('2d');
@@ -34,6 +36,20 @@
   const DROP = 0.06;                                       // chance a zombie drops a pickup
   const POWER_T = 8;                                       // ⚡ power-up: attacks 1.7x faster for this long
   const DAILY_PAID = 5;                                    // rewards are paid for this many raids a day (server checks)
+  // 2026-12-21 v3 additions
+  const TRAP = { t: 4, wig: 0.28, pop: 22, inv: 1.2, touch: 22 };   // goo bubble trap: seconds, wiggle cut, damage when it pops, safety after
+  const BUBBLE = { speed: 100, turn: 2.4, life: 3.6, r: 14 };       // Frank's flying goo bubbles
+  const BARREL = { speed: 250, blast: 50, frank: 100, zombie: 45, stun: 1.4, every: 9, first: 5 };
+  const PILLAR = { r: 13, hp: 3 };
+  const LEAP = { r: 56, dmg: 22, air: 1.4, follow: 0.5 };
+  const FAST_T = 8, SHIELD_T = 20;                         // 👟 speed for 8 s · 🫧 shield until a hit (or 20 s)
+  const PICK_KINDS = ['heal', 'power', 'speed', 'shield'];
+  // pillar layouts (feet positions); one is picked for each raid. Frank starts at 240,150 and players at 240,250.
+  const LAYOUTS = [
+    [[120, 128], [360, 128], [140, 252], [340, 252]],
+    [[84, 190], [396, 190], [240, 96], [240, 212]],
+    [[170, 104], [310, 104], [96, 236], [384, 236]]
+  ];
 
   // ---------- text ----------
   const TEXT = {
@@ -62,7 +78,12 @@
       tips: { stomp: '🔴 Stomp! Get out of the red circle', goo: '🟢 Goo is coming - step away from the marks', slam: '🟥 Slam! Step sideways out of the red strip',
         charge: '💨 Charge! Dodge sideways next to a wall - he crashes and gets dizzy', zap: '⚡ Lightning follows you - keep moving!',
         coil: '🔋 Stand on the coil to charge a lightning bolt at Frank (friends make it faster)', stun: '💫 Frank is dizzy! Hit him now: +40% damage',
-        pick: '💚 heals · ⚡ attacks faster - walk over them', brute: '💪 A Brute zombie! Beat it for items', power: '⚡ POWER! Faster attacks for 8 s' },
+        pick: '💚 heals · ⚡ attacks faster - walk over them', brute: '💪 A Brute zombie! Beat it for items', power: '⚡ POWER! Faster attacks for 8 s',
+        barrel: '🛢 Walk into a barrel to kick it - it blows up on Frank!', bubble: '🟢 Goo bubbles! Hide behind a pillar or dodge',
+        trapped: '🟢 You are stuck! Wiggle left-right - or a friend can touch you', leap: '🦘 Frank jumps! Run out of the red circle',
+        pillar: '🧱 Make Frank charge into a pillar - he gets dizzy', friend: '🟢 A friend is stuck! Touch them to free them' },
+      wiggle: '↔ WIGGLE!', rescue: '🤝 Rescued!', popped: 'POP!', kicked: 'KICK!', barrelHit: '🛢 BOOM!', fastTxt: '👟 FAST!', shieldTxt: '🫧 SHIELD!', blocked: '🫧 Blocked!',
+      rBarrel: 'Barrels blown on Frank', rRescue: 'Friends rescued',
       stunned: '💫 DIZZY! +40%', crash: 'CRASH!', coilZap: '⚡ ZAP!', healed: n => `+${n}`, brute: '💪 Brute!',
       moves: '📖 Frank\'s moves & tips', newBest: '🏅 New best!', best: 'My best', board: '🏆 Raid ranking (best team %)', boardEmpty: 'No raids recorded yet. Be the first!',
       boardLoading: 'Loading...', boardOff: 'The ranking opens after the next server update.', players: n => n > 1 ? `${n} players` : 'solo',
@@ -77,6 +98,11 @@
         ['💫', '<b>Dizzy Frank</b> takes +40% damage. Everyone attack!'],
         ['💪', '<b>Brute</b> - a big zombie each minute and when Frank\'s bar breaks. It drops 💚 and ⚡.'],
         ['💚', '<b>Items</b> - 💚 heals 35%, ⚡ makes your attacks much faster for 8 s.'],
+        ['🛢', '<b>Barrels</b> - walk into one to kick it. It rolls and <b>blows up on Frank</b> (big damage + dizzy). His stomp or leap next to a barrel blows it up on himself!'],
+        ['🧱', '<b>Pillars</b> - stand behind one to block goo bubbles. If Frank charges into a pillar he crashes and gets dizzy (3 crashes break it).'],
+        ['🫧', '<b>Goo bubble</b> (minute 2+) - it traps you for 4 s. A friend touches you to free you, or wiggle left-right to break out.'],
+        ['🦘', '<b>Leap</b> - Frank jumps and lands on someone. Run out of the red circle that follows you.'],
+        ['👟', '<b>More items</b> - 👟 run faster for 8 s · 🫧 a bubble shield that blocks one hit or one goo bubble.'],
         ['🤝', '<b>Teamwork</b> - revive friends by standing next to them; all 3 classes in a team = +10% damage.']]
     },
     vi: {
@@ -104,7 +130,12 @@
       tips: { stomp: '🔴 Dậm đất! Ra khỏi vòng đỏ', goo: '🟢 Chất nhờn đang tới - tránh xa các dấu', slam: '🟥 Đập xuống! Bước sang ngang ra khỏi dải đỏ',
         charge: '💨 Lao tới! Né sang ngang cạnh tường - hắn sẽ đâm vào tường và choáng', zap: '⚡ Sét đuổi theo bạn - cứ di chuyển!',
         coil: '🔋 Đứng trên cuộn điện để nạp tia sét đánh Frank (đứng cùng bạn bè thì nhanh hơn)', stun: '💫 Frank bị choáng! Đánh ngay: +40% sát thương',
-        pick: '💚 hồi máu · ⚡ đánh nhanh hơn - đi qua để nhặt', brute: '💪 Zombie khổng lồ! Hạ nó để lấy vật phẩm', power: '⚡ SỨC MẠNH! Đánh nhanh hơn trong 8 giây' },
+        pick: '💚 hồi máu · ⚡ đánh nhanh hơn - đi qua để nhặt', brute: '💪 Zombie khổng lồ! Hạ nó để lấy vật phẩm', power: '⚡ SỨC MẠNH! Đánh nhanh hơn trong 8 giây',
+        barrel: '🛢 Đi vào thùng để đá nó - nó nổ vào Frank!', bubble: '🟢 Bong bóng nhờn! Nấp sau cột hoặc né đi',
+        trapped: '🟢 Bạn bị kẹt! Lắc trái-phải - hoặc bạn bè chạm vào bạn', leap: '🦘 Frank nhảy! Chạy ra khỏi vòng đỏ',
+        pillar: '🧱 Dụ Frank lao vào cột - hắn sẽ bị choáng', friend: '🟢 Bạn bè bị kẹt! Chạm vào để cứu' },
+      wiggle: '↔ LẮC ĐI!', rescue: '🤝 Đã cứu!', popped: 'BỤP!', kicked: 'ĐÁ!', barrelHit: '🛢 BÙM!', fastTxt: '👟 NHANH!', shieldTxt: '🫧 KHIÊN!', blocked: '🫧 Đã chặn!',
+      rBarrel: 'Thùng nổ vào Frank', rRescue: 'Bạn bè được cứu',
       stunned: '💫 CHOÁNG! +40%', crash: 'RẦM!', coilZap: '⚡ XẸT!', healed: n => `+${n}`, brute: '💪 Khổng lồ!',
       moves: '📖 Chiêu của Frank và mẹo', newBest: '🏅 Kỷ lục mới!', best: 'Kỷ lục của tôi', board: '🏆 Xếp hạng đánh trùm (% tốt nhất của đội)', boardEmpty: 'Chưa có lượt nào. Hãy là người đầu tiên!',
       boardLoading: 'Đang tải...', boardOff: 'Bảng xếp hạng sẽ mở sau lần cập nhật máy chủ tới.', players: n => n > 1 ? `${n} người` : 'một mình',
@@ -119,6 +150,11 @@
         ['💫', '<b>Frank bị choáng</b> nhận thêm 40% sát thương. Mọi người cùng đánh!'],
         ['💪', '<b>Zombie khổng lồ</b> - xuất hiện mỗi phút và khi thanh máu của Frank vỡ. Nó rơi ra 💚 và ⚡.'],
         ['💚', '<b>Vật phẩm</b> - 💚 hồi 35% máu, ⚡ giúp bạn đánh nhanh hơn nhiều trong 8 giây.'],
+        ['🛢', '<b>Thùng nổ</b> - đi vào thùng để đá. Nó lăn và <b>nổ vào Frank</b> (sát thương lớn + choáng). Frank dậm đất hoặc nhảy cạnh thùng cũng làm nó nổ vào chính hắn!'],
+        ['🧱', '<b>Cột</b> - đứng sau cột để chặn bong bóng nhờn. Frank lao vào cột sẽ đâm sầm và choáng (3 lần thì cột vỡ).'],
+        ['🫧', '<b>Bong bóng nhờn</b> (từ phút 2) - nhốt bạn 4 giây. Bạn bè chạm vào để cứu, hoặc lắc trái-phải để thoát.'],
+        ['🦘', '<b>Nhảy</b> - Frank nhảy lên và đáp xuống chỗ ai đó. Chạy ra khỏi vòng đỏ đang đuổi theo bạn.'],
+        ['👟', '<b>Thêm vật phẩm</b> - 👟 chạy nhanh 8 giây · 🫧 khiên bong bóng chặn một đòn hoặc một bong bóng nhờn.'],
         ['🤝', '<b>Đồng đội</b> - đứng cạnh bạn bè đã gục để hồi sinh họ; đội có đủ 3 nghề = +10% sát thương.']]
     },
     ko: {
@@ -146,7 +182,12 @@
       tips: { stomp: '🔴 쿵! 빨간 원 밖으로 피하세요', goo: '🟢 점액이 날아와요 - 표시에서 비켜요', slam: '🟥 내려치기! 빨간 줄에서 옆으로 피하세요',
         charge: '💨 돌진! 벽 앞에서 옆으로 피하면 프랭크가 벽에 쾅 - 기절해요', zap: '⚡ 번개가 따라와요 - 멈추지 말고 계속 움직여요!',
         coil: '🔋 발전기 위에 서 있으면 번개가 프랭크를 때려요 (친구랑 같이 서면 더 빨라요)', stun: '💫 프랭크 기절! 지금 때리면 피해 +40%',
-        pick: '💚 회복 · ⚡ 공격 빨라짐 - 밟으면 먹어요', brute: '💪 거대 좀비 등장! 쓰러뜨리면 아이템이 나와요', power: '⚡ 파워! 8초 동안 공격이 빨라져요' },
+        pick: '💚 회복 · ⚡ 공격 빨라짐 - 밟으면 먹어요', brute: '💪 거대 좀비 등장! 쓰러뜨리면 아이템이 나와요', power: '⚡ 파워! 8초 동안 공격이 빨라져요',
+        barrel: '🛢 드럼통으로 걸어가면 뻥 차요 - 프랭크에게 맞으면 펑!', bubble: '🟢 점액 방울! 기둥 뒤에 숨거나 피하세요',
+        trapped: '🟢 갇혔어요! 좌우로 흔들어 빠져나오거나 친구가 건드려 주면 풀려요', leap: '🦘 프랭크가 점프! 따라오는 빨간 원 밖으로 도망쳐요',
+        pillar: '🧱 프랭크가 기둥에 돌진하게 만들면 기절해요', friend: '🟢 친구가 갇혔어요! 건드려서 꺼내 주세요' },
+      wiggle: '↔ 흔들어!', rescue: '🤝 구출!', popped: '퐁!', kicked: '뻥!', barrelHit: '🛢 펑!', fastTxt: '👟 빨라짐!', shieldTxt: '🫧 보호막!', blocked: '🫧 막았다!',
+      rBarrel: '프랭크에게 터뜨린 드럼통', rRescue: '구출한 친구',
       stunned: '💫 기절! +40%', crash: '쾅!', coilZap: '⚡ 번개!', healed: n => `+${n}`, brute: '💪 거대 좀비!',
       moves: '📖 프랭크의 공격과 꿀팁', newBest: '🏅 최고 기록!', best: '내 최고 기록', board: '🏆 레이드 랭킹 (팀 최고 %)', boardEmpty: '아직 기록이 없어요. 첫 번째가 되어 보세요!',
       boardLoading: '불러오는 중...', boardOff: '랭킹은 다음 서버 업데이트 뒤에 열려요.', players: n => n > 1 ? `${n}명` : '혼자',
@@ -161,6 +202,11 @@
         ['💫', '<b>기절한 프랭크</b>는 피해를 40% 더 받아요. 모두 공격!'],
         ['💪', '<b>거대 좀비</b> - 1분마다, 그리고 프랭크 체력 줄이 깨질 때 나와요. 💚와 ⚡를 떨어뜨려요.'],
         ['💚', '<b>아이템</b> - 💚 체력 35% 회복, ⚡ 8초 동안 공격이 훨씬 빨라져요.'],
+        ['🛢', '<b>드럼통</b> - 걸어서 부딪히면 뻥 차요. 굴러가서 <b>프랭크에게 맞으면 펑!</b> (큰 피해 + 기절). 프랭크가 드럼통 옆에서 쿵이나 점프를 해도 자기가 맞아요!'],
+        ['🧱', '<b>기둥</b> - 뒤에 숨으면 점액 방울을 막아 줘요. 프랭크가 돌진하다 기둥에 부딪히면 쾅 하고 기절 (3번 부딪히면 부서져요).'],
+        ['🫧', '<b>점액 방울</b> (2분부터) - 맞으면 4초 동안 갇혀요. 친구가 건드려 주면 풀리고, 혼자면 좌우로 흔들어서 빠져나와요.'],
+        ['🦘', '<b>점프</b> - 프랭크가 뛰어올라 누군가에게 떨어져요. 따라오는 빨간 원 밖으로 도망쳐요.'],
+        ['👟', '<b>새 아이템</b> - 👟 8초 동안 빨라짐 · 🫧 공격 한 번이나 점액 방울 한 번을 막는 보호막.'],
         ['🤝', '<b>협동</b> - 쓰러진 친구 옆에 서 있으면 살아나요. 세 직업이 다 있으면 피해 +10%.']]
     }
   };
@@ -275,9 +321,10 @@
       input: { mx: 0, my: 0, skill: false }, atkT: 0.6, skillCd: 0, guard: 0, roll: 0, rvx: 0, rvy: 0, burst: 0, burstT: 0,
       charge: 0, cvx: 0, cvy: 0, chargeHit: new Set(), inv: 0, down: false, out: false, downs: 0, revive: 0,
       dmgFrank: 0, dmgZombie: 0, kills: 0, swing: null, contact: new Map(), kvx: 0, kvy: 0, lastMx: 0, lastMy: -1,
-      aura: 0, blockFx: 0, charging: 0, aim: -Math.PI / 2, protected: false, power: 0 };
+      aura: 0, blockFx: 0, charging: 0, aim: -Math.PI / 2, protected: false, power: 0,
+      trap: 0, wig: 0, wigX: 0, fast: 0, shieldT: 0, rescues: 0, barrelHits: 0 };
   }
-  function newGame(players, startT = 0) {
+  function newGame(players, startT = 0, lay = Math.floor(Math.random() * LAYOUTS.length)) {
     const n = players.length;
     const hp = Math.round(5000 * (1 + 0.75 * (n - 1)));
     const classes = new Set(players.map(p => p.cls));
@@ -285,6 +332,8 @@
       t: startT, over: false, endT: 0, reason: '', players,
       frank: { x: 240, y: 150, hp, maxHp: hp, layer: 1, atk: null, next: 2.5, anim: 0, flash: 0, charge: null, step: 0, stun: 0 },
       coil: null, coilNext: COIL.first, pickups: [], pid: 0,
+      lay, pillars: LAYOUTS[lay % LAYOUTS.length].map(([x, y]) => ({ x, y, hp: PILLAR.hp, fx: 0 })),
+      barrels: [], bid: 0, barrelNext: BARREL.first, bubbles: [],
       dealt: 0, taken: {}, zombies: [], shots: [], bigs: [], spits: [], blobs: [], puddles: [], fx: [], kills: 0, shake: 0,
       spawn: { walker: 1.5, runner: 3, spitter: 4 }, banner: { text: '', t: 0 }, lastPhase: 0, zid: 0,
       bonus: classes.size === 3 ? 1.1 : 1
@@ -299,7 +348,12 @@
   const gradeOf = pct => GRADES.find(g => pct >= g.pct) || null;
   function hurt(p, dmg, fromX, fromY, push = 0, src = '?') {
     if (p.down || p.out || p.inv > 0 || p.guard > 0 || p.charge > 0 || p.roll > 0) return false;
-    if (guarded(p)) return false;
+    if (guarded(p) || p.trap > 0) return false;           // inside a goo bubble the goo shell keeps hits off (it pops later)
+    if (p.shieldT > 0) {                                     // 🫧 the bubble shield takes the whole hit
+      p.shieldT = 0; p.inv = 0.5;
+      G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().blocked, color: '#7ad3ff', age: 0, dur: 0.9 });
+      return false;
+    }
     if (p.cls === 'fighter' && Math.random() < BLOCK) {          // the shield blocks the whole hit
       p.inv = 0.3; p.blockFx = 0.35;
       G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().guardTxt, color: '#7ad3ff', age: 0, dur: 0.8 });
@@ -313,13 +367,13 @@
     return true;
   }
   function drain(p, amount) {                     // poison puddles: a little every frame
-    if (p.down || p.out || p.guard > 0 || p.charge > 0 || guarded(p)) return;
+    if (p.down || p.out || p.guard > 0 || p.charge > 0 || p.trap > 0 || guarded(p)) return;
     if (p.cls === 'fighter') amount *= ARMOR;
     p.hp -= amount; G.taken.puddle = (G.taken.puddle || 0) + amount;
     if (p.hp <= 0) knockDown(p);
   }
   function knockDown(p) {
-    p.hp = 0; p.down = true; p.downs++; p.revive = 0; p.guard = 0; p.aura = 0; p.charge = 0; p.roll = 0; p.burst = 0; p.charging = 0;
+    p.hp = 0; p.down = true; p.downs++; p.revive = 0; p.guard = 0; p.aura = 0; p.charge = 0; p.roll = 0; p.burst = 0; p.charging = 0; p.trap = 0;
     if (p.downs >= 3) p.out = true;                // 2 revives, then out for good
   }
   function hitFrank(p, d) {
@@ -340,10 +394,11 @@
     if (z.hp <= 0) {
       p.kills++; G.kills++; G.fx.push({ type: 'poof', x: z.x, y: z.y - 10, age: 0, dur: z.kind === 'brute' ? 0.7 : 0.45, big: z.kind === 'brute' ? 1 : 0 });
       if (z.kind === 'brute') { dropPickup('heal', z.x - 10, z.y); dropPickup('power', z.x + 10, z.y); }
-      else if (Math.random() < DROP) dropPickup(Math.random() < 0.5 ? 'heal' : 'power', z.x, z.y);
+      else if (Math.random() < DROP) dropPickup(randomPick(), z.x, z.y);
     }
   }
-  // pickups: walk over them. heal = +35% health, power = faster attacks for a while
+  const randomPick = () => { const r = Math.random(); return r < 0.34 ? 'heal' : r < 0.62 ? 'power' : r < 0.84 ? 'speed' : 'shield'; };
+  // pickups: walk over them. heal = +35% health, power = faster attacks for a while, speed = run faster, shield = blocks one hit
   function dropPickup(kind, x, y) {
     if (G.pickups.length >= 6) return;
     G.pickups.push({ id: ++G.pid, kind, x: Math.max(LEFT + 6, Math.min(RIGHT - 6, x)), y: Math.max(TOP + 12, Math.min(BOT - 2, y)), life: 11 });
@@ -357,8 +412,12 @@
         if (k.kind === 'heal') {
           const add = Math.min(p.maxHp - p.hp, Math.round(p.maxHp * 0.35));
           p.hp += add; G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().healed(Math.round(add)), color: '#6fe36a', age: 0, dur: 0.9 });
-        } else {
+        } else if (k.kind === 'power') {
           p.power = POWER_T; G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: '⚡ POWER!', color: '#ffe14a', age: 0, dur: 1 });
+        } else if (k.kind === 'speed') {
+          p.fast = FAST_T; G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().fastTxt, color: '#5ab4ff', age: 0, dur: 1 });
+        } else {
+          p.shieldT = SHIELD_T; G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().shieldTxt, color: '#aee6ff', age: 0, dur: 1 });
         }
         G.fx.push({ type: 'pick', x: k.x, y: k.y - 10, kind: k.kind, age: 0, dur: 0.4 });
         break;
@@ -370,7 +429,7 @@
   function nearestTarget(p, range) {
     let best = null;
     const f = G.frank;
-    if (f.hp > 0) { const d = dist(p.x, p.y, f.x, f.y) - 22; if (d < range) best = { kind: 'frank', x: f.x, y: f.y - 36, d }; }
+    if (f.hp > 0 && !frankAir()) { const d = dist(p.x, p.y, f.x, f.y) - 22; if (d < range) best = { kind: 'frank', x: f.x, y: f.y - 36, d }; }
     for (const z of G.zombies) {
       if (z.hp <= 0) continue;
       const d = dist(p.x, p.y, z.x, z.y);
@@ -392,7 +451,10 @@
     const c = CLASSES[p.cls], inp = p.input;
     p.inv = Math.max(0, p.inv - dt); p.guard = Math.max(0, p.guard - dt); p.skillCd = Math.max(0, p.skillCd - dt);
     p.aura = Math.max(0, p.aura - dt); p.blockFx = Math.max(0, p.blockFx - dt); p.power = Math.max(0, p.power - dt);
+    p.fast = Math.max(0, p.fast - dt); p.shieldT = Math.max(0, p.shieldT - dt);
+    if (p.trap > 0) { updateTrapped(p, dt); return; }
     const pw = p.power > 0;
+    if (!Number.isFinite(inp.mx) || !Number.isFinite(inp.my)) { inp.mx = 0; inp.my = 0; }
     let mx = inp.mx, my = inp.my; const ml = Math.hypot(mx, my);
     if (ml > 1) { mx /= ml; my /= ml; }
     if (ml > 0.2) { p.lastMx = mx; p.lastMy = my; }
@@ -419,7 +481,8 @@
     }
 
     // movement
-    let vx = mx * c.speed, vy = my * c.speed;
+    const spd = c.speed * (p.fast > 0 ? 1.35 : 1);
+    let vx = mx * spd, vy = my * spd;
     if (p.guard > 0) { vx *= 0.35; vy *= 0.35; }
     if (p.roll > 0) { p.roll -= dt; vx = p.rvx; vy = p.rvy; }
     if (p.charge > 0) {
@@ -427,12 +490,19 @@
       for (const z of G.zombies) if (z.hp > 0 && !p.chargeHit.has(z) && dist(p.x, p.y, z.x, z.y) < 18) {
         p.chargeHit.add(z); const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, 42, Math.cos(a) * 160, Math.sin(a) * 160);
       }
-      if (!p.chargeHit.has('frank') && dist(p.x, p.y, G.frank.x, G.frank.y) < 36) { p.chargeHit.add('frank'); hitFrank(p, 54); }
+      if (!p.chargeHit.has('frank') && !frankAir() && dist(p.x, p.y, G.frank.x, G.frank.y) < 36) { p.chargeHit.add('frank'); hitFrank(p, 54); }
+      for (const b of G.barrels) if (!b.vx && !b.vy && dist(p.x, p.y, b.x, b.y) < 18) kickBarrel(b, p, p.cvx, p.cvy, 340);
       G.fx.push({ type: 'trail', x: p.x, y: p.y, ang: Math.atan2(p.cvy, p.cvx), age: 0, dur: 0.18 });
     }
     vx += p.kvx; vy += p.kvy; p.kvx *= Math.pow(0.02, dt); p.kvy *= Math.pow(0.02, dt);
     p.x = Math.max(LEFT, Math.min(RIGHT, p.x + vx * dt)); p.y = Math.max(TOP, Math.min(BOT, p.y + vy * dt));
     if (p.charge <= 0) pushOutOfFrank(p);
+    pushOutOfPillars(p, 9);
+    if (ml > 0.2 && p.charge <= 0) for (const b of G.barrels) {         // walk into a barrel = kick it the way you are going
+      if (b.vx || b.vy || dist(p.x, p.y, b.x, b.y) > 17) continue;
+      const bx = b.x - p.x, by = b.y - p.y, bl = Math.hypot(bx, by) || 1;
+      if ((bx * mx + by * my) / bl > 0.45) kickBarrel(b, p, mx, my, BARREL.speed);
+    }
     p.speedNow = Math.hypot(vx, vy);
     p.moving = p.speedNow > 8;
     if (p.moving) {
@@ -455,7 +525,8 @@
             const d = dist(p.x, p.y, z.x, z.y), a = Math.atan2(z.y - p.y, z.x - p.x);
             if (d < 38 && Math.abs(angDiff(a, ang)) < 1.15) hitZombie(p, z, 18, Math.cos(a) * 90, Math.sin(a) * 90);
           }
-          if (tg.kind === 'frank' || dist(p.x, p.y, G.frank.x, G.frank.y) < 56) hitFrank(p, 18);
+          if (!frankAir() && (tg.kind === 'frank' || dist(p.x, p.y, G.frank.x, G.frank.y) < 56)) hitFrank(p, 18);
+          for (const b of G.barrels) if (!b.vx && !b.vy && dist(p.x, p.y, b.x, b.y) < 30) kickBarrel(b, p, b.x - p.x, b.y - p.y, BARREL.speed);
         }
       }
     } else if (p.cls === 'shooter') {
@@ -474,11 +545,137 @@
         p.contact.set(z, now + (pw ? 0.2 : 0.35));
         const a = Math.atan2(z.y - p.y, z.x - p.x); hitZombie(p, z, (5 + sp / 25) * 1.5, Math.cos(a) * 70, Math.sin(a) * 70);
       }
-      if (sp > 40 && dist(p.x, p.y, G.frank.x, G.frank.y) < 44 && (p.contact.get('frank') || 0) <= now) { p.contact.set('frank', now + (pw ? 0.24 : 0.4)); hitFrank(p, 15); }
+      if (sp > 40 && !frankAir() && dist(p.x, p.y, G.frank.x, G.frank.y) < 44 && (p.contact.get('frank') || 0) <= now) { p.contact.set('frank', now + (pw ? 0.24 : 0.4)); hitFrank(p, 15); }
     }
   }
+  // ---------- v3: goo bubble trap ----------
+  // Stuck: no moving or attacking. A standing teammate who touches you frees you at once; alone, wiggle the stick left-right.
+  // If the time runs out the bubble pops and hurts.
+  function updateTrapped(p, dt) {
+    const inp = p.input, sx = Math.sign(Math.abs(inp.mx) > 0.35 ? inp.mx : 0) || Math.sign(Math.abs(inp.my) > 0.35 ? inp.my * 2 : 0);
+    p.wig = Math.max(0, p.wig - dt);
+    if (sx && sx !== p.wigX) { if (p.wigX) { p.trap -= TRAP.wig; p.wig = 0.15; } p.wigX = sx; }
+    p.trap -= dt; p.moving = false; p.swing = null; p.charging = 0; inp.skill = false;
+    const friend = G.players.find(o => o !== p && !o.down && !o.out && o.trap <= 0 && dist(o.x, o.y, p.x, p.y) < TRAP.touch);
+    if (friend) { freeTrap(p, friend); return; }
+    if (p.trap <= 0) {                                       // popped by itself
+      p.trap = 0; p.inv = 0;
+      G.fx.push({ type: 'tpop', x: p.x, y: p.y - 15, age: 0, dur: 0.4 });
+      G.fx.push({ type: 'num', x: p.x, y: p.y - 40, text: L().popped, color: '#b4ef8e', age: 0, dur: 0.8 });
+      if (p.trap <= 0 && p.wig > 0) { p.inv = TRAP.inv; return; }           // wiggled out: no damage
+      hurt(p, TRAP.pop, p.x, p.y - 1, 40, 'bubble');
+    }
+  }
+  function trapPlayer(p) {
+    if (p.down || p.out || p.trap > 0 || p.inv > 0 || p.guard > 0 || p.charge > 0 || guarded(p)) return false;
+    if (p.shieldT > 0) { p.shieldT = 0; p.inv = 0.5; G.fx.push({ type: 'num', x: p.x, y: p.y - 34, text: L().blocked, color: '#7ad3ff', age: 0, dur: 0.9 }); return false; }
+    p.trap = TRAP.t; p.wigX = 0; p.wig = 0; p.charging = 0; p.charge = 0;
+    G.fx.push({ type: 'trap', x: p.x, y: p.y - 15, age: 0, dur: 0.5 });
+    return true;
+  }
+  function freeTrap(p, friend) {
+    p.trap = 0; p.inv = TRAP.inv; friend.rescues++;
+    G.fx.push({ type: 'tfree', x: p.x, y: p.y - 15, age: 0, dur: 0.5 });
+    G.fx.push({ type: 'num', x: p.x, y: p.y - 40, text: L().rescue, color: '#6fe36a', age: 0, dur: 1.1 });
+  }
+  function updateBubbles(dt) {
+    for (const b of G.bubbles) {
+      b.life -= dt;
+      const tg = G.players[b.tg];
+      if (tg && !tg.down && tg.trap <= 0) {                  // gently follows its target
+        const want = Math.atan2(tg.y - b.y, tg.x - b.x), cur = Math.atan2(b.vy, b.vx);
+        const na = cur + Math.max(-BUBBLE.turn * dt, Math.min(BUBBLE.turn * dt, angDiff(want, cur)));
+        b.vx = Math.cos(na) * BUBBLE.speed; b.vy = Math.sin(na) * BUBBLE.speed;
+      }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.x < LEFT - 10 || b.x > RIGHT + 10 || b.y < TOP - 6 || b.y > BOT + 10) b.life = 0;
+      if (G.pillars.some(o => o.hp > 0 && Math.hypot(b.x - o.x, (b.y - o.y) / 0.6) < PILLAR.r + 4)) { b.life = 0; G.fx.push({ type: 'tpop', x: b.x, y: b.y - 14, age: 0, dur: 0.3 }); continue; }
+      if (G.players.some(o => o.cls === 'fighter' && o.aura > 0 && !o.down && inGuard(b, o))) { b.life = 0; G.fx.push({ type: 'tpop', x: b.x, y: b.y - 14, age: 0, dur: 0.3 }); continue; }
+      for (const p of standing()) {
+        if (b.life <= 0 || p.trap > 0 || dist(p.x, p.y, b.x, b.y) > BUBBLE.r) continue;
+        b.life = 0; if (!trapPlayer(p)) G.fx.push({ type: 'tpop', x: b.x, y: b.y - 14, age: 0, dur: 0.3 });
+      }
+    }
+    G.bubbles = G.bubbles.filter(b => b.life > 0);
+  }
+  // ---------- v3: pillars ----------
+  function pushOutOfPillars(o, r) {
+    for (const q of G.pillars) {
+      if (q.hp <= 0) continue;
+      const dx = o.x - q.x, dy = (o.y - q.y) / 0.6, d = Math.hypot(dx, dy), min = PILLAR.r + r;
+      if (d < min) { const k = d ? min / d : 1; o.x = q.x + (d ? dx * k : min); o.y = q.y + (d ? dy * k : 0) * 0.6; }
+    }
+  }
+  function hitPillar(q) {
+    q.hp--; q.fx = 0.3;
+    G.fx.push({ type: 'dust', x: q.x, y: q.y - 10, age: 0, dur: 0.5 });
+    if (q.hp <= 0) { G.fx.push({ type: 'crumble', x: q.x, y: q.y, age: 0, dur: 0.7 }); for (let i = 0; i < 3; i++) G.fx.push({ type: 'dust', x: q.x + rnd(-14, 14), y: q.y + rnd(-6, 6), age: 0, dur: 0.6 }); }
+  }
+  // ---------- v3: barrels ----------
+  function spawnBarrel() {
+    const f = G.frank, max = G.players.length > 1 ? 4 : 3;
+    if (G.barrels.length >= max) return;
+    for (let i = 0; i < 25; i++) {
+      const x = rnd(LEFT + 24, RIGHT - 24), y = rnd(TOP + 24, BOT - 14);
+      if (Math.hypot(x - f.x, y - f.y) < 90) continue;
+      if (G.pillars.some(q => q.hp > 0 && dist(x, y, q.x, q.y) < 34)) continue;
+      if (G.barrels.some(b => dist(x, y, b.x, b.y) < 40) || G.players.some(p => dist(x, y, p.x, p.y) < 30)) continue;
+      G.barrels.push({ id: ++G.bid, x, y, vx: 0, vy: 0, by: null, life: 30 });
+      G.fx.push({ type: 'dust', x, y, age: 0, dur: 0.4 });
+      return;
+    }
+  }
+  function kickBarrel(b, p, dx, dy, speed) {
+    const l = Math.hypot(dx, dy) || 1;
+    b.vx = dx / l * speed; b.vy = dy / l * speed; b.by = p; b.life = 30;
+    G.fx.push({ type: 'kick', x: b.x, y: b.y - 10, age: 0, dur: 0.3 });
+    G.fx.push({ type: 'num', x: b.x, y: b.y - 28, text: L().kicked, color: '#ffd166', age: 0, dur: 0.6 });
+  }
+  function blowBarrel(b, by) {
+    if (b.done) return;
+    b.done = true;
+    const f = G.frank, who = by || b.by || standing()[0] || G.players[0];
+    G.fx.push({ type: 'boom', x: b.x, y: b.y, r: BARREL.blast, age: 0, dur: 0.6 }); G.shake = Math.max(G.shake, 0.3);
+    for (const z of G.zombies) if (z.hp > 0 && Math.hypot(z.x - b.x, (z.y - b.y) / 0.6) < BARREL.blast) {
+      const a = Math.atan2(z.y - b.y, z.x - b.x); hitZombie(who, z, BARREL.zombie, Math.cos(a) * 200, Math.sin(a) * 200);
+    }
+    if (!frankAir() && Math.hypot(f.x - b.x, (f.y - b.y) / 0.6) < BARREL.blast + 26) {
+      hitFrank(who, BARREL.frank); who.barrelHits++;
+      f.stun = Math.max(f.stun, BARREL.stun); if (!f.charge) f.atk = null; f.next = Math.max(f.next, 1);
+      G.fx.push({ type: 'num', x: f.x, y: f.y - 104, text: L().barrelHit, color: '#ffb347', age: 0, dur: 1.1 });
+    }
+    for (const p of standing()) {                            // players are only pushed (barrels never hurt the team)
+      const d = Math.hypot(p.x - b.x, (p.y - b.y) / 0.6);
+      if (d < BARREL.blast && p.charge <= 0) { const a = Math.atan2(p.y - b.y, p.x - b.x); p.kvx += Math.cos(a) * 160; p.kvy += Math.sin(a) * 160; }
+    }
+    for (const o of G.barrels) if (!o.done && dist(o.x, o.y, b.x, b.y) < BARREL.blast + 6) blowBarrel(o, who);   // chain
+  }
+  function updateBarrels(dt) {
+    G.barrelNext -= dt;
+    if (G.barrelNext <= 0 && G.t < DUR - 5) { G.barrelNext = BARREL.every * rnd(0.85, 1.15); spawnBarrel(); }
+    const f = G.frank;
+    for (const b of G.barrels) {
+      if (b.done) continue;
+      if (!b.vx && !b.vy) { b.life -= dt; if (b.life <= 0) b.done = true; continue; }
+      const sub = 3;                                          // small steps so a fast barrel can't skip through things
+      for (let i = 0; i < sub && !b.done; i++) {
+        b.x += b.vx * dt / sub; b.y += b.vy * dt / sub;
+        if (!frankAir() && Math.hypot(b.x - f.x, (b.y - f.y) / 0.6) < 30) { blowBarrel(b); break; }
+        if (G.zombies.some(z => z.hp > 0 && dist(z.x, z.y, b.x, b.y) < 12)) { blowBarrel(b); break; }
+        const wall = b.x < LEFT + 2 || b.x > RIGHT - 2 || b.y < TOP + 4 || b.y > BOT;
+        const pil = G.pillars.find(q => q.hp > 0 && Math.hypot(b.x - q.x, (b.y - q.y) / 0.6) < PILLAR.r + 8);
+        if (wall || pil) {                                    // stops with a thud (kick it again)
+          b.x = Math.max(LEFT + 3, Math.min(RIGHT - 3, b.x - b.vx * dt / sub)); b.y = Math.max(TOP + 5, Math.min(BOT - 1, b.y - b.vy * dt / sub));
+          b.vx = 0; b.vy = 0; b.life = 30; G.fx.push({ type: 'dust', x: b.x, y: b.y, age: 0, dur: 0.3 });
+        }
+      }
+    }
+    G.barrels = G.barrels.filter(b => !b.done);
+  }
+  const frankAir = () => !!(G.frank.atk && G.frank.atk.type === 'leap' && G.frank.atk.fired && G.frank.atk.air > 0 && G.frank.atk.t < G.frank.atk.warn + G.frank.atk.air);
   const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
   function pushOutOfFrank(o) {
+    if (frankAir()) return;
     const f = G.frank, dx = o.x - f.x, dy = (o.y - f.y) * 1.6, d = Math.hypot(dx, dy), min = 30;
     if (d < min) { const k = d ? min / d : 1; o.x = f.x + (d ? dx * k : min); o.y = f.y + (d ? dy * k : 0) / 1.6; }
   }
@@ -501,14 +698,17 @@
     for (const b of G.bigs) {
       b.x += b.vx * dt; b.y += b.vy * dt; b.went += BIG.speed * dt;
       let boom = b.went >= BIG.range || b.x < LEFT || b.x > RIGHT || b.y < TOP || b.y > BOT + 6;
-      if (!boom && Math.hypot(b.x - f.x, (b.y - f.y) / 0.6) < 30) boom = true;
+      if (!boom && !frankAir() && Math.hypot(b.x - f.x, (b.y - f.y) / 0.6) < 30) boom = true;
       if (!boom) for (const z of G.zombies) if (z.hp > 0 && dist(b.x, b.y, z.x, z.y) < 12) { boom = true; break; }
+      if (!boom && G.barrels.some(o => dist(o.x, o.y, b.x, b.y) < 12)) boom = true;
+      if (!boom && G.pillars.some(q => q.hp > 0 && Math.hypot(b.x - q.x, (b.y - q.y) / 0.6) < PILLAR.r)) boom = true;
       if (!boom) continue;
       b.done = true;
+      for (const o of G.barrels) if (dist(o.x, o.y, b.x, b.y) < BIG.r) blowBarrel(o, b.owner);
       for (const z of G.zombies) if (z.hp > 0 && Math.hypot(z.x - b.x, (z.y - b.y) / 0.6) < BIG.r) {
         const a = Math.atan2(z.y - b.y, z.x - b.x); hitZombie(b.owner, z, BIG.zombie * b.mul, Math.cos(a) * 180, Math.sin(a) * 180);
       }
-      if (Math.hypot(f.x - b.x, (f.y - b.y) / 0.6) < BIG.r + 24) hitFrank(b.owner, BIG.frank * b.mul);
+      if (!frankAir() && Math.hypot(f.x - b.x, (f.y - b.y) / 0.6) < BIG.r + 24) hitFrank(b.owner, BIG.frank * b.mul);
       G.fx.push({ type: 'boom', x: b.x, y: b.y, r: BIG.r, age: 0, dur: 0.6 }); G.shake = Math.max(G.shake, 0.2);
     }
     G.bigs = G.bigs.filter(b => !b.done);
@@ -530,7 +730,7 @@
         if (z.hp <= 0 || s.hit.has(z)) continue;
         if (dist(s.x, s.y, z.x, z.y - 12) < s.r + 8) { s.hit.add(z); hitZombie(s.owner, z, s.dmg, s.vx * 0.15, s.vy * 0.15); if (--s.pierce <= 0) s.life = 0; }
       }
-      if (s.life > 0 && f.hp > 0 && !s.hit.has('frank') && dist(s.x, s.y, f.x, f.y - 38) < s.r + 28) { s.hit.add('frank'); hitFrank(s.owner, s.dmg); if (--s.pierce <= 0) s.life = 0; }
+      if (s.life > 0 && f.hp > 0 && !frankAir() && !s.hit.has('frank') && dist(s.x, s.y, f.x, f.y - 38) < s.r + 28) { s.hit.add('frank'); hitFrank(s.owner, s.dmg); if (--s.pierce <= 0) s.life = 0; }
     }
     G.shots = G.shots.filter(s => s.life > 0);
   }
@@ -539,20 +739,24 @@
   const standing = () => G.players.filter(p => !p.down && !p.out);
   function frankTarget() {
     let best = null, bd = Infinity;
-    for (const p of standing()) { const d = dist(p.x, p.y, G.frank.x, G.frank.y); if (d < bd) { bd = d; best = p; } }
+    for (const p of standing()) { const d = dist(p.x, p.y, G.frank.x, G.frank.y) + (p.trap > 0 ? 400 : 0); if (d < bd) { bd = d; best = p; } }
     return best;
   }
   function startAttack(phase) {
     const f = G.frank, tg = frankTarget(), rage = phase === 3;
-    const pools = { 1: ['stomp', 'stomp', 'summon'], 2: ['stomp', 'goo', 'slam', 'zap', 'charge', 'summon'], 3: ['stomp', 'goo', 'zap', 'slam', 'charge', 'goo', 'charge', 'zap'] };
+    const pools = { 1: ['stomp', 'stomp', 'summon', 'leap'], 2: ['stomp', 'goo', 'slam', 'zap', 'charge', 'summon', 'bubble', 'leap'],
+      3: ['stomp', 'goo', 'zap', 'slam', 'charge', 'bubble', 'charge', 'zap', 'leap', 'bubble'] };
     let type = pools[phase][Math.floor(Math.random() * pools[phase].length)];
     if (f.lastType === type && type !== 'goo') type = pools[phase][Math.floor(Math.random() * pools[phase].length)];   // fewer repeats
+    if (Q.get('atk') && (Q.get('demo') || Q.get('sim'))) type = Q.get('atk');      // test hook: &atk=leap|bubble|...
     if (!tg) type = 'summon';
     f.lastType = type;
     const a = { type, t: 0, fired: false, rage };
     if (type === 'stomp') Object.assign(a, { warn: rage ? 0.75 : 1.1, after: 0.5, x: f.x, y: f.y, r: 78 });
     else if (type === 'summon') Object.assign(a, { warn: 0.6, after: 0.4 });
     else if (type === 'zap') Object.assign(a, { warn: 0.8, after: (rage ? 6 : 4) * 0.4 + 0.8, n: rage ? 6 : 4, k: 0, strikes: [] });
+    else if (type === 'bubble') Object.assign(a, { warn: 0.9, after: 0.6 });
+    else if (type === 'leap') Object.assign(a, { warn: 0.45, air: rage ? LEAP.air * 0.8 : LEAP.air, after: (rage ? LEAP.air * 0.8 : LEAP.air) + 0.55, tg: G.players.indexOf(tg), lx: tg.x, ly: tg.y, sx: f.x, sy: f.y });
     else if (type === 'goo') {
       const spots = [];
       for (const p of standing()) { spots.push({ x: p.x + rnd(-10, 10), y: p.y + rnd(-6, 6) }); if (phase >= 2) spots.push({ x: p.x + rnd(-45, 45), y: p.y + rnd(-25, 25) }); }
@@ -565,12 +769,24 @@
       Object.assign(a, { warn: type === 'slam' ? (rage ? 0.7 : 1.0) : (rage ? 0.7 : 0.9), after: type === 'slam' ? 0.5 : 0.3, ang, len, width: type === 'slam' ? 36 : 40 });
     }
     f.atk = a;
+    G.fx.push({ type: 'warn', kind: type, age: 0, dur: 0.05 });          // sound cue for everyone
   }
   function fireAttack(a) {
     const f = G.frank;
     if (a.type === 'stomp') {
       for (const p of standing()) { const dx = p.x - a.x, dy = (p.y - a.y) / 0.6; if (Math.hypot(dx, dy) < a.r) hurt(p, 22, a.x, a.y, 260, 'stomp'); }
       G.fx.push({ type: 'shock', x: a.x, y: a.y, r: a.r, age: 0, dur: 0.5 }); G.shake = 0.3;
+      for (const b of G.barrels) if (Math.hypot(b.x - a.x, (b.y - a.y) / 0.6) < a.r) blowBarrel(b);      // his own stomp sets barrels off next to him
+    } else if (a.type === 'bubble') {
+      const st = standing().filter(p => p.trap <= 0);
+      const n = a.rage ? st.length : Math.min(st.length, 2);
+      st.sort(() => Math.random() - 0.5).slice(0, n).forEach((p, i) => {
+        const ang = Math.atan2(p.y - f.y, p.x - f.x) + (i % 2 ? 0.3 : -0.3);
+        G.bubbles.push({ x: f.x + Math.cos(ang) * 20, y: f.y + 4, vx: Math.cos(ang) * BUBBLE.speed, vy: Math.sin(ang) * BUBBLE.speed, life: BUBBLE.life, tg: G.players.indexOf(p) });
+      });
+      if (a.rage && st.length === 1) { const p = st[0], ang = Math.atan2(p.y - f.y, p.x - f.x) + 0.9; G.bubbles.push({ x: f.x, y: f.y + 4, vx: Math.cos(ang) * BUBBLE.speed, vy: Math.sin(ang) * BUBBLE.speed, life: BUBBLE.life, tg: G.players.indexOf(p) }); }
+    } else if (a.type === 'leap') {
+      a.sx = f.x; a.sy = f.y; f.charge = null;
     } else if (a.type === 'summon') {
       for (let i = 0; i < (a.rage ? 5 : 3); i++) spawnZombie('walker');
     } else if (a.type === 'goo') {
@@ -602,6 +818,23 @@
       G.fx.push({ type: 'strike', x: s.x, y: s.y, seed: Math.floor(Math.random() * 999), age: 0, dur: 0.45 });
     }
   }
+  // Leap: the red circle follows the target for a moment, then locks; Frank flies over and lands on it
+  function leapTick(a, dt) {
+    const f = G.frank, k = (a.t - a.warn) / a.air, tg = G.players[a.tg];
+    if (a.t - a.warn < LEAP.follow * (a.air / LEAP.air) && tg && !tg.down) {
+      const kf = Math.min(1, dt * 5); a.lx += (tg.x - a.lx) * kf; a.ly += (tg.y - a.ly) * kf;
+      a.lx = Math.max(LEFT + 20, Math.min(RIGHT - 20, a.lx)); a.ly = Math.max(TOP + 20, Math.min(BOT - 10, a.ly));
+    }
+    if (k < 1) { const e = k * k * (3 - 2 * k); f.x = a.sx + (a.lx - a.sx) * e; f.y = a.sy + (a.ly - a.sy) * e; return; }
+    if (a.landed) return;
+    a.landed = true; f.x = a.lx; f.y = a.ly;
+    for (const p of standing()) if (Math.hypot(p.x - f.x, (p.y - f.y) / 0.6) < LEAP.r) hurt(p, LEAP.dmg, f.x, f.y, 280, 'leap');
+    for (const z of G.zombies) if (Math.hypot(z.x - f.x, (z.y - f.y) / 0.6) < LEAP.r) { const g = Math.atan2(z.y - f.y, z.x - f.x); z.kvx += Math.cos(g) * 160; z.kvy += Math.sin(g) * 160; }
+    for (const q of G.pillars) if (q.hp > 0 && Math.hypot(q.x - f.x, (q.y - f.y) / 0.6) < 34) hitPillar(q);
+    G.fx.push({ type: 'shock', x: f.x, y: f.y, r: LEAP.r, age: 0, dur: 0.5 }); G.fx.push({ type: 'land', x: f.x, y: f.y, age: 0, dur: 0.05 }); G.shake = 0.45;
+    for (const b of G.barrels) if (Math.hypot(b.x - f.x, (b.y - f.y) / 0.6) < LEAP.r) blowBarrel(b);
+    pushOutOfPillars(f, 18);
+  }
   function inLine(p, x, y, ang, len, width) {
     const dx = p.x - x, dy = p.y - y, along = dx * Math.cos(ang) + dy * Math.sin(ang), across = -dx * Math.sin(ang) + dy * Math.cos(ang);
     return along > 0 && along < len && Math.abs(across) < width / 2;
@@ -616,7 +849,10 @@
       f.x = Math.max(LEFT + 20, Math.min(RIGHT - 20, wx)); f.y = Math.max(TOP + 20, Math.min(BOT - 10, wy));
       for (const p of standing()) if (!c.hit.has(p) && dist(p.x, p.y, f.x, f.y) < 34) { c.hit.add(p); hurt(p, 24, f.x, f.y, 300, 'charge'); }
       for (const z of G.zombies) if (dist(z.x, z.y, f.x, f.y) < 30) { const a = Math.atan2(z.y - f.y, z.x - f.x); z.kvx += Math.cos(a) * 30; z.kvy += Math.sin(a) * 30; }
-      if (wx !== f.x || wy !== f.y) {                // he ran into the wall: CRASH, dizzy for a while
+      for (const b of G.barrels) if (Math.hypot(b.x - f.x, (b.y - f.y) / 0.6) < 30) blowBarrel(b);
+      const pil = G.pillars.find(q => q.hp > 0 && Math.hypot(f.x - q.x, (f.y - q.y) / 0.6) < PILLAR.r + 20);
+      if (pil) { hitPillar(pil); f.x -= c.vx * dt * 2; f.y -= c.vy * dt * 2; }
+      if (wx !== f.x || wy !== f.y || pil) {         // he ran into the wall or a pillar: CRASH, dizzy for a while
         f.charge = null; f.atk = null; f.stun = 2.6; f.next = 1.2;
         G.fx.push({ type: 'shock', x: f.x, y: f.y, r: 60, age: 0, dur: 0.5 });
         G.fx.push({ type: 'num', x: f.x, y: f.y - 100, text: L().crash, color: '#ffd166', age: 0, dur: 1 });
@@ -628,15 +864,17 @@
       const a = f.atk; a.t += dt;
       if (!a.fired && a.t >= a.warn) { a.fired = true; fireAttack(a); }
       if (a.fired && a.type === 'zap') zapTick(a);
+      if (a.fired && a.type === 'leap') leapTick(a, dt);
       if (a.fired && a.t >= a.warn + a.after && !f.charge) { f.atk = null; f.next = phase === 1 ? 3.0 : phase === 2 ? 2.3 : 1.6; }
       return;
     }
     const tg = frankTarget();
     if (tg) {                                      // lumber toward the nearest player
       const d = dist(tg.x, tg.y, f.x, f.y);
-      if (d > 52) { const sp = phase === 3 ? 24 : 16; f.x += (tg.x - f.x) / d * sp * dt; f.y += (tg.y - f.y) / d * sp * dt; f.step += dt; }
+      if (d > 52) { const sp = phase === 3 ? 28 : 20; f.x += (tg.x - f.x) / d * sp * dt; f.y += (tg.y - f.y) / d * sp * dt; f.step += dt; }
     }
     f.y = Math.max(TOP + 20, f.y);
+    pushOutOfPillars(f, 18);
     f.next -= dt;
     if (f.next <= 0) startAttack(phase);
   }
@@ -667,7 +905,7 @@
       z.flash = Math.max(0, z.flash - dt); z.hitT -= dt; z.spitAnim = Math.max(0, z.spitAnim - dt);
       // target: a guarding Fighter nearby pulls zombies in; otherwise the nearest standing player
       let tg = null, bd = Infinity;
-      for (const p of st) { const d = dist(p.x, p.y, z.x, z.y) - (p.guard > 0 && dist(p.x, p.y, z.x, z.y) < 140 ? 1000 : 0); if (d < bd) { bd = d; tg = p; } }
+      for (const p of st) { if (p.trap > 0) continue; const d = dist(p.x, p.y, z.x, z.y) - (p.guard > 0 && dist(p.x, p.y, z.x, z.y) < 140 ? 1000 : 0); if (d < bd) { bd = d; tg = p; } }
       let vx = 0, vy = 0;
       if (tg) {
         const d = dist(tg.x, tg.y, z.x, z.y), ux = (tg.x - z.x) / (d || 1), uy = (tg.y - z.y) / (d || 1);
@@ -691,7 +929,7 @@
       z.kvx *= Math.pow(0.01, dt); z.kvy *= Math.pow(0.01, dt);
       z.x = Math.max(LEFT - 6, Math.min(RIGHT + 6, z.x)); z.y = Math.max(TOP, Math.min(BOT + 8, z.y));
       z.anim += dt * (z.kind === 'runner' ? 10 : 5);
-      pushOutOfFrank(z);
+      pushOutOfFrank(z); pushOutOfPillars(z, z.kind === 'brute' ? 10 : 6);
     }
     // keep them from stacking on one spot
     for (let i = 0; i < G.zombies.length; i++) for (let j = i + 1; j < G.zombies.length; j++) {
@@ -703,7 +941,8 @@
   function updateSpits(dt) {
     for (const s of G.spits) {
       s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
-      for (const p of standing()) if (dist(p.x, p.y - 12, s.x, s.y) < 11) { hurt(p, 8, s.x, s.y, 50, 'spit'); s.life = 0; G.puddles.push({ x: p.x, y: p.y, r: 12, life: 3, max: 3, dps: 5 }); break; }
+      if (G.pillars.some(q => q.hp > 0 && Math.hypot(s.x - q.x, (s.y + 12 - q.y) / 0.6) < PILLAR.r + 2)) { s.life = 0; s.landed = true; continue; }
+      for (const p of standing()) if (p.trap <= 0 && dist(p.x, p.y - 12, s.x, s.y) < 11) { hurt(p, 8, s.x, s.y, 50, 'spit'); s.life = 0; G.puddles.push({ x: p.x, y: p.y, r: 12, life: 3, max: 3, dps: 5 }); break; }
       if (s.life <= 0 && s.life > -1) { /* hit or fell */ }
     }
     for (const s of G.spits) if (s.life <= 0 && !s.landed) { s.landed = true; if (s.y > TOP) G.puddles.push({ x: s.x, y: s.y + 10, r: 12, life: 3, max: 3, dps: 5 }); }
@@ -734,6 +973,7 @@
     c.on = on.length;
     if (on.length) c.charge = Math.min(1, c.charge + dt * COIL.rate * on.length);
     else c.charge = Math.max(0, c.charge - dt * 0.04);
+    if (c.charge >= 1 && frankAir()) c.charge = 0.98;           // wait until he lands
     if (c.charge >= 1) {                          // ZAP: the people on the pad share the credit
       const d = f.maxHp * COIL.dmg / G.bonus / on.length;
       for (const p of on) hitFrank(p, d);
@@ -754,11 +994,13 @@
     if (ph !== G.lastPhase) {
       G.lastPhase = ph; G.banner = { text: [L().m1, L().m2, L().m3][ph - 1], t: 2.2, rage: ph === 3 };
       if (ph > 1) for (let i = 0; i < (G.players.length > 2 ? 2 : 1); i++) spawnZombie('brute', true);   // each new minute brings a Brute
+      if (ph > 1) { G.fx.push({ type: 'roar', age: 0, dur: 0.05 }); spawnBarrel(); }
     }
     G.banner.t -= dt; G.shake = Math.max(0, G.shake - dt);
     for (const p of G.players) updatePlayer(p, dt);
     updateFrank(dt); spawnWaves(dt); updateZombies(dt); updateShots(dt); updateBigs(dt); updateSpits(dt); updatePuddles(dt);
-    updateCoil(dt); updatePickups(dt);
+    updateCoil(dt); updatePickups(dt); updateBarrels(dt); updateBubbles(dt);
+    for (const q of G.pillars) q.fx = Math.max(0, q.fx - dt);
     G.fx.forEach(e => { e.age += dt; }); G.fx = G.fx.filter(e => e.age < e.dur);
     if (G.t >= DUR) end('time');
     else if (!G.players.some(p => !p.down && !p.out)) {
@@ -822,7 +1064,7 @@
   function botInput(p) {
     const f = G.frank; let mx = 0, my = 0;
     const want = p.cls === 'fighter' ? 40 : p.cls === 'shooter' ? 130 : 90;
-    const d = dist(p.x, p.y, f.x, f.y);
+    const d = dist(p.x, p.y, f.x, f.y) || 1;
     if (p.cls === 'rider') { const a = Math.atan2(p.y - f.y, p.x - f.x) + (d > 40 ? 3.0 : 1.7); mx = Math.cos(a); my = Math.sin(a); }
     else { mx = (f.x - p.x) / d * (d > want ? 1 : -1); my = (f.y - p.y) / d * (d > want ? 1 : -1); }
     const a = f.atk;
@@ -846,8 +1088,33 @@
       let ex = 0, ey = 0; for (const s of a.strikes) if (!s.done && dist(p.x, p.y, s.x, s.y) < 26) { ex += p.x - s.x; ey += p.y - s.y; }
       if (ex || ey) { const l = Math.hypot(ex, ey); mx = ex / l; my = ey / l; } else if (Math.hypot(mx, my) < 0.3) { mx = Math.cos(G.t * 2); my = Math.sin(G.t * 2); }
     }
+    // v3: barrels, goo bubbles, leaps, stuck friends
+    if (!(a && !a.fired)) {
+      const kick = G.barrels.find(b => !b.vx && !b.vy && dist(b.x, b.y, f.x, f.y) < 190 && dist(b.x, b.y, p.x, p.y) < 110);
+      if (kick && !c && p.cls !== 'shooter') {                                              // stand behind the barrel, then walk through it toward Frank
+        const ux = (f.x - kick.x) / (dist(f.x, f.y, kick.x, kick.y) || 1), uy = (f.y - kick.y) / (dist(f.x, f.y, kick.x, kick.y) || 1);
+        const bx = kick.x - ux * 16, by = kick.y - uy * 16, db = dist(p.x, p.y, bx, by);
+        if (db > 5) { mx = (bx - p.x) / db; my = (by - p.y) / db; } else { mx = ux; my = uy; }
+      }
+    }
+    const mate = G.players.find(o => o !== p && o.trap > 0 && !o.down && dist(o.x, o.y, p.x, p.y) < 170);
+    if (mate) { const dm = dist(p.x, p.y, mate.x, mate.y) || 1; mx = (mate.x - p.x) / dm; my = (mate.y - p.y) / dm; }
+    if (a && a.type === 'leap' && a.fired && !a.landed && Math.hypot(p.x - a.lx, (p.y - a.ly) / 0.6) < LEAP.r + 14) {
+      let bs = -1;                                                   // pick the way out that ends farthest from the circle (walls stop you)
+      for (let i = 0; i < 8; i++) {
+        const ux = Math.cos(i * Math.PI / 4), uy = Math.sin(i * Math.PI / 4);
+        const nx = Math.max(LEFT, Math.min(RIGHT, p.x + ux * 60)), ny = Math.max(TOP, Math.min(BOT, p.y + uy * 60));
+        const sc = Math.hypot(nx - a.lx, (ny - a.ly) / 0.6) - (G.pillars.some(q => q.hp > 0 && dist(nx, ny, q.x, q.y) < 24) ? 40 : 0);
+        if (sc > bs) { bs = sc; mx = ux; my = uy; }
+      }
+    }
+    for (const b of G.bubbles) {
+      const db = dist(p.x, p.y, b.x, b.y);
+      if (db < 55) { const s2 = Math.sign(-b.vy * (p.x - b.x) + b.vx * (p.y - b.y)) || 1; mx = -b.vy / BUBBLE.speed * s2; my = b.vx / BUBBLE.speed * s2; }
+    }
+    if (p.trap > 0) { mx = Math.floor(G.t * 7) % 2 ? 1 : -1; my = 0; }   // wiggle
     p.input.mx = mx; p.input.my = my;
-    const shooterOk = p.cls !== 'shooter' || (d > 90 && d < 220 && !(a && !a.fired));
+    const shooterOk = p.cls !== 'shooter' || (d > 90 && d < 220 && !(a && !a.fired) && !(a && a.type === 'leap') && !G.bubbles.length);
     if (p.skillCd <= 0 && shooterOk && (p.cls !== 'fighter' || p.hp < p.maxHp * 0.6)) p.input.skill = true;
   }
 
@@ -913,6 +1180,12 @@
       if (p.charging > 0) RaidArt.chargeGlow(ctx, p.x, p.y - 14, 1 - p.charging / BIG.charge, t);
     }
     if (p.power > 0) RaidArt.powerAura(ctx, p.x, p.y, t);
+    if (p.shieldT > 0) RaidArt.shieldBubble(ctx, p.x, p.y, t);
+    if (p.fast > 0 && p.moving && Math.floor(t * 12) % 2) { ctx.fillStyle = 'rgba(90,180,255,.6)'; ctx.fillRect(p.x - p.face * 9 - 2, p.y - 3, 4, 2); }
+    if (p.trap > 0) {
+      RaidArt.trapBubble(ctx, p.x, p.y, t, p.trap / TRAP.t, p.wig);
+      if (p === myP()) txt(L().wiggle, p.x, p.y - 46, 8, Math.floor(t * 6) % 2 ? '#b4ef8e' : '#ffffff');
+    }
     if (G.players.length > 1 && !p.down) txt(p.name, p.x, p.y - (p.cls === 'rider' ? 44 : 38), 6, p === myP() ? '#ffd166' : '#b4ef8e');
     if (p.cls !== 'fighter' && guarded(p)) RaidArt.shield(ctx, p.x, p.y - 14, t, p.cls === 'rider' ? 24 : 16);   // safe in a Guard circle
     ctx.globalAlpha = 1;
@@ -931,11 +1204,12 @@
   }
   function drawFrank(t) {
     const f = G.frank, rage = phaseOf(G.t) === 3;
-    const wind = f.atk && !f.atk.fired && (f.atk.type === 'slam' || f.atk.type === 'stomp');
+    const wind = f.atk && !f.atk.fired && (f.atk.type === 'slam' || f.atk.type === 'stomp' || f.atk.type === 'leap' || f.atk.type === 'bubble');
     const img = rage ? (wind ? IMG.frankRageWind : IMG.frankRage) : (wind ? IMG.frankWind : IMG.frank);
-    drawShadow(f.x, f.y, 34, 9);
+    const lift = leapLift();                         // how high he is during a leap (0 on the ground)
+    drawShadow(f.x, f.y, 34 * (1 - lift / 260), 9 * (1 - lift / 260));
     if (!img) return;
-    const bob = f.charge ? 0 : Math.round(Math.sin(f.step * 5) * 1.5);
+    const bob = (f.charge ? 0 : Math.round(Math.sin(f.step * 5) * 1.5)) - Math.round(lift);
     ctx.save();
     if (f.hp <= 0) { ctx.globalAlpha = Math.max(0, 1 - G.endT); ctx.translate(f.x, f.y); ctx.rotate(Math.min(1.3, G.endT * 2)); ctx.translate(-f.x, -f.y); }
     if (f.flash > 0) ctx.filter = 'brightness(1.45)';
@@ -946,8 +1220,15 @@
     if (f.stun > 0) RaidArt.dizzy(ctx, f.x, Math.max(74, f.y - 92), t);
     if (f.atk && f.atk.type === 'zap' && !f.atk.fired) RaidArt.neckSparks(ctx, f.x, f.y - 58, t);
   }
+  function leapLift() {
+    const a = G.frank.atk;
+    if (!a || a.type !== 'leap' || !a.fired || !a.air) return 0;
+    const k = (a.t - a.warn) / a.air;
+    return k > 0 && k < 1 ? Math.sin(k * Math.PI) * 95 : 0;
+  }
   function drawWarnings(t) {
     const a = G.frank.atk, f = G.frank;
+    if (a && a.type === 'leap' && a.air && a.t < a.warn + a.air) RaidArt.warnCircle(ctx, a.lx, a.ly, LEAP.r, Math.max(0, Math.min(1, (a.t - a.warn) / a.air)), t);
     if (a && a.type === 'zap' && a.strikes) for (const s of a.strikes) if (!s.done) RaidArt.zapMark(ctx, s.x, s.y, ZAP_R, Math.max(0, Math.min(1, 1 - (s.at - a.t) / ZAP_WARN)), t);
     if (!a || a.fired) return;
     const pr = Math.min(1, a.t / a.warn);
@@ -1020,6 +1301,13 @@
     else if (e.type === 'strike') RaidArt.strike(ctx, e.x, e.y, k, e.seed || 1);
     else if (e.type === 'coilzap') { if (k < 0.6) RaidArt.boltLine(ctx, e.x, e.y, e.x2, e.y2, (e.seed || 1) + Math.floor(k * 14), 5, 1 - k / 0.6); }
     else if (e.type === 'pick') { ctx.strokeStyle = e.kind === 'heal' ? `rgba(111,227,106,${1 - k})` : `rgba(255,225,74,${1 - k})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, 6 + k * 16, 0, Math.PI * 2); ctx.stroke(); }
+    else if (e.type === 'trap' || e.type === 'tfree' || e.type === 'tpop' || e.type === 'kick') {
+      const col = e.type === 'kick' ? '255,209,102' : e.type === 'tfree' ? '111,227,106' : '180,255,140';
+      ctx.strokeStyle = `rgba(${col},${1 - k})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, (e.type === 'kick' ? 4 : 10) + k * 16, 0, Math.PI * 2); ctx.stroke();
+    } else if (e.type === 'crumble') {
+      ctx.fillStyle = `rgba(141,138,124,${1 - k})`;
+      for (let i = 0; i < 8; i++) { const a = i * 0.8; ctx.fillRect(e.x + Math.cos(a) * (6 + k * 20) - 3, e.y - 20 + Math.sin(a) * 10 + k * k * 30, 6, 5); }
+    }
     else if (e.type === 'trail') { ctx.globalAlpha = 1 - k; RaidArt.chargeTrail(ctx, e.x, e.y - 12, e.ang, t); ctx.globalAlpha = 1; }
     else if (e.type === 'poof' || e.type === 'dust') {
       ctx.fillStyle = e.type === 'poof' ? `rgba(160, 200, 140, ${1 - k})` : `rgba(150, 130, 100, ${1 - k})`;
@@ -1072,6 +1360,8 @@
     txt(`⚔ ${pct}%${gr ? '  ' + gr.g : ''}`, W - 8, 40, 10, gr ? '#ffd166' : '#fff', 'right');
     if (f.stun > 0) txt(T.stunned, W / 2 + 34, by + 32, 9, Math.floor(t * 8) % 2 ? '#ffd166' : '#ffffff', 'left');
     if (p.power > 0) txt(`⚡ ${Math.ceil(p.power)}`, hx + 128, hy - 6, 7, '#ffe14a', 'left');
+    if (p.fast > 0) txt(`👟 ${Math.ceil(p.fast)}`, hx + 128, hy + 6, 7, '#5ab4ff', 'left');
+    if (p.shieldT > 0) txt('🫧', hx + 150, hy + 6, 8, '#aee6ff', 'left');
     // banner
     if (G.banner.t > 0) txt(G.banner.text, W / 2, 110, G.banner.rage ? 20 : 14, G.banner.rage ? '#ff3030' : '#ffd166');
     // a one-time tip the first time something new shows up (first few raids on this device)
@@ -1096,17 +1386,99 @@
       if (f.stun > 0) want('stun');
       if (G.pickups.length) want('pick');
       if (G.zombies.some(z => z.kind === 'brute')) want('brute');
+      if (G.barrels.length) want('barrel');
+      if (a && a.type === 'charge' && G.pillars.some(q => q.hp > 0)) want('pillar');
+      const mine = myP();
+      if (mine && mine.trap > 0) want('trapped');
+      else if (G.players.some(o => o !== mine && o.trap > 0)) want('friend');
     }
     const me = myP(); if (me && me.power > POWER_T - 0.2) { tipSeen.delete('power'); want('power'); }
     tip.t -= dt;
+    if (myP() && myP().trap > 0 && tipSeen.has('trapped') && tipQueue[0] === 'trapped') tip.t = 0;   // being stuck is urgent
     if (tip.t <= 0 && tipQueue.length) { const k = tipQueue.shift(); tip = { text: L().tips[k], t: k === 'power' ? 1.6 : 3.2 }; }
   }
   // ---------- game feel (js/juice.js): only drawing, the raid itself is not changed ----------
   // Each effect in G.fx is "felt" once (the host makes them; guests get the same ones in the state messages).
   const juice = VALPFx.create();
+  // ---------- sound effects (made by code, no files; the site-wide 🔊 setting in sound_master.js sets the volume) ----------
+  let ac = null, noiseBuf = null;
+  const audio = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } return ac; };
+  addEventListener('pointerdown', audio, { once: true }); addEventListener('keydown', audio, { once: true });
+  const soundOn = () => !Q.get('sim') && !(window.VALPSound && !VALPSound.get().on);
+  function tone(f0, f1, dur, type = 'square', vol = 0.1, delay = 0) {
+    if (!soundOn() || !audio()) return;
+    try {
+      const o = ac.createOscillator(), g = ac.createGain(), s0 = ac.currentTime + delay;
+      o.type = type; o.frequency.setValueAtTime(f0, s0); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), s0 + dur);
+      g.gain.setValueAtTime(vol, s0); g.gain.exponentialRampToValueAtTime(0.001, s0 + dur);
+      o.connect(g); g.connect(ac.destination); o.start(s0); o.stop(s0 + dur + 0.02);
+    } catch (e) { /* no audio */ }
+  }
+  function noise(dur, vol, freq, delay = 0) {
+    if (!soundOn() || !audio()) return;
+    try {
+      if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.8, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+      const src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(), at = ac.currentTime + delay;
+      src.buffer = noiseBuf; fl.type = 'lowpass'; fl.frequency.setValueAtTime(freq, at); fl.frequency.exponentialRampToValueAtTime(80, at + dur);
+      g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+      src.connect(fl); fl.connect(g); g.connect(ac.destination); src.start(at); src.stop(at + dur);
+    } catch (e) { /* no audio */ }
+  }
+  const sndLast = {};
+  const once = (k, gap) => { if (clock - (sndLast[k] || -9) < gap) return false; sndLast[k] = clock; return true; };
+  const SND = {
+    hit: () => once('hit', 0.07) && tone(520 + Math.random() * 120, 260, 0.05, 'square', 0.035),
+    crit: () => once('crit', 0.06) && (tone(180, 70, 0.14, 'square', 0.09), noise(0.08, 0.08, 2400)),
+    poof: () => once('poof', 0.05) && tone(380, 140, 0.12, 'triangle', 0.06),
+    boom: () => { noise(0.5, 0.3, 1800); tone(110, 38, 0.4, 'sine', 0.22); },
+    stomp: () => { noise(0.35, 0.22, 700); tone(90, 40, 0.3, 'sine', 0.2); },
+    breakBar: () => { noise(0.6, 0.25, 2600); [392, 523, 659, 784].forEach((f, i) => tone(f, f, 0.14, 'square', 0.06, 0.1 + i * 0.08)); },
+    strike: () => once('strike', 0.05) && (noise(0.15, 0.12, 5000), tone(1400, 300, 0.12, 'sawtooth', 0.04)),
+    coil: () => { noise(0.4, 0.22, 6000); tone(1800, 200, 0.35, 'sawtooth', 0.07); },
+    pick: () => { tone(660, 990, 0.1, 'triangle', 0.09); tone(990, 1480, 0.12, 'triangle', 0.07, 0.08); },
+    hurt: () => once('hurt', 0.12) && tone(300, 110, 0.16, 'square', 0.07),
+    block: () => tone(1500, 1100, 0.08, 'triangle', 0.07),
+    trap: () => { tone(260, 520, 0.18, 'sine', 0.09); tone(520, 300, 0.2, 'sine', 0.06, 0.12); },
+    free: () => { tone(400, 900, 0.12, 'triangle', 0.08); tone(900, 1400, 0.12, 'triangle', 0.06, 0.1); },
+    pop: () => once('pop', 0.05) && (noise(0.15, 0.15, 3000), tone(700, 160, 0.18, 'square', 0.05)),
+    kick: () => { tone(160, 60, 0.1, 'square', 0.1); noise(0.08, 0.08, 900); },
+    crumble: () => { noise(0.6, 0.2, 900); tone(120, 50, 0.4, 'triangle', 0.1); },
+    crash: () => { noise(0.4, 0.25, 1200); tone(140, 40, 0.35, 'square', 0.12); },
+    down: () => [440, 330, 220].forEach((f, i) => tone(f, f * 0.95, 0.18, 'triangle', 0.08, i * 0.14)),
+    up: () => [523, 659, 784].forEach((f, i) => tone(f, f, 0.1, 'triangle', 0.07, i * 0.07)),
+    roar: () => { tone(160, 70, 0.8, 'sawtooth', 0.09); noise(0.7, 0.12, 500); },
+    land: () => { noise(0.45, 0.3, 900); tone(80, 30, 0.4, 'sine', 0.26); },
+    end: good => (good ? [523, 659, 784, 1047] : [392, 330, 262]).forEach((f, i) => tone(f, f, 0.18, 'square', 0.06, i * 0.12)),
+    warn: kind => {
+      if (kind === 'stomp' || kind === 'slam') tone(70, 110, 0.4, 'sawtooth', 0.05);
+      else if (kind === 'charge') { tone(200, 90, 0.5, 'sawtooth', 0.08); noise(0.3, 0.06, 800); }
+      else if (kind === 'leap') tone(150, 600, 0.45, 'triangle', 0.08);
+      else if (kind === 'bubble') { for (let i = 0; i < 4; i++) tone(200 + i * 70, 380 + i * 70, 0.09, 'sine', 0.06, i * 0.12); }
+      else if (kind === 'zap') noise(0.5, 0.07, 7000);
+      else if (kind === 'goo') tone(300, 120, 0.35, 'sine', 0.06);
+      else if (kind === 'summon') tone(110, 160, 0.35, 'sawtooth', 0.05);
+    }
+  };
   const felt = new WeakSet();
   let feltG = null, wasDown = false, lastStar = 0;
   function feel(e) {
+    if (e.type === 'warn') { SND.warn(e.kind); return; }
+    if (e.type === 'roar') { SND.roar(); return; }
+    if (e.type === 'land') { SND.land(); return; }
+    if (e.type === 'trap') { SND.trap(); juice.ring(e.x, e.y, { color: '#b4ef8e', r: 24, life: 0.35, width: 3 }); return; }
+    if (e.type === 'tfree') { SND.free(); juice.sparks(e.x, e.y, { n: 12, colors: ['#6fe36a', '#ffffff'], speed: 150, life: 0.45, up: true }); return; }
+    if (e.type === 'tpop') { SND.pop(); juice.sparks(e.x, e.y, { n: 8, colors: ['#b4ef8e', '#7dff4a', '#ffffff'], speed: 130, life: 0.35 }); return; }
+    if (e.type === 'kick') { SND.kick(); return; }
+    if (e.type === 'crumble') { SND.crumble(); juice.shake(3, 0.25); return; }
+    if (e.type === 'hit') SND[e.crit ? 'crit' : 'hit']();
+    else if (e.type === 'poof') SND.poof();
+    else if (e.type === 'boom') SND.boom();
+    else if (e.type === 'shock') (e.r >= 110 ? SND.breakBar : e.r === 60 ? SND.crash : SND.stomp)();
+    else if (e.type === 'strike') SND.strike();
+    else if (e.type === 'coilzap') SND.coil();
+    else if (e.type === 'pick') SND.pick();
+    else if (e.type === 'num' && e.color === '#7ad3ff') SND.block();
+    else if (e.type === 'num' && e.color === '#ff6b5e' && G && myP() && Math.hypot(e.x - myP().x, e.y + 30 - myP().y) < 30) SND.hurt();
     if (e.type === 'hit') {                                  // a hit on Frank
       if (e.crit) {
         juice.burst(e.x, e.y, 'heavy');
@@ -1163,10 +1535,12 @@
     for (const e of G.fx) if (!felt.has(e)) { felt.add(e); feel(e); }
     const me = myP(), down = !!(me && me.down);
     if (down && !wasDown) {                                  // I went down
+      SND.down();
       juice.flash('#ff3b3b', 0.4, 0.45); juice.shake(6, 0.4); juice.burst(me.x, me.y - 14, 'heavy', '#ff6b6b');
       if (mode === 'solo') juice.hitstop(0.1);
       VALPTouch.buzz(90);
     } else if (!down && wasDown && me && !me.out) {          // back on my feet
+      SND.up();
       juice.ring(me.x, me.y - 10, { color: '#6fe36a', r: 40, life: 0.45, width: 3 });
       juice.sparks(me.x, me.y - 10, { n: 12, colors: ['#6fe36a', '#ffffff'], speed: 160, life: 0.5, up: true });
     }
@@ -1183,7 +1557,7 @@
     feelAll();
     for (const u of G.puddles) RaidArt.puddle(ctx, u.x, u.y, u.r, t, u.life / u.max);
     if (G.coil) RaidArt.coil(ctx, G.coil.x, G.coil.y, COIL.r, G.coil.charge, t, G.coil.on > 0, G.coil.life < 4);
-    for (const k of G.pickups) RaidArt.pickup(ctx, k.x, k.y, k.kind, t, k.life < 3);
+    for (const k of G.pickups) (k.kind === 'heal' || k.kind === 'power' ? RaidArt.pickup : RaidArt.pickup2)(ctx, k.x, k.y, k.kind, t, k.life < 3);
     for (const p of G.players) if (p.aura > 0) RaidArt.guardArea(ctx, p.x, p.y, GUARD_R, p.aura / GUARD_SAFE, t);
     for (const p of G.players) if (p.cls === 'shooter' && !p.down && (p.charging > 0 || p.skillCd <= 0))
       RaidArt.aimLine(ctx, p.x, p.y, p.aim, p.charging > 0 ? aimReach(p) : 50, t, p.charging > 0);
@@ -1191,13 +1565,16 @@
     const list = [];
     for (const p of G.players) list.push({ y: p.y - (p.down ? 20 : 0), d: () => drawPlayer(p, t) });
     for (const z of G.zombies) list.push({ y: z.y, d: () => drawZombie(z) });
-    list.push({ y: G.frank.y, d: () => drawFrank(t) });
+    list.push({ y: G.frank.y + (leapLift() > 20 ? 400 : 0), d: () => drawFrank(t) });       // in the air he is drawn over everything
+    for (const q of G.pillars) if (q.hp > 0) list.push({ y: q.y, d: () => RaidArt.pillar(ctx, q.x, q.y, q.hp, PILLAR.hp, t, q.fx) });
+    for (const b of G.barrels) list.push({ y: b.y, d: () => RaidArt.barrel(ctx, b.x, b.y, t, !!(b.vx || b.vy), false) });
     list.sort((a, b) => a.y - b.y).forEach(o => o.d());
     const f = G.frank;                              // anyone standing behind Frank shows through his body
     for (const p of G.players) if (!p.down && p.y < f.y && Math.abs(p.x - f.x) < 40 && p.y > f.y - 80) { ctx.globalAlpha = 0.55; drawPlayer(p, t); ctx.globalAlpha = 1; }
     for (const s of G.shots) drawShot(s);
     for (const b of G.bigs) { drawShadow(b.x, b.y, 8); RaidArt.bigShot(ctx, b.x, b.y - 14, t); }
     for (const s of G.spits) RaidArt.spit(ctx, s.x, s.y, s.ang, t);
+    for (const b of G.bubbles) RaidArt.gooBubble(ctx, b.x, b.y, t);
     drawGooFlight(t);
     for (const e of G.fx) drawFx(e, t);
     juice.drawWorld(ctx);
@@ -1279,7 +1656,7 @@
   }
   function startSolo(startT = 0) {
     const p = newPlayer(myName, myChar, chosen, myLook);
-    G = newGame([p], startT);
+    G = newGame([p], startT, Q.get('lay') && Q.get('demo') ? Number(Q.get('lay')) : undefined);
     state = 'play'; countPlay();
     $('menu').hidden = true; $('result').hidden = true;
     skillBtn.style.display = touch ? 'block' : 'none';
@@ -1300,12 +1677,15 @@
     const oldBest = bestPct(), isBest = pct > oldBest && pct > 0 && !Q.get('demo') && !Q.get('sim');
     if (isBest) { try { localStorage.setItem('valp_best_raid', String(pct)); } catch (e) { /* ignore */ } }
     $('resBig').textContent = (gr ? `${T.grade} ${gr.g}` : T.noGrade) + (isBest ? `  ${T.newBest}` : '');
+    SND.end(!!gr);
     if (isBest) VALPFx && juice.sparks && juice.sparks(W / 2, H / 2, { n: 30, colors: ['#ffd166', '#ffffff'], speed: 220, life: 0.8 });
     $('payLine').textContent = '';
     if (!Q.get('demo') && !Q.get('sim')) claimReward(pct, secs);
     const rw = gr ? Object.entries(gr.rw).map(([k, v]) => `${RES_ICON[k]} ${v}`).join(' · ') : '-';
     const rows = [[T.rTeam, `${pct}%`], [T.reward, rw], [T.rMine, Math.round(p.dmgFrank).toLocaleString()], [T.rZomb, Math.round(p.dmgZombie).toLocaleString()], [T.rKills, p.kills],
       [T.rTime, `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`], [T.rClass, `${CLASSES[p.cls].icon} ${T.classes[p.cls].name}`], [T.best, `${Math.max(pct, oldBest)}%`]];
+    if (p.barrelHits) rows.push([T.rBarrel, p.barrelHits]);
+    if (G.players.length > 1) rows.push([T.rRescue, p.rescues]);
     if (G.bonus > 1) rows.push([T.rBonus, '+10%']);
     if (G.players.length > 1) {                     // everyone's damage to Frank, the top one is the MVP
       rows.push([`<b>${T.rTeamDmg}</b>`, '']);
@@ -1434,7 +1814,7 @@
     started = true; trackLobby();
     const people = roomPeople().filter(x => x.name !== myName).slice(0, 3);
     const seats = [{ n: myName, c: myChar, s: mySprite, k: chosen }, ...people.map(x => ({ n: x.name, c: x.char, s: x.sprite, k: x.cls }))];
-    const payload = { seats };
+    const payload = { seats, lay: Math.floor(Math.random() * LAYOUTS.length) };
     const tell = () => { if (room && mode === 'host') room.send({ type: 'broadcast', event: 'start', payload }); };
     tell();
     let n = 0; clearInterval(startTimer);
@@ -1443,7 +1823,7 @@
       if (!waiting || ++n > 25 || !room) clearInterval(startTimer); else tell();
     }, 400);
     myIdx = 0;
-    beginRaid(await seatPlayers(seats));
+    beginRaid(await seatPlayers(seats), payload.lay);
   }
   async function guestBegin(payload) {
     const seats = payload && payload.seats;
@@ -1452,11 +1832,11 @@
     if (i < 0) { leaveToMenu(L().roomFull); return; }
     started = true; clearTimeout(connectTimer); myIdx = i;
     const players = await seatPlayers(seats);
-    beginRaid(players);
+    beginRaid(players, Number(payload.lay) || 0);
     lastStateAt = performance.now();
   }
-  function beginRaid(players) {
-    G = newGame(players, 0); state = 'play'; sendT = 0; countPlay();
+  function beginRaid(players, lay) {
+    G = newGame(players, 0, lay); state = 'play'; sendT = 0; countPlay();
     $('wait').hidden = true; $('menu').hidden = true; $('result').hidden = true;
     skillBtn.style.display = touch ? 'block' : 'none';
     applyText();
@@ -1492,17 +1872,22 @@
       bn: G.banner.t > 0 ? [G.banner.text, r1(G.banner.t), G.banner.rage ? 1 : 0] : null,
       f: [r1(f.x), r1(f.y), Math.round(f.hp), f.layer, f.flash > 0 ? 1 : 0, r1(f.step), f.charge ? 1 : 0, r1(f.stun)],
       fa: a ? { ty: a.type, t: r2(a.t), w: a.warn, fd: a.fired ? 1 : 0, x: r1(a.x || 0), y: r1(a.y || 0), r: a.r || 0, an: r2(a.ang || 0), l: a.len || 0, wd: a.width || 0,
-        sp: a.spots ? a.spots.map(o => [r1(o.x), r1(o.y), o.r]) : null, zs: a.strikes ? a.strikes.filter(o => !o.done).map(o => [r1(o.x), r1(o.y), r2(o.at)]) : null } : null,
+        sp: a.spots ? a.spots.map(o => [r1(o.x), r1(o.y), o.r]) : null, zs: a.strikes ? a.strikes.filter(o => !o.done).map(o => [r1(o.x), r1(o.y), r2(o.at)]) : null,
+        ai: a.air || 0, lx: r1(a.lx || 0), ly: r1(a.ly || 0) } : null,
       p: G.players.map(p => [r1(p.x), r1(p.y), p.dir, p.face, r1(p.hp), p.moving ? 1 : 0, p.down ? 1 : 0, p.out ? 1 : 0, p.downs, r2(p.revive),
         r2(p.guard), r2(p.aura), r2(p.charging), r2(p.aim), r1(p.skillCd), p.swing ? r2(p.swing.ang) : null, p.swing ? r2(p.swing.age) : 0,
-        r2(p.blockFx), r2(p.inv), r2(p.charge), Math.round(p.cvx), Math.round(p.cvy), Math.round(p.dmgFrank), Math.round(p.dmgZombie), p.kills, p.left ? 1 : 0, r1(p.power)]),
+        r2(p.blockFx), r2(p.inv), r2(p.charge), Math.round(p.cvx), Math.round(p.cvy), Math.round(p.dmgFrank), Math.round(p.dmgZombie), p.kills, p.left ? 1 : 0, r1(p.power),
+        r2(p.trap), r2(p.wig), r1(p.fast), r1(p.shieldT), p.rescues, p.barrelHits]),
       z: G.zombies.map(z => [z.id, z.kind[0], r1(z.x), r1(z.y), Math.round(z.hp), Math.round(z.maxHp), z.face, z.flash > 0 ? 1 : 0, z.spitAnim > 0 ? 1 : 0]),
       s: G.shots.map(o => [o.kind, r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy), o.r]),
       b: G.bigs.map(o => [r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy)]),
       sp: G.spits.map(o => [r1(o.x), r1(o.y), Math.round(o.vx), Math.round(o.vy), r2(o.ang)]),
       pu: G.puddles.map(u => [r1(u.x), r1(u.y), u.r, r1(u.life), u.max]),
       co: G.coil ? [r1(G.coil.x), r1(G.coil.y), r2(G.coil.charge), r1(G.coil.life), G.coil.on] : null,
-      pk: G.pickups.map(k => [k.id, k.kind === 'heal' ? 0 : 1, r1(k.x), r1(k.y), r1(k.life)]),
+      pk: G.pickups.map(k => [k.id, Math.max(0, PICK_KINDS.indexOf(k.kind)), r1(k.x), r1(k.y), r1(k.life)]),
+      pl: G.pillars.map(q => q.hp),
+      br: G.barrels.map(b => [b.id, r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy)]),
+      bu: G.bubbles.map(b => [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy)]),
       fx
     };
   }
@@ -1517,7 +1902,8 @@
     const fa = s.fa;
     f.atk = fa ? { type: fa.ty, t: fa.t, warn: fa.w, fired: !!fa.fd, x: fa.x, y: fa.y, r: fa.r, ang: fa.an, len: fa.l, width: fa.wd,
       spots: Array.isArray(fa.sp) ? fa.sp.map(([x, y, r]) => ({ x, y, r })) : [],
-      strikes: Array.isArray(fa.zs) ? fa.zs.map(([x, y, at]) => ({ x, y, at, done: false })) : null } : null;
+      strikes: Array.isArray(fa.zs) ? fa.zs.map(([x, y, at]) => ({ x, y, at, done: false })) : null,
+      air: Number(fa.ai) || 0, lx: fa.lx, ly: fa.ly } : null;
     s.p.forEach((a, i) => {
       const p = G.players[i];
       if (i === myIdx) {                                 // my own character: keep my quick local movement, drift toward the host's copy
@@ -1527,6 +1913,7 @@
       p.hp = a[4]; p.down = !!a[6]; p.out = !!a[7]; p.downs = a[8]; p.revive = a[9]; p.guard = a[10]; p.aura = a[11]; p.charging = a[12];
       p.skillCd = a[14]; p.swing = a[15] == null ? null : { ang: a[15], age: a[16] }; p.blockFx = a[17]; p.inv = a[18];
       p.charge = a[19]; p.cvx = a[20]; p.cvy = a[21]; p.dmgFrank = a[22]; p.dmgZombie = a[23]; p.kills = a[24]; p.left = !!a[25]; p.power = a[26] || 0;
+      p.trap = a[27] || 0; p.wig = a[28] || 0; p.fast = a[29] || 0; p.shieldT = a[30] || 0; p.rescues = a[31] || 0; p.barrelHits = a[32] || 0;
     });
     const old = new Map(G.zombies.map(z => [z.id, z]));
     G.zombies = (s.z || []).map(([id, k, x, y, hp, maxHp, face, fl, sp]) => {
@@ -1539,7 +1926,11 @@
     G.spits = (s.sp || []).map(([x, y, vx, vy, ang]) => ({ x, y, vx, vy, ang }));
     G.puddles = (s.pu || []).map(([x, y, r, life, max]) => ({ x, y, r, life, max }));
     G.coil = Array.isArray(s.co) ? { x: s.co[0], y: s.co[1], charge: s.co[2], life: s.co[3], on: s.co[4] } : null;
-    G.pickups = (s.pk || []).map(([id, k, x, y, life]) => ({ id, kind: k ? 'power' : 'heal', x, y, life }));
+    G.pickups = (s.pk || []).map(([id, k, x, y, life]) => ({ id, kind: PICK_KINDS[k] || 'heal', x, y, life }));
+    if (Array.isArray(s.pl)) s.pl.forEach((hp, i) => { const q = G.pillars[i]; if (q) { if (hp < q.hp) q.fx = 0.3; q.hp = hp; } });
+    const oldB = new Map(G.barrels.map(b => [b.id, b]));
+    G.barrels = (s.br || []).map(([id, x, y, vx, vy]) => { const b = oldB.get(id) || { id, x, y }; b.tx = x; b.ty = y; b.vx = vx; b.vy = vy; return b; });
+    G.bubbles = (s.bu || []).map(([x, y, vx, vy]) => ({ x, y, vx, vy }));
     if (Array.isArray(s.fx)) for (const e of s.fx) if (e && typeof e.type === 'string') G.fx.push(e);
     if (s.ov && !G.over) { G.over = true; G.reason = s.ov; G.endT = 0; setTimeout(showResult, 1400); }
   }
@@ -1560,7 +1951,8 @@
         if (p.moving) p.anim += dt * 9;
       }
       if (p.swing) { p.swing.age += dt; if (p.swing.age > 0.25) p.swing = null; }
-      for (const key of ['guard', 'aura', 'blockFx', 'inv', 'charge', 'skillCd', 'power']) p[key] = Math.max(0, p[key] - dt);
+      for (const key of ['guard', 'aura', 'blockFx', 'inv', 'charge', 'skillCd', 'power', 'fast', 'shieldT', 'wig']) p[key] = Math.max(0, p[key] - dt);
+      if (p.trap > 0) p.trap = Math.max(0.01, p.trap - dt);
       if (p.charging > 0) p.charging = Math.max(0.001, p.charging - dt);
     });
     for (const z of G.zombies) {
@@ -1569,23 +1961,27 @@
     }
     for (const o of G.shots) { o.x += o.vx * dt; o.y += o.vy * dt; o.t += dt; o.spin += dt * 14; }
     for (const o of G.bigs) { o.x += o.vx * dt; o.y += o.vy * dt; }
+    for (const o of G.barrels) { if (o.tx != null) { o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; } }
+    for (const o of G.bubbles) { o.x += o.vx * dt; o.y += o.vy * dt; }
+    for (const q of G.pillars) q.fx = Math.max(0, q.fx - dt);
     for (const o of G.spits) { o.x += o.vx * dt; o.y += o.vy * dt; }
     for (const u of G.puddles) u.life = Math.max(0.01, u.life - dt);
     G.fx.forEach(e => { e.age += dt; }); G.fx = G.fx.filter(e => e.age < e.dur);
     // my character moves on my screen right away
     const p = myP();
     if (bot) { botInput(p); if (p.input.skill) { p.input.skill = false; skSeq++; } } else readInput(p);
-    if (!p.down && !p.out && !G.over) {
+    if (!p.down && !p.out && !G.over && p.trap <= 0) {
       let mx = p.input.mx, my = p.input.my; const ml = Math.hypot(mx, my);
       if (ml > 1) { mx /= ml; my /= ml; }
       if (ml > 0.2) { p.lastMx = mx; p.lastMy = my; }
       if (p.cls === 'shooter') { if (p.charging > 0) { if (ml > 0.2) p.aim = Math.atan2(my, mx); mx = 0; my = 0; } else p.aim = Math.atan2(p.lastMy, p.lastMx); }
-      const c = CLASSES[p.cls];
-      let vx = mx * c.speed, vy = my * c.speed;
+      const c = CLASSES[p.cls], spd = c.speed * (p.fast > 0 ? 1.35 : 1);
+      let vx = mx * spd, vy = my * spd;
       if (p.guard > 0) { vx *= 0.35; vy *= 0.35; }
       if (p.charge > 0) { vx = p.cvx; vy = p.cvy; }
       p.x = Math.max(LEFT, Math.min(RIGHT, p.x + vx * dt)); p.y = Math.max(TOP, Math.min(BOT, p.y + vy * dt));
       if (p.charge <= 0) pushOutOfFrank(p);
+      pushOutOfPillars(p, 9);
       p.speedNow = Math.hypot(vx, vy); p.moving = p.speedNow > 8;
       if (p.moving) {
         p.anim += dt * 9;
@@ -1634,7 +2030,7 @@
     if (Q.get('role') === 'host') { openRoom('host', Q.get('rt'), myName); setTimeout(hostBegin, (Number(Q.get('wait')) || 8) * 1000); }
     else openRoom('guest', Q.get('rt'), Q.get('host') || '');
     window.__raidDbg = () => ({ state, mode, myIdx, n: G && G.players.length, t: G && Math.round(G.t), pct: G && teamPct(), z: G && G.zombies.length,
-      ps: G && G.players.map(p => [p.name, p.cls, Math.round(p.x), Math.round(p.y), Math.round(p.hp), Math.round(p.dmgFrank)]) });
+      ps: G && G.players.map(p => [p.name, p.cls, Math.round(p.x), Math.round(p.y), Math.round(p.hp), Math.round(p.dmgFrank), p.rescues, p.barrelHits, r1(p.trap)]) });
   }
   if (Q.get('demo')) {
     if (CLASSES[Q.get('cls')]) chosen = Q.get('cls');
@@ -1642,6 +2038,7 @@
     const warp = Number(Q.get('warp')) || 0;            // test hook: play this many seconds at once (bot or standing still)
     for (let i = 0; i < warp * 60 && !G.over; i++) { if (bot) botInput(G.players[0]); update(1 / 60); }
     if (Q.get('hit')) hitFrank(G.players[0], Number(Q.get('hit')));      // test: pretend this much damage was done
+    window.__raid = { G: () => G, step: (sec, inp) => { for (let i = 0; i < sec * 60 && !G.over; i++) { if (inp) Object.assign(G.players[0].input, inp(i)); else if (bot) botInput(G.players[0]); update(1 / 60); } } };
     if (Q.get('skill')) {                                               // test: use the skill now, then play &after= seconds
       const p = G.players[0]; p.skillCd = 0; p.input.skill = true;
       for (let i = 0; i < (Number(Q.get('after')) || 0) * 60 && !G.over; i++) { if (bot) botInput(p); update(1 / 60); }
@@ -1654,7 +2051,7 @@
     for (let r = 0; r < runs; r++) {
       startSolo(0); const p = G.players[0];
       for (let i = 0; i < 20000 && !G.over; i++) { botInput(p); update(1 / 60); }
-      out.push(`${G.reason}:${Math.round(G.t)}s:${teamPct()}%:F${Math.round(p.dmgFrank)}:Z${Math.round(p.dmgZombie)}:K${p.kills}:hp${Math.round(G.frank.hp)}:${Object.entries(G.taken).map(([k, v]) => k + Math.round(v)).join(',')}`);
+      out.push(`${G.reason}:${Math.round(G.t)}s:${teamPct()}%:F${Math.round(p.dmgFrank)}:Z${Math.round(p.dmgZombie)}:K${p.kills}:B${p.barrelHits}:hp${Math.round(G.frank.hp)}:${Object.entries(G.taken).map(([k, v]) => k + Math.round(v)).join(',')}`);
       G.over = true;
     }
     state = 'menu'; document.title = 'SIM ' + out.join(' | ');

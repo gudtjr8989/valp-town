@@ -20,6 +20,12 @@
 // (items from the last 7 days they have not seen yet). They can reread everything on the board on City Hall Plaza.
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_NEWS = [
+  { id: 'raid_v3', day: '2026-12-21', emoji: '🧟', big: true,
+    title: { en: 'Frank Raid 3: barrels, pillars, goo bubbles', ko: '프랭크 레이드 3: 드럼통, 기둥, 점액 방울', vi: 'Đánh trùm Frank 3: thùng nổ, cột, bong bóng nhờn' },
+    body: { en: 'Kick 🛢 barrels into Frank, make him charge into pillars, free friends stuck in goo bubbles. Frank now leaps across the arena, plus new items and sound effects.',
+            ko: '🛢 드럼통을 차서 프랭크에게 펑! 기둥에 돌진시키면 기절, 점액 방울에 갇힌 친구는 건드려서 구출. 프랭크가 점프도 하고, 새 아이템과 효과음도 생겼어요.',
+            vi: 'Đá 🛢 thùng nổ vào Frank, dụ hắn lao vào cột, cứu bạn bè bị kẹt trong bong bóng nhờn. Frank giờ còn nhảy khắp đấu trường, thêm vật phẩm mới và hiệu ứng âm thanh.' },
+    page: 'raid.html' },
   { id: 'bombs_v2', day: '2026-12-21', emoji: '💣', big: true,
     title: { en: 'Boom Berry Maze 2: jam bubbles + 2v2 teams', ko: '펑펑 열매 미로 2: 잼 방울 + 2:2 팀전', vi: 'Mê cung Quả Nổ 2: bong bóng mứt + đội 2 đấu 2' },
     body: { en: 'A blast now traps you in a jam bubble: a teammate saves you, a rival pops you! 2v2 teams, kick/throw berries, rides, 7 new items and 3 new maps.',
