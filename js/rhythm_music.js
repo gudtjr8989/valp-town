@@ -30,7 +30,7 @@ window.VALPMusic = (() => {
   // ================== song -> events ==================
   // Every event is in beats: { t, f: instrument, m: midi, d: length in beats, v: loudness }.
   function build(song) {
-    const ev = [], mel = [], drum = [], arp = [], gtr = [], bassN = [], secs = [];
+    const ev = [], mel = [], drum = [], arp = [], gtr = [], secs = [];
     const V = song.sec.V, C = song.sec.C || V;
     const auto = {
       I: { bars: 4, chords: split(V.chords).slice(0, 4), drums: 'intro', arp: 1, bass: 1, intro: true },
@@ -43,7 +43,7 @@ window.VALPMusic = (() => {
     const D = song.drums;
     let bar = 0, lastChord = null, lift = 0;
     form.forEach((name, fi) => {
-      const s = getSec(name), chords = split(s.chords), nb = s.bars || 8, e0 = ev.length;
+      const s = getSec(name), chords = split(s.chords), nb = s.bars || 8;
       if (s.drop && song.lift) lift = song.lift;           // the last drop goes up a key, and stays there
       const melBars = s.mel ? s.mel : null;
       const dk = s.drums || (name === 'C' || name === 'D' ? (D.chorus ? 'chorus' : 'main') : 'main');
@@ -89,11 +89,8 @@ window.VALPMusic = (() => {
             for (let st = 0; st < 16; st++) {
               const c2 = steps[st]; if (!c2 || c2 === '.' || c2 === '-') continue;
               let len = 1; while (st + len < 16 && steps[st + len] === '-') len++;
-              let m = ch.root - 12 + (c2 === 'o' ? 12 : c2 === 'f' ? 7 : c2 === 't' ? ch.iv[1] : 0);
-              // walking bass (song.bassWalk): the last 8th of a bar steps toward the next chord's root
-              if (song.bassWalk && st === 14 && c2 === 'x') { const nx = chordOf(chords[(i + 1) % chords.length]); nx.root += lift; const to = nx.root - 12; if (to !== ch.root - 12) m = to + (to > ch.root - 12 ? -1 : 1) * (Math.abs(to - (ch.root - 12)) > 2 ? 2 : 1); }
-              const bt = b0 + st / 4 + (st % 4 === 2 ? (song.swing || 0) : 0);
-              ev.push({ t: bt, f: 'bass', m, d: len / 4 * 0.9, v: song.human ? (st % 8 === 0 ? 1 : 0.85) : undefined }); bassN.push({ t: bt, m, d: len / 4 });
+              const m = ch.root - 12 + (c2 === 'o' ? 12 : c2 === 'f' ? 7 : c2 === 't' ? ch.iv[1] : 0);
+              ev.push({ t: b0 + st / 4 + (st % 4 === 2 ? (song.swing || 0) : 0), f: 'bass', m, d: len / 4 * 0.9 });
             }
           }
         }
@@ -128,13 +125,10 @@ window.VALPMusic = (() => {
             const nt = { t: b0 + e * step + sw, m, d: len * step };
             mel.push(nt); ev.push({ t: nt.t, f: 'lead', m: nt.m, d: nt.d, v: s.drop ? 1.1 : 1, inst: s.lead });
             if (s.drop && song.inst.dropOct !== false) ev.push({ t: nt.t, f: 'lead', m: nt.m - 12, d: nt.d, v: 0.55, inst: s.lead });
-            // twin-guitar harmony (s.harm): a second guitar a third (two scale steps) below, not part of the notes to hit
-            if (s.harm) ev.push({ t: nt.t, f: 'lead2', m: harmBelow(nt.m - lift, song.key || 'C') + lift, d: nt.d, v: 0.7 });
           }
         }
         bar++;
       }
-      if (s.vol != null) for (let k = e0; k < ev.length; k++) if (ev[k].f !== 'impact') ev[k].v = (ev[k].v == null ? 1 : ev[k].v) * s.vol;   // quieter / louder sections
     });
     // ending: one big chord
     const b0 = bar * 4, ch = chordOf(song.endChord || split(V.chords)[0] || lastChord); ch.root += lift;
@@ -143,29 +137,12 @@ window.VALPMusic = (() => {
     ev.push({ t: b0, f: 'lead', m: home, d: 2 });
     mel.push({ t: b0, m: home, d: 2, end: true });
     drum.push({ t: b0, k: 'k' });
-    // played by people (song.human): a few ms early or late, a little louder or softer, never the same twice
-    if (song.human) {
-      let sd = 99991; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647 - 0.5; };
-      const ms = song.human / 1000 / (60 / song.bpm);
-      for (const e of ev) {
-        if (e.f === 'riser' || e.f === 'impact' || e.f === 'pad') continue;
-        e.t = Math.max(0, e.t + rnd() * 2 * ms * (e.f === 'kick' ? 0.4 : 1));
-        if (e.f !== 'crash') e.v = (e.v == null ? 1 : e.v) * (1 + rnd() * 0.22) * (/hat|ride|ohat/.test(e.f) ? (Math.abs(e.t * 2 - Math.round(e.t * 2)) < 0.05 && Math.round(e.t * 2) % 2 === 0 ? 1 : 0.72) : 1);
-      }
-    }
     ev.sort((a, b) => a.t - b.t);
-    return { ev, mel, drum, arp, gtr, bassN, secs, beats: b0 + 6, spb: 60 / song.bpm };
-  }
-  // a note two steps lower in the major scale of the key (for harmonies); notes outside the scale go down a minor third
-  function harmBelow(m, key) {
-    const tonic = NOTE[key[0]] + (key[1] === '#' ? 1 : key[1] === 'b' ? -1 : 0), sc = [0, 2, 4, 5, 7, 9, 11].map(x => (x + tonic) % 12);
-    const pc = ((m % 12) + 12) % 12, i = sc.indexOf(pc);
-    if (i < 0) return m - 3;
-    const j = (i + 5) % 7; let d = pc - sc[j]; if (d <= 0) d += 12; return m - d;
+    return { ev, mel, drum, arp, gtr, secs, beats: b0 + 6, spb: 60 / song.bpm };
   }
 
   // ================== sound ==================
-  function makeInstruments(A, song, dest, kit) {
+  function makeInstruments(A, song, dest) {
     const spb = 60 / song.bpm;
     let noiseBuf = A.createBuffer(1, A.sampleRate, A.sampleRate);
     { const d = noiseBuf.getChannelData(0); let s = 12345; for (let i = 0; i < d.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] = s / 0x3fffffff - 1; } }
@@ -179,7 +156,7 @@ window.VALPMusic = (() => {
     const music = A.createGain(); music.gain.value = 0.85; music.connect(duck);
     const rev = A.createConvolver(); const rl = Math.floor(A.sampleRate * 2.2), ir = A.createBuffer(2, rl, A.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let s = 777 + c * 99; for (let i = 0; i < rl; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; d[i] = (s / 0x3fffffff - 1) * Math.pow(1 - i / rl, 3.2); } }
-    rev.buffer = kit && kit.ir || ir; const revOut = A.createGain(); revOut.gain.value = song.reverb == null ? 0.22 : song.reverb; rev.connect(revOut); revOut.connect(duck);
+    rev.buffer = ir; const revOut = A.createGain(); revOut.gain.value = song.reverb == null ? 0.22 : song.reverb; rev.connect(revOut); revOut.connect(duck);
     const send = (node, amt) => { const g = A.createGain(); g.gain.value = amt; node.connect(g); g.connect(rev); };
     const pan = (node, p) => { if (!A.createStereoPanner) return node; const s = A.createStereoPanner(); s.pan.value = p; s.connect(node); return s; };
     const drv = (() => { const n = 1024, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(x * 3); } return c; })();
@@ -246,56 +223,7 @@ window.VALPMusic = (() => {
       taiko(t, v, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.003, 0.9 * v, 0.02, 0.5); const x = osc('sine', 120, t, 0.6, g); x.frequency.exponentialRampToValueAtTime(52, t + 0.18); const n = A.createGain(); n.connect(o); env(n, t, 0.002, 0.3 * v, 0, 0.12); noise(t, 0.15, filt('lowpass', 900, 0.8, n)); send(g, 0.6); },
       impact(t, o) { const g = A.createGain(); g.connect(o); env(g, t, 0.002, 0.9, 0.05, 1.1); const x = osc('sine', 90, t, 1.3, g); x.frequency.exponentialRampToValueAtTime(32, t + 0.9); send(g, 0.5); }
     };
-    // ---- real recorded instruments (song.samples + a kit from loadKit): replace the synth voices by name ----
-    let GTRV = GTR;
-    if (kit && song.samples) {
-      const near = (set, m) => { if (set[m]) return [set[m], 0]; for (let k = 1; k < 24; k++) { if (set[m - k]) return [set[m - k], k]; if (set[m + k]) return [set[m + k], -k]; } return [null, 0]; };
-      // one recorded note: pitch by playback rate from the nearest sample, a held part, a short release; ring = let it ring out
-      const smp = (set, t, m, d, v, o, opt = {}) => {
-        const [buf, sh] = near(set, m); if (!buf) return null;
-        const src = A.createBufferSource(); src.buffer = buf; src.playbackRate.value = Math.pow(2, sh / 12);
-        const g = A.createGain(); src.connect(g); g.connect(o);
-        const rel = opt.rel || 0.12, end = opt.ring ? t + Math.min(buf.duration, Math.max(d, opt.ring)) : t + d;
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * (opt.vol || 1), t + (opt.att || 0.004));
-        g.gain.setValueAtTime(v * (opt.vol || 1), Math.max(t + 0.005, end)); g.gain.exponentialRampToValueAtTime(0.0001, end + rel);
-        if (opt.vib && d > 0.35) { const l = A.createOscillator(), lg = A.createGain(); l.frequency.value = 5.6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(opt.vib, t + Math.min(0.6, d)); l.connect(lg); lg.connect(src.detune); l.start(t + 0.15); l.stop(end + rel); }
-        src.start(t); src.stop(end + rel + 0.02); return g;
-      };
-      const S = song.samples, I = kit.inst || {};
-      const voice = (name, opt) => I[name] ? (t, m, d, v, o) => smp(I[name], t, m, d, v, o, opt) : null;
-      // a power chord: root + fifth + octave, two takes panned left and right (palm-muted when short)
-      // shared filters and pans (one per kind, not one per note: thousands of live filters made rendering very slow)
-      const gtrCh = {};
-      const gtrOut = (o, mute, p) => { const k = (mute ? 'm' : 'o') + p; if (!gtrCh[k]) gtrCh[k] = pan(lp(mute ? 1700 : 4200, 0.8, o), p); return gtrCh[k]; };
-      if (S.gtr && I[S.gtr]) GTRV = (t, m, d, v, o) => {
-        const mute = d < 0.3;
-        [[-0.6, 0], [0.6, 0.009]].forEach(([p, dt]) => { const pn = gtrOut(o, mute, p); [0, 7, 12].forEach(iv => smp(I[S.gtr], t + dt, m + iv, mute ? 0.09 : d, v * 0.5 * (S.gtrVol || 1), pn, { rel: mute ? 0.06 : 0.15 })); });
-      };
-      for (const [name, sname] of Object.entries(S)) {
-        if (!I[sname]) continue;
-        const o = S.opts && S.opts[name] || {};
-        if (LEAD[name] || name === 'lead2') LEAD[name] = voice(sname, Object.assign({ vib: 14 }, o));
-        if (BASS[name]) BASS[name] = voice(sname, Object.assign({ rel: 0.06 }, o));
-        if (PAD[name]) { const vv = voice(sname, Object.assign({ att: 0.25, rel: 0.5 }, o)); PAD[name] = (t, ms, d, out) => ms.forEach(m => vv(t, m, d, 0.32, out)); }
-      }
-      if (kit.drums) {
-        const pans = {}, P2 = (o, p) => pans[p] || (pans[p] = pan(o, p)), DV = S.drumVol || {};
-        const D2 = kit.drums, hit = (arr, i, t, v, o, rate = 1, cut) => { const b = arr && arr[i % arr.length]; if (!b) return; const src = A.createBufferSource(); src.buffer = b; src.playbackRate.value = rate; const g = A.createGain(); g.gain.value = v; src.connect(g); g.connect(o); src.start(t); if (cut) src.stop(t + cut); return g; };
-        let rr = 0;
-        DR.kick = (t, v, o) => hit(D2.kick, 0, t, (DV.kick || 1) * v, o);
-        DR.snare = (t, v, o) => { const g = hit(D2.snare, v < 0.6 ? 2 : rr++ % 2, t, (DV.snare || 0.8) * v, o); if (g) send(g, 0.3); };
-        DR.clap = (t, v, o) => { const g = hit(D2.snare, 1, t, (DV.snare || 0.8) * 0.85 * v, o); if (g) send(g, 0.3); };
-        DR.hat = (t, v, o) => hit(D2.hat, 0, t, (DV.hat || 0.35) * v, P2(o, 0.3), 1, 0.25);
-        DR.ohat = (t, v, o) => hit(D2.ohat, 0, t, (DV.hat || 0.35) * 0.85 * v, P2(o, 0.3), 1, 0.6);
-        DR.ride = (t, v, o) => hit(D2.ride, 0, t, (DV.ride || 0.3) * v, P2(o, -0.3));
-        DR.crash = (t, v, o) => { const g = hit(D2.crash, rr++ % 2, t, (DV.crash || 0.45) * v, P2(o, rr % 2 ? -0.35 : 0.35)); if (g) send(g, 0.3); };
-        DR.tom = (t, v, o, m) => hit(D2.tom, m > 45 ? 0 : m > 40 ? 1 : 2, t, 0.7 * v, o);
-        DR.taiko = (t, v, o) => { const g = hit(D2.tom, 2, t, 0.9 * v, o, 0.6); if (g) send(g, 0.6); };
-      }
-    }
     const lead = LEAD[song.inst.lead] || LEAD.square, bass = BASS[song.inst.bass] || BASS.synth, pad = PAD[song.inst.pad] || PAD.warm, arpI = LEAD[song.inst.arp] || LEAD.pluck;
-    const lead2 = LEAD.lead2 || LEAD[song.inst.lead2 || song.inst.lead] || lead;
-    const lead2Bus = A.createGain(); lead2Bus.gain.value = 1.1 * (song.leadVol || 1); lead2Bus.connect(pan(music, -0.45)); send(lead2Bus, 0.35);
     const leadBus = A.createGain(); leadBus.gain.value = 1.4 * (song.leadVol || 1); leadBus.connect(music); send(leadBus, 0.35);
     const arpBus = A.createGain(); arpBus.gain.value = (song.arpVol || 0.45); arpBus.connect(pan(music, -0.2)); send(arpBus, 0.4);
     const padBus = A.createGain(); padBus.gain.value = song.padVol || 1; padBus.connect(music); send(padBus, 0.5);
@@ -307,8 +235,7 @@ window.VALPMusic = (() => {
         if (duckOnly) { if (song.pump) { duck.gain.setValueAtTime(1 - song.pump, t); duck.gain.linearRampToValueAtTime(1, t + Math.min(0.35, spb * 0.8)); } return; }
         switch (e.f) {
           case 'lead': (e.inst && LEAD[e.inst] || lead)(t, e.m, d, v, leadBus); break;
-          case 'gtr': GTRV(t, e.m, d, v, gtrBus); break;
-          case 'lead2': lead2(t, e.m, d, v, lead2Bus); break;
+          case 'gtr': GTR(t, e.m, d, v, gtrBus); break;
           case 'arp': arpI(t, e.m, Math.min(d, 0.2), 0.8, arpBus); break;
           case 'bass': bass(t, e.m, d, v, bassBus); break;
           case 'pad': pad(t, e.ms, d, padBus); break;
@@ -325,33 +252,17 @@ window.VALPMusic = (() => {
     };
   }
 
-  // Load recorded instruments for song.samples from base (the render tool serves tools/samples/ there).
-  //   fluid instruments: <base>/<name>/<NoteName><octave>.mp3 (FluidR3_GM via midi-js-soundfonts), drums: <base>/pearl/*.wav, room: <base>/ir/<name>.wav
-  async function loadKit(song, base) {
-    const S = song.samples || {}, A = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 1, 44100);
-    const get = url => fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(ab => ab && A.decodeAudioData(ab)).catch(() => null);
-    const NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'], kit = { inst: {} };
-    const insts = [...new Set(Object.entries(S).filter(([k, v]) => typeof v === 'string' && k !== 'drums' && k !== 'ir').map(([, v]) => v))];
-    await Promise.all(insts.map(async nm => { const set = {}; await Promise.all(Array.from({ length: 88 }, (_, i) => i + 21).map(async m => { const b = await get(`${base}/${nm}/${NAMES[m % 12]}${Math.floor(m / 12) - 1}.mp3`); if (b) set[m] = b; })); kit.inst[nm] = set; }));
-    if (S.drums) { const f = n => get(`${base}/${S.drums}/${n}.wav`); kit.drums = { kick: [await f('kick-01')], snare: [await f('snare-01'), await f('snare-02'), await f('snare-03')], hat: [await f('hihat-closed')], ohat: [await f('hihat-open')], ride: [await f('ride-01')], crash: [await f('crash-01'), await f('crash-02')], tom: [await f('tom-01'), await f('tom-02'), await f('tom-03')] }; }
-    if (S.ir) kit.ir = await get(`${base}/ir/${S.ir}.wav`);
-    return kit;
-  }
-
   // Render the whole song into a sound buffer (stereo). Used by the render tool and as an in-browser fallback.
   //   part: 'all' (default), 'bg' (everything but the melody) or 'lead' (only the melody), for key sounds:
   //   the game plays the 'bg' file and adds each melody piece from the 'lead' file only when its note is hit.
-  //   song.stems (default ['lead']) can split more: 'bass', 'gtr', 'kick' -> one file per instrument, 'bg' = the rest.
-  const STEM_F = { lead: 'lead', bass: 'bass', gtr: 'gtr', kick: 'kick' };
-  function render(song, sampleRate = 44100, part = 'all', kit) {
+  function render(song, sampleRate = 44100, part = 'all') {
     const data = build(song), secs = data.beats * data.spb + 2.5;
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const A = new OAC(2, Math.ceil(secs * sampleRate), sampleRate);
-    const I = makeInstruments(A, song, null, kit), t0 = 0.05;
-    const stems = (song.stems || ['lead']).map(x => STEM_F[x]);
+    const I = makeInstruments(A, song), t0 = 0.05;
     for (const e of data.ev) {
-      if (part === 'bg' && stems.includes(e.f)) { if (e.f === 'kick') I.play(e, t0, true); continue; }
-      if (part !== 'all' && part !== 'bg' && e.f !== STEM_F[part]) { if (e.f === 'kick') I.play(e, t0, true); continue; }   // keep the kick's ducking, not its sound
+      if (part === 'bg' && e.f === 'lead') continue;
+      if (part === 'lead' && e.f !== 'lead') { if (e.f === 'kick') I.play(e, t0, true); continue; }   // keep the kick's ducking, not its sound
       I.play(e, t0);
     }
     return A.startRendering().then(buf => ({ buf, lead: t0, data }));
@@ -361,7 +272,6 @@ window.VALPMusic = (() => {
   //   keys 4: lanes 0-3.  keys 5: melody on 0,1,3,4; the kick drum on the wide middle lane 2 (Space).
   //   Notes are { t (beats), lane, end (beats, for a long note) }. Returned in seconds.
   function chart(song, data, diff, keys = 4) {
-    if (song.laneMode === 'inst') return chartInst(song, data, diff, keys);
     const fast = song.bpm >= 150, slow = song.bpm < 100;
     const P = {
       easy: { gap: fast ? 2 : slow ? 1 : 1, hold: 2, grid: 1 },
@@ -471,46 +381,6 @@ window.VALPMusic = (() => {
     const spb = 60 / song.bpm;
     return out.map(n => ({ time: n.t * spb, lane: n.lane, end: n.end ? n.end * spb : null, hit: null, snd: n.snd || null, mel: n.mel ? 1 : 0 }));
   }
-  // ---- lanes by instrument (song.laneMode 'inst', 2026-12-21) ----
-  //   5 keys: D = bass, F = rhythm guitar, Space = kick, J/K = melody (up -> K, down -> J).  4 keys: D bass, F guitar, J/K melody.
-  //   Every note is that instrument's own sound (key sounds): n.ks = 'bass' | 'gtr' | 'kick' | 'lead'.
-  function chartInst(song, data, diff, keys = 4) {
-    const L = keys === 5 ? { bass: 0, gtr: 1, kick: 2, j: 3, k: 4 } : { bass: 0, gtr: 1, j: 2, k: 3 };
-    const P = {
-      easy: { mg: 1, mgap: 1, bass: 8, gtr: 0, kick: 8, jack: 1, hold: 2, max: 2 },
-      normal: { mg: 1, mgap: 1, bass: 4, gtr: 0, kick: 4, jack: 1, hold: 1.5, max: 2 },
-      hard: { mg: 0.5, mgap: 0.5, bass: 2, gtr: 4, kick: 2, jack: 1, hold: 1.5, max: keys === 5 ? 3 : 2 },
-      insane: { mg: 0.25, mgap: 0.25, bass: 1, gtr: 0.5, gtrOff: true, kick: 1, jack: 0.5, hold: 1, max: 3 }
-    }[diff];
-    const onGrid = (t, g) => Math.abs(t / g - Math.round(t / g)) < 0.02 / g;
-    const out = [], last = {}, holdTo = {};
-    const count = t => out.filter(n => Math.abs(n.t - t) < 0.01).length;
-    const free = (lane, t, gap) => (last[lane] == null || t - last[lane] >= gap - 1e-6) && !(holdTo[lane] > t - 0.01);
-    const add = (t, lane, ks, end, extra) => { if (count(t) >= P.max) return false; out.push(Object.assign({ t, lane, ks, end }, extra)); last[lane] = t; if (end) holdTo[lane] = end + 0.25; return true; };
-    const secAt = t => data.secs.find(x => t >= x.from && t < x.to) || data.secs[data.secs.length - 1];
-    // melody first
-    let lt = -9, pm = null, ln = L.j;
-    for (const n of data.mel) {
-      if (!onGrid(n.t, P.mg) && !n.end) continue;
-      if (n.t - lt < P.mgap - 1e-6) continue;
-      let lane = pm == null ? L.j : n.m > pm ? L.k : n.m < pm ? L.j : (ln === L.j ? L.k : L.j);
-      if (!free(lane, n.t, 0.25)) lane = lane === L.j ? L.k : L.j;
-      if (!free(lane, n.t, 0.25)) continue;
-      const hold = n.d >= P.hold && n.d * 60 / song.bpm >= 0.55 && !n.end;
-      if (add(n.t, lane, 'lead', hold ? n.t + n.d - Math.min(0.5, n.d * 0.25) : null, { mel: 1 })) { lt = n.t; pm = n.m; ln = lane; }
-    }
-    // then the band, sparser on easier levels
-    const band = [];
-    for (const b of data.bassN || []) if (onGrid(b.t, P.bass)) band.push({ t: b.t, lane: L.bass, ks: 'bass' });
-    if (P.gtr) for (const g of data.gtr || []) if (onGrid(g.t, P.gtr) && !(P.gtrOff && onGrid(g.t, 1))) band.push({ t: g.t, lane: L.gtr, ks: 'gtr' });
-    if (L.kick != null) for (const d of data.drum) if (d.k === 'k' && !d.soft && onGrid(d.t, P.kick) && !(diff !== 'insane' && diff !== 'hard' && secAt(d.t).build && d.t % 4)) band.push({ t: d.t, lane: L.kick, ks: 'kick' });
-    band.sort((a, b) => a.t - b.t || a.lane - b.lane);
-    for (const b of band) if (free(b.lane, b.t, P.jack)) add(b.t, b.lane, b.ks, null);
-    out.sort((a, b) => a.t - b.t || a.lane - b.lane);
-    const spb = 60 / song.bpm;
-    return out.map(n => ({ time: n.t * spb, lane: n.lane, end: n.end ? n.end * spb : null, hit: null, mel: n.mel ? 1 : 0, ks: n.ks, snd: null }));
-  }
-
   // Difficulty number 1-15 from how many notes per second there are (long notes count a little more).
   function level(notes, song, max = 15) {
     if (!notes.length) return 1;
@@ -565,5 +435,5 @@ window.VALPMusic = (() => {
       return true;
     };
   }
-  return { build, render, loadKit, chart, chartInst, level, midi, chordOf, fromAudio, keySounds };
+  return { build, render, chart, level, midi, chordOf, fromAudio, keySounds };
 })();
