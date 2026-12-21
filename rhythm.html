@@ -27,6 +27,11 @@
   .set span.l { min-width: 120px; color: var(--muted); font-size: 13px; }
   .set .btn { margin: 0; min-width: 44px; min-height: 40px; padding: 4px 10px; }
   .set b { min-width: 64px; text-align: center; color: var(--gold); }
+  .customKeys { margin: 2px 0 8px; } .customKeys .lanes { display: flex; gap: 6px; }
+  .customKeys .ck { flex: 1; margin: 0; min-height: 44px; font-weight: bold; }
+  .customKeys .ck.wait { outline: 3px solid #fff; outline-offset: -3px; animation: ckBlink .6s infinite alternate; }
+  @keyframes ckBlink { to { opacity: .55; } }
+  .customKeys .btn.ghost { margin: 0; min-height: 36px; }
   .res { width: 100%; border-collapse: collapse; margin: 8px 0; }
   .res td { padding: 4px 6px; border-bottom: 2px solid rgba(255, 255, 255, .08); }
   .res td.r { text-align: right; }
@@ -90,6 +95,7 @@
     <div class="set"><span class="l" data-t="rh.keys">Keys</span>
       <button class="btn" type="button" id="keysBtn">5 keys</button>
       <button class="btn" type="button" id="layBtn">Standard</button></div>
+    <div id="customKeys" class="customKeys" hidden></div>
     <div class="set"><span class="l" data-t="rh.lanesMod">Lanes</span><button class="btn" type="button" id="laneModBtn">Normal</button>
       <span class="l" data-t="rh.vision" style="min-width:auto">Notes</span><button class="btn" type="button" id="visModBtn">Normal</button></div>
     <p class="hint" data-t-html="rh.modsHint"></p>
