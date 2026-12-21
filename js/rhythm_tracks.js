@@ -303,6 +303,7 @@ window.VALP_RHYTHM_TRACKS = [
     id: 'canon', lift: 1, emoji: '🎻', bpm: 160, color: '#ff4d6d', reverb: 0.15, padVol: 0.7, leadVol: 1.15, arpVol: 0.32,
     name: { en: 'Canon Rock Riot', ko: '캐논 락 폭주' }, genre: { en: 'Music box → Metal', ko: '오르골 → 메탈' },
     credit: 'Pachelbel, Canon in D (public domain) · VALP Town rock arrangement',
+    keysound: true,   // the melody is played by the player (audio/rhythm/canon_bg.mp3 + canon_lead.mp3)
     diffs: ['normal', 'hard', 'insane'],
     inst: { lead: 'guitar', bass: 'rock', pad: 'strings', arp: 'bell' }, arpPat: '0120', arpRate: 2,
     bassPat: 'x.x.x.x.x.x.x.x.', gtrPat: 'x.xxx.xxx.xxx.x.',

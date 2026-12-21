@@ -23,7 +23,7 @@
   // Tiếng Việt (vi) texts (2026-12-20); a key missing here falls back to English
   VALPLang.add({ vi: {
       'rh.title': '🥁 Gõ Theo Nhịp', 'rh.intro': 'Gõ các nốt khi chúng chạm vạch, theo đúng nhịp nhạc!',
-      'rh.settings': 'Cài đặt', 'rh.speed': 'Tốc độ nốt', 'rh.offset': 'Lệch thời gian', 'rh.tick': 'Tiếng gõ', 'rh.keys': 'Phím',
+      'rh.settings': 'Cài đặt', 'rh.speed': 'Tốc độ nốt', 'rh.offset': 'Lệch thời gian', 'rh.tick': 'Tiếng gõ', 'rh.ks': 'Âm phím', 'rh.ksHint': 'Bài 🎹: giai điệu chỉ vang lên khi bạn gõ trúng nốt.', 'rh.keys': 'Phím',
       'rh.keys4': '4 phím', 'rh.keys5': '5 phím',
       'rh.layNear': 'Sát nhau: {k}', 'rh.layWide': 'Chuẩn: {k}', 'rh.layCustom': 'Phím của tôi: {k}',
       'rh.ckHint': 'Chạm vào một làn rồi bấm phím bạn muốn. Phím đã dùng ở làn khác sẽ đổi chỗ.', 'rh.ckWait': 'Bấm phím cho làn {n} (Esc = hủy)', 'rh.ckBlocked': 'Không dùng được phím {k} (dành cho tạm dừng / tốc độ).', 'rh.ckReset': '↺ Về D F J K', 'rh.spaceKey': 'Space',
@@ -66,7 +66,7 @@
   VALPLang.add({
     en: {
       'rh.title': '🥁 Rhythm Tap', 'rh.intro': 'Hit the notes when they reach the line, in time with the music!',
-      'rh.settings': 'Settings', 'rh.speed': 'Note speed', 'rh.offset': 'Timing offset', 'rh.tick': 'Tap sound', 'rh.keys': 'Keys',
+      'rh.settings': 'Settings', 'rh.speed': 'Note speed', 'rh.offset': 'Timing offset', 'rh.tick': 'Tap sound', 'rh.ks': 'Key sounds', 'rh.ksHint': '🎹 songs: the melody plays only when you hit its notes.', 'rh.keys': 'Keys',
       'rh.keys4': '4 keys', 'rh.keys5': '5 keys',
       'rh.layNear': 'Side by side: {k}', 'rh.layWide': 'Standard: {k}', 'rh.layCustom': 'My keys: {k}',
       'rh.ckHint': 'Tap a lane, then press the key you want. A key used by another lane swaps places.', 'rh.ckWait': 'Press the key for lane {n} (Esc = cancel)', 'rh.ckBlocked': '{k} can\'t be used (it pauses or changes speed).', 'rh.ckReset': '↺ Back to D F J K', 'rh.spaceKey': 'Space',
@@ -108,7 +108,7 @@
     },
     ko: {
       'rh.title': '🥁 리듬 탭', 'rh.intro': '노트가 선에 닿을 때 음악에 맞춰 치세요!',
-      'rh.settings': '설정', 'rh.speed': '노트 속도', 'rh.offset': '타이밍 보정', 'rh.tick': '탭 소리', 'rh.keys': '키',
+      'rh.settings': '설정', 'rh.speed': '노트 속도', 'rh.offset': '타이밍 보정', 'rh.tick': '탭 소리', 'rh.ks': '키음', 'rh.ksHint': '🎹 표시 곡: 노트를 쳐야 멜로디가 나와요. 놓치면 그 부분이 비어요.', 'rh.keys': '키',
       'rh.keys4': '4키', 'rh.keys5': '5키',
       'rh.layNear': '가운데 붙여서: {k}', 'rh.layWide': '표준: {k}', 'rh.layCustom': '내 키: {k}',
       'rh.ckHint': '줄을 누르고 원하는 키를 누르세요. 다른 줄이 쓰던 키면 서로 자리를 바꿔요.', 'rh.ckWait': '{n}번 줄에 쓸 키를 누르세요 (Esc = 취소)', 'rh.ckBlocked': '{k} 키는 쓸 수 없어요 (일시정지 / 속도 키).', 'rh.ckReset': '↺ D F J K로 되돌리기', 'rh.spaceKey': '스페이스',
@@ -172,6 +172,36 @@
     bufs[song.id] = song.audio ? fromFile : fromFile.catch(() => VALPMusic.render(song, ac.sampleRate).then(r => ({ buf: r.buf, lead: r.lead })));
     bufs[song.id].catch(() => { delete bufs[song.id]; });
     return bufs[song.id];
+  }
+  // Key sounds (song.keysound): the backing track without the melody + the melody alone. If either is missing, play the normal file.
+  const fetchBuf = url => fetch(`${url}?v=${AUDIO_V}`).then(r => { if (!r.ok) throw new Error('no file'); return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => ac.decodeAudioData(ab, res, rej)));
+  function loadKs(song) {
+    const k = song.id + '#ks';
+    if (!bufs[k]) {
+      bufs[k] = Promise.all([fetchBuf(`audio/rhythm/${song.id}_bg.mp3`), fetchBuf(`audio/rhythm/${song.id}_lead.mp3`)])
+        .then(([bg, lead]) => ({ buf: bg, leadBuf: lead, lead: FILE_LEAD }));
+      bufs[k].catch(() => { delete bufs[k]; });
+    }
+    return bufs[k].catch(() => loadSong(song));
+  }
+  // every melody note owns the piece of the melody from its own time to the next melody note (so on easier charts one note may play a few)
+  function ksSegments(notes) {
+    const mel = notes.filter(n => n.mel).sort((a, b) => a.time - b.time);
+    mel.forEach((n, i) => { n.ksEnd = Math.min(i + 1 < mel.length ? mel[i + 1].time - 0.02 : n.time + 3, n.time + 4); });
+  }
+  function playKs(n) {
+    if (!G || !G.leadBuf || !G.out || n.ksPlayed) return;
+    n.ksPlayed = true;
+    const s0 = n.time - 0.03, s1 = Math.max(n.ksEnd || n.time + 0.5, (n.end || 0) + 0.1);
+    const when = Math.max(ac.currentTime + 0.005, G.start + s0), endAt = G.start + s1;
+    if (endAt - when < 0.03) return;
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = G.leadBuf; src.connect(g); g.connect(G.out);
+    const late = when > G.start + s0 + 0.01;
+    g.gain.setValueAtTime(late ? 0.0001 : 1, when); if (late) g.gain.exponentialRampToValueAtTime(1, when + 0.012);
+    g.gain.setValueAtTime(1, endAt); g.gain.linearRampToValueAtTime(0.0001, endAt + 0.08);
+    src.start(when, Math.max(0, G.leadOff + (when - G.start)), endAt + 0.09 - when);
   }
 
   // ================== sound (Web Audio) ==================
@@ -334,7 +364,7 @@
   cv.tabIndex = -1;
   const fx = VALPFx.create();
   let W = 0, H = 0, DPR = 1;
-  let speed = store.get('valp_rhythm_speed', 2), offsetMs = store.get('valp_rhythm_offset', 0), tickOn = store.get('valp_rhythm_tick', true);
+  let speed = store.get('valp_rhythm_speed', 2), offsetMs = store.get('valp_rhythm_offset', 0), tickOn = store.get('valp_rhythm_tick', true), ksOn = store.get('valp_rhythm_ks', true);
   let keysSet = store.get('valp_rhythm_keys', 5) === 4 ? 4 : 5;
   let laneMod = store.get('valp_rhythm_lanemod', 'off'), visMod = store.get('valp_rhythm_vismod', 'off');
   // Mirror / Random: the same chart, other lanes. On 5 keys the BOOM lane stays in the middle.
@@ -476,8 +506,10 @@
           key: `${song.id}_${diff}${keysSet === 5 ? '_5k' : ''}`, title: `${song.emoji} ${VALPLang.pick(song.name)}${song.artist ? ' · ' + song.artist : ''}`,
           sub: `${T('rh.' + diff)} Lv.${levelOf(song, diff, keysSet)}` });
     enterStage();
-    loadSong(song).then(({ buf, lead }) => {
+    const useKs = song.keysound && ksOn;
+    (useKs ? loadKs(song) : loadSong(song)).then(({ buf, lead, leadBuf }) => {
       if (G !== myG) return;
+      if (leadBuf) { G.leadBuf = leadBuf; G.leadOff = lead; ksSegments(G.notes); }
       const src = ac.createBufferSource(); src.buffer = buf; src.connect(G.out = newMaster());
       if (song.audio && tickOn) { const ksb = ac.createGain(); ksb.gain.value = 0.45; ksb.connect(G.out); G.keySnd = VALPMusic.keySounds(ac, song, ksb); }   // recorded songs: keys play music
       G.start = ac.currentTime + Math.max(0.8, lead + 0.05); src.start(G.start - lead); G.src = src; G.loading = false;
@@ -534,7 +566,7 @@
     if (!G || G.paused || G.done) return;
     if (lane >= G.keys) return;
     held[lane] = 1; laneFlash[lane] = 1;
-    if (tickOn && G.out && !G.keySnd) SYN.tick(ac.currentTime, G.out, lane);
+    if (tickOn && G.out && !G.keySnd && !G.leadBuf) SYN.tick(ac.currentTime, G.out, lane);
     const now = songTime(at) - offsetMs / 1000;
     const { xs, ws, hitY } = layout(), x = xs[lane] + ws[lane] / 2, col = LANES[G.keys].col[lane];
     if (G.rec) {
@@ -550,10 +582,11 @@
       if (n.hit || n.lane !== lane) continue;
       if (Math.abs(n.time - now) <= JUDGE[2].w) { best = n; break; }
     }
-    if (!best) { if (tickOn && G.keySnd && G.out) SYN.tick(ac.currentTime, G.out, lane); return; }   // empty press: the little tick
+    if (!best) { if (tickOn && (G.keySnd || G.leadBuf) && G.out) SYN.tick(ac.currentTime, G.out, lane); return; }   // empty press: the little tick
     const dt = now - best.time, j = JUDGE.find(q => Math.abs(dt) <= q.w);
     if (G.keySnd && !(G.keySnd(best.snd, j.k === 'good' ? 0.6 : 1)) && tickOn) SYN.tick(ac.currentTime, G.out, lane);   // the note's own sound
     best.hit = j.k;
+    if (best.mel && G.leadBuf) playKs(best);
     if (best.end) { best.holding = true; G.holds[lane] = best; }
     G.counts[j.k]++; G.combo++; G.maxCombo = Math.max(G.maxCombo, G.combo); G.offs.push(dt);
     G.score += j.v;
@@ -1004,7 +1037,7 @@
     if (tab === 'orig') {
       $('songs').innerHTML = SONGS.map((s, si) => {
         const secs = Math.round(dataOf(s).beats * 60 / s.bpm), len = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small${s.credit ? ` title="${esc(s.credit)}"` : ''}>${esc(VALPLang.pick(s.genre))} · ${Math.round(s.bpm)} BPM · ${len}${s.artist ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.artist)}</a> (${esc(s.license)})` : ''}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
+        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small${s.credit ? ` title="${esc(s.credit)}"` : ''}>${s.keysound ? '🎹 ' : ''}${esc(VALPLang.pick(s.genre))} · ${Math.round(s.bpm)} BPM · ${len}${s.artist ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.artist)}</a> (${esc(s.license)})` : ''}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
           <div class="diffs${diffsOf(s).length > 3 ? ' four' : ''}">${DIFFS.map((d, di) => {
             if (!diffsOf(s).includes(d)) return '';
             const b = bestTxt(`${s.id}_${d}${keysSet === 5 ? '_5k' : ''}`), lv = levelOf(s, d, keysSet);
@@ -1024,6 +1057,7 @@
     $('spdVal').textContent = speed.toFixed(1);
     $('offVal').textContent = `${offsetMs > 0 ? '+' : ''}${offsetMs} ms`;
     $('tickBtn').textContent = T(tickOn ? 'rh.on' : 'rh.off');
+    $('ksBtn').textContent = T(ksOn ? 'rh.on' : 'rh.off');
     $('keysBtn').textContent = T(keysSet === 5 ? 'rh.keys5' : 'rh.keys4');
     $('layBtn').textContent = T({ near: 'rh.layNear', wide: 'rh.layWide', custom: 'rh.layCustom' }[keyLay], { k: LANES[keysSet].lab.join(' ').replace('SPACE', T('rh.spaceKey')) });
     renderCustom();
@@ -1097,6 +1131,7 @@
   $('spdDown').onclick = () => setSpeed(speed - 0.5); $('spdUp').onclick = () => setSpeed(speed + 0.5);
   $('offDown').onclick = () => setOffset(offsetMs - 10); $('offUp').onclick = () => setOffset(offsetMs + 10);
   $('tickBtn').onclick = () => { tickOn = !tickOn; store.set('valp_rhythm_tick', tickOn); renderMenu(); };
+  $('ksBtn').onclick = () => { ksOn = !ksOn; store.set('valp_rhythm_ks', ksOn); renderMenu(); };
   $('laneModBtn').onclick = () => { laneMod = { off: 'mirror', mirror: 'random', random: 'off' }[laneMod]; store.set('valp_rhythm_lanemod', laneMod); renderMenu(); };
   $('visModBtn').onclick = () => { visMod = { off: 'hidden', hidden: 'sudden', sudden: 'off' }[visMod]; store.set('valp_rhythm_vismod', visMod); renderMenu(); };
   $('rankClose').onclick = () => hide('rankBox');

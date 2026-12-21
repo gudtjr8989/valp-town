@@ -230,8 +230,9 @@ window.VALPMusic = (() => {
     const bassBus = A.createGain(); bassBus.gain.value = 0.7 * (song.bassVol || 1); bassBus.connect(music);
     const gtrBus = A.createGain(); gtrBus.gain.value = song.gtrVol || 1; gtrBus.connect(pan(music, 0.15));
     return {
-      play(e, t0) {
+      play(e, t0, duckOnly) {
         const t = t0 + e.t * spb, d = (e.d || 0.5) * spb, v = e.v == null ? 1 : e.v;
+        if (duckOnly) { if (song.pump) { duck.gain.setValueAtTime(1 - song.pump, t); duck.gain.linearRampToValueAtTime(1, t + Math.min(0.35, spb * 0.8)); } return; }
         switch (e.f) {
           case 'lead': (e.inst && LEAD[e.inst] || lead)(t, e.m, d, v, leadBus); break;
           case 'gtr': GTR(t, e.m, d, v, gtrBus); break;
@@ -252,12 +253,18 @@ window.VALPMusic = (() => {
   }
 
   // Render the whole song into a sound buffer (stereo). Used by the render tool and as an in-browser fallback.
-  function render(song, sampleRate = 44100) {
+  //   part: 'all' (default), 'bg' (everything but the melody) or 'lead' (only the melody), for key sounds:
+  //   the game plays the 'bg' file and adds each melody piece from the 'lead' file only when its note is hit.
+  function render(song, sampleRate = 44100, part = 'all') {
     const data = build(song), secs = data.beats * data.spb + 2.5;
     const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const A = new OAC(2, Math.ceil(secs * sampleRate), sampleRate);
     const I = makeInstruments(A, song), t0 = 0.05;
-    for (const e of data.ev) I.play(e, t0);
+    for (const e of data.ev) {
+      if (part === 'bg' && e.f === 'lead') continue;
+      if (part === 'lead' && e.f !== 'lead') { if (e.f === 'kick') I.play(e, t0, true); continue; }   // keep the kick's ducking, not its sound
+      I.play(e, t0);
+    }
     return A.startRendering().then(buf => ({ buf, lead: t0, data }));
   }
 
@@ -372,7 +379,7 @@ window.VALPMusic = (() => {
       }
     }
     const spb = 60 / song.bpm;
-    return out.map(n => ({ time: n.t * spb, lane: n.lane, end: n.end ? n.end * spb : null, hit: null, snd: n.snd || null }));
+    return out.map(n => ({ time: n.t * spb, lane: n.lane, end: n.end ? n.end * spb : null, hit: null, snd: n.snd || null, mel: n.mel ? 1 : 0 }));
   }
   // Difficulty number 1-15 from how many notes per second there are (long notes count a little more).
   function level(notes, song, max = 15) {
