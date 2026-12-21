@@ -1,6 +1,7 @@
 // VALP Town - Rhythm Tap (2026-12-20, DJ stage update)
 //   Notes fall down the lanes; hit them when they reach the line, in time with the music.
-//   4 keys (D F J K) or 5 keys (D F Space J K, the wide middle lane is the "BOOM" lane for your thumbs).
+//   4 keys (F G H J side by side) or 5 keys (D F G H J, the wide middle lane G is the "BOOM" lane; Space too).
+//   Settings can switch to the old split layout (D F J K / D F Space J K): 'valp_rhythm_lay' = 'near' | 'wide'.
 //   Two kinds of songs:
 //     - VALP originals, synthesised live with Web Audio (no files). Charts come from the same melody and drums.
 //     - Real songs (js/rhythm_songs.js) that play in YouTube's own visible player. Notes follow the video's clock.
@@ -23,9 +24,10 @@
   VALPLang.add({ vi: {
       'rh.title': '🥁 Gõ Theo Nhịp', 'rh.intro': 'Gõ các nốt khi chúng chạm vạch, theo đúng nhịp nhạc!',
       'rh.settings': 'Cài đặt', 'rh.speed': 'Tốc độ nốt', 'rh.offset': 'Lệch thời gian', 'rh.tick': 'Tiếng gõ', 'rh.keys': 'Phím',
-      'rh.keys4': '4 phím', 'rh.keys5': '5 phím + Space',
+      'rh.keys4': '4 phím', 'rh.keys5': '5 phím',
+      'rh.layNear': 'Sát nhau: {k}', 'rh.layWide': 'Hai tay xa: {k}', 'rh.spaceKey': 'Space',
       'rh.offsetHint': 'Dùng tai nghe Bluetooth? Sau một bài hãy bấm "Chỉnh nhịp cho tôi".',
-      'rh.how': 'Cách chơi', 'rh.howText': '<b>4 phím</b>: D F J K (hoặc phím mũi tên). <b>5 phím</b>: D F <b>Space</b> J K, làn vàng rộng ở giữa là làn BOOM cho ngón cái. Điện thoại: chạm vào các làn. <b>Esc</b> = tạm dừng.<br>Gõ nốt khi nốt chạm vạch. <b>Nốt dài</b>: giữ cho đến khi đuôi nốt chạm vạch. Combo dài làm đầy thanh groove, và full combo được ⭐.',
+      'rh.how': 'Cách chơi', 'rh.howText': '<b>4 phím</b>: F G H J, sát nhau (hoặc phím mũi tên). <b>5 phím</b>: D F <b>G</b> H J, làn vàng rộng ở giữa là làn BOOM (Space cũng được). Muốn hai tay xa (D F J K) thì đổi trong Cài đặt. Điện thoại: chạm vào các làn. <b>Esc</b> = tạm dừng.<br>Gõ nốt khi nốt chạm vạch. <b>Nốt dài</b>: giữ cho đến khi đuôi nốt chạm vạch. Combo dài làm đầy thanh groove, và full combo được ⭐.',
       'rh.back': '⬅ Về làng', 'rh.credit': 'Tất cả bài hát là nhạc gốc của Làng VALP, được viết và tổng hợp bằng code cho trò chơi này.',
       'rh.paused': '⏸ Tạm dừng', 'rh.resume': '▶ Chơi tiếp', 'rh.restart': '⟳ Chơi lại', 'rh.songs': '☰ Bài hát', 'rh.again': '⟳ Chơi lại',
       'rh.easy': 'Dễ', 'rh.normal': 'Thường', 'rh.hard': 'Khó', 'rh.notes': '{n} nốt', 'rh.best': 'Kỷ lục {s}',
@@ -64,9 +66,10 @@
     en: {
       'rh.title': '🥁 Rhythm Tap', 'rh.intro': 'Hit the notes when they reach the line, in time with the music!',
       'rh.settings': 'Settings', 'rh.speed': 'Note speed', 'rh.offset': 'Timing offset', 'rh.tick': 'Tap sound', 'rh.keys': 'Keys',
-      'rh.keys4': '4 keys', 'rh.keys5': '5 keys + Space',
+      'rh.keys4': '4 keys', 'rh.keys5': '5 keys',
+      'rh.layNear': 'Side by side: {k}', 'rh.layWide': 'Hands apart: {k}', 'rh.spaceKey': 'Space',
       'rh.offsetHint': 'Bluetooth earphones? Use "Fix my timing" after a song.',
-      'rh.how': 'How to play', 'rh.howText': '<b>4 keys</b>: D F J K (or arrows). <b>5 keys</b>: D F <b>Space</b> J K, the wide gold lane in the middle is the BOOM lane for your thumbs. Phone: tap the lanes. <b>Esc</b> = pause.<br>Hit the notes as they touch the line. <b>Long notes</b>: keep holding until the tail reaches the line. Long combos fill the groove gauge, and a full combo gets a ⭐.',
+      'rh.how': 'How to play', 'rh.howText': '<b>4 keys</b>: F G H J, side by side (or arrows). <b>5 keys</b>: D F <b>G</b> H J, the wide gold lane in the middle is the BOOM lane (Space works too). Like hands apart (D F J K)? Switch it in Settings. Phone: tap the lanes. <b>Esc</b> = pause.<br>Hit the notes as they touch the line. <b>Long notes</b>: keep holding until the tail reaches the line. Long combos fill the groove gauge, and a full combo gets a ⭐.',
       'rh.back': '⬅ Back to town', 'rh.credit': 'All the songs are VALP Town originals, written and synthesised in code for this game.',
       'rh.paused': '⏸ Paused', 'rh.resume': '▶ Continue', 'rh.restart': '⟳ Restart', 'rh.songs': '☰ Songs', 'rh.again': '⟳ Play again',
       'rh.easy': 'Easy', 'rh.normal': 'Normal', 'rh.hard': 'Hard', 'rh.notes': '{n} notes', 'rh.best': 'Best {s}',
@@ -104,9 +107,10 @@
     ko: {
       'rh.title': '🥁 리듬 탭', 'rh.intro': '노트가 선에 닿을 때 음악에 맞춰 치세요!',
       'rh.settings': '설정', 'rh.speed': '노트 속도', 'rh.offset': '타이밍 보정', 'rh.tick': '탭 소리', 'rh.keys': '키',
-      'rh.keys4': '4키', 'rh.keys5': '5키 + 스페이스',
+      'rh.keys4': '4키', 'rh.keys5': '5키',
+      'rh.layNear': '붙여서: {k}', 'rh.layWide': '양손 벌려서: {k}', 'rh.spaceKey': '스페이스',
       'rh.offsetHint': '블루투스 이어폰이면 곡이 끝난 뒤 "타이밍 맞추기"를 눌러 보세요.',
-      'rh.how': '하는 법', 'rh.howText': '<b>4키</b>: D F J K (또는 방향키). <b>5키</b>: D F <b>스페이스</b> J K, 가운데 넓은 금색 줄은 엄지로 치는 BOOM 줄이에요. 폰: 줄을 탭. <b>Esc</b> = 일시정지.<br>노트가 선에 닿는 순간 누르세요. <b>롱노트</b>는 꼬리가 선에 닿을 때까지 꾹 누르고 있어야 해요. 콤보가 이어지면 그루브 게이지가 차오르고, 하나도 안 놓치면 ⭐ 풀콤보!',
+      'rh.how': '하는 법', 'rh.howText': '<b>4키</b>: F G H J, 바로 옆에 붙은 키 (또는 방향키). <b>5키</b>: D F <b>G</b> H J, 가운데 넓은 금색 줄은 BOOM 줄이에요 (스페이스도 돼요). 양손 벌린 D F J K가 좋으면 설정에서 바꿔요. 폰: 줄을 탭. <b>Esc</b> = 일시정지.<br>노트가 선에 닿는 순간 누르세요. <b>롱노트</b>는 꼬리가 선에 닿을 때까지 꾹 누르고 있어야 해요. 콤보가 이어지면 그루브 게이지가 차오르고, 하나도 안 놓치면 ⭐ 풀콤보!',
       'rh.back': '⬅ 마을로 돌아가기', 'rh.credit': '모든 곡이 이 게임을 위해 코드로 작곡하고 합성한 VALP 타운 오리지널 곡이에요.',
       'rh.paused': '⏸ 일시정지', 'rh.resume': '▶ 계속하기', 'rh.restart': '⟳ 처음부터', 'rh.songs': '☰ 곡 고르기', 'rh.again': '⟳ 다시 하기',
       'rh.easy': '쉬움', 'rh.normal': '보통', 'rh.hard': '어려움', 'rh.notes': '노트 {n}개', 'rh.best': '최고 {s}',
@@ -340,14 +344,27 @@
   const held = [0, 0, 0, 0, 0], laneFlash = [0, 0, 0, 0, 0];
   const JUDGE = [{ k: 'perfect', w: 0.045, v: 1, c: '#ffe36b' }, { k: 'great', w: 0.09, v: 0.7, c: '#7dffb0' }, { k: 'good', w: 0.135, v: 0.4, c: '#8fd0f0' }];
   const MISS = { k: 'miss', c: '#ff6b7d' };
-  const LANES = {
-    4: { lab: ['D', 'F', 'J', 'K'], col: ['#ff6fae', '#62e3ff', '#62e3ff', '#ff6fae'], w: [1, 1, 1, 1] },
-    5: { lab: ['D', 'F', 'SPACE', 'J', 'K'], col: ['#ff6fae', '#62e3ff', '#ffc94a', '#62e3ff', '#ff6fae'], w: [1, 1, 1.5, 1, 1] }
+  // Key layout: 'near' (default) = keys right next to each other (F G H J / D F G H J),
+  // 'wide' = the old split hands (D F J K / D F Space J K). Saved in 'valp_rhythm_lay'.
+  let keyLay = store.get('valp_rhythm_lay', 'near') === 'wide' ? 'wide' : 'near';
+  const LANE_LOOK = {
+    4: { col: ['#ff6fae', '#62e3ff', '#62e3ff', '#ff6fae'], w: [1, 1, 1, 1] },
+    5: { col: ['#ff6fae', '#62e3ff', '#ffc94a', '#62e3ff', '#ff6fae'], w: [1, 1, 1.5, 1, 1] }
   };
-  const KEYMAP = {
-    4: { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 },
-    5: { KeyD: 0, KeyF: 1, Space: 2, KeyV: 2, KeyB: 2, KeyN: 2, KeyJ: 3, KeyK: 4, ArrowLeft: 0, ArrowDown: 1, ArrowUp: 3, ArrowRight: 4 }
+  const LABS = {
+    near: { 4: ['F', 'G', 'H', 'J'], 5: ['D', 'F', 'G', 'H', 'J'] },
+    wide: { 4: ['D', 'F', 'J', 'K'], 5: ['D', 'F', 'SPACE', 'J', 'K'] }
   };
+  const ARROWS = { 4: { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 2, ArrowRight: 3 }, 5: { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 3, ArrowRight: 4 } };
+  const KEYMAPS = {
+    near: { 4: { KeyF: 0, KeyG: 1, KeyH: 2, KeyJ: 3, ...ARROWS[4] },
+            5: { KeyD: 0, KeyF: 1, KeyG: 2, Space: 2, KeyH: 3, KeyJ: 4, ...ARROWS[5] } },
+    wide: { 4: { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3, ...ARROWS[4] },
+            5: { KeyD: 0, KeyF: 1, Space: 2, KeyV: 2, KeyB: 2, KeyN: 2, KeyJ: 3, KeyK: 4, ...ARROWS[5] } }
+  };
+  const LANES = { 4: { get lab() { return LABS[keyLay][4]; }, ...LANE_LOOK[4] }, 5: { get lab() { return LABS[keyLay][5]; }, ...LANE_LOOK[5] } };
+  // A game controller (gamepad.js, ev.vgp) always sends the old D F J K / Space keys, so it keeps the 'wide' map.
+  const laneOfKey = (k, e) => KEYMAPS[e.vgp ? 'wide' : keyLay][k][e.code];
   const DANCERS = ['fruckee', 'blue_rabbit', 'hohoia', 'gaebulbul'].map(n => { const i = new Image(); i.src = `images/character/${n}_pixel.png`; return i; });
   const nKeys = () => G ? G.keys : keysSet;
 
@@ -650,11 +667,11 @@
     if (!G || G.done || e.repeat) return;
     if ((e.code === 'Digit1' || e.code === 'Digit2') && !G.rec) { setSpeed(speed + (e.code === 'Digit2' ? 0.5 : -0.5)); fx.text(W / 2, H * 0.3, T('rh.speedNow', { s: speed.toFixed(1) }), { color: '#62e3ff', size: 22, life: 0.8 }); return; }
     if (G.rec === 'beat') { if (!/^(Tab|Alt|Control|Meta|Shift)/.test(e.code)) { e.preventDefault(); press(0); } return; }
-    const l = KEYMAP[G.keys][e.code];
+    const l = laneOfKey(G.keys, e);
     if (l == null) return;
     e.preventDefault(); press(l);
   });
-  addEventListener('keyup', e => { if (!G) return; const l = KEYMAP[G.keys][e.code]; if (l != null) release(l); if (G.rec === 'beat') release(0); });
+  addEventListener('keyup', e => { if (!G) return; const l = laneOfKey(G.keys, e); if (l != null) release(l); if (G.rec === 'beat') release(0); });
   const ptrLane = new Map();
   function laneAt(x) {
     const { xs, ws, k } = layout();
@@ -926,6 +943,7 @@
     $('offVal').textContent = `${offsetMs > 0 ? '+' : ''}${offsetMs} ms`;
     $('tickBtn').textContent = T(tickOn ? 'rh.on' : 'rh.off');
     $('keysBtn').textContent = T(keysSet === 5 ? 'rh.keys5' : 'rh.keys4');
+    $('layBtn').textContent = T(keyLay === 'near' ? 'rh.layNear' : 'rh.layWide', { k: LANES[keysSet].lab.join(' ').replace('SPACE', T('rh.spaceKey')) });
     $('laneModBtn').textContent = T({ off: 'rh.modOff', mirror: 'rh.mirror', random: 'rh.random' }[laneMod]);
     $('visModBtn').textContent = T({ off: 'rh.modOff', hidden: 'rh.hidden', sudden: 'rh.sudden' }[visMod]);
   }
@@ -1000,6 +1018,7 @@
   $('visModBtn').onclick = () => { visMod = { off: 'hidden', hidden: 'sudden', sudden: 'off' }[visMod]; store.set('valp_rhythm_vismod', visMod); renderMenu(); };
   $('rankClose').onclick = () => hide('rankBox');
   $('keysBtn').onclick = () => { keysSet = keysSet === 5 ? 4 : 5; store.set('valp_rhythm_keys', keysSet); renderMenu(); };
+  $('layBtn').onclick = () => { keyLay = keyLay === 'near' ? 'wide' : 'near'; store.set('valp_rhythm_lay', keyLay); renderMenu(); };
   $('pauseBtn').onclick = () => pause(true);
   $('resumeBtn').onclick = () => pause(false);
   $('restartBtn').onclick = () => { if (ac && ac.state === 'suspended') ac.resume(); again(); };
@@ -1011,5 +1030,5 @@
   resize();
   renderMenu();
   requestAnimationFrame(frame);
-  window.__rhythm = { SONGS, YTS, chartOf, levelOf, loadSong, autoChart, gridFrom, press, release, startYT, ytCharts, Y, get G() { return G; }, get now() { return G ? songTime() - offsetMs / 1000 : 0; } };   // for testing
+  window.__rhythm = { SONGS, YTS, chartOf, levelOf, loadSong, autoChart, gridFrom, press, release, startYT, ytCharts, Y, get G() { return G; }, get held() { return held.slice(); }, get now() { return G ? songTime() - offsetMs / 1000 : 0; } };   // for testing
 })();
