@@ -1,8 +1,8 @@
 // VALP Town - VALP Hold'em: the rules of the card game (no drawing, no network).
 // Texas Hold'em with play chips only (never gold). A "tournament": everyone starts with the same chips,
-// the blinds double every few hands, the last player with chips wins.
+// the blinds go up every few hands (gently, then doubling), the last player with chips wins.
 //
-//   const t = VALPPoker.newTable([{ name, cpu: null | 'timid' | 'normal' | 'wild', ... }], { chips: 1000 })
+//   const t = VALPPoker.newTable([{ name, cpu: null | 'timid' | 'normal' | 'wild', ... }], { chips: 3000 })
 //   VALPPoker.startHand(t)               deal a new hand (returns false when the game is over)
 //   VALPPoker.legal(t, i)                what seat i may do now: { fold, check, call, minTo, maxTo } or null
 //   VALPPoker.act(t, i, { a: 'fold' | 'check' | 'call' | 'raise', to })   true if it was allowed
@@ -70,7 +70,14 @@
   }
 
   // ---------- table ----------
-  const DEF = { chips: 1000, sb: 10, bb: 20, levelHands: 6, actSecs: 30 };
+  // blinds go up slowly (about x1.5 a step) so a deep stack lasts; past the list they double
+  const LADDER = [[10, 20], [15, 30], [25, 50], [40, 80], [50, 100], [75, 150], [100, 200], [150, 300], [200, 400], [300, 600], [500, 1000], [750, 1500], [1000, 2000]];
+  const DEF = { chips: 3000, sb: 10, bb: 20, levelHands: 6, actSecs: 30 };
+  function blindsAt(o, lv) {
+    if (o.ladder === false) return [o.sb * 2 ** lv, o.bb * 2 ** lv];
+    const k = Math.min(lv, LADDER.length - 1), [sb, bb] = LADDER[k], x = 2 ** (lv - k) * (o.bb / 20);
+    return [Math.round(sb * x), Math.round(bb * x)];
+  }
   function newTable(players, opt = {}) {
     const o = { ...DEF, ...opt };
     return {
@@ -102,7 +109,7 @@
     if (live.length < 2) { finishGame(t); return false; }
     t.hand++;
     const lv = Math.floor((t.hand - 1) / t.o.levelHands);
-    if (lv !== t.level) { t.level = lv; t.sb = t.o.sb * 2 ** lv; t.bb = t.o.bb * 2 ** lv; }
+    if (lv !== t.level) { t.level = lv; [t.sb, t.bb] = blindsAt(t.o, lv); }
     t.button = nextFrom(t, t.button < 0 ? t.seats.length - 1 : t.button, j => !t.seats[j].out);
     for (const s of t.seats) Object.assign(s, { cards: [], bet: 0, put: 0, folded: s.out, allin: false, acted: false, last: null });
     t.deck = shuffled(); t.board = []; t.result = null; t.street = 'pre';
@@ -113,7 +120,7 @@
     pay(t, bbI, t.bb); t.seats[bbI].last = { a: 'bb', n: t.seats[bbI].bet };
     t.sbI = sbI; t.bbI = bbI;
     for (let k = 0; k < 2; k++) for (const i of live) t.seats[i].cards.push(t.deck.pop());
-    t.curBet = t.bb; t.minRaise = t.bb;
+    t.curBet = t.bb; t.minRaise = t.bb; t.raises = 0;
     t.toAct = nextFrom(t, bbI, j => canMove(t, j));
     t.turnStart = Date.now();
     if (t.toAct < 0 || !needsMove(t)) advance(t);
@@ -145,7 +152,7 @@
       pay(t, i, to - s.bet);
       const by = s.bet - t.curBet;
       if (by >= t.minRaise) t.minRaise = by;
-      if (s.bet > t.curBet) { t.curBet = s.bet; for (const o of t.seats) if (o !== s) o.acted = false; }
+      if (s.bet > t.curBet) { t.curBet = s.bet; t.raises = (t.raises || 0) + 1; for (const o of t.seats) if (o !== s) o.acted = false; }
       s.last = { a: s.allin ? 'allin' : (wasBet ? 'bet' : 'raise'), n: s.bet };
     } else return false;
     s.acted = true;
@@ -168,7 +175,7 @@
     for (;;) {
       if (inHand(t).length === 1) { endHand(t); return; }
       for (const s of t.seats) { s.bet = 0; s.acted = false; }
-      t.curBet = 0; t.minRaise = t.bb;
+      t.curBet = 0; t.minRaise = t.bb; t.raises = 0;
       if (t.street === 'pre') { t.board.push(t.deck.pop(), t.deck.pop(), t.deck.pop()); t.street = 'flop'; }
       else if (t.street === 'flop') { t.board.push(t.deck.pop()); t.street = 'turn'; }
       else if (t.street === 'turn') { t.board.push(t.deck.pop()); t.street = 'river'; }
@@ -286,6 +293,10 @@
     const r = Math.random();
     const raiseTo = mult => Math.max(L.minTo, Math.min(L.maxTo, t.curBet + Math.round((p * mult) / t.bb) * t.bb));
     const short = s.chips <= t.bb * 6;
+    // no endless raise wars: after one raise on this street only clearly strong hands raise again, after two only near-sure winners
+    const rr = t.raises || 0;
+    if (L.canRaise && rr >= 2 && !short && !(eq > 0.62 && r < 0.6 * st.aggr)) L.canRaise = false;
+    if (L.canRaise && rr === 1 && !short && !(strong > 2.4 / st.aggr && r < 0.6)) L.canRaise = false;
     if (L.canRaise && strong > 1.9 / st.aggr && r < 0.75) return { a: 'raise', to: short ? L.maxTo : raiseTo(0.6 + Math.random() * 0.6) };
     if (L.canRaise && strong > 1.35 / st.aggr && r < 0.35 * st.aggr) return { a: 'raise', to: short ? L.maxTo : raiseTo(0.5) };
     if (L.check) {

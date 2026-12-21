@@ -7,7 +7,7 @@
 // Messages go over a direct line when possible (js/net.js), else through Supabase.
 VALPLang.add({
   en: {
-    'pk.title': "🃏 VALP Hold'em", 'pk.intro': "Texas Hold'em with <b>play chips</b> (no gold). Everyone starts with 1,000 chips. The blinds double every 6 hands. The last player with chips wins!",
+    'pk.title': "🃏 VALP Hold'em", 'pk.intro': "Texas Hold'em with <b>play chips</b> (no gold). Everyone starts with 3,000 chips. The blinds go up a little every 6 hands. The last player with chips wins!",
     'pk.vsCpu': 'vs Computer', 'pk.tableSize': 'Players at the table (you included):', 'pk.playCpu': '▶ Play now',
     'pk.online': 'Online with members', 'pk.createRoom': '➕ Make a table', 'pk.seatNote': 'Up to 6 players. Empty seats are played by the computer.',
     'pk.connecting': 'Connecting...', 'pk.offline': 'Online tables are not available right now.', 'pk.ranksBtn': '📖 Hands', 'pk.back': 'Back to town',
@@ -49,7 +49,7 @@ VALPLang.add({
     'pk.inGame': 'playing now', 'pk.tabTurn': '🔔 Your turn!'
   },
   ko: {
-    'pk.title': '🃏 VALP 홀덤', 'pk.intro': '<b>놀이용 칩</b>으로 하는 텍사스 홀덤이에요 (골드는 안 써요). 모두 1,000칩으로 시작하고, 6핸드마다 블라인드가 두 배가 돼요. 마지막까지 칩이 남은 사람이 우승!',
+    'pk.title': '🃏 VALP 홀덤', 'pk.intro': '<b>놀이용 칩</b>으로 하는 텍사스 홀덤이에요 (골드는 안 써요). 모두 3,000칩으로 시작하고, 6핸드마다 블라인드가 조금씩 올라가요. 마지막까지 칩이 남은 사람이 우승!',
     'pk.vsCpu': '컴퓨터와 하기', 'pk.tableSize': '테이블 인원 (나 포함):', 'pk.playCpu': '▶ 바로 시작',
     'pk.online': '멤버와 온라인', 'pk.createRoom': '➕ 테이블 만들기', 'pk.seatNote': '최대 6명. 빈자리는 컴퓨터가 앉아요.',
     'pk.connecting': '연결 중...', 'pk.offline': '지금은 온라인 테이블을 쓸 수 없어요.', 'pk.ranksBtn': '📖 족보', 'pk.back': '마을로 돌아가기',
@@ -92,7 +92,7 @@ VALPLang.add({
   },
   // Tiếng Việt (no vi text = English)
   vi: {
-    'pk.title': '🃏 VALP Hold\'em', 'pk.intro': 'Texas Hold\'em với <b>chip chơi</b> (không dùng vàng). Mọi người bắt đầu với 1.000 chip. Mức cược mù tăng gấp đôi sau mỗi 6 ván. Người cuối cùng còn chip sẽ thắng!',
+    'pk.title': '🃏 VALP Hold\'em', 'pk.intro': 'Texas Hold\'em với <b>chip chơi</b> (không dùng vàng). Mọi người bắt đầu với 3.000 chip. Mức cược mù tăng dần sau mỗi 6 ván. Người cuối cùng còn chip sẽ thắng!',
     'pk.vsCpu': 'Đấu với máy', 'pk.tableSize': 'Số người ở bàn (tính cả bạn):', 'pk.playCpu': '▶ Chơi ngay', 'pk.online': 'Chơi online với thành viên',
     'pk.createRoom': '➕ Tạo bàn', 'pk.seatNote': 'Tối đa 6 người. Ghế trống sẽ do máy chơi.', 'pk.connecting': 'Đang kết nối...',
     'pk.offline': 'Hiện chưa thể chơi bàn online.', 'pk.ranksBtn': '📖 Các tay bài', 'pk.back': 'Về thị trấn', 'pk.feedback': '💬 Góp ý',

@@ -51,7 +51,7 @@ const chipsSum = t => t.seats.reduce((n, s) => n + s.chips, 0);
 const players = n => Array.from({ length: n }, (_, i) => ({ name: 'P' + i }));
 
 test('heads-up: the button pays the small blind and acts first before the flop, last after it', () => {
-  const t = PK.newTable(players(2));
+  const t = PK.newTable(players(2), { chips: 1000 });
   PK.startHand(t);
   assert.equal(t.button, 0);
   assert.equal(t.sbI, 0); assert.equal(t.bbI, 1);
@@ -66,7 +66,7 @@ test('heads-up: the button pays the small blind and acts first before the flop, 
 });
 
 test('three players: blinds left of the button, first to act left of the big blind, option for the big blind', () => {
-  const t = PK.newTable(players(3));
+  const t = PK.newTable(players(3), { chips: 1000 });
   PK.startHand(t);
   assert.deepEqual([t.button, t.sbI, t.bbI, t.toAct], [0, 1, 2, 0]);
   PK.act(t, 0, { a: 'call' }); PK.act(t, 1, { a: 'call' });
@@ -78,13 +78,13 @@ test('three players: blinds left of the button, first to act left of the big bli
   assert.equal(t.toAct, 1, 'first player left of the button acts first after the flop');
 });
 
-test('the button moves and the blinds double every 6 hands', () => {
-  const t = PK.newTable(players(3));
+test('the button moves and the blinds go up every 6 hands (20 -> 30)', () => {
+  const t = PK.newTable(players(3), { chips: 1000 });
   const seen = [];
   for (let h = 1; h <= 7; h++) {
     PK.startHand(t);
     seen.push(t.button);
-    if (h <= 6) assert.equal(t.bb, 20); else assert.equal(t.bb, 40);
+    if (h <= 6) assert.equal(t.bb, 20); else assert.equal(t.bb, 30);
     // everybody folds to the big blind
     while (t.street !== 'done') PK.act(t, t.toAct, { a: 'fold' });
   }
@@ -92,7 +92,7 @@ test('the button moves and the blinds double every 6 hands', () => {
 });
 
 test('fold when you could check is turned into a check; wrong seat or junk is refused', () => {
-  const t = PK.newTable(players(2));
+  const t = PK.newTable(players(2), { chips: 1000 });
   PK.startHand(t);
   assert.equal(PK.act(t, 1, { a: 'check' }), false, 'not your turn');
   assert.equal(PK.act(t, 0, { a: 'check' }), false, 'cannot check facing the big blind');
@@ -105,7 +105,7 @@ test('fold when you could check is turned into a check; wrong seat or junk is re
 });
 
 test('raises are clamped between the minimum raise and all-in', () => {
-  const t = PK.newTable(players(2));
+  const t = PK.newTable(players(2), { chips: 1000 });
   PK.startHand(t);
   PK.act(t, 0, { a: 'raise', to: 25 });
   assert.equal(t.seats[0].bet, 40, 'minimum raise is one big blind more');
@@ -115,7 +115,7 @@ test('raises are clamped between the minimum raise and all-in', () => {
 });
 
 test('everybody folds: the last player wins the blinds without a showdown', () => {
-  const t = PK.newTable(players(3));
+  const t = PK.newTable(players(3), { chips: 1000 });
   PK.startHand(t);
   PK.act(t, 0, { a: 'fold' }); PK.act(t, 1, { a: 'fold' });
   assert.equal(t.street, 'done');
@@ -124,7 +124,7 @@ test('everybody folds: the last player wins the blinds without a showdown', () =
 });
 
 test('side pots: a short all-in can only win what it covered', () => {
-  const t = PK.newTable(players(3));
+  const t = PK.newTable(players(3), { chips: 1000 });
   t.seats[0].chips = 100;           // button, short
   PK.startHand(t);
   rig(t, ['As Ah', 'Ks Kh', 'Qs Qh'], '2c 7d 9s Jc 3h');
@@ -141,7 +141,7 @@ test('side pots: a short all-in can only win what it covered', () => {
 });
 
 test('busted players are out, and the game ends with one winner', () => {
-  const t = PK.newTable(players(2));
+  const t = PK.newTable(players(2), { chips: 1000 });
   t.seats[1].chips = 20;
   PK.startHand(t);
   rig(t, ['As Ah', '7s 2h'], '2c 8d 9s Jc 3h');
@@ -153,7 +153,7 @@ test('busted players are out, and the game ends with one winner', () => {
 });
 
 test('split pot: equal hands share, the odd chip goes to the first winner left of the button', () => {
-  const t = PK.newTable(players(3), { sb: 5, bb: 20 });
+  const t = PK.newTable(players(3), { chips: 1000, sb: 5, bb: 20 });
   PK.startHand(t);   // button 0, small blind 1, big blind 2
   rig(t, ['2c 3d', '4c 5d', '6c 7d'], 'Ah Kh Qh Jh Th');   // the board is a royal flush: everybody ties
   PK.act(t, 0, { a: 'call' });
@@ -203,8 +203,39 @@ test('computer players only make legal moves', () => {
   }
 });
 
+test('new tables start with 3000 chips; blinds climb the gentle ladder, then double', () => {
+  const t = PK.newTable(players(2));
+  assert.equal(t.seats[0].chips, 3000);
+  const bbs = [];
+  for (let h = 1; h <= 6 * 15; h++) {
+    t.seats.forEach(s => { s.chips = 1e9; });           // nobody busts: just watch the blinds
+    PK.startHand(t);
+    if ((h - 1) % 6 === 0) bbs.push([t.sb, t.bb]);
+    while (t.street !== 'done') PK.act(t, t.toAct, { a: 'fold' });
+  }
+  assert.deepEqual(plain(bbs), [[10, 20], [15, 30], [25, 50], [40, 80], [50, 100], [75, 150], [100, 200], [150, 300], [200, 400],
+    [300, 600], [500, 1000], [750, 1500], [1000, 2000], [2000, 4000], [4000, 8000]]);
+  const old = PK.newTable(players(2), { ladder: false });
+  for (let h = 1; h <= 7; h++) { PK.startHand(old); while (old.street !== 'done') PK.act(old, old.toAct, { a: 'fold' }); }
+  assert.equal(old.bb, 40, 'ladder: false keeps the old doubling');
+});
+
+test('computer players stop re-raising after two raises unless they are almost sure to win', () => {
+  let raised = 0, tries = 0;
+  for (let g = 0; g < 40; g++) {
+    const t = PK.newTable([{ name: 'a', cpu: 'wild' }, { name: 'b', cpu: 'wild' }, { name: 'c', cpu: 'wild' }]);
+    PK.startHand(t);
+    while (t.street === 'pre' && t.raises < 2) { const m = PK.cpuMove(t, t.toAct); PK.act(t, t.toAct, m.a === 'fold' ? { a: 'raise', to: t.curBet * 2 } : (m.a === 'call' ? { a: 'raise', to: t.curBet * 2 } : m)); }
+    if (t.street !== 'pre') continue;
+    tries++;
+    const m = PK.cpuMove(t, t.toAct);
+    if (m.a === 'raise') { raised++; assert.ok(PK.equity(t.seats[t.toAct].cards, t.board, 2) > 0.5, 'only very strong hands re-raise'); }
+  }
+  assert.ok(tries > 20 && raised < tries / 3, raised + ' of ' + tries);
+});
+
 test('a player only sees their own cards until the showdown', () => {
-  const t = PK.newTable(players(3));
+  const t = PK.newTable(players(3), { chips: 1000 });
   PK.startHand(t);
   const v = PK.view(t, 1);
   assert.deepEqual(plain(v.seats[0].cards), [-1, -1]);
