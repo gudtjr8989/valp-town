@@ -308,7 +308,8 @@ window.VALP_RHYTHM_TRACKS = [
     bassPat: 'x.x.x.x.x.x.x.x.', gtrPat: 'x.xxx.xxx.xxx.x.',
     drums: { main: { k: 'x.....x.x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
              metal: { k: 'x.x.x.x.x.x.x.x.', s: '....x.......x...', r: 'x.x.x.x.x.x.x.x.' },
-             blast: { k: 'xxxxxxxxxxxxxxxx', s: '..x...x...x...x.', r: 'x...x...x...x...' } },
+             blast: { k: 'xxxxxxxxxxxxxxxx', s: '..x...x...x...x.', r: 'x...x...x...x...' },
+             half: { k: 'x.........x.....', s: '........x.......', h: 'x...x...x...x...' } },
     sec: {
       // 1. the trick: a sweet music box ...
       M: { chords: 'D A Bm F#m G D G A', lead: 'bell', drums: 'off', bass: 0, gtr: 0, arp: 1,
@@ -322,6 +323,22 @@ window.VALP_RHYTHM_TRACKS = [
       C: { chords: 'D A Bm F#m G D G A', drums: 'metal',
         mel: ['F#5 E5 D5 E5 F#5 G5 A5 F#5', 'E5 F#5 E5 D5 C#5 D5 E5 C#5', 'D5 C#5 B4 C#5 D5 E5 F#5 D5', 'C#5 D5 C#5 B4 A4 B4 C#5 A4',
               'B4 C#5 D5 B4 G5 F#5 G5 B5', 'A5 G5 F#5 A5 D6 C#6 D6 F#5', 'G5 A5 B5 G5 D6 C#6 B5 G5', 'A5 B5 C#6 E6 A6 - - -'] },
+      V2: { chords: 'D A Bm F#m G D G A', drums: 'metal',
+        mel: ['D5 . D5 F#5 . A5 G5 .', 'F#5 . F#5 D5 . F#5 E5 .', 'D5 . D5 B4 . D5 A5 .', 'G5 . G5 B5 . A5 G5 .',
+              'F#5 . D5 E5 . C#6 . .', 'D6 . D6 F#6 . A6 A5 .', 'B5 . G5 A5 . F#5 E5 .', 'D5 - - - . . . .'] },
+      C2: { chords: 'D A Bm F#m G D G A', drums: 'metal',
+        mel: ['D5 F#5 A5 D6 A5 F#5 D5 F#5', 'C#5 E5 A5 C#6 A5 E5 C#5 E5', 'D5 F#5 B5 D6 B5 F#5 D5 F#5', 'C#5 F#5 A5 C#6 A5 F#5 C#5 F#5',
+              'B4 D5 G5 B5 G5 D5 B4 D5', 'A4 D5 F#5 A5 F#5 D5 A4 D5', 'B4 D5 G5 B5 D6 B5 G5 D5', 'C#5 E5 A5 C#6 E6 - - -'] },
+      // a half-time breather with long notes
+      H: { chords: 'D A Bm F#m G D G A', drums: 'half', gtr: 0,
+        mel: ['F#5 - - - - - - -', 'E5 - - - A5 - - -', 'B5 - - - - - - -', 'A5 - - - F#5 - - -',
+              'G5 - - - - - - -', 'F#5 - - - D6 - - -', 'D6 - - - B5 - - -', 'C#6 - - - - - E5 -'] },
+      // guitar solo
+      S: { chords: 'D A Bm F#m G D G A', drums: 'metal', impact: true,
+        mel: ['A5 B5 A5 G5 F#5 G5 A5 F#5 D5 - - - F#5 - A5 -', 'C#6 D6 C#6 B5 A5 B5 C#6 A5 E5 - - - A5 - C#6 -',
+              'D6 C#6 B5 A5 B5 C#6 D6 F#6 B5 - - - D6 - F#6 -', 'F#6 E6 C#6 A5 F#5 A5 C#6 E6 F#6 - - - - - - -',
+              'G5 A5 B5 D6 G6 F#6 E6 D6 B5 - - - D6 - G6 -', 'F#6 E6 D6 A5 F#5 A5 D6 F#6 A6 - - - F#6 - D6 -',
+              'G6 F#6 E6 D6 B5 C#6 D6 E6 G6 F#6 E6 D6 C#6 B5 A5 G5', 'A5 - - - E6 - - - A6 - - - - - - -'] },
       // 3. back to the music box for a moment (the second trick) ...
       N: { bars: 4, chords: 'D A Bm F#m', lead: 'bell', drums: 'off', bass: 0, gtr: 0, arp: 1,
         mel: ['F#6 - - - D6 - A5 -', 'E6 - - - C#6 - A5 -', 'D6 - - - B5 - F#5 -', 'C#6 - - - A5 - - -'] },
@@ -330,8 +347,11 @@ window.VALP_RHYTHM_TRACKS = [
         mel: ['F#5 E5 F#5 D5 C#5 D5 B4 C#5 D5 E5 F#5 G5 A5 G5 F#5 E5', 'E5 - - - C#5 - E5 - A5 - - - E5 - C#5 -',
               'D5 C#5 D5 B4 A4 B4 F#4 A4 B4 C#5 D5 E5 F#5 E5 D5 C#5', 'C#5 - - - A4 - C#5 - F#5 - - - E5 - C#5 -',
               'B4 A4 B4 G4 F#4 G4 D4 G4 B4 C#5 D5 E5 G5 F#5 E5 D5', 'A5 - - - F#5 - A5 - D6 - - - A5 - F#5 -',
-              'G5 F#5 G5 B5 A5 G5 F#5 E5 D5 E5 F#5 G5 A5 B5 C#6 D6', 'E6 - - - - - - - C#6 - - - A5 - - -'] }
+              'G5 F#5 G5 B5 A5 G5 F#5 E5 D5 E5 F#5 G5 A5 B5 C#6 D6', 'E6 - - - - - - - C#6 - - - A5 - - -'] },
+      D2: { chords: 'D A Bm F#m G D G A', drums: 'blast', drop: true,
+        mel: ['D5 - F#5 - A5 - G5 -', 'F#5 - D5 - F#5 - E5 -', 'D5 - B4 - D5 - A5 -', 'G5 - B5 - A5 - G5 -',
+              'F#5 - D5 - E5 - C#6 -', 'D6 - F#6 - A6 - A5 -', 'B5 - G5 - A5 - F#5 -', 'D6 - - - - - - -'] }
     },
-    form: 'M Z V C V N B D O', endChord: 'D'
+    form: 'M Z V C V2 C2 H S N B D D2 O', endChord: 'D'
   }
 ];

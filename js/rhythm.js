@@ -157,7 +157,7 @@
   const DIFF_CLS = ['green', '', 'red', 'insane'];
   const diffsOf = s => s.diffs || DIFFS.slice(0, 3);                    // a song can offer e.g. normal..insane
   const nearDiff = (s, di) => { const ok = diffsOf(s).map(d => DIFFS.indexOf(d)); return ok.reduce((b, x) => Math.abs(x - di) < Math.abs(b - di) ? x : b, ok[0]); };
-  const AUDIO_V = '20261220c';
+  const AUDIO_V = '20261221a';
   const FILE_LEAD = 0.05;                       // the first beat is 0.05 s into every rendered file
   const dataOf = s => s._data || (s._data = VALPMusic.build(s));
   const chartOf = (s, d, k) => VALPMusic.chart(s, dataOf(s), d, k);
