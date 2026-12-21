@@ -20,6 +20,12 @@
 // (items from the last 7 days they have not seen yet). They can reread everything on the board on City Hall Plaza.
 // Keep real names, private info and money out of this file: it is public on the website.
 window.VALP_NEWS = [
+  { id: 'rhythm_free20', day: '2026-12-21', emoji: '🎧', big: true,
+    title: { en: 'Rhythm Tap: 20 real songs + key sounds', ko: '리듬 탭: 진짜 음악 20곡 + 키음', vi: 'Rhythm Tap: 20 bài nhạc thật + âm phím' },
+    body: { en: '20 free recorded songs in every genre: metal, ska, disco, salsa, celtic, synthwave, lo-fi and more. Your keys now play the music: every hit plays its drum or note. 🎹 songs are split into parts, so a miss leaves a hole!',
+            ko: '메탈, 스카, 디스코, 살사, 켈틱, 신스웨이브, 로파이 등 장르별 무료 녹음곡 20곡! 이제 키를 누르면 음악이 나와요. 🎹 표시 곡은 악기가 나뉘어 있어서 놓치면 그 소리가 비어요!',
+            vi: '20 bài nhạc thu âm miễn phí đủ thể loại: metal, ska, disco, salsa, celtic, synthwave, lo-fi... Giờ phím của bạn chơi nhạc: mỗi nốt trúng phát tiếng trống hoặc giai điệu. Bài 🎹 được tách nhạc cụ, trượt là mất tiếng!' },
+    page: 'rhythm.html' },
   { id: 'rhythm_rock', day: '2026-12-21', emoji: '🎸', big: true,
     title: { en: 'Rhythm Tap: 5 crazy remakes + Insane', ko: '리듬 탭: 반전 리메이크 5곡 + 인세인', vi: 'Rhythm Tap: 5 bản phối điên rồ + Insane' },
     body: { en: 'Canon, School Bell, Twinkle Star and Jingle Bells turn into metal and drum & bass, plus an epic orchestra song. New Insane level (purple) on every song: 2-3x the notes of Hard.',
