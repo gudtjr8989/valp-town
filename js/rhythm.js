@@ -152,22 +152,24 @@
 
   // ================== songs ==================
   // VALP originals: the song text is in js/rhythm_tracks.js, the sound in audio/rhythm/<id>.mp3 (tools/rhythm_render.mjs).
-  const SONGS = (window.VALP_RHYTHM_TRACKS || []).slice().sort((a, b) => a.bpm - b.bpm);
+  // Free recorded songs (CC BY / CC0, js/rhythm_free.js): the sound file is the real recording, the notes come from
+  //   tools/rhythm_analyze.py (song.audio). They always show the composer and the license (CC BY needs the credit).
+  const SONGS = (window.VALP_RHYTHM_TRACKS || []).concat(window.VALP_RHYTHM_FREE || []).sort((a, b) => a.bpm - b.bpm);
   const DIFFS = ['easy', 'normal', 'hard', 'insane'];
   const DIFF_CLS = ['green', '', 'red', 'insane'];
   const diffsOf = s => s.diffs || DIFFS;                                 // a song can offer e.g. normal..insane only
   const nearDiff = (s, di) => { const ok = diffsOf(s).map(d => DIFFS.indexOf(d)); return ok.reduce((b, x) => Math.abs(x - di) < Math.abs(b - di) ? x : b, ok[0]); };
   const AUDIO_V = '20261221a';
   const FILE_LEAD = 0.05;                       // the first beat is 0.05 s into every rendered file
-  const dataOf = s => s._data || (s._data = VALPMusic.build(s));
+  const dataOf = s => s._data || (s._data = s.audio ? VALPMusic.fromAudio(s) : VALPMusic.build(s));
   const chartOf = (s, d, k) => VALPMusic.chart(s, dataOf(s), d, k);
   const levelOf = (s, d, k) => { const key = `${d}_${k}`; s._lv = s._lv || {}; return s._lv[key] || (s._lv[key] = VALPMusic.level(chartOf(s, d, k), s, d === 'insane' ? 20 : 15)); };
   const bufs = {};
   function loadSong(song) {
     if (bufs[song.id]) return bufs[song.id];
     const fromFile = fetch(`audio/rhythm/${song.id}.mp3?v=${AUDIO_V}`).then(r => { if (!r.ok) throw new Error('no file'); return r.arrayBuffer(); })
-      .then(ab => new Promise((res, rej) => ac.decodeAudioData(ab, b => res({ buf: b, lead: FILE_LEAD }), rej)));
-    bufs[song.id] = fromFile.catch(() => VALPMusic.render(song, ac.sampleRate).then(r => ({ buf: r.buf, lead: r.lead })));
+      .then(ab => new Promise((res, rej) => ac.decodeAudioData(ab, b => res({ buf: b, lead: song.audio ? song.audio.lead : FILE_LEAD }), rej)));
+    bufs[song.id] = song.audio ? fromFile : fromFile.catch(() => VALPMusic.render(song, ac.sampleRate).then(r => ({ buf: r.buf, lead: r.lead })));
     bufs[song.id].catch(() => { delete bufs[song.id]; });
     return bufs[song.id];
   }
@@ -471,13 +473,13 @@
     const spb = 60 / song.bpm;
     const myG = G = baseState({ song, diff, data, notes, spb, keys: keysSet, start: Infinity, out: null, loading: true,
           endT: data.beats * spb, total: notes.length + notes.filter(n => n.end).length,
-          key: `${song.id}_${diff}${keysSet === 5 ? '_5k' : ''}`, title: `${song.emoji} ${VALPLang.pick(song.name)}`,
+          key: `${song.id}_${diff}${keysSet === 5 ? '_5k' : ''}`, title: `${song.emoji} ${VALPLang.pick(song.name)}${song.artist ? ' · ' + song.artist : ''}`,
           sub: `${T('rh.' + diff)} Lv.${levelOf(song, diff, keysSet)}` });
     enterStage();
     loadSong(song).then(({ buf, lead }) => {
       if (G !== myG) return;
       const src = ac.createBufferSource(); src.buffer = buf; src.connect(G.out = newMaster());
-      G.start = ac.currentTime + 0.8; src.start(G.start - lead); G.src = src; G.loading = false;
+      G.start = ac.currentTime + Math.max(0.8, lead + 0.05); src.start(G.start - lead); G.src = src; G.loading = false;
     }).catch(() => { if (G === myG) { quitToMenu(); alert(T('rh.loadFail')); } });
   }
   // a real song: c = one entry of ytCharts(song), or rec = 'beat' | 'notes'
@@ -1000,7 +1002,7 @@
     if (tab === 'orig') {
       $('songs').innerHTML = SONGS.map((s, si) => {
         const secs = Math.round(dataOf(s).beats * 60 / s.bpm), len = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
-        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small${s.credit ? ` title="${esc(s.credit)}"` : ''}>${esc(VALPLang.pick(s.genre))} · ${s.bpm} BPM · ${len}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
+        return `<div class="song${si === sel.s ? ' sel' : ''}" style="--sc:${s.color || '#ffc94a'}" data-card="${si}"><div class="top" data-pv="${si}"><span class="emo">${s.emoji}</span><div class="nm"><b>${esc(VALPLang.pick(s.name))}</b><small${s.credit ? ` title="${esc(s.credit)}"` : ''}>${esc(VALPLang.pick(s.genre))} · ${Math.round(s.bpm)} BPM · ${len}${s.artist ? ` · <a href="${esc(s.src)}" target="_blank" rel="noopener">${esc(s.artist)}</a> (${esc(s.license)})` : ''}</small></div><button class="btn small ghost rk" type="button" data-rank="${si}" title="${T('rh.rank')}">🏆</button><span class="pv">${pv.s === si ? '🔊' : '▶'}</span></div>
           <div class="diffs${diffsOf(s).length > 3 ? ' four' : ''}">${DIFFS.map((d, di) => {
             if (!diffsOf(s).includes(d)) return '';
             const b = bestTxt(`${s.id}_${d}${keysSet === 5 ? '_5k' : ''}`), lv = levelOf(s, d, keysSet);

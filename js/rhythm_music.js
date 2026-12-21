@@ -387,5 +387,28 @@ window.VALPMusic = (() => {
     if (max > 15 && r > 15) r = 15 + (r - 15) / 3;      // Insane: Lv.16-20 spread out instead of all hitting the top
     return Math.max(1, Math.min(max, Math.round(r)));
   }
-  return { build, render, chart, level, midi, chordOf };
+
+  // ================== recorded songs (js/rhythm_free.js) ==================
+  //   tools/rhythm_analyze.py listens to the sound file once and writes: drum = one digit per 16th (1 kick, 2 snare, 4 hat),
+  //   mel = 'pos.pitch.len[.w]' (pos and len in 16ths, pos in base 36, pitch = midi - 36, .w = a softer note), secs = [from, to, 'd' drop / 'm' melody].
+  //   This turns that into the same { mel, drum, arp, gtr, secs } our own songs give, so chart() works the same for both.
+  function fromAudio(song) {
+    const A = song.audio, mel = [], arp = [], drum = [], gtr = [];
+    for (const tok of A.mel.split(' ')) {
+      if (!tok) continue;
+      const p = tok.split('.'), t = parseInt(p[0], 36) / 4, n = { t, m: +p[1] + 36, d: +p[2] / 4 };
+      (p[3] === 'w' ? arp : mel).push(n);
+    }
+    for (let i = 0; i < A.drum.length; i++) {
+      const c = +A.drum[i], t = i / 4;
+      if (!c) continue;
+      if (c & 1) drum.push({ t, k: 'k' });
+      if (c & 2) drum.push({ t, k: 's' });
+      if (c & 4) drum.push({ t, k: 'h' });
+      if (c & 3) gtr.push({ t });
+    }
+    const secs = A.secs.map(([from, to, f], i) => ({ from, to, name: f.includes('d') ? 'C' : 'V', drop: f.includes('d'), mel: f.includes('m'), build: false, i }));
+    return { ev: [], mel, drum, arp, gtr, secs, beats: A.beats, spb: 60 / song.bpm };
+  }
+  return { build, render, chart, level, midi, chordOf, fromAudio };
 })();
