@@ -209,7 +209,7 @@
   const cv = $('game'), ctx = cv.getContext('2d');
   let k = 2;
   function resize() {
-    const fit = VALPTouch.place(cv, W, H, { side: 150, bottom: 150, top: 52 });
+    const fit = VALPZoom.fit(cv, W, H, VALPTouch.place(cv, W, H, { side: 150, bottom: 150, top: 52 }), { top: 52, bottom: 150 });   // upright phone: bigger, follows me
     k = Math.max(1, Math.ceil(fit * Math.min(devicePixelRatio || 1, 2)));
     cv.width = W * k; cv.height = H * k;
   }
@@ -841,6 +841,7 @@
     });
   }
   function render(now) {
+    if (G && G.mySeat >= 0 && G.seats[G.mySeat]) VALPZoom.follow(cv, G.seats[G.mySeat].x); else VALPZoom.follow(cv, null);
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(BG, 0, 0);

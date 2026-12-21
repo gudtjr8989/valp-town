@@ -13,7 +13,7 @@ VALPLang.add({ vi: {
     'bl.best': 'Kỷ lục', 'bl.start': '▶ Bay thôi!', 'bl.back': 'Về làng', 'bl.over': 'Bụp! 💥', 'bl.score': 'Điểm',
     'bl.newBest': '🏆 Kỷ lục mới!', 'bl.again': '↻ Bay lại', 'bl.menu': 'Menu',
     'bl.ready': 'Giữ = bay lên · Thả = hạ xuống', 'bl.detail': '{m} m đã bay + {c} cà rốt × 10',
-    'bl.paused': 'Tạm dừng · chạm để bay tiếp', 'bl.spare': 'Bóng dự phòng!', 'bl.saved': 'Phù! Còn một quả bóng',
+    'bl.paused': 'Tạm dừng · chạm để bay tiếp', 'bl.spare': 'Bóng dự phòng!', 'bl.saved': 'Phù! Còn một quả bóng', 'bl.practice': 'Lượt tập: thêm 1 quả bóng 🎈',
     'bl.ground': 'Rơi vào bụi cây rồi!', 'bl.sunset': 'Trời hoàng hôn', 'bl.night': 'Bay đêm', 'bl.morning': 'Chào buổi sáng!',
     'bl.tapStart': 'Giữ để cất cánh!', 'bl.tapSub': 'Giữ = bay lên · Thả = hạ xuống', 'bl.bestFlag': 'KỶ LỤC', 'bl.bestBroke': 'Chuyến bay kỷ lục mới!',
     'bl.close': 'Suýt nữa! +5', 'bl.combo': 'Combo cà rốt ×{n}', 'bl.detail2': '{m} m đã bay + {b} điểm thưởng ({c} cà rốt)',
@@ -30,7 +30,7 @@ VALPLang.add({
     'bl.best': 'Best', 'bl.start': '▶ Fly!', 'bl.back': 'Back to town', 'bl.over': 'Pop! 💥', 'bl.score': 'Score',
     'bl.newBest': '🏆 New best!', 'bl.again': '↻ Fly again', 'bl.menu': 'Menu',
     'bl.ready': 'Hold = rise · Let go = float down', 'bl.detail': '{m} m flown + {c} carrots × 10',
-    'bl.paused': 'Paused · tap to keep flying', 'bl.spare': 'Spare balloon!', 'bl.saved': 'Phew! One balloon left',
+    'bl.paused': 'Paused · tap to keep flying', 'bl.spare': 'Spare balloon!', 'bl.saved': 'Phew! One balloon left', 'bl.practice': 'Practice flight: 1 extra balloon 🎈',
     'bl.ground': 'Landed in the bushes!', 'bl.sunset': 'Sunset sky', 'bl.night': 'Night flight', 'bl.morning': 'Good morning!',
     'bl.tapStart': 'Hold to take off!', 'bl.tapSub': 'Hold = rise · Let go = float down', 'bl.bestFlag': 'BEST', 'bl.bestBroke': 'New record flight!',
     'bl.close': 'Close call! +5', 'bl.combo': 'Carrot combo ×{n}', 'bl.detail2': '{m} m flown + {b} bonus points ({c} carrots)',
@@ -46,7 +46,7 @@ VALPLang.add({
     'bl.best': '최고 기록', 'bl.start': '▶ 날아가기!', 'bl.back': '마을로', 'bl.over': '펑! 💥', 'bl.score': '점수',
     'bl.newBest': '🏆 새 기록!', 'bl.again': '↻ 다시 날기', 'bl.menu': '메뉴',
     'bl.ready': '누르기 = 올라가기 · 떼기 = 내려가기', 'bl.detail': '{m} m 비행 + 당근 {c}개 × 10',
-    'bl.paused': '잠깐 멈춤 · 화면을 누르면 계속', 'bl.spare': '여분 풍선!', 'bl.saved': '휴! 풍선 하나 남았어요',
+    'bl.paused': '잠깐 멈춤 · 화면을 누르면 계속', 'bl.spare': '여분 풍선!', 'bl.saved': '휴! 풍선 하나 남았어요', 'bl.practice': '연습 비행: 풍선 1개 더 🎈',
     'bl.ground': '덤불에 떨어졌어요!', 'bl.sunset': '노을 하늘', 'bl.night': '밤 비행', 'bl.morning': '좋은 아침!',
     'bl.tapStart': '꾹 눌러서 출발!', 'bl.tapSub': '누르기 = 올라가기 · 떼기 = 내려가기', 'bl.bestFlag': '최고', 'bl.bestBroke': '최고 기록 돌파!',
     'bl.close': '아슬아슬! +5', 'bl.combo': '당근 콤보 ×{n}', 'bl.detail2': '{m} m 비행 + 보너스 {b}점 (당근 {c}개)',
@@ -151,11 +151,16 @@ VALPLang.add({
   const clouds = Array.from({ length: 7 }, () => ({ x: rnd(0, 900), y: rnd(20, 200), s: rnd(0.6, 1.4) }));
   const stars = Array.from({ length: 50 }, () => ({ x: rnd(0, 1), y: rnd(0, 0.7), t: rnd(0, 6) }));
 
+  // the first 3 flights on this device are gentler (kids died in ~3 s): the first gate comes later,
+  // the pull down grows slowly, gaps are wider for the first 60 m, and one spare balloon
+  const RUNS_KEY = 'valp_balloon_runs';
+  let easy = false;
   function reset() {
     rab = { x: Math.round(W * 0.28), y: H * 0.45, vy: 0, puff: 0, tilt: 0, spin: 0 };
     obs = []; items = []; crows = [];
     dist = 0; carrots = 0; bonus = 0; combo = 0; comboT = 0; puffT = 0; bestBroken = false; lives = 1; invul = 0; holding = false; phaseShown = 0;
     nextGate = W + 80; nextCrow = 900; lastGapY = H * 0.5;
+    if (easy) { nextGate += 360; lives = 2; }
     fx.clear(); hud();
   }
   const speed = () => 125 + Math.min(dist * 0.045, 115);                 // world units per second
@@ -165,7 +170,7 @@ VALPLang.add({
   // ---------- making the course ----------
   function spawnGate() {
     const m = meters();
-    const gap = clamp(178 - m * 0.025, 132, 178) + (H - 360) * 0.2;
+    const gap = clamp(178 - m * 0.025, 132, 178) + (H - 360) * 0.2 + (easy && m < 60 ? 36 : 0);
     const top = 26, bottom = GROUND - 30;
     const swing = (H - 120) * clamp(0.3 + m / 1500, 0.3, 0.6);
     let gy = clamp(lastGapY + rnd(-swing, swing), top + gap / 2, bottom - gap / 2);
@@ -195,7 +200,7 @@ VALPLang.add({
   const pointers = new Set();
   function press() {
     if (state === 'paused') { state = 'play'; return; }
-    if (state === 'ready') { state = 'play'; rab.vy = -60; }
+    if (state === 'ready') { state = 'play'; rab.vy = -60; if (easy) fx.text(rab.x + 30, rab.y - 80, T('bl.practice'), { color: '#ffd166', size: 15, life: 2.2 }); }
     if (state !== 'play') return;
     if (!holding) { SFX.puff(); VALPTouch.buzz(8); }
     holding = true;
@@ -224,6 +229,8 @@ VALPLang.add({
   function start() {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('menu').hidden = true; $('result').hidden = true;
+    let runs = 0; try { runs = +localStorage.getItem(RUNS_KEY) || 0; localStorage.setItem(RUNS_KEY, String(runs + 1)); } catch (e) { /* private mode */ }
+    easy = runs < 3;
     resize(); reset();
     state = 'ready'; $('hud').hidden = false;
     audio();
@@ -292,7 +299,8 @@ VALPLang.add({
     // play
     const v = speed() * dt;
     dist += v;
-    rab.vy += (holding ? -820 : 430) * dt;
+    const ease = easy ? clamp(0.55 + dist / 2500, 0.55, 1) : 1;   // practice flights: falls slowly at first
+    rab.vy += (holding ? -820 : 430 * ease) * dt;
     rab.vy = clamp(rab.vy, -230, 210);
     rab.y += rab.vy * dt;
     rab.puff = lerp(rab.puff, holding ? 1 : 0, dt * 8);

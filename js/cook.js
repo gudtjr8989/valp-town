@@ -246,7 +246,7 @@
   const cv = $('game'), ctx = cv.getContext('2d');
   let k = 2;
   function resize() {
-    const fit = VALPTouch.place(cv, W, H, { side: 150, bottom: 150, top: 46 });
+    const fit = VALPZoom.fit(cv, W, H, VALPTouch.place(cv, W, H, { side: 150, bottom: 150, top: 46 }), { top: 46, bottom: 150 });   // upright phone: bigger, follows me
     k = Math.max(1, Math.ceil(fit * Math.min(devicePixelRatio || 1, 2)));
     cv.width = W * k; cv.height = H * k;
     bgKey = '';
@@ -1024,11 +1024,12 @@
   }
   function drawHud(g, now) {
     ctx.fillStyle = '#1d2340'; ctx.fillRect(0, 0, W, OY);
-    // order tickets
+    // order tickets (upright phone: on the part of the field that is on screen)
+    const V = VALPZoom.view(W), step = Math.min(92, Math.max(56, (V.w - 124) / Math.max(1, g.orders.length)));
     g.orders.forEach((o, j) => {
       if (!born.has(o.id)) born.set(o.id, now);
       const pop = clamp((now - born.get(o.id)) / 280, 0, 1);
-      const x = 4 + j * 92, y = 3 - (1 - pop) * 36, R = RECIPES[o.r], left = clamp(o.t / o.T, 0, 1);
+      const x = V.x0 + 4 + j * step, y = 3 - (1 - pop) * 36, R = RECIPES[o.r], left = clamp(o.t / o.T, 0, 1);
       const shake = left < 0.25 ? Math.sin(now / 50) * 1 : 0;
       ctx.fillStyle = '#0b0e17'; ctx.fillRect(x + shake, y, 88, 34);
       ctx.fillStyle = '#fff8e7'; ctx.fillRect(x + 1 + shake, y + 1, 86, 32);
@@ -1043,10 +1044,10 @@
     const s = Math.ceil(g.time), mm = Math.floor(s / 60), ss = String(s % 60).padStart(2, '0');
     ctx.font = 'bold 13px Galmuri11, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.fillStyle = g.time < 20 && Math.floor(now / 300) % 2 ? '#ff6b6b' : '#ffffff';
-    ctx.fillText(`⏱ ${mm}:${ss}`, W - 46, 12);
+    ctx.fillText(`⏱ ${mm}:${ss}`, V.x1 - 46, 12);
     const pulse = clamp(1 - (now - scorePulse) / 300, 0, 1);
     ctx.font = `bold ${13 + Math.round(pulse * 4)}px Galmuri11, monospace`;
-    ctx.fillStyle = pulse > 0 ? '#ffffff' : '#ffd43b'; ctx.fillText(`🪙 ${g.score}`, W - 46, 29);
+    ctx.fillStyle = pulse > 0 ? '#ffffff' : '#ffd43b'; ctx.fillText(`🪙 ${g.score}`, V.x1 - 46, 29);
     if (g.phase === 'play' && g.time <= 10 && g.time > 0) {
       ctx.font = `bold ${Math.round(40 + 14 * (g.time % 1))}px Galmuri11, monospace`; ctx.textAlign = 'center';
       ctx.fillStyle = `rgba(255,107,107,${0.25 + 0.35 * (g.time % 1)})`; ctx.fillText(String(Math.ceil(g.time)), W / 2, OY + 150);
@@ -1054,7 +1055,7 @@
     }
     const st = starsFor(g), got = st.filter(v => g.score >= v).length;
     ctx.font = '10px sans-serif'; ctx.fillStyle = '#ffd43b'; ctx.textAlign = 'right';
-    ctx.fillText('★'.repeat(got) + '☆'.repeat(3 - got), W - 112, 29);
+    ctx.fillText('★'.repeat(got) + '☆'.repeat(3 - got), V.x1 - 112, 29);
     if (net && mode !== 'solo') {
       const names = mode === 'host' ? g.seats.filter((x, i) => !x.bot && i !== g.mySeat).map(x => x.n) : [hostName];
       ctx.font = '8px Galmuri11, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
@@ -1110,12 +1111,13 @@
       const c = coins[j], t = (now - c.at) / 600;
       if (t < 0) continue;
       if (t >= 1) { coins.splice(j, 1); scorePulse = now; if (!quiet) SND.coin(); continue; }
-      const ex = W - 90, ey = 29, mx = (c.x + ex) / 2, my = Math.min(c.y, ey) - 60;
+      const ex = VALPZoom.view(W).x1 - 90, ey = 29, mx = (c.x + ex) / 2, my = Math.min(c.y, ey) - 60;
       const x = (1 - t) * (1 - t) * c.x + 2 * (1 - t) * t * mx + t * t * ex, y = (1 - t) * (1 - t) * c.y + 2 * (1 - t) * t * my + t * t * ey;
       em('🪙', x, y, 12);
     }
   }
   function render(now) {
+    if (G && G.mySeat >= 0 && G.seats[G.mySeat]) VALPZoom.follow(cv, G.seats[G.mySeat].x); else VALPZoom.follow(cv, null);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
     if (!G) { ctx.fillStyle = '#2b2f45'; ctx.fillRect(0, 0, cv.width, cv.height); return; }

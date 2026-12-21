@@ -472,6 +472,7 @@ VALPLang.add({
       showMsg(tr('bk.over'), `<p>${tr('bk.score', { score: G.score })} · ${tr('bk.level', { n: G.level })}</p>` + (isBest ? `<p style="color:var(--gold)">${tr('bk.newBest')}</p>` : ''),
         [{ t: tr('bk.again'), cls: 'gold', fn: startGame }, { t: tr('bk.menu'), cls: 'ghost', fn: toMenu }]);
       if (window.VALPScores) VALPScores.show('breaker', G.score, $('msgBody'), { inside: true });   // online ranking (js/scores.js)
+      if (window.VALPFinishBar) VALPFinishBar.attach($('msg').querySelector('.box'), $('msgBtns').firstElementChild);   // [again][arcade][town]
     }, 600);
   }
 

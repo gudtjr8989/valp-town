@@ -109,11 +109,12 @@
   const t = (k, v) => L.t(k, v);
 
   // ---------- setup ----------
-  const W = 640, H = 400, RES = 2, STEP = 1 / 60, LAPS = 3, LIMIT = 240, HW = 44, WALL = HW + 70;
+  let W = 640, H = 400;   // the picture; a phone held upright gets a tall picture instead (see fit)
+  let CX = W / 2, LW = 320, LH = 200, HOR = 64, FK = 1;   // view: centre, floor picture size, horizon row, lens factor (setView)
+  const RES = 2, STEP = 1 / 60, LAPS = 3, LIMIT = 240, HW = 44, WALL = HW + 70;
   const VMAX = 250, VBOOST = 410, VOFF = 0.45, ACC = 170, TURN = 2.5, KR = 11;
   const T_BOOST = 1.6, T_HONEY = 1.3, T_SLEEP = 1.9, BOX_BACK = 3, AFTER_FIRST = 25;
   const cv = document.getElementById('game'), ctx = cv.getContext('2d');
-  cv.width = W * RES; cv.height = H * RES;
   const fx = VALPFx.create();
   const $ = id => document.getElementById(id);
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -125,7 +126,19 @@
   const sheet = src => { if (!sheetCache[src]) { const im = new Image(); im.src = src; sheetCache[src] = im; } return sheetCache[src]; };
   const isTouch = VALPTouch.isTouch;
 
-  function fit() { VALPTouch.place(cv, W, H, { side: 120, bottom: 110, top: 52 }); }
+  // Upright phone: a tall 360x520 picture (narrower view, bigger karts, more sky) so the race fills the screen
+  //   instead of a thin strip at the top. Sideways / desktop: the normal 640x400 picture.
+  let tall = null, fctx = null, fimg = null, fbuf = null;
+  function fit() {
+    const up = isTouch && VALPTouch.portrait();
+    if (up !== tall) {
+      tall = up;
+      W = up ? 360 : 640; H = up ? 520 : 400;
+      cv.width = W * RES; cv.height = H * RES;
+      if (fbuf) setView();
+    }
+    VALPTouch.place(cv, W, H, { side: 120, bottom: 110, top: 52 });
+  }
   addEventListener('resize', fit); fit(); VALPTouch.onChange(fit);
   VALPTouch.preferLandscape();
   VALPTouch.exitButton({ ask: () => R && R.started && !R.over, onExit: () => leaveRoom(true) });
@@ -647,14 +660,18 @@
   //   then scaled up, for a chunky pixel look). Trees, houses, fence posts, bubbles and karts are drawn
   //   standing up, smaller when far away, from far to near. Mountains in the sky turn with the camera.
   let clock = 0;
-  const CX = W / 2;
-  const LW = 320, LH = 200, HOR = 64, CAM_H = 30, CAM_D = 140, FAR = 1600;
-  const floorCv = document.createElement('canvas'); floorCv.width = LW; floorCv.height = LH;
-  const fctx = floorCv.getContext('2d'), fimg = fctx.createImageData(LW, LH), fbuf = new Uint32Array(fimg.data.buffer);
+  const CAM_H = 30, CAM_D = 140, FAR = 1600;
+  const floorCv = document.createElement('canvas');
+  function setView() {   // the floor picture is half the size of the screen picture (chunky pixels)
+    CX = W / 2; LW = W / 2; LH = H / 2; HOR = tall ? 104 : 64; FK = tall ? 0.78 : 1;
+    floorCv.width = LW; floorCv.height = LH;
+    fctx = floorCv.getContext('2d'); fimg = fctx.createImageData(LW, LH); fbuf = new Uint32Array(fimg.data.buffer);
+  }
+  setView();
   const cam = { x: 0, y: 0, a: 0, cs: 1, sn: 0, f: 260 };
   function setCam() {
     const k = R.cam;
-    cam.a = R.camA; cam.cs = Math.cos(cam.a); cam.sn = Math.sin(cam.a); cam.f = R.fov || 260;
+    cam.a = R.camA; cam.cs = Math.cos(cam.a); cam.sn = Math.sin(cam.a); cam.f = (R.fov || 260) * FK;
     cam.x = k.sx - cam.cs * CAM_D; cam.y = k.sy - cam.sn * CAM_D;
   }
   // world point (and height above the ground) -> screen point + scale (screen px per world unit); null when behind me
@@ -886,8 +903,9 @@
     if (!tipText || clock > tipUntil || !R.started || R.over) return;
     c.font = 'bold 14px Galmuri11, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const w = c.measureText(tipText).width + 28, a = Math.min(1, (tipUntil - clock) * 3);
-    c.globalAlpha = a; c.fillStyle = 'rgba(16,19,27,.78)'; c.beginPath(); c.roundRect ? c.roundRect(CX - w / 2, 70, w, 28, 14) : c.rect(CX - w / 2, 70, w, 28); c.fill();
-    c.fillStyle = '#ffd166'; c.fillText(tipText, CX, 85); c.globalAlpha = 1;
+    c.globalAlpha = a; c.fillStyle = 'rgba(16,19,27,.78)'; c.beginPath(); const ty = tall ? 152 : 70;   // upright: under the little map
+    c.roundRect ? c.roundRect(CX - w / 2, ty, w, 28, 14) : c.rect(CX - w / 2, ty, w, 28); c.fill();
+    c.fillStyle = '#ffd166'; c.fillText(tipText, CX, ty + 15); c.globalAlpha = 1;
   }
   function drawHud(c) {
     const m = mine(); if (!m) return;
